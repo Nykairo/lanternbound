@@ -1,0 +1,17 @@
+# Gradle / IDE
+.gradle/
+build/
+out/
+run/
+*.iml
+.idea/
+.vscode/
+bin/
+
+# Python
+__pycache__/
+*.pyc
+
+# local scratch
+/scratch/
+/dist/

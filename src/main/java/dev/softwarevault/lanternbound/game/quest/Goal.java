@@ -135,7 +135,7 @@ public final class Goal {
 
 	/** True if this goal's target depends on the player's skill level. */
 	public boolean scaled() {
-		return scale > 0 && skill != null;
+		return scale > 0;
 	}
 
 	/** Works out the target for a player at the given level (-1 if unknown, returns -1 then). */
@@ -146,7 +146,8 @@ public final class Goal {
 		if (level < 0) {
 			return -1;
 		}
-		double raw = scale * skill.needFrom(level);
+		// "any skill" goals use the common table, so they grow like everything else
+		double raw = scale * (skill == null ? Skill.FARMING : skill).needFrom(level);
 		return nice(Math.max(amount, raw));
 	}
 
@@ -377,6 +378,22 @@ public final class Goal {
 
 	/** Helper for quest tables: the player's level in this goal's skill. */
 	public int levelFor(ToIntFunction<Skill> levels) {
-		return skill == null ? -1 : levels.applyAsInt(skill);
+		if (skill != null) {
+			return levels.applyAsInt(skill);
+		}
+		// any skill: go by the player's usual level across the main skills
+		int sum = 0;
+		int n = 0;
+		for (Skill s : MAIN_SKILLS) {
+			int l = levels.applyAsInt(s);
+			if (l >= 0) {
+				sum += l;
+				n++;
+			}
+		}
+		return n == 0 ? -1 : Math.round(sum / (float) n);
 	}
+
+	private static final Skill[] MAIN_SKILLS = {
+			Skill.FARMING, Skill.MINING, Skill.COMBAT, Skill.FORAGING, Skill.FISHING, Skill.ENCHANTING, Skill.ALCHEMY, Skill.TAMING};
 }

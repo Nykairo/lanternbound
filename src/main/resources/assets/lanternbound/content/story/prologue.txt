@@ -1,0 +1,170 @@
+# Prologue and Hearthstead: Odile, Pip, home.
+
+=== prologue_start
+! music none
+~: Long ago the sky was full of lanterns. One for every isle, so that nobody would ever be lost in the dark.
+~: Lamplighters kept them burning. Then, one by one, the lanterns began to go out.
+~: Where they went dark, a grey hush crept in, and things there simply stopped. The wind. The water. The people.
+~: At the very bottom of the sky, in a meadow called Hearthstead, an old lamplighter still kept one lantern lit.
+~: She had an apprentice. That's you.
+! title Prologue The Fallen Lantern
+! music home
+! wait 0.4
+odile: {hero}! Out of bed, out of bed. The kettle is singing and the sky is doing something odd.
+! emote odile excl
+! shake 5
+! sound lantern_fall
+~: Something bright tumbles out of the clouds and lands in the flowerbed with a soft, offended thump.
+! face odile down
+! emote pip spark
+pip(happy): ...pip!
+odile(surprised): Well, would you look at that. That's no shooting star.
+odile: It's a spark. A little piece of a lantern, out on its own. Hello, little one. Hello there.
+odile(worried): If sparks are falling down here, the lanterns up there are going out faster than I feared.
+* What does that mean? -> pro_what
+* Can we keep it? -> pro_keep
+
+=== pro_keep
+odile(happy): Keep it? Ha! I think it has already decided to keep you.
+pip(happy): Pip!
+-> pro_what
+
+=== pro_what
+odile: Every lantern in the sky is lit by echoes. That's the very first thing a lamplighter learns.
+odile: There is another world above ours, {hero}. Up there, somebody who looks a great deal like you is very busy.
+odile: Farming, fighting, fishing, digging holes for no reason at all. We call it your shadow. The folk up there call the place {gold}SkyBlock{/}.
+odile: Everything your shadow does rings down here as an {gold}echo{/}. Gather enough echoes and a dark lantern can be lit again.
+odile(sad): I'm too old to carry a lantern across the isles. My knees creak louder than the garden gate.
+odile: But this little spark chose you. Will you carry it?
+* I'll carry it. -> pro_yes
+* Do I have a choice? -> pro_choice
+
+=== pro_choice
+odile(happy): Of course you do. You can also choose to be swallowed by the grey. I'd recommend the first one.
+-> pro_yes
+
+=== pro_yes
+odile(happy): Good. Then let's find out if your shadow is listening.
+! flag pro.started
+! flag pip_gone
+! refresh
+~: Pip zips around you twice and settles into the little lantern on your belt. It glows a shade warmer.
+odile: Your first task is simple. Have your shadow up there do anything at all. Swing a sword, plant a seed, catch a fish.
+! quest st_first_echo
+odile: When the echo arrives you'll feel it. Your {gold}quest log{/} keeps count, press {key:quests} to look at it.
+odile: Walk with {key:up}{key:left}{key:down}{key:right}, talk with {key:interact}, and {key:menu} opens your bag. The rest you'll learn by doing.
+odile: Oh, and there's a notice board by the well. I pin chores to it. Chores make echoes too. Hint, hint.
+
+=== talk_odile
+?flag ending -> odile_ending
+?flag ch10.done -> odile_seam
+?done st_first_echo -> odile_echo
+?quest st_first_echo -> odile_waiting
+-> odile_idle
+
+=== odile_waiting
+odile: No echo yet? Your shadow must be dawdling. Go up to SkyBlock and do anything at all, even a little.
+odile: Your quest log shows how close you are. If it says it's waiting for SkyBlock, the echo just hasn't found its way down yet.
+* Is there anything else to do here? -> odile_advice
+* I'll go. -> end_talk
+
+=== odile_echo
+?flag pro.echo_back -> odile_idle
+odile(happy): There! Did you feel that? Like a bell ringing somewhere warm.
+odile: That was your first echo. The lantern on your belt drank it right up. Pip is practically glowing.
+odile(worried): Now. The grey is spreading, and the nearest town is {gold}Lanternvale{/}, east along the path.
+odile: Their great lantern has been flickering for weeks. They hum all night over there, too. Very strange people.
+odile: Go and see what's wrong. Be polite to the Mayor. Be patient with Old Rook. Be careful after dark.
+! flag pro.echo_back
+! unlock lanternvale
+odile(happy): And come home sometimes. I'll keep the kettle on.
+
+=== odile_idle
+?flag ch1.done -> odile_idle_later
+odile: The path east goes to Lanternvale. It's the tall town with the humming. You can't miss it. You can hear it.
+* Any advice? -> odile_advice
+* Tell me about lamplighters. -> odile_lore
+* See you later. -> end_talk
+
+=== odile_idle_later
+odile: Look at you, coming home with soot on your boots. How are the isles?
+* Any advice? -> odile_advice
+* Tell me about lamplighters. -> odile_lore
+* Can I rest here? -> odile_rest
+* Just visiting. -> end_talk
+
+=== odile_rest
+odile(happy): Always. Your old bed is where you left it, with the lumpy pillow.
+! inn
+~: You rest a while. When you wake up, there's tea on the table and a note that says DRINK IT.
+
+=== odile_advice
+odile: A few things an old lamplighter knows.
+odile: Notice boards in every town pin up new requests each day. Easy ones, hard ones, and a few that are just silly.
+odile: Patrols are good for gear and odds and ends. But the real strength comes from echoes. Quests, {hero}. Always quests.
+odile: And if a fight is too much, step back, grow a little, and try again. The grey isn't going anywhere fast.
+
+=== odile_lore
+odile: Lamplighters walk the isles and keep the great lanterns lit. Once there were dozens of us.
+odile(sad): Then the lanterns started going out, and lamplighters started going with them. Some went looking for the cause.
+odile: None of them came back. I stayed. Somebody had to keep this one burning.
+odile: Ask Old Rook in Lanternvale, if you can get him talking. He remembers more than he lets on.
+
+=== odile_seam
+?flag ch10.odile -> odile_idle_later
+odile(surprised): {hero}. You've been to the Seam. I can see it on you, time sticks to people like burrs.
+odile(sad): Then you've met her. Me. The girl I was, before I ran away.
+odile: I was Vigil's apprentice. I loved that stubborn old man like a father. When Ama died, he climbed to the top of the sky and grabbed the sunset with both hands.
+odile: He wouldn't let it end. I begged him to come home. He told me to go. And I went. I went, and I never went back.
+odile(sad): Every lantern that went dark since then... I've always wondered if I could have stopped him.
+* It wasn't your fault. -> odile_seam_kind
+* We can still stop him. -> odile_seam_brave
+
+=== odile_seam_kind
+odile(sad): Maybe. Maybe not. It's kind of you to say it either way.
+-> odile_seam_end
+
+=== odile_seam_brave
+odile(happy): There it is. That stubborn look. He had it too. Let's put it to better use than he did.
+-> odile_seam_end
+
+=== odile_seam_end
+odile: Here. This was mine. It was his before that. It remembers how to cut through stillness.
+! give lamplighter_blade
+! flag ch10.odile
+odile: Tell him... tell him the kettle's still on. He'll know what it means.
+
+=== odile_ending
+?flag epi.home -> odile_retire_offer
+odile(happy): {hero}! You did it. You actually did it! Look at the sky. Look at it!
+~: All across the dark, lanterns are burning. Hundreds of them. Some are so far away they look like stars.
+odile(sad): And Vigil? ...Ah. With Ama, then. Good. That's good. That's where he always wanted to be.
+odile: You know, I've been thinking. A lamplighter's work is never really finished. But a lamplighter can rest.
+odile: Whenever you're ready to put the lantern down for good, come and tell me. There's no hurry. None at all.
+! flag epi.home
+~: (You can keep playing as long as you like. When you want to see how {hero}'s story ends, talk to Odile.)
+
+=== odile_retire_offer
+odile: Back again? The kettle is on. It's always on.
+* Tell me again about the old days. -> odile_lore
+* I'm ready to put the lantern down. -> odile_retire
+* Not yet. There's more to do. -> odile_not_yet
+
+=== odile_not_yet
+odile(happy): Good. Go on, then. The isles could use you a while longer.
+
+=== odile_retire
+odile(sad): Are you sure? Once a lantern is set down, it stays down. That's the deal with lanterns.
+* I'm sure. -> odile_retire_yes
+* Let me think about it. -> odile_not_yet
+
+=== odile_retire_yes
+odile(happy): Then come here, you. Let an old woman be proud of you for a moment.
+! retire
+
+=== talk_pip
+pip(happy): Pip!
+~: The spark bounces in place, delighted to see you. It's very hard not to smile at it.
+
+=== end_talk
+! end

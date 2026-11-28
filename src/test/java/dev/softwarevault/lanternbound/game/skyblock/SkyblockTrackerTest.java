@@ -142,7 +142,7 @@ class SkyblockTrackerTest {
 
 	@Test
 	void puddleJumperMessageWithLongDash() {
-		tracker.onChat("A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!", 0);
+		tracker.onChat("A Puddle Jumper is preparing for liftoff\u2014cast your rod into it and hold on tight!", 0);
 		assertEquals(1, events.size());
 		assertTrue(SeaCreatures.size() > 80);
 	}

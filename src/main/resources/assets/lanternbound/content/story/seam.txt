@@ -1,0 +1,92 @@
+# Chapter X: The Seam, where time tore.
+
+=== sm_arrive
+! flag ch10.arrived
+! chapter 10
+! title Chapter_X A Tear in Time
+~: The trees here are mirrors. The sky is the colour of a bruise. Your footsteps arrive a moment before your feet do.
+~: And there, at the end of the path, is a cottage. A cottage you know. Hearthstead's cottage, but backwards, like a reflection.
+
+=== talk_young_odile
+?flag ch10.done -> yodile_idle
+?flag boss.unwound -> yodile_after
+?done st_stitch -> yodile_go
+?flag ch10.stitch_given -> yodile_stitch_wait
+?done st_seam -> yodile_stitch
+?flag ch10.seam_given -> yodile_seam_wait
+young_odile(surprised): Oh! Hello! Sorry, nobody comes here. Nobody's supposed to be able to. Are you lost?
+young_odile(happy): I'm Odile. I'm a lamplighter. Well, an apprentice. Well, I was. My master and I... it's complicated.
+* Odile? You're Odile? -> yodile_name
+* Nice to meet you. -> yodile_meet
+
+=== yodile_name
+young_odile: You say that like you know me. Funny. I feel like I know you too. Like a word on the tip of my tongue.
+-> yodile_meet
+
+=== yodile_meet
+young_odile(worried): This place is coming apart. Little pieces of time, unravelling. Mine too. I can't remember how I got here.
+young_odile: Loose ends everywhere. In your sky there's a rift like this one, isn't there? Help me find the loose ends before it all comes undone.
+! quest st_seam
+! flag ch10.seam_given
+
+=== yodile_seam_wait
+?done st_seam -> yodile_stitch
+young_odile: The rift in your sky. Its strange souls, its bloodfiends. Every loose end you tie up there ties one up here.
+
+=== yodile_stitch
+young_odile(happy): It's holding! The trees stopped flickering. I remember things now. My master. Vigil. His terrible tea.
+young_odile(sad): I remember leaving him. He told me to go, and I went. I keep living that day over and over in here.
+young_odile: There's a needle somewhere in this mess that can sew the Seam shut. One more knot and I think we'll find it.
+! quest st_stitch
+! flag ch10.stitch_given
+
+=== yodile_stitch_wait
+?done st_stitch -> yodile_go
+young_odile: One more knot. More souls, more bloodfiends, or a great big pile of echoes. Whatever your shadow can manage.
+
+=== yodile_go
+young_odile(worried): The needle's in the big tear, up north-west. But something lives in the tear. Something made of moments that never happened.
+young_odile: The Unwound. It eats time. It's been eating mine. Please be careful, {hero}. Oh. I know your name now. That's new.
+~: (Walk into the great tear when you're ready. Reach {gold}level 40{/} first.)
+
+=== sm_tear
+?level 40 -> sm_tear_fight
+~: The tear pulls at you. For a second you are a child, then old, then not there at all. You stumble back out.
+~: (Reach {gold}level 40{/} before you face what lives in the tear.)
+! unflag trig.sm_tear
+
+=== sm_tear_fight
+~: The tear opens like an eye. Out of it pours a creature of clock hands and half-finished gestures, ticking in every direction at once.
+! sound unwound_tick
+! shake 6
+! boss unwound -> unwound_after
+
+=== unwound_after
+! music seam
+~: The Unwound comes apart into a thousand little moments, and every one of them finally gets to happen.
+~: A dropped cup is caught. A door slammed in anger opens again. A goodbye gets said properly.
+~: In the middle of the tear, something glints. A silver needle, threaded with the last light of the Seam.
+! sound relight
+~: Pip spins around the needle and the tear starts to sew itself shut, stitch by stitch, with a sound like a zipper.
+! flag lit.seam
+~: (Young Odile is waiting by the mirror cottage.)
+
+=== unwound_retreat
+~: Time hiccups and you're back on the path, a few minutes ago. Or a few minutes from now. Try again.
+! unflag trig.sm_tear
+
+=== yodile_after
+young_odile(sad): It's closing. That means I'm closing too, doesn't it. I'm only an echo. A moment that got stuck.
+young_odile: Before I go, a gift. This is what I couldn't give him, the day I left. Watch.
+! vision odile
+young_odile(happy): You'll see him, won't you? At the top of the sky. Tell him I'm not angry. Tell him I never was.
+! give seam_needle
+young_odile: The Still Court is west of here. Through the last gate. Goodbye, {hero}. I think I'm going to be very proud of you, someday.
+! flag ch10.done
+! unlock stillcourt
+! hide young_odile
+~: Young Odile fades like breath on glass. The mirror cottage stands empty, and quiet, and finished.
+~: (The Still Court lies west. Maybe someone back home would like to hear about this first.)
+
+=== yodile_idle
+~: The mirror cottage is empty. On the windowsill, someone has left a kettle.

@@ -123,9 +123,15 @@ public final class StoryHost implements ScriptRunner.Host {
 	public String expand(String text) {
 		SaveGame s = save();
 		String partner = s != null && s.coop != null && !s.coop.partnerName.isEmpty() ? s.coop.partner.name : "";
-		return text.replace("{hero}", s == null ? "Wren" : s.hero.name)
+		String out = text.replace("{hero}", s == null ? "Wren" : s.hero.name)
 				.replace("{partner}", partner)
 				.replace("{skyfolk}", game.core.platform.accountName());
+		if (out.contains("{key:")) {
+			for (dev.softwarevault.lanternbound.game.input.Input.Button b : dev.softwarevault.lanternbound.game.input.Input.Button.values()) {
+				out = out.replace("{key:" + b.name().toLowerCase(java.util.Locale.ROOT) + "}", "{gold}" + game.input().key(b) + "{/}");
+			}
+		}
+		return out;
 	}
 
 	// --- commands ---------------------------------------------------------------------

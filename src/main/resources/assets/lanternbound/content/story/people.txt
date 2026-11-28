@@ -1,0 +1,73 @@
+# Shared bits: closed roads, the patrol post, passers-by.
+
+=== patrol_locked
+?flag patrols -> patrol_level
+~: A patrol post, with a roster nailed to it. Your name isn't on the roster. Captain Brin in Lanternvale hands out the badges.
+
+=== patrol_level
+~: The roster says patrols are for lamplighters of {gold}level 3{/} and up. Come back a little stronger.
+
+=== talk_generic
+?flag ending -> generic_end
+?chapter 6 -> generic_late
+~: They nod at you politely, and go back to worrying about the grey.
+
+=== generic_late
+~: "You're that lamplighter, aren't you?" they ask, a little shyly. "Thank you. For all of it. Even the bits I don't understand."
+
+=== generic_end
+~: They're looking up at the lanterns in the sky, and they don't notice you at all. That's alright. It's a very good sky.
+
+=== locked_hearthstead
+~: The road home is right there. Odd that you can't take it. (This shouldn't happen. Try the map.)
+
+=== locked_lanternvale
+~: The path east leads to Lanternvale. Odile would want you to finish your first task before you wander off.
+
+=== locked_haybarrow
+~: A cart has overturned across the north-west road, and two guards are arguing about whose job it is. The Mayor could sort it out.
+
+=== locked_ossuary
+~: A heavy iron gate blocks the north road. A sign on it reads: "Closed by order of the Ossuary. Ask the clans of Cinder Reach why."
+
+=== locked_mirefen
+~: The north-east road sinks into mud after a few steps. Someone would need to open the old lamplighters' road through the mountains.
+
+=== locked_anvilheart
+~: The east tunnel is roped off. "Bridge out," says a sign. "Needs very strong thread. Ask the weavers."
+
+=== locked_silkthorn
+~: The south road disappears into thick silk. It's sticky, and it hums faintly. Whatever's down there, you're not ready for it yet.
+
+=== locked_whisperwood
+~: The trail to the woods is overgrown with brambles taller than you. Tuck would know if there's another way through.
+
+=== locked_lunewild
+~: The old trail south-west is lost in mist. Maybe once the forest remembers its own paths, it will remember this one.
+
+=== locked_prismdeep
+~: A rockfall blocks the south-east tunnel. Dwarves are working on it. Very slowly. With a great deal of tea.
+
+=== locked_cinder
+~: Heat pours out of the passage ahead. You'd need a reason to walk into fire, and a ferryman's blessing to get there.
+
+=== locked_starfall
+~: The road east ends in fog. A lamplighter's sigil is carved into the stone, waiting for its match.
+
+=== locked_seam
+~: The north path flickers. It's there, then it isn't. You'd need something to show you a door that isn't quite there.
+
+=== locked_stillcourt
+~: The last gate is stitched shut with threads of time. They'd have to be unpicked by something sharper than a sword.
+
+=== locked_frostbell
+~: Frost covers the south-west path, thick as glass. Old Rook in Lanternvale talks about a town out there, sometimes.
+
+=== talk_townsfolk_a
+~: "Lovely evening," says the lamplighter, adjusting a street lamp that doesn't need adjusting.
+
+=== talk_townsfolk_b
+~: "Bread?" asks the baker. You don't have to answer. The baker is asking everyone.
+
+=== talk_townsfolk_c
+~: The guard gives you a small salute and goes back to guarding. Guarding what, it's hard to say.

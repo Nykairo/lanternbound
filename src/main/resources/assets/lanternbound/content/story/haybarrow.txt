@@ -1,0 +1,139 @@
+# Chapter II: Haybarrow, where the season got stuck.
+
+=== hb_arrive
+! flag ch2.arrived
+! chapter 2
+! title Chapter_II Fields That Forgot
+~: The air smells of spring. Blossom, rain, new grass. It has smelled exactly like this for a very long time.
+~: The same bird sings the same three notes from the same fence post. A gate squeaks. Then it squeaks again, the same way.
+
+=== talk_tuck
+?flag ending -> tuck_end
+?flag ch2.done -> tuck_idle
+?flag boss.thresher -> tuck_after
+?done st_burlap -> tuck_barn_check
+?flag ch2.seasons_given -> tuck_seasons_wait
+tuck: You're the lamplighter the Mayor wrote about? Good. Come here, come here. Look at this field.
+tuck(worried): Every morning, it's the second Tuesday of spring. Same weather. Same birds. Same squeaky gate.
+tuck: The crops sprout, and sprout, and sprout. They never ripen. I've been weeding the same weeds for a year.
+tuck: My grandmother said a real harvest has a sound to it. If your shadow brings in a harvest up there, maybe the fields will remember.
+! quest st_seasons
+! flag ch2.seasons_given
+tuck(happy): Burlap might help too. My scarecrow. He talks. Don't make it weird.
+
+=== tuck_seasons_wait
+?done st_seasons -> tuck_seasons_done
+tuck: Bring in some crops up in the sky. Wheat, carrots, whatever grows. Or help the visitors at that Garden of yours.
+* Got anything I could buy? -> tuck_shop
+* On it. -> end_talk
+
+=== tuck_seasons_done
+tuck(surprised): Did you feel that? The wind changed. Just for a moment. It smelled like... like hay. Like July.
+tuck: It's working. Go and talk to Burlap. He's been moping in the north field. More than usual.
+
+=== tuck_shop
+! shop tuck
+
+=== tuck_barn_check
+?level 8 -> tuck_barn
+tuck: Something keeps thrashing about in the barn at night. I won't send you in there until you're tougher.
+~: (Reach {gold}level 8{/} before you go into Tuck's barn.)
+
+=== tuck_barn
+tuck(worried): You hear that? In the barn. It started the night the seasons stuck, and it's louder every week.
+tuck: Grandpa's old Thresher is in there. A harvest machine the lamplighters built, ages ago. It brought in every harvest for a hundred years.
+tuck(sad): I think it's still trying. Trying to bring in a harvest that never comes. Round and round in the dark.
+* I'll go in. -> tuck_barn_go
+* Give me a minute. -> end_talk
+
+=== tuck_barn_go
+~: The barn door groans open. Something huge stands up in the dark, all blades and straw and grinding gears.
+! sound thresher_wake
+! shake 5
+! boss thresher -> thresher_after
+
+=== thresher_after
+! music fields
+~: The Thresher sputters, coughs out a cloud of chaff, and sits down heavily, like an old dog after a long walk.
+~: Outside, the sky changes colour. The light goes long and golden. Somewhere, a cricket starts up, delighted.
+! sound relight
+~: You raise your lantern and Pip flies out over the fields. Haybarrow's lantern, long cold on its pole by the barn, flares awake.
+! flag lit.haybarrow
+tuck(surprised): Summer. It's summer! Look at the wheat! Look at it go!
+~: Across every field, the green stalks turn gold before your eyes, heavy and swaying.
+tuck(happy): I'm going to bring in a harvest. A real one. I'm going to complain about my back for a week. It'll be wonderful.
+
+=== tuck_after
+tuck(happy): The wheat's in! My back hurts! I'm so happy!
+tuck: Fenn said something about the woods to the north-west. Go see him before you leave. And come back for harvest supper.
+! flag ch2.done
+! unlock whisperwood
+
+=== tuck_idle
+tuck: Harvest is in, the barn is full, and the Thresher just sits by the door now. It likes to watch the fields.
+* Got anything to sell? -> tuck_shop
+* Take care, Tuck. -> end_talk
+
+=== tuck_end
+tuck(happy): Seasons! Plural! Autumn came, and then winter, and then spring again, a brand new one! What a world.
+
+=== talk_burlap
+?flag boss.thresher -> burlap_after
+?done st_burlap -> burlap_wait_barn
+?flag ch2.burlap_given -> burlap_wait
+?done st_seasons -> burlap_quest
+burlap(sad): Oh. Hello. You're not a crow. I can tell. Crows don't wave.
+burlap: I'm Burlap. I'm a scarecrow. I have never once scared anything. Not even a sparrow. They sit on my hat and talk about me.
+
+=== burlap_quest
+burlap(sad): Tuck says the wind changed. That's nice. I didn't notice. Nobody tells scarecrows anything.
+burlap: Could I ask you something? Up in the sky-world, there are pests. Little ones, in the gardens. People squash them.
+burlap: If your shadow squashed a few, maybe the echo would land on me. Maybe I'd feel, just once, what it's like to be scary.
+! quest st_burlap
+! flag ch2.burlap_given
+burlap(happy): Thank you. That's the nicest thing anyone's done for me since Tuck replaced my button.
+
+=== burlap_wait
+burlap: Squash a few pests up there for me? Or bring in some big harvest echoes. I'll practise my scary face meanwhile.
+burlap(angry): Grr.
+burlap(sad): Was that scary? Be honest.
+* Terrifying. -> burlap_lie
+* Not really. -> burlap_truth
+
+=== burlap_lie
+burlap(happy): Really? Oh, wow. I'm going to remember this moment forever.
+
+=== burlap_truth
+burlap(sad): I knew it. I'll keep practising.
+
+=== burlap_wait_barn
+burlap(surprised): I felt it! A little shiver right up my straw! I think I'm a little bit scary now. A small amount. A pinch.
+burlap: Tuck was looking for you. Something about the barn. He sounded worried. I'd go, if I were you. I'm not, though.
+
+=== burlap_after
+burlap(happy): It worked! A crow landed on my hat this morning, and I said "boo", and it FLEW AWAY. Screaming!
+burlap: Well, cawing. Loudly. I choose to believe it was screaming.
+burlap: Thank you, lamplighter. If you ever need anything scared, you know where to find me. In this field. Forever.
+
+=== talk_fenn
+?flag ch2.done -> fenn_woods
+fenn(happy): Hi! I'm Fenn! I look after the glasshouse. Do you know about the Garden up in the sky? With the visitors?
+fenn: People just walk up to your farm and ask for crops! And then they give you things! That's the best idea ever.
+* Tell me more. -> fenn_more
+* Bye, Fenn. -> end_talk
+
+=== fenn_more
+fenn: Some visitors are rare and some are legendary! I made a chart. Tuck says I spend too much time on the chart.
+fenn: If you help visitors up there, the echoes come down here. That's what Odile's letter said. Odile writes good letters.
+
+=== fenn_woods
+fenn(happy): The seasons are back and I've grown a whole inch! Tuck measured. It might have been my hair.
+fenn: You should go to Whisperwood next, through the north-west gate. The trees there remember everything that ever happened.
+fenn(worried): Except lately they say the trees are forgetting. Grandmother Oak most of all. That seems bad.
+
+=== talk_townsfolk_b_haybarrow
+townsfolk_b: I came up from Lanternvale to buy flour, and I've been here so long the flour went stale. Twice.
+?flag boss.thresher -> hb_b_after
+
+=== hb_b_after
+townsfolk_b(happy): Now the wheat's in, I can finally go home. Well. After harvest supper. And maybe breakfast.

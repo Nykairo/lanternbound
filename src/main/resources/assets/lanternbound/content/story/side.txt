@@ -1,0 +1,209 @@
+# Side stories (Lunewild, Prismdeep, Frostbell) and the memories you see along the way.
+
+# --- Lunewild -----------------------------------------------------------------------
+
+=== talk_ysolde
+?flag side.moon_done -> ysolde_idle
+?flag boss.moonhart -> ysolde_after
+?done st_moon -> ysolde_go
+?flag side.moon_given -> ysolde_wait
+ysolde: Quiet. You'll scare the moths. ...Fine, they're already scared. Everything here is scared lately.
+ysolde: I'm Ysolde. I hunt the Lunewild. Or I did, when there was anything worth hunting under this moon.
+ysolde(worried): The Moonhart is the spirit of this place. A great white stag. It used to run all night, every night, and the moon followed it.
+ysolde: It's stopped running. It just stands in the north glade, staring at nothing. And the moon is starting to go grey.
+ysolde: Hunt for me, lamplighter. Up in your sky's wild places. Galatea, the canyons, the far wilds. Let the Moonhart hear a hunt again.
+! quest st_moon
+! flag side.moon_given
+
+=== ysolde_wait
+?done st_moon -> ysolde_go
+ysolde: Hunting, foraging under that strange sky of yours. Or just a great deal of honest work. The Moonhart is listening.
+
+=== ysolde_go
+ysolde: It's stirring. I saw it lift its head. Go to the north glade, carefully. A spirit that wakes up confused can be dangerous.
+~: (Walk into the north glade when you're ready. Reach {gold}level 15{/} first.)
+
+=== lw_glade
+?level 15 -> lw_glade_fight
+~: The great stag turns its head toward you. Its eyes are grey and empty. You decide, very quickly, that you're not ready.
+~: (Reach {gold}level 15{/} before you face the Moonhart.)
+! unflag trig.lw_glade
+
+=== lw_glade_fight
+~: The Moonhart lowers its antlers. Moonlight drips off them like water. It doesn't know you. It doesn't know anything.
+! sound stag_call
+! shake 4
+! boss moonhart -> moonhart_after
+
+=== moonhart_after
+! music lune
+~: The Moonhart staggers, then shakes its great head. Its eyes clear to silver. It looks at you, and dips its antlers.
+~: Then it bolts, out of the glade and across the marsh, and the moon swings round in the sky to follow it.
+! sound relight
+! flag lit.lunewild
+~: (Ysolde will want to know.)
+
+=== moonhart_retreat
+~: The stag's charge sends you rolling through the reeds. Ysolde pulls you out of a puddle without comment.
+! unflag trig.lw_glade
+
+=== ysolde_after
+ysolde(happy): It's running. Listen. You can hear the hooves on the water. I haven't heard that in a year.
+ysolde: Take these. Moon silk, and a feather from the fastest bird I ever caught. You've earned both.
+! give moon_silk 5
+! give swift_feather
+! flag side.moon_done
+
+=== ysolde_idle
+ysolde: Good hunting tonight. The moon is loud again. If you've never heard a loud moon, you haven't lived.
+
+# --- Prismdeep ----------------------------------------------------------------------
+
+=== talk_lumen
+?flag side.prism_done -> lumen_idle
+?flag boss.prism_heart -> lumen_after
+?done st_prism -> lumen_go
+?flag side.prism_given -> lumen_wait
+lumen: oh. a light. a real one. hello. i'm lumen. i'm a little bit of light that got lost down here a long time ago.
+lumen(sad): i used to be part of the sun, i think. now i'm part of a cave. it's a lot less warm.
+lumen(worried): the heart of these caves is a crystal that splits the light seven ways. it's splitting too much. it's cracking.
+lumen: when it cracks, the colours go grey. please. dig in your sky's crystal caves. the echoes might mend it.
+! quest st_prism
+! flag side.prism_given
+
+=== lumen_wait
+?done st_prism -> lumen_go
+lumen: the crystal hollows, up in your sky. commissions, gemstones, a lot of digging. the heart is listening.
+
+=== lumen_go
+lumen: it's awake. it's angry. it's in the big chamber, north. please be careful. it's very bright when it's angry.
+~: (Walk into the crystal chamber when you're ready. Reach {gold}level 25{/} first.)
+
+=== pd_heart
+?level 25 -> pd_heart_fight
+~: The light in the chamber is blinding, and sharp enough to cut. You back out with your eyes watering.
+~: (Reach {gold}level 25{/} before you face the Prism Heart.)
+! unflag trig.pd_heart
+
+=== pd_heart_fight
+~: The great crystal turns, and the light breaks into seven furious colours, every one of them aimed at you.
+! sound prism_hum
+! shake 5
+! boss prism_heart -> prism_heart_after
+
+=== prism_heart_after
+! music crystal
+~: The Prism Heart dims, then settles into a slow, gentle shimmer. The colours run back into the walls like paint.
+! sound relight
+! flag lit.prismdeep
+~: (Lumen is waiting.)
+
+=== prism_heart_retreat
+~: The light drives you out of the chamber, spots dancing in front of your eyes.
+! unflag trig.pd_heart
+
+=== lumen_after
+lumen(happy): it's whole again. all seven colours. thank you. here. some of the shards it shed, and a coin that's lucky. i've been saving it.
+! give prism_shard 6
+! give fortune_coin
+! flag side.prism_done
+
+=== lumen_idle
+lumen(happy): i'm thinking of going back to the sun, someday. not yet. the caves are pretty now. i'd like to look a while.
+
+# --- Frostbell ----------------------------------------------------------------------
+
+=== talk_tinsel
+?flag side.frost_done -> tinsel_idle
+?flag boss.winterjaw -> tinsel_after
+?done st_frost -> tinsel_go
+?flag side.frost_given -> tinsel_wait
+tinsel(happy): A visitor! In the off season! Welcome to Frostbell, the town that only wakes in winter. I'm Gaffer Tinsel.
+tinsel: Rook sent you? That old icicle! Tell him he still owes me a sledge.
+tinsel(worried): Here's our trouble, lamplighter. The great bell up the hill rings in the winter. When it rings, the town wakes.
+tinsel: But a wolf has curled up around it. Winterjaw, a great beast of frost, and while it sleeps, the bell can't ring.
+tinsel: Your sky has a winter too, I hear, with a workshop. Visit it, or bring me cold-handed work. The echo might stir the bell.
+! quest st_frost
+! flag side.frost_given
+
+=== tinsel_wait
+?done st_frost -> tinsel_go
+tinsel: The winter workshop in your sky, if it's winter up there. Or fishing in the cold. Or just a big pile of honest work.
+* What do you sell? -> tinsel_shop
+* I'll go. -> end_talk
+
+=== tinsel_shop
+! shop tinsel
+
+=== tinsel_go
+tinsel: The bell shivered last night! Winterjaw's waking. It's up the hill, west of town. Wrap up warm. Wrap up very warm.
+~: (Walk up to the frozen hill when you're ready. The wolf will match your strength, whatever it is.)
+
+=== fb_hill
+~: A huge white wolf uncurls from around the frozen bell, and yawns, showing teeth like icicles.
+! sound wolf_howl
+! shake 5
+! boss winterjaw -> winterjaw_after
+
+=== winterjaw_after
+! music frost
+~: Winterjaw shakes the frost from its coat, sneezes, and trots off into the snow like a very large, very sheepish dog.
+~: The great bell, freed at last, rings out over Frostbell. Windows light up, one after another, all down the hill.
+! sound relight
+! flag lit.frostbell
+~: (Gaffer Tinsel is waiting.)
+
+=== winterjaw_retreat
+~: The wolf's breath freezes your boots to the ground. You shuffle back to town, slowly, and with dignity.
+! unflag trig.fb_hill
+
+=== tinsel_after
+tinsel(happy): It rang! It RANG! Listen to that. That's the sound of a whole town getting out of bed and complaining about the cold.
+tinsel: For you. A locket that keeps your heart warm, and some frost crystals. Garran will know what to do with those.
+! give heart_locket
+! give frost_crystal 6
+! flag side.frost_done
+
+=== tinsel_idle
+tinsel: Frostbell's awake whenever you're here, lamplighter. We decided. Bell's orders.
+* What do you sell? -> tinsel_shop
+* Stay warm. -> end_talk
+
+# --- memories ----------------------------------------------------------------------
+
+=== vision_lamplighters
+! image lamplighters_1
+~: A thousand years ago, two lamplighters walked the isles together. He was tall and serious. She laughed at everything.
+~: His name was Vigil. Hers was Ama. Wherever they went, lanterns came alight behind them.
+! image lamplighters_2
+~: Ama loved the evening more than anything. The moment the sun touches the edge of the world, and the first lanterns come on.
+~: "Every evening is a promise," she used to say. "That there'll be a morning to light the lamps for."
+! image lamplighters_3
+~: One winter she fell ill. Vigil carried her to the top of the sky so she could see one last sunset.
+~: She died just before the sun went down. And Vigil, who had never once failed to light a lantern, reached up and caught the sun.
+
+=== vision_journal
+! image journal_1
+~: "Day one. The sun has not moved. I am holding it. It is heavier than I imagined, and lighter than losing her."
+~: "Day nine. Odile came up the path today, crying. I told her to go home. She is better off without a stubborn old man."
+! image journal_2
+~: "Day four hundred. The lanterns below are going out. I can feel each one. I tell myself it is a fair price."
+~: "Day nobody counts anymore. I have forgotten the sound of her voice. I am holding the sunset so tightly that I can't remember why."
+~: The last page is blank, except for one word, written very small. "Help."
+
+=== vision_odile
+! image odile_1
+~: A girl with a lantern stands on a golden path, at the top of the sky. An old man has his back to her.
+~: "Come home," she says. "Please. The kettle's on. It's always on." He doesn't answer. He doesn't turn around.
+! image odile_2
+~: She walks away. Halfway down the path, she stops, and looks back, and almost goes to him.
+~: She doesn't. She spends the next sixty years wishing she had. She keeps the kettle on anyway. Every single day.
+
+=== vision_dawn
+! image dawn_1
+~: On every isle, all at once, the lanterns come alight.
+~: Lanternvale. Haybarrow. The Whisperwood. The hollow, the mountain, the marsh, the fire, the tombs, the Rim, the Seam.
+! image dawn_2
+~: In Hearthstead, an old woman with a teapot steps outside, looks up, and laughs out loud.
+! image dawn_3
+~: And high above the Still Court, two new stars appear, very close together, and stay that way.

@@ -1,0 +1,100 @@
+# Chapter VIII: The Ossuary, where the lamplighters rest.
+
+=== os_arrive
+! flag ch8.arrived
+! chapter 8
+! title Chapter_VIII The Lamplighters' Rest
+~: Candles burn in long rows between stone pillars. Each candle sits by a tomb. Each tomb has a lantern carved on its lid.
+~: It's quiet in a way that isn't grey. Just respectful. Like the whole place is holding its breath out of good manners.
+
+=== talk_ashlo
+?flag ending -> ashlo_end
+?flag ch8.done -> ashlo_idle
+?flag boss.warden -> ashlo_after
+?done st_sigil -> ashlo_gate_check
+?flag ch8.sigil_given -> ashlo_sigil_wait
+?done st_rest -> ashlo_sigil
+?flag ch8.rest_given -> ashlo_rest_wait
+ashlo: Welcome, lamplighter. I am Brother Ashlo. I keep the rest of those who carried the light before you.
+?flag boss.sexton -> ashlo_brother
+-> ashlo_intro
+
+=== ashlo_brother
+ashlo(surprised): You've met my brother? Sexton? He sent word that you saved him from his bell. Then you have my thanks twice over.
+-> ashlo_intro
+
+=== ashlo_intro
+ashlo(sad): The old lamplighters sleep below. Behind the great gate, the Warden guards their names and their last words.
+ashlo: Some of those words, I think, are about the grey. About where it began. But the Warden opens the gate only for the worthy.
+ashlo: Walk a catacomb or three in your sky-world. The echo of the dark places will show the Warden you are not afraid of them.
+! quest st_rest
+! flag ch8.rest_given
+
+=== ashlo_rest_wait
+ashlo: The catacombs of your sky-world. Any floor. Come back with the dust of them on you.
+* What do you sell? -> ashlo_shop
+* I'll go. -> end_talk
+
+=== ashlo_shop
+! shop ashlo
+
+=== ashlo_sigil
+ashlo: The Warden stirs. Good. But stirring is not opening. It wants more than courage. It wants mastery.
+ashlo: Go deeper. Do it well. Come back with something to be proud of.
+! quest st_sigil
+! flag ch8.sigil_given
+
+=== ashlo_sigil_wait
+ashlo: Deeper floors, or a fine score. The Warden has old eyes, but it notices.
+* What do you sell? -> ashlo_shop
+* I'll go. -> end_talk
+
+=== ashlo_gate_check
+?level 32 -> ashlo_gate
+ashlo(worried): The Warden is awake and watching. But it would break you as you are. Grow, lamplighter. Then come back.
+~: (Reach {gold}level 32{/} before you approach the great gate.)
+
+=== ashlo_gate
+ashlo: The gate is opening. Can you hear it? Stone that hasn't moved in four hundred years.
+ashlo(worried): The Warden will test you. It isn't cruel, only old, and very sure of its duty. Be sure of yours.
+* I'm ready. -> ashlo_go
+* One moment. -> end_talk
+
+=== ashlo_go
+~: The great gate grinds open. A knight of bone and old armour steps out, a candle burning where its heart should be.
+! sound warden_wake
+! shake 5
+! boss warden -> warden_after
+
+=== warden_after
+! music ossuary
+~: The Warden lowers its sword and kneels. The candle in its chest flickers, then steadies.
+~: "Pass, lamplighter," it says, in a voice like a door closing gently. "You carry the light well."
+~: Beyond the gate, in the oldest tomb, a journal lies open on a stone lectern. The handwriting is neat and sad.
+! sound relight
+~: Pip flies down the rows of candles, and every one of them leaps a little higher. The Ossuary lantern wakes.
+! flag lit.ossuary
+~: (Brother Ashlo is waiting for you.)
+
+=== warden_retreat
+~: The Warden's blade stops an inch from your throat. "Not yet," it says, and steps back into the dark. Come back stronger.
+
+=== ashlo_after
+ashlo(sad): You found his journal. Vigil's. He left it here on his way up, to be kept with the others. I never dared read it.
+ashlo: Will you? Out loud? I think he'd want somebody to hear it. Just once.
+! vision journal
+ashlo(sad): So that's where the grey comes from. Not a monster. A man who couldn't say goodbye.
+ashlo: Take the journal, and the Warden's sigil. The way to the Rim is east of here. The edge of the world, where the light is leaking out.
+! give vigil_journal
+! give warden_sigil
+! flag ch8.done
+! unlock starfall
+~: (Starfall Rim, east of the Ossuary, is open.)
+
+=== ashlo_idle
+ashlo: I read the old names aloud now, every morning. My brother taught me that. It's better than candles. Well. Alongside candles.
+* What do you sell? -> ashlo_shop
+* Rest well, Ashlo. -> end_talk
+
+=== ashlo_end
+ashlo(happy): I've added a new candle. It isn't for anyone who's resting. It's for someone who's still walking. Guess who.

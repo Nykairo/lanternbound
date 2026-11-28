@@ -1,0 +1,225 @@
+package dev.softwarevault.lanternbound.game.content;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+
+import dev.softwarevault.lanternbound.game.data.BossDef;
+import dev.softwarevault.lanternbound.game.data.Bosses;
+import dev.softwarevault.lanternbound.game.data.Enemies;
+import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Npcs;
+import dev.softwarevault.lanternbound.game.data.RegionDef;
+import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.data.Shops;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.Quests;
+import dev.softwarevault.lanternbound.game.story.Script;
+import dev.softwarevault.lanternbound.game.world.MapData;
+
+/** Checks that the story, maps, quests and data all agree with each other. */
+class ContentTest {
+	private static final Set<String> COMMANDS = Set.of("flag", "unflag", "chapter", "give", "take", "glimmers", "exp", "quest",
+			"unlock", "slots", "choice", "travel", "boss", "sound", "music", "bark", "wait", "face", "heroface", "emote", "walk",
+			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
+			"retire", "refresh", "banner", "end", "image");
+	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
+			"choice", "coop", "region", "slots");
+
+	private final Script script = Script.loadAll();
+	private final Quests quests = QuestTable.build();
+	private final List<String> problems = new ArrayList<>();
+
+	private void check(boolean ok, String problem) {
+		if (!ok) {
+			problems.add(problem);
+		}
+	}
+
+	private void finish() {
+		if (!problems.isEmpty()) {
+			fail(problems.size() + " problem(s):\n  " + String.join("\n  ", problems));
+		}
+	}
+
+	@Test
+	void storyLinesPointSomewhereReal() {
+		for (Map.Entry<String, List<Script.Line>> e : script.all().entrySet()) {
+			String where = e.getKey() + " (" + script.origin(e.getKey()) + ")";
+			for (Script.Line line : e.getValue()) {
+				switch (line) {
+					case Script.Say say -> {
+						String who = say.speaker();
+						check(who.equals("~") || who.equals("hero") || who.equals("partner") || Npcs.exists(who),
+								where + ": unknown speaker " + who);
+						for (Script.Option o : say.options()) {
+							check(script.has(o.target()), where + ": choice goes to missing label " + o.target());
+						}
+						check(!say.text().contains("\u2014") && !say.text().contains("\u2013"), where + ": dash in text");
+					}
+					case Script.Jump j -> check(script.has(j.target()), where + ": jump to missing label " + j.target());
+					case Script.Cond c -> {
+						check(TESTS.contains(c.test()), where + ": unknown condition " + c.test());
+						check(script.has(c.target()), where + ": condition goes to missing label " + c.target());
+						if (c.test().equals("quest") || c.test().equals("done") || c.test().equals("questdone")) {
+							check(quests.get(c.args()[0]) != null, where + ": unknown quest " + c.args()[0]);
+						}
+						if (c.test().equals("item")) {
+							check(Items.exists(c.args()[0]), where + ": unknown item " + c.args()[0]);
+						}
+					}
+					case Script.Cmd cmd -> checkCommand(where, cmd);
+				}
+			}
+		}
+		finish();
+	}
+
+	private void checkCommand(String where, Script.Cmd cmd) {
+		String[] a = cmd.args();
+		check(COMMANDS.contains(cmd.name()), where + ": unknown command !" + cmd.name());
+		if (!cmd.target().isEmpty()) {
+			check(script.has(cmd.target()), where + ": !" + cmd.name() + " continues at missing label " + cmd.target());
+		}
+		switch (cmd.name()) {
+			case "give", "take" -> check(a.length >= 1 && (a[0].equals("glimmers") || Items.exists(a[0])), where + ": bad item in !" + cmd.name());
+			case "quest" -> {
+				QuestDef d = a.length == 1 ? quests.get(a[0]) : null;
+				check(d != null, where + ": !quest with unknown quest " + String.join(" ", a));
+				check(d == null || d.type == QuestDef.Type.STORY, where + ": !quest should give story quests only");
+			}
+			case "unlock" -> check(a.length == 1 && Regions.exists(a[0]), where + ": !unlock unknown region");
+			case "travel" -> check(a.length >= 1 && Regions.exists(a[0]), where + ": !travel unknown region");
+			case "boss" -> check(a.length == 1 && Bosses.exists(a[0]), where + ": !boss unknown boss");
+			case "shop" -> check(a.length == 1 && Shops.exists(a[0]), where + ": !shop unknown shop");
+			case "vision" -> check(a.length == 1 && script.has("vision_" + a[0]), where + ": !vision without a vision_ label");
+			case "face", "emote", "walk", "hide", "show" -> check(a.length >= 1 && Npcs.exists(a[0]), where + ": unknown npc in !" + cmd.name());
+			case "title" -> check(a.length >= 2, where + ": !title needs a title and a subtitle");
+			case "choice" -> check(a.length == 2, where + ": !choice KEY VALUE");
+			case "chapter", "slots", "exp", "glimmers" -> {
+				try {
+					Long.parseLong(a[0]);
+				} catch (RuntimeException e) {
+					problems.add(where + ": !" + cmd.name() + " needs a number");
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	@Test
+	void mapsAreWiredUp() {
+		Set<String> regions = new HashSet<>();
+		for (RegionDef r : Regions.all()) {
+			regions.add(r.id());
+		}
+		for (String id : regions) {
+			MapData m = MapData.load(id);
+			check(m.spawns.containsKey("start"), id + ": no start spawn");
+			for (MapData.Thing t : m.things) {
+				switch (t.type()) {
+					case "npc" -> {
+						check(Npcs.exists(t.id()), id + ": unknown npc " + t.id());
+						boolean talk = script.has("talk_" + t.id()) || script.has("talk_" + t.id() + "_" + id);
+						check(talk, id + ": nobody wrote anything for " + t.id() + " to say");
+					}
+					case "exit" -> {
+						check(regions.contains(t.target()), id + ": exit to unknown region " + t.target());
+						if (regions.contains(t.target())) {
+							check(MapData.load(t.target()).spawns.containsKey(t.extra()), id + ": exit lands on missing spawn " + t.target() + "/" + t.extra());
+							check(script.has("locked_" + t.target()), id + ": no locked_" + t.target() + " label");
+						}
+					}
+					case "trigger" -> check(script.has(t.target()), id + ": trigger " + t.id() + " runs missing label " + t.target());
+					case "chest" -> check(t.target().equals("glimmers") || Items.exists(t.target()), id + ": chest with unknown item " + t.target());
+					default -> {
+					}
+				}
+			}
+		}
+		finish();
+	}
+
+	@Test
+	void questsAndBossesMakeSense() {
+		for (QuestDef q : quests.all()) {
+			check(Regions.exists(q.region), q.id + ": unknown region " + q.region);
+			check(q.giver.isEmpty() || Npcs.exists(q.giver), q.id + ": unknown giver " + q.giver);
+			check(!q.title.contains("\u2014") && !q.text.contains("\u2014"), q.id + ": dash in text");
+			for (var e : q.items.entrySet()) {
+				check(Items.exists(e.getKey()), q.id + ": unknown reward item " + e.getKey());
+			}
+			if (q.type == QuestDef.Type.STORY) {
+				boolean given = false;
+				for (List<Script.Line> lines : script.all().values()) {
+					for (Script.Line l : lines) {
+						given |= l instanceof Script.Cmd c && c.name().equals("quest") && c.args()[0].equals(q.id);
+					}
+				}
+				check(given, q.id + ": story quest that nobody hands out");
+			}
+		}
+		for (RegionDef r : Regions.all()) {
+			check(!quests.boardQuests(r.id()).isEmpty(), r.id() + ": no board quests");
+			for (String foe : r.foes()) {
+				check(exists(foe), r.id() + ": unknown foe " + foe);
+			}
+			check(r.elite().isEmpty() || exists(r.elite()), r.id() + ": unknown elite " + r.elite());
+		}
+		for (BossDef b : Bosses.all()) {
+			check(Regions.exists(b.region()), b.id() + ": unknown region");
+			check(script.has(b.id() + "_after") || b.id().isEmpty(), b.id() + ": no " + b.id() + "_after label");
+			for (BossDef.Stage s : b.stages()) {
+				for (BossDef.Move m : s.moves()) {
+					if (m.kind() == BossDef.Move.Kind.SUMMON) {
+						check(exists(m.extra()), b.id() + ": summons unknown foe " + m.extra());
+					}
+				}
+			}
+		}
+		for (Shops.Shop s : Shops.all()) {
+			for (String item : s.stock()) {
+				check(Items.exists(item) && Items.get(item).price() > 0, s.id() + ": sells " + item + " which has no price");
+			}
+		}
+		finish();
+	}
+
+	private static boolean exists(String foe) {
+		try {
+			return Enemies.get(foe) != null;
+		} catch (RuntimeException e) {
+			return false;
+		}
+	}
+
+	@Test
+	void noTypographicDashesAnywhere() throws IOException {
+		Path root = Path.of("src");
+		if (!Files.isDirectory(root)) {
+			return;
+		}
+		try (Stream<Path> files = Files.walk(root)) {
+			for (Path p : (Iterable<Path>) files.filter(Files::isRegularFile)
+					.filter(f -> f.toString().endsWith(".java") || f.toString().endsWith(".txt") || f.toString().endsWith(".json"))::iterator) {
+				String text = Files.readString(p, StandardCharsets.UTF_8);
+				check(!text.contains("\u2014") && !text.contains("\u2013"), p + ": contains a long dash");
+			}
+		}
+		finish();
+		assertTrue(problems.isEmpty());
+	}
+}

@@ -1,0 +1,161 @@
+# Chapter VII: Cinder Reach and the last flame.
+
+=== cr_arrive
+! flag ch7.arrived
+! chapter 7
+! title Chapter_VII One Last Flame
+~: Rivers of lava, black rock, red sky. Two camps glare at each other across the ash: tents and banners to the west, a great hall of books to the east.
+~: Between them, in a pit of fire, something sleeps. It's snoring. The ground shakes every time it breathes out.
+
+=== talk_sel
+?flag ending -> sel_end
+?flag ch7.done -> sel_idle
+?flag ch7.choice -> sel_choice_talk
+?flag ch7.accord_given -> sel_wait
+sel: A lamplighter. How novel. Archivist Sel, keeper of the Ember Archive. Mind the shelves, they're hot.
+sel(angry): You'll have noticed the barbarians. Brakka's clans. They believe the last flame of Cinder Reach belongs to them.
+sel: It does not. It belongs to the Archive, which has studied it for six hundred years. We have footnotes.
+sel(worried): The quarrel feeds the grey, I think. And the grey feeds the thing in the pit. Qorrath. It's waking up.
+sel: If you want either side to listen to you, you'll have to earn their respect. Both of them. Prove yourself up in the sky's fire isle.
+! quest st_accord
+! flag ch7.accord_given
+
+=== sel_wait
+?done st_accord -> sel_respect
+sel: The Crimson Isle, up in your sky-world. Demonlords, trophy fish, or a lot of hard fighting. Brakka respects scars. I respect results.
+* What do you sell? -> sel_shop
+* I'll get on with it. -> end_talk
+
+=== sel_shop
+! shop sel
+
+=== sel_respect
+sel(surprised): The echoes of that fighting reached even the Archive. I'm... impressed. Don't let it go to your head.
+sel: Talk to Brakka. You'll need to decide where you stand, lamplighter. Everyone here does, eventually.
+
+=== sel_choice_talk
+?choice cinder archive -> sel_pleased
+?choice cinder both -> sel_both
+sel(angry): You stood with Brakka. Well. The Archive will note it. In a footnote. A very small footnote.
+* What do you sell? -> sel_shop
+* Sorry, Sel. -> end_talk
+
+=== sel_pleased
+sel(happy): You stood with the Archive. Wise. Take this, a little bell that rings our scholars' patience into you.
+?flag ch7.sel_gift -> end_talk
+! give echo_bell
+! flag ch7.sel_gift
+
+=== sel_both
+sel: Share the flame. With them. I've been arguing against that for forty years and I can't remember a single good reason why.
+* What do you sell? -> sel_shop
+* Thanks, Sel. -> end_talk
+
+=== sel_idle
+sel: The Archive is open to clans now. They're surprisingly good readers. They read with their whole bodies. Shelves have been lost.
+* What do you sell? -> sel_shop
+* See you, Sel. -> end_talk
+
+=== sel_end
+sel(happy): I'm writing the history of the lanterns. You're in it. Chapter twelve. I gave you a heroic chin.
+
+=== talk_brakka
+?flag ending -> brakka_end
+?flag ch7.done -> brakka_idle
+?flag boss.qorrath -> brakka_after
+?flag ch7.flame_given -> brakka_flame_wait
+?flag ch7.choice -> brakka_flame
+?done st_accord -> brakka_choice
+brakka: Hah! Small lamplighter! You smell like books. Did the bookworm send you?
+brakka(angry): The last flame of Cinder Reach is OURS. My grandmother's grandmother carried it here in her bare hands.
+brakka: Prove you are worth talking to. Fight in your sky's fire isle until your hands are blistered. Then we talk.
+
+=== brakka_choice
+brakka(happy): HAH! The echoes of that fighting rattled my teeth! Good. Now you are worth talking to.
+brakka: So. The flame. The bookworm says it's hers. I say it's mine. You have walked the isles. You tell me.
+* The clans carried it here. It's yours. -> brakka_side_clans
+* The Archive has kept it safe. It's theirs. -> brakka_side_archive
+* It belongs to everyone. Share it. -> brakka_side_both
+
+=== brakka_side_clans
+! choice cinder clans
+brakka(happy): HAH! A lamplighter with sense! Take this, a blade that remembers fire. You've earned it.
+! give ember_brand
+-> brakka_flame
+
+=== brakka_side_archive
+! choice cinder archive
+brakka(angry): ...Hmph. Honest, at least. I respect honest. I don't like it, but I respect it.
+-> brakka_flame
+
+=== brakka_side_both
+! choice cinder both
+brakka(surprised): Share it? With the bookworm? ...
+brakka: My grandmother's grandmother carried the flame to keep people warm. All the people. ...Hah. She'd have liked you.
+! give ember_accord
+-> brakka_flame
+
+=== brakka_flame
+! flag ch7.choice
+?flag ch7.flame_given -> end_talk
+brakka(worried): Now hear me. Qorrath wakes. Our quarrel woke it, the old songs say. Fire feeding on angry fire.
+brakka: Up in your sky they fight a beast like it. Kuudra. Or fight the Demonlords harder. Show me you can stand against fire.
+! quest st_flame
+! flag ch7.flame_given
+
+=== brakka_flame_wait
+?done st_flame -> brakka_pit
+brakka: Kuudra, Demonlords, or a mountain of effort. Then the pit. Then we see what you're made of.
+
+=== brakka_pit
+brakka: It's time. Walk to the pit, north of the camps. Qorrath will come up to meet you. It always does. Rudely.
+
+=== cr_pit
+?level 28 -> cr_pit_fight
+~: The heat at the pit's edge is unbearable. Something enormous turns over in the lava and the rock cracks under your feet.
+~: (Reach {gold}level 28{/} before you face Qorrath.)
+! unflag trig.cr_pit
+
+=== cr_pit_fight
+~: The lava lake bulges. A head the size of a house rises out of it, crowned in flame, eyes like two setting suns.
+! sound qorrath_roar
+! shake 7
+! boss qorrath -> qorrath_after
+
+=== qorrath_after
+! music cinder
+~: Qorrath sinks back into the lava with a long, deep sigh, the angry fire burned out of it.
+~: On both sides of the ash, clan warriors and archivists lower their weapons and their books.
+! sound relight
+~: Pip flies up to the great brazier between the two camps. The last flame of Cinder Reach takes the spark, and burns clean and white.
+! flag lit.cinder
+~: (Chieftain Brakka wants a word.)
+
+=== qorrath_retreat
+~: The heat drives you back from the pit. Brakka hands you a wet rag without a word. Try again when you're ready.
+! unflag trig.cr_pit
+
+=== brakka_after
+brakka(happy): HAH! The beast sleeps, the flame burns white, and the bookworm and I are speaking. Mostly yelling. But speaking!
+?choice cinder both -> brakka_after_both
+brakka: You did well, small lamplighter. North of Lanternvale lies the Ossuary, where the old lamplighters rest. Go and pay respects.
+! flag ch7.done
+! unlock ossuary
+~: (The Ossuary, north of Lanternvale, is open.)
+
+=== brakka_after_both
+brakka: Shared flame. Warmer than any fire we ever kept to ourselves. My grandmother's grandmother would be proud. Of both of us.
+brakka: North of Lanternvale lies the Ossuary, where the old lamplighters rest. Go and pay respects.
+! flag ch7.done
+! unlock ossuary
+~: (The Ossuary, north of Lanternvale, is open.)
+
+=== brakka_idle
+?choice cinder both -> brakka_idle_both
+brakka: The clans are strong, the flame is bright, and nobody has thrown a book at me in three days. Good times.
+
+=== brakka_idle_both
+brakka: The clans and the Archive are throwing a feast together. Sel brought a book about feasts. We ate the book. It was an accident.
+
+=== brakka_end
+brakka(happy): LANTERNS! Everywhere! We're having a fire festival! We're always having a fire festival, but this one is BIGGER!

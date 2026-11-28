@@ -1,0 +1,129 @@
+# Chapter XI: The Still Court, and the end of a very long evening.
+
+=== sc_arrive
+! flag ch11.arrived
+! chapter 11
+! title Chapter_XI The Last Sunset
+~: The sun hangs just above the horizon, huge and orange, exactly where it was a thousand years ago.
+~: People stand along the golden path like statues. A child mid-laugh. A man reaching for a falling hat. Nobody has moved in a very long time.
+~: At the far end of the court, beside a lantern brighter than any you have seen, someone sits with his back to you.
+
+=== talk_ama
+?flag ending -> ama_end
+?flag boss.vigil -> ama_end
+?flag ch11.sunset_given -> ama_wait
+ama(happy): Oh! You can see me. Nobody's seen me in such a long time. Hello, lamplighter.
+ama: My name is Ama. Or it was. I'm not quite here, you understand. I'm what he remembers of me. He remembers me very well.
+ama(sad): That's him, at the end of the court. Vigil. He's held this evening for a thousand years, because it was my last one.
+ama: He thinks if the sun sets, I'll be gone for good. So he holds it. And the stillness spills out of him, lantern by lantern.
+* How do we stop him? -> ama_how
+* Doesn't he know you're here? -> ama_know
+
+=== ama_know
+ama(sad): He can't see me. He's looking at the sunset too hard. You know how it is. When you're afraid of losing something, you stop seeing it.
+-> ama_how
+
+=== ama_how
+ama: We don't stop him. We help him let go. But a sunset held this long is heavy. It will take all the light you have.
+ama: Every echo you can gather. Every last one your shadow can send. Bring them here, and the evening will finally be ready to end.
+! quest st_sunset
+! flag ch11.sunset_given
+ama(happy): And when you go to him, tell him something for me, will you? Tell him I'd like to see the stars.
+
+=== ama_wait
+?done st_sunset -> ama_go
+ama: All the light you have, {hero}. Levels, great work, long work. Whatever your shadow can give. I'll wait. I'm good at waiting.
+
+=== ama_go
+ama(happy): Look. Look at the sun. It's trembling. It wants to set. It's been wanting to set for a thousand years.
+ama: Go to him now. And remember. Stars.
+
+=== talk_vigil
+?flag boss.vigil -> end_talk
+?done st_sunset -> vigil_ready
+vigil: ...
+~: He doesn't look away from the sun. His lantern burns so bright it hurts to look at, and his hands are shaking around it.
+vigil(sad): Go home, child. Whatever you came for, the answer is no.
+
+=== vigil_ready
+?level 42 -> vigil_talk
+vigil(sad): Go home, child. You can feel how heavy this light is. It would crush you.
+~: (This is the last fight. Reach {gold}level 42{/} before you face Vigil.)
+
+=== vigil_talk
+vigil: You carry a spark. One of mine. They fell, one by one, all these years. I didn't have the hands to catch them.
+vigil(sad): I know why you're here. To make me let go. Everyone who ever climbed up here wanted that. I sent them all home. Or I didn't.
+?flag ch10.odile -> vigil_odile
+-> vigil_choice
+
+=== vigil_odile
+vigil: Say what you came to say, then. It won't change anything.
+* Odile says the kettle is still on. -> vigil_kettle
+* Ama wants to see the stars. -> vigil_stars
+
+=== vigil_kettle
+vigil(surprised): ...Odile. Little Odile. She's alive? She's... the kettle.
+vigil(sad): Every evening I'd come home late and the kettle would be on. She'd pretend she hadn't been waiting up. She always had.
+-> vigil_choice
+
+=== vigil_choice
+vigil(sad): So. What will it be, lamplighter?
+* Ama wants to see the stars. -> vigil_stars
+* The whole world is going dark, Vigil. -> vigil_dark
+
+=== vigil_dark
+vigil(angry): Then let it! Let it all go dark! As long as this one evening stays.
+-> vigil_fight
+
+=== vigil_stars
+vigil(angry): Don't. Don't you use her name. You didn't know her. You don't know what it costs, letting a sunset end.
+-> vigil_fight
+
+=== vigil_fight
+vigil(angry): If you want this evening, lamplighter, you'll have to take it from me.
+! music none
+! sound vigil_rise
+! shake 8
+~: Vigil stands. The held sun flares behind him, and the whole court fills with light so heavy you can barely lift your feet.
+! boss vigil -> vigil_after
+
+=== vigil_retreat
+~: The weight of the sunset forces you to your knees, and then back down the golden path. Vigil hasn't moved. He doesn't need to.
+
+=== vigil_after
+! music none
+~: Vigil's lantern slips from his hands. It doesn't fall. It just floats there, between you, humming softly.
+vigil(sad): I can't hold it anymore. I can't. I'm so tired. I'm sorry. I'm sorry, Ama. I tried.
+! show ama
+ama(happy): Oh, my love. You held on so long. You can put it down now.
+vigil(surprised): ...Ama?
+ama: I've been right here. The whole time. You just had to stop looking at the sun.
+vigil(sad): If it sets, you'll be gone.
+ama(happy): I've been gone for a thousand years, dear heart. But I'm still in every evening you ever loved. You can't lose that. Nobody can.
+ama: Now. I'd very much like to see the stars. Will you watch them with me?
+~: Vigil looks at her for a long, long time. Then, very slowly, he opens his hands.
+! sound sunset
+! shake 2
+~: The sun goes down.
+! wait 1.5
+~: It's the most ordinary thing in the world. It takes about a minute. The light turns red, then violet, then soft blue.
+~: The frozen people on the path blink, and breathe, and finish their laughs and catch their hats. And above them, one by one, come the stars.
+! vision dawn
+vigil(happy): Oh. I forgot. I forgot how beautiful they are.
+vigil: Child. Take my ember. It's the last of the light I held. Carry it a while longer for me. And tell Odile... tell her I'm coming home. In a way.
+! give vigil_ember
+~: Vigil and Ama walk away down the golden path, hand in hand, and somewhere along the way they stop being there at all.
+! flag lit.stillcourt
+! flag ending
+! chapter 12
+! title Epilogue Lanterns Over Hearthstead
+! travel hearthstead start -> epilogue_home
+
+=== epilogue_home
+! music home
+~: Every lantern in the sky is lit. You can see them from Hearthstead, hundreds of them, from the meadow all the way up to the top of the world.
+~: Odile is standing in the doorway. The kettle is on.
+~: (Talk to Odile. Everyone in the isles has something to say to you now.)
+
+=== ama_end
+~: The golden path is empty. On the step where Vigil sat, someone has left a small bunch of flowers, and two cups of tea.

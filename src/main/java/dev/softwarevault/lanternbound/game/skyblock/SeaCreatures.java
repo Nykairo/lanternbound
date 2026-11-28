@@ -45,7 +45,7 @@ final class SeaCreatures {
 		add("Titanoboa", Rarity.MYTHIC, "A massive Titanoboa surfaces. It's body stretches as far as the eye can see.");
 		// Lotus Atoll (Hypixel's own text uses a long dash here, kept as an escape)
 		add("Atoll Croaker", Rarity.COMMON, "An inquisitive Atoll Croaker takes the bait!");
-		add("Puddle Jumper", Rarity.LEGENDARY, "A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!");
+		add("Puddle Jumper", Rarity.LEGENDARY, "A Puddle Jumper is preparing for liftoff\u2014cast your rod into it and hold on tight!");
 		add("Lotus Guardian", Rarity.UNCOMMON, "A Lotus Guardian emerges, ready to protect the Atoll.");
 		add("gorF", Rarity.RARE, "What even is that?! A... gorF?");
 		add("Frog Prince", Rarity.MYTHIC, "Bow down before the Frog Prince... or pay the hefty price!");

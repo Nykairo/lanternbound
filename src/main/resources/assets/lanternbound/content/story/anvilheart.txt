@@ -1,0 +1,133 @@
+# Chapter V: Anvilheart and the cold forge.
+
+=== ah_arrive
+! flag ch5.arrived
+! chapter 5
+! title Chapter_V The Cold Forge
+~: The tunnel opens into a cavern so big it has its own weather. Lamps dot the walls like a second, smaller sky.
+~: Anvilheart should ring with hammers. It doesn't. The great forge at the heart of the kingdom is dark and silent.
+
+=== talk_delva
+?flag ending -> delva_end
+?flag ch5.done -> delva_idle
+?flag ch5.ore_given -> delva_ore_wait
+?done st_cold -> delva_ore
+delva: Hard hat? No? Then duck. Mind the rails. Mind the carts. Mind the King, he's in a mood.
+delva: Forewoman Delva. I run the shifts. Well, I would, if there was anything to run them for. The forge is out.
+delva(angry): Gone cold three months ago. The King hid it. Told everyone it was "resting". Forges don't rest. Forges die.
+delva: Talk to King Orrin. He's up by the forge, north. Brooding. He's very good at brooding.
+
+=== delva_ore
+delva: The King finally told you, eh? About time. Good. Now we can do something useful.
+delva(happy): A forge eats ore, not speeches. Bring me the echoes of a proper shift. Commissions, deep digging, all of it.
+! quest st_ore
+! flag ch5.ore_given
+
+=== delva_ore_wait
+?done st_ore -> delva_ore_done
+delva: Commissions. Mining. Graft. You know the drill. Literally, if your shadow has one.
+
+=== delva_ore_done
+delva(happy): Now that's a shift. I can feel the walls warming up already. Go tell the King. He'll want to light it himself.
+
+=== delva_idle
+delva(happy): Hammers! Hear them? Music. Best music there is. Three shifts a day and nobody's complained once. Well. Gizzle.
+
+=== delva_end
+delva: The whole mountain's glowing. We've started forging lanterns. Little ones, for every house. Nobody in Anvilheart sits in the dark now.
+
+=== talk_orrin
+?flag ending -> orrin_end
+?flag ch5.done -> orrin_idle
+?flag boss.cold_forge -> orrin_after
+?done st_ore -> orrin_forge_check
+?flag ch5.cold_given -> orrin_cold_wait
+orrin(sad): A lamplighter. In my hall. And my forge cold behind me. What a sight I must be.
+orrin: I am Orrin, King under the Mountain. The great forge is the heart of Anvilheart. Three months ago it went out.
+orrin(sad): I told my people it was resting. I couldn't bear for them to know. A king who let the heart of his kingdom go cold.
+* That's not your fault. -> orrin_fault
+* You should have told them. -> orrin_told
+
+=== orrin_fault
+orrin(sad): Perhaps. But hiding it was. Thank you for the kindness, though.
+-> orrin_quest
+
+=== orrin_told
+orrin(angry): ...Yes. Yes, I should have. Delva told me the same, with fewer words and more shouting.
+-> orrin_quest
+
+=== orrin_quest
+orrin: Dig for me, lamplighter. In your sky-world's mines. Every echo of a pickaxe warms the forge a little.
+! quest st_cold
+! flag ch5.cold_given
+
+=== orrin_cold_wait
+?done st_cold -> orrin_cold_done
+orrin: The sky-world's mines. Commissions, or a good long dig. Any mine will do, though the dwarven ones feel like home.
+
+=== orrin_cold_done
+orrin: The stones are warm to the touch. Warm! Delva will know what comes next. She always does. Go to her.
+
+=== orrin_forge_check
+?level 20 -> orrin_forge
+orrin(worried): The forge stirs, but something stirs with it. The forge spirit, angry from the cold. Grow stronger first, friend.
+~: (Reach {gold}level 20{/} before you face the forge.)
+
+=== orrin_forge
+orrin: The ore is in. The forge is ready. But something is waking inside it. The old forge spirit, mad with cold.
+orrin(worried): It will not let itself be lit without a fight. I would face it myself, but... my knees, you understand.
+* Let's light it. -> orrin_go
+* Not yet. -> end_talk
+
+=== orrin_go
+~: The great forge groans. Iron plates shift. Two cold furnace eyes open in the dark and fix on you.
+! sound forge_wake
+! shake 6
+! boss cold_forge -> cold_forge_after
+
+=== cold_forge_after
+! music mines
+~: The forge spirit sinks back into its iron shell, steaming. The cold is gone from its eyes.
+~: Pip dives into the furnace mouth with a happy chirp. For one breathless second, nothing. Then...
+! sound relight
+! shake 4
+~: FWOOM. The great forge roars to life. Light floods the cavern, and every hammer in Anvilheart starts to ring at once.
+! flag lit.anvilheart
+~: (King Orrin is waiting by the forge.)
+
+=== cold_forge_retreat
+~: The forge spirit's cold blast throws you back across the hall. You'll need more strength for this.
+
+=== orrin_after
+orrin(happy): Listen to it. LISTEN to it! My kingdom has a heartbeat again.
+orrin: Take this key. It opens the old lamplighters' road through the mountain. Your friends at Mirefen will be glad to see you.
+! give forge_key
+orrin: And Gizzle tells me there are caves below us that split the light like a prism. Prismdeep. If you're curious, the south-east tunnel goes there.
+! flag ch5.done
+! unlock mirefen
+! unlock prismdeep
+! slots 5
+~: (You can now carry {gold}five{/} side quests at once. Mirefen, north-east of Lanternvale, is open.)
+
+=== orrin_idle
+orrin(happy): Every morning I stand here and listen to the forge. I used to do it out of duty. Now I do it out of joy.
+
+=== orrin_end
+orrin(happy): Lamplighter! Come, have an ale. A small ale. A medium ale. We are celebrating for a month. It's tradition. I just made it a tradition.
+
+=== talk_gizzle
+gizzle(happy): Customer! A real customer! Gizzle's Gadgets, finest gadgets under the mountain. Only gadgets under the mountain, actually.
+* Show me your gadgets. -> gizzle_shop
+* What's a goblin doing here? -> gizzle_why
+* Bye. -> end_talk
+
+=== gizzle_shop
+! shop gizzle
+
+=== gizzle_why
+gizzle: The dwarves hired me to fix a pump. That was nine years ago. The pump is still broken. I've been very busy.
+gizzle(happy): Busy selling gadgets! Rings that pull coins to you. Coins that make more coins. Very legal. Mostly legal.
+?flag ch5.done -> gizzle_golden
+
+=== gizzle_golden
+gizzle: Oh! My uncle is made of gold, you know. Golden Goblin. Lives up in your sky-world. If you see him, tell him he owes me twelve coins.

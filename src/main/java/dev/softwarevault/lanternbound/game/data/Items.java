@@ -95,7 +95,7 @@ public final class Items {
 		armor("seam_mantle", "Seam Mantle", 40, 60, 210, 7800, "Hemmed with a thread that doesn't quite exist.");
 		armor("dawnmantle", "Dawnmantle", 43, 70, 250, 0, "Warm the way mornings are.");
 
-		charm("lantern_charm", "Lantern Charm", 0, 0, 0, 0, 0, 20, Effect.NONE, 0, 0, "Odile's spare lantern, small enough to wear. Max Spark +20.");
+		charm("lantern_charm", "Lantern Charm", 0, 0, 0, 0, 0, 20, Effect.NONE, 0, 150, "Odile's spare lantern, small enough to wear. Max Spark +20.");
 		charm("clover_charm", "Four-Leaf Clover", 0, 0, 0, 6, 0, 0, Effect.NONE, 0, 260, "Critical chance +6%.");
 		charm("swift_feather", "Swift Feather", 0, 0, 0, 0, 8, 0, Effect.NONE, 0, 300, "Move speed +8%.");
 		charm("heart_locket", "Heart Locket", 0, 0, 40, 0, 0, 0, Effect.NONE, 0, 320, "Max HP +40. There's a tiny painting inside.");

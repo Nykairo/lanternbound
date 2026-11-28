@@ -1,0 +1,128 @@
+# Chapter III: Whisperwood and the memory trees.
+
+=== ww_arrive
+! flag ch3.arrived
+! chapter 3
+! title Chapter_III The Memory Trees
+~: The trees here are old, and they whisper. Not the wind in the leaves. Actual whispers, too soft to make out.
+~: Every so often a whisper trails off in the middle of a word, as if the tree has forgotten what it was saying.
+
+=== talk_sable
+?flag ending -> sable_end
+?flag ch3.done -> sable_idle
+?flag ch3.roots_given -> sable_roots_wait
+sable(angry): Stop. Don't step on that root. Or that one. Or, look, just stand still.
+sable: You're the lamplighter. Tuck's letter said you'd be tall. You're not that tall.
+sable: I'm Sable. I scout these woods. Lately the trees have been forgetting their own names, and a forgetful forest gets lost.
+sable(worried): Elm thinks it's sickness. I think something's eating at them from below. Either way, we need echoes.
+sable: Your shadow chops wood up there, doesn't it? Have it fell some trees. Odd as it sounds, the echo helps them remember.
+! quest st_roots
+! flag ch3.roots_given
+
+=== sable_roots_wait
+?done st_roots -> sable_roots_done
+sable: Wood. Lots of it. The Park up there is good for it, or anywhere with trees. Go on, I'm not getting any younger.
+* Do you trade? -> sable_shop
+* Going. -> end_talk
+
+=== sable_shop
+! shop sable
+
+=== sable_roots_done
+sable(surprised): The oak by my tent just said its name. Out loud. It's "Pemberton". Who knew.
+sable: It's working. Go to the big clearing up north. Grandmother Oak wants to see you. She asked. She hasn't asked for anything in years.
+
+=== sable_idle
+?flag unlock.lunewild -> sable_lune
+sable: The trees are chatty again. Too chatty. One of them told me a joke this morning. It was terrible.
+* Do you trade? -> sable_shop
+* See you, Sable. -> end_talk
+
+=== sable_lune
+sable: The trees are chatty again. One of them told me a joke this morning. It was terrible.
+sable: If you want something stranger than talking trees, try the Lunewild. South-west, down the old trail. The moon there never sets.
+* Do you trade? -> sable_shop
+* See you, Sable. -> end_talk
+
+=== sable_end
+sable(happy): Huh. You actually did it. I'd say I'm impressed, but I'm a scout. We don't get impressed. We get suspicious.
+sable: ...I'm impressed. Don't tell anyone.
+
+=== talk_elm
+elm: Welcome, lamplighter. I am Warden Elm. I keep the paths, and the paths keep me.
+?flag boss.hollowbark -> elm_after
+elm(sad): The forest has been forgetting. Paths that were here yesterday aren't today. Even I get lost now, and I planted half of it.
+* What's causing it? -> elm_cause
+* I'll help. -> end_talk
+
+=== elm_cause
+elm(worried): Something in the north-east grove, where the trees went grey. I can't go near it. My memory slips when I try.
+
+=== elm_after
+elm(happy): The paths stay put again. I walked one end to the other this morning, just to enjoy knowing where I was.
+
+=== talk_grandmother
+?flag ch3.done -> grandmother_idle
+?flag boss.hollowbark -> grandmother_memory
+?flag ch3.memory_given -> grandmother_wait
+?done st_roots -> grandmother_quest
+grandmother: ...mmm. Small one. Come closer. My eyes are old. My ears are older.
+~: The face in the great oak's bark opens two knot-hole eyes. They're kind, and very, very tired.
+
+=== grandmother_quest
+grandmother: The little trees remember again. You did that. Good. Good.
+grandmother(sad): But I am the oldest, and I am the hungriest for memory, and something gnaws my roots in the dark.
+grandmother: In the grey grove, to the north-east. It eats what we remember, and it grows fat on it.
+grandmother: Hunt for me, small one. In your sky. Wolves and wild things. The echo of the hunt will scare it into the open.
+! quest st_memory
+! flag ch3.memory_given
+
+=== grandmother_wait
+?done st_memory -> grandmother_go
+grandmother: Hunt, small one. The sky-world has wolves. The echoes of the chase will reach my roots.
+
+=== grandmother_go
+grandmother(worried): It is awake now. I can feel it, coiled in the grey grove. Go, before it hides again.
+
+=== ww_hollow
+?level 12 -> ww_hollow_fight
+~: The grove is cold and grey. Something huge shifts under the roots, and you suddenly can't remember why you came here.
+~: (This one is dangerous. Reach {gold}level 12{/} first.)
+! unflag trig.ww_hollow
+
+=== ww_hollow_fight
+~: The grey grove creaks. A dead tree peels itself out of the ground, hollow all the way through, full of stolen whispers.
+! sound hollow_roar
+! shake 6
+! boss hollowbark -> hollowbark_after
+
+=== hollowbark_after
+! music forest
+~: Hollowbark crumbles into dry leaves. For a moment the air is full of voices, thousands of them, every memory it ever stole.
+~: They drift back into the forest like seeds on the wind.
+! sound relight
+~: Pip spirals up into the canopy and the Whisperwood lantern, hidden in the oldest branches, glows green-gold.
+! flag lit.whisperwood
+~: (Grandmother Oak is waiting for you in the clearing.)
+
+=== hollowbark_retreat
+~: Your head spins. You stumble back into the light of the clearing, and the grove's whispers fade behind you.
+! unflag trig.ww_hollow
+
+=== grandmother_memory
+grandmother(happy): I remember. Oh, I remember. Thank you, small one. Let me give you one memory back for all you gave me.
+grandmother: Sit. Listen. This is a very old one. From when I was a sapling, and the lamplighters walked under my leaves.
+! vision lamplighters
+grandmother(sad): Vigil and Ama. The two brightest lights I ever saw. When she died, he climbed up into the sky to catch the sunset she loved.
+grandmother: I think he is still up there, holding it. I think that is where the grey comes from. Grief, held too long.
+grandmother: Take this seed. Plant it wherever you think someone needs to remember something.
+! give memory_seed
+grandmother: The hollow of the weavers lies south of Lanternvale. Their matron has sealed it shut. Go gently there.
+! flag ch3.done
+! unlock silkthorn
+! unlock lunewild
+~: (Silkthorn Hollow is open, south of Lanternvale. Sable mentioned a stranger place too: the Lunewild.)
+
+=== grandmother_idle
+grandmother: The forest is remembering. Some of the memories are embarrassing. The birch by the stream once fell in love with a fence post.
+grandmother(happy): Go, small one. Carry your light. I will remember you. I remember everyone now.

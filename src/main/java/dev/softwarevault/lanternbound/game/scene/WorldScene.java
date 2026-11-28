@@ -57,6 +57,8 @@ public final class WorldScene extends Scene {
 	private final Map<String, Integer> loot = new LinkedHashMap<>();
 	private Companion partner;
 	private String pendingScript;
+	/** Triggers the hero is standing in; they fire on the way in, not every tick. */
+	private final java.util.Set<String> insideTriggers = new java.util.HashSet<>();
 
 	public WorldScene(Game game) {
 		super(game);
@@ -99,6 +101,7 @@ public final class WorldScene extends Scene {
 		spots.clear();
 		exits.clear();
 		triggers.clear();
+		insideTriggers.clear();
 		npcRules.clear();
 
 		float hx;
@@ -489,8 +492,15 @@ public final class WorldScene extends Scene {
 		int tx = (int) (hero.x / Level.T);
 		int ty = (int) (hero.y / Level.T);
 		for (MapData.Thing t : triggers) {
-			if (tx >= t.x() && tx <= t.x2() && ty >= t.y() && ty <= t.y2() && !story.flag("trig." + t.id())
-					&& (t.extra().isEmpty() || story.allFlags(t.extra()))) {
+			boolean inside = tx >= t.x() && tx <= t.x2() && ty >= t.y() && ty <= t.y2();
+			if (!inside) {
+				insideTriggers.remove(t.id());
+				continue;
+			}
+			if (!insideTriggers.add(t.id())) {
+				continue;
+			}
+			if (!story.flag("trig." + t.id()) && (t.extra().isEmpty() || story.allFlags(t.extra()))) {
 				game.save().world.flags.add("trig." + t.id());
 				runScript(t.target());
 				return;

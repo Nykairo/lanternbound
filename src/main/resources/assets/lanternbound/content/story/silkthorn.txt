@@ -1,0 +1,117 @@
+# Chapter IV: Silkthorn Hollow and the weaver's knot.
+
+=== sk_arrive
+! flag ch4.arrived
+! chapter 4
+! title Chapter_IV The Weaver's Knot
+~: Silk hangs over everything here, thread on thread, so thick the light comes through it pale and soft.
+~: Somewhere deep in the hollow, a great loom is clicking. Click. Click. Like a heartbeat that won't slow down.
+
+=== talk_nix
+?flag ending -> nix_end
+?flag ch4.done -> nix_idle
+?flag boss.vey -> nix_after
+?flag ch4.matron_given -> nix_matron_wait
+?done st_threads -> nix_matron
+?flag ch4.threads_given -> nix_threads_wait
+nix(surprised): Are you a moth? You're very big for a moth. Are you a big moth?
+nix(happy): Oh! A lamplighter! I'm Nix. I'm a weaver. Well, I'm learning. I made a sock. It has eight holes, on purpose.
+nix(worried): Mother sealed the whole hollow with silk when the grey came. Nobody gets in, nobody gets out. Except you, somehow.
+nix: She says it's to keep us safe. But the threads are getting thicker every day, and she won't stop weaving. She doesn't sleep.
+nix: The spiders up in your sky-world, in the den, are they angry too? If your shadow calms them down, maybe the echo calms Mother.
+! quest st_threads
+! flag ch4.threads_given
+
+=== nix_threads_wait
+nix: Spiders up there, in the den! Or just fight anything, really. Echoes are echoes, Mother says. Said. When she still talked.
+* Do you sell anything? -> nix_shop
+* I'm on it. -> end_talk
+
+=== nix_shop
+! shop nix
+
+=== nix_matron
+nix(happy): The loom slowed down! Just a tiny bit! I counted. It went click, click, click... click.
+nix(worried): But Mother still won't come out. She's afraid of the grey. She thinks if she weaves fast enough it can't get in.
+nix: Show her we're not scared. Big fights. Big echoes. Then I'll take you to her. She's at the bottom of the hollow, south.
+! quest st_matron
+! flag ch4.matron_given
+
+=== nix_matron_wait
+?done st_matron -> nix_go
+nix: Big fights up there! The biggest! Broodfathers, if you're very brave. I'd be very proud of you. Mother would too, probably.
+* Do you sell anything? -> nix_shop
+* On my way. -> end_talk
+
+=== nix_go
+nix(worried): Okay. Okay okay okay. She's at the bottom of the hollow, south. Please don't hurt her too much. She's just scared.
+
+=== nix_after
+nix(happy): She stopped! She stopped weaving! She came out and she hugged me so hard my legs got tangled. All eight!
+nix: Everyone's out in the light. It's so bright. I didn't know it was this bright. I'm going to make you a sock. With holes.
+! flag ch4.nix_after
+?flag boss.vey -> end_talk
+
+=== nix_idle
+nix: Mother is teaching me the hard stitches now! The ones with the knots! I've only tied myself to the loom twice.
+* Do you sell anything? -> nix_shop
+* Bye, Nix. -> end_talk
+
+=== nix_end
+nix(happy): Lanterns everywhere! I'm weaving a scarf with all of them on it. It's going to be the longest scarf in the world.
+
+=== talk_vey
+?flag ch4.done -> vey_idle
+?flag boss.vey -> vey_after_talk
+?done st_matron -> vey_ready
+vey: Go away. Go back up. The hollow is closed. The hollow is safe. Nothing comes in.
+~: The great spider doesn't turn around. Her eight legs never stop moving across the loom.
+
+=== vey_ready
+?level 16 -> vey_confront
+vey(angry): You. The little lamplighter who's been stirring up my children. Leave. Now.
+~: (Matron Vey isn't going to listen to words. Reach {gold}level 16{/} before you stand your ground.)
+
+=== vey_confront
+vey(angry): You. The little lamplighter who's been stirring up my children. Leave. Now.
+* Your children are suffocating. -> vey_children
+* The grey isn't in here. You are. -> vey_grey
+
+=== vey_children
+vey(sad): Suffocating? No. They're safe. They're safe in the web. Everything outside goes grey and still. Everything.
+-> vey_fight
+
+=== vey_grey
+vey(angry): How dare you. How DARE you.
+-> vey_fight
+
+=== vey_fight
+vey(angry): If I have to wrap you up too, little light, then so be it. Into the web.
+! sound vey_hiss
+! shake 5
+! boss vey -> vey_after
+
+=== vey_after
+! music silk
+~: Matron Vey sinks down onto the floor of the hollow. Her legs go still for the first time in years.
+vey(sad): I couldn't stop. If I stopped weaving, it would get in. That's what I told myself, every hour of every day.
+vey: But it was already in. It was in me. The fear was the grey all along.
+~: Pip drifts out of your lantern and settles on the old silk lantern above the loom. It catches, and the whole hollow turns gold.
+! sound relight
+! flag lit.silkthorn
+vey: Take this thread. It's the first I ever spun, and the strongest. It will hold a bridge to Anvilheart, under the mountain.
+! give matron_thread
+vey(happy): And tell my daughter I'm sorry. No. I'll tell her myself. That's the point, isn't it.
+! flag ch4.done
+! unlock anvilheart
+~: (The way to Anvilheart, east of Lanternvale, is open.)
+
+=== vey_retreat
+~: The silk pulls you back up the hollow, gently, like a mother tucking in a child. Vey is still weaving.
+
+=== vey_after_talk
+vey: Talk to my daughter. She'll want to show you everything. Everything, little light. Bring snacks.
+
+=== vey_idle
+vey(happy): The hollow is open. My children come and go. Some of them don't come back for days. It's terrifying.
+vey: I'm learning to let it be terrifying. Nix says that's what mothers do. She's very wise, for a sock-maker.

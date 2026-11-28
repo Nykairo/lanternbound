@@ -1,0 +1,338 @@
+# Chapter I: Lanternvale, the town that hums.
+
+=== lv_arrive
+! flag ch1.arrived
+! chapter 1
+! title Chapter_I The Town That Hums
+! face tamsin hero
+tamsin(surprised): Oh! A traveller! An actual one, with a lantern and everything!
+tamsin(happy): I'm Tamsin. Courier, messenger, fastest legs in Lanternvale. Two years running. Three if you count the goose.
+tamsin: Is that a spark in your lantern? A real one? Odile sent you, didn't she. She said someone would come one day.
+! flag met.tamsin
+tamsin(worried): Listen. Hear that? The hum. It starts every evening and nobody will say where it's coming from.
+tamsin: Captain Brin thinks it's the graveyard. The Mayor thinks it's "a civic matter". I think it's spooky.
+tamsin: You've got a shadow up in the sky-world, right? Have it poke around up there. The echoes might tell us something.
+! quest st_hum
+! flag ch1.hum_given
+tamsin(happy): I'll be in the square by the fountain. Go and say hello to the Mayor. He loves visitors. Very loudly.
+! flag ch1.square
+! refresh
+
+=== talk_tamsin
+?flag ending -> tamsin_end
+?flag ch1.tamsin_after -> tamsin_idle
+?flag boss.sexton -> tamsin_after
+?flag ch1.hum_done -> tamsin_wait_bell
+?done st_hum -> tamsin_hum_done
+-> tamsin_hum_wait
+
+=== tamsin_hum_wait
+tamsin: Any luck with the humming? Your shadow can check the graveyard up there. Or just keep busy, echoes are echoes.
+tamsin(happy): I'd go myself, but I have a strict policy about haunted places. The policy is no.
+
+=== tamsin_hum_done
+tamsin(surprised): You felt it too? I followed the hum last night. It's coming from under the chapel on Hush Hill.
+tamsin(worried): Okay, I followed it halfway. Then a gravestone looked at me funny and I ran. But it's the chapel. I'm sure.
+tamsin: Tell Captain Brin! He's by the patrol post, east side of the square. Big moustache, bigger opinions.
+! flag ch1.hum_done
+
+=== tamsin_wait_bell
+tamsin: Brother Sexton keeps the chapel. He's sweet. Sad, but sweet. I can't imagine him doing anything spooky on purpose.
+tamsin: Captain Brin will know what to do. He always knows what to do. He tells everyone.
+
+=== tamsin_after
+tamsin(happy): You did it! The lantern is shining like it's brand new and the hum is gone. I slept a whole night! In my bed!
+tamsin: I'm going to deliver the news to every house in town. Twice. I'm a very thorough courier.
+tamsin: If you're heading out to the other isles, I go everywhere with letters. Maybe I'll see you on the road.
+! flag ch1.tamsin_after
+
+=== tamsin_idle
+?flag ch5.done -> tamsin_idle_late
+tamsin: Need a letter delivered? No? Need gossip? I have gossip. I have so much gossip.
+* Any gossip? -> tamsin_gossip
+* Just saying hi. -> end_talk
+
+=== tamsin_gossip
+tamsin: Pell has been trying to teach the baker's cat to fetch. It's going badly. For Pell.
+tamsin: Garran secretly writes poems about anvils. Don't tell him I told you. He's very shy about the rhymes.
+tamsin(worried): And Old Rook has been sitting by the lantern every night, looking up at the sky. He won't say why.
+
+=== tamsin_idle_late
+tamsin(happy): The lamplighter returns! Every isle I deliver to has heard of you now. They draw you taller than you are.
+tamsin: Mirefen sends warm regards, by the way. Mostly in the form of very damp letters.
+
+=== tamsin_end
+tamsin(happy): Lanterns everywhere! I've never seen so many. I had to deliver four hundred thank-you letters this week.
+tamsin: Half of them are for you. I put them in a pile. It's a big pile. You might need a cart.
+
+=== talk_bramble
+?flag ending -> bramble_end
+?flag ch1.done -> bramble_idle
+?flag boss.sexton -> bramble_reward
+?flag met.bramble -> bramble_idle_early
+bramble(happy): Ah! A visitor! Welcome, welcome, welcome to Lanternvale, jewel of the lower isles! I am Mayor Bramble.
+bramble: You will have noticed our great lantern. Magnificent, isn't it? It's flickering a little. Hardly at all. Barely.
+bramble(worried): Alright, it's flickering a great deal. And the humming keeps everyone awake. The Lantern Committee is meeting about it.
+bramble: The Committee is me. I've been meeting about it for weeks. If you can help, I'd be terribly grateful.
+! flag met.bramble
+bramble(happy): Talk to Captain Brin. And the notice board by the fountain has plenty of work, if you like to be useful.
+
+=== bramble_idle_early
+bramble: Any progress on our little humming problem? The Committee is anxious. I'm anxious. I'm the Committee.
+
+=== bramble_reward
+bramble(surprised): You! It was you! The lantern is blazing, the dead are resting and I slept for nine hours!
+bramble(happy): On behalf of the Committee, and the town, and my back, which hasn't felt this good in years, thank you.
+bramble: Please, take this. Glimmerweave, made for the Founders' Day parade. It suits you better than it ever suited me.
+! give glimmerweave
+bramble(worried): I have more bad news, I'm afraid. Letters from the other isles. Haybarrow first. Farmer Tuck says the seasons have stopped.
+bramble: The road north-west goes straight there. I've had the gate opened for you. Lanternvale is in your debt, lamplighter.
+! unlock haybarrow
+! flag ch1.done
+! slots 4
+~: (You can now carry {gold}four{/} side quests at once.)
+
+=== bramble_idle
+bramble(happy): Our hero! People wave at me in the street now, because I stand next to the lantern you lit. It's wonderful.
+bramble: Do keep an eye on the notice board. The town still has plenty of small troubles. Small troubles add up.
+
+=== bramble_end
+bramble(happy): A festival! Every year, from now on, the Night of a Hundred Lanterns. I've already ordered the bunting.
+bramble: You'll come, of course. Front row. There will be speeches. Mine. Several.
+
+=== talk_brin
+?flag ending -> brin_end
+?flag ch1.hum_done -> brin_bell_check
+-> brin_patrol
+
+=== brin_bell_check
+?flag ch1.bell_given -> brin_bell_wait
+brin: Tamsin says the hum is coming from under the chapel. Under it. Of course it is. It's always under something.
+brin(angry): The dead on Hush Hill have been restless for weeks. My guards won't go up there after sundown.
+brin: Clear out the restless ones in the sky-world's graveyard. If the echoes thin them out down here, we can get close.
+! quest st_bell
+! flag ch1.bell_given
+-> brin_patrol
+
+=== brin_bell_wait
+?done st_bell -> brin_bell_done
+brin: Keep at it up in the sky. Revenants, zombies, anything restless. Every echo helps quiet the hill.
+-> brin_patrol
+
+=== brin_bell_done
+brin: Hush Hill is as quiet as I've seen it in a month. Whatever is under that chapel, you can get to it now.
+brin(worried): Brother Sexton is up there. Go easy on him, lamplighter. He's had a hard few years.
+
+=== brin_patrol
+?flag patrols -> brin_patrol_idle
+?level 3 -> brin_badge
+brin: You've got a sword. Barely. Come back at {gold}level 3{/} and I'll put you on the patrol roster.
+brin: Patrols are good for gear and materials. Not much experience, mind. The good stuff comes from echoes.
+
+=== brin_badge
+brin: You look like you've been in a scrap or two now. Good. Here's a patrol badge, and some bread for the road.
+! flag patrols
+! give honey_bread 2
+brin: The post beside me sends you out. Clear the waves, keep what drops. Garran turns materials into gear at his forge.
+brin(happy): A few lessons. {key:attack} swings, {key:dodge} rolls you right through a hit, and number keys use skills once you learn them.
+brin: Red on the ground means something big is about to land there. Don't be standing in it. That's the whole lesson.
+brin: Harder patrols open once an area's big trouble is dealt with. Every isle has a patrol post like this one.
+
+=== brin_patrol_idle
+?coop -> brin_coop
+brin: The roster's open. Patrol whenever you like. A rested lamplighter is a living lamplighter.
+* Any tips? -> brin_tips
+* Thanks, Captain. -> end_talk
+
+=== brin_coop
+brin: The roster's open. And you've got a partner! Good. Two blades are better than one.
+brin: If one of you goes down, the other can help them up. Stand close and hold steady. Don't leave anyone on the ground.
+* Any tips? -> brin_tips
+* Thanks, Captain. -> end_talk
+
+=== brin_tips
+brin: Patrols get you materials. Materials get you gear. Gear keeps you breathing. Quests make you strong.
+brin: The first few patrols each day count for more experience. After that, you're just doing it for the loot. Nothing wrong with that.
+
+=== brin_end
+brin(happy): Hah! No more night watches, no more humming, no more grey. I might actually take a holiday.
+brin: I won't. But I might.
+
+=== talk_pell
+pell(happy): Welcome to Pell's Provisions! Bread, lamp oil, gossip. The gossip is free, the rest is not.
+* Let me see your goods. -> pell_shop
+* What's new? -> pell_news
+* Just looking. -> end_talk
+
+=== pell_shop
+! shop pell
+
+=== pell_news
+?flag boss.sexton -> pell_news_after
+pell: Nobody's buying candles, everyone's buying earplugs. The humming is great for the earplug business. Terrible for sleep.
+
+=== pell_news_after
+pell(happy): Business is wonderful! People are out at night again. Everyone wants a lantern of their own now. I'm sold out of lanterns.
+pell: I've also been teaching the baker's cat to fetch. We're making progress. It fetched a fish. Not my fish, but still.
+
+=== talk_garran
+garran: Mm. Lamplighter. You want something made, you bring materials. Patrols drop them. I turn them into steel.
+* Use the forge. -> garran_forge
+* What do you make? -> garran_talk
+* Bye. -> end_talk
+
+=== garran_forge
+! smith
+
+=== garran_talk
+garran: Blades. Armour. Charms, if the metal's willing. Every isle's foes drop something different.
+garran: Wisp dust from here, straw from Haybarrow, bark from the woods. Further out, better stuff. Better stuff, better gear.
+?flag ending -> garran_end
+
+=== garran_end
+garran: You carried the last lantern. Mm. I have something for you. Two somethings.
+?flag epi.garran -> garran_end_done
+garran: Made them from the light that came back. Dawnbringer, and a mantle to go with it. Don't argue. It's rude to argue with a smith.
+! give dawnbringer
+! give dawnmantle
+! flag epi.garran
+
+=== garran_end_done
+garran: How's the blade? Mm. Good. I wrote a poem about it. You can't read it.
+
+=== talk_quill
+?flag boss.sexton -> quill_after
+quill: Shh. Library voice. Welcome to the Lanternvale Library, home of eleven thousand books and one very old cat.
+quill: I'm Quill. If you want to know anything about lamplighters, lanterns, or the history of the lower isles, I'm your person.
+* Tell me about the lanterns. -> quill_lanterns
+* Any good books? -> quill_books
+* Bye, Quill. -> end_talk
+
+=== quill_lanterns
+quill: The great lanterns were lit by the first lamplighters, a thousand years ago. Nobody quite knows how.
+quill: They burn on echoes, the old texts say. Echoes of a world above. Most scholars think that's a metaphor.
+quill(happy): You don't look like a metaphor to me.
+
+=== quill_books
+quill: Try "A Lamplighter's Almanac", or "One Hundred Uses for a Spark". Avoid "The Silent Bell". It gave me nightmares.
+
+=== quill_after
+?flag ch1.quill -> quill_after_idle
+quill(worried): I've been reading. Every lantern that went out, went out facing the same direction. Up. Toward the very top of the sky.
+quill: The oldest maps mark a place up there. The {still}Still Court{/}. Every one of them says the same thing about it.
+quill: "Here it is always evening." That's all. No other notes. Just that.
+quill: I don't know what it means. But I think whatever is putting out the lanterns, it starts there.
+! flag ch1.quill
+
+=== quill_after_idle
+quill: Still reading about the Still Court. The old texts are very quiet about it. Fitting, I suppose.
+?flag ch3.done -> quill_vigil
+
+=== quill_vigil
+quill: You found a name? Vigil? There's a Vigil in the Almanac. "The brightest lamplighter of his age." Then nothing. The pages after are blank.
+
+=== talk_rook
+?flag ch1.done -> rook_after
+rook: Hmph. Another young one with a lantern. Odile's, are you? She still owes me a pie. Forty years now.
+rook: I was a lamplighter once. Carried a light from here to the Rim and back. Then my knees retired, and I went with them.
+* What happened to the lamplighters? -> rook_story
+* I'll tell Odile about the pie. -> rook_pie
+
+=== rook_pie
+rook(happy): Hah! Do. Tell her it was rhubarb. She'll pretend she doesn't remember. She remembers.
+
+=== rook_story
+rook(sad): The lights went out, and we went to find out why. One by one. I turned back. The rest didn't come home.
+rook: The best of us went first. Vigil, his name was. Brightest lantern anyone ever carried. Climbed to the top of the sky and never came down.
+
+=== rook_after
+?flag ending -> rook_end
+rook: The great lantern's burning right again. I sat by it all night. First good night's sleep I've had in years, sitting up.
+?flag ch1.done -> rook_frost
+
+=== rook_frost
+?flag unlock.frostbell -> end_talk
+rook: Here's something for a young lamplighter. South-west of Hearthstead, past the cold path, there's a bell-town in the snow.
+rook: Frostbell. Only wakes up in winter. There's an old fellow there called Tinsel who could use a hand. Tell him Rook sent you.
+! unlock frostbell
+
+=== rook_end
+rook(sad): You went all the way up. To him. To Vigil. ...Was he alright, at the end?
+rook: Peaceful. Good. That's all I wanted to hear. Go on. Go get that pie off Odile for me.
+! flag epi.rook
+
+=== talk_sexton
+?flag boss.sexton -> sexton_peace
+?done st_bell -> sexton_ready
+sexton: Welcome to Hush Hill, child. I am Brother Sexton. I tend the graves and keep the chapel bell.
+sexton(sad): The chapel bell has no rope these days. It doesn't seem to need one.
+* What's the humming? -> sexton_hum
+* Sorry to bother you. -> end_talk
+
+=== sexton_hum
+sexton(worried): Humming? I wouldn't know. I'm a little hard of hearing. Mind the graves on your way out, please.
+
+=== sexton_ready
+?level 5 -> sexton_confront
+sexton: You've come about the bell, haven't you. I can see it in your face.
+~: (A hard fight is close. Reach {gold}level 5{/} before you push Brother Sexton for the truth.)
+
+=== sexton_confront
+sexton(sad): You followed the hum. I suppose somebody had to.
+sexton: There is a bell beneath this chapel. No rope. No clapper. It rings anyway, every evening, and the dead sit up to listen.
+sexton(worried): I took a little of the great lantern's light to keep it ringing. Only a little. Only so they wouldn't be forgotten.
+* The whole town is going dark. -> sexton_dark
+* Who are you keeping awake? -> sexton_who
+
+=== sexton_who
+sexton(sad): Everyone I ever buried. Forty years of names. When the grey came I was afraid it would take even the names.
+-> sexton_dark
+
+=== sexton_dark
+sexton(angry): And now the bell won't stop! It's inside me. It rings in my teeth. Get back, lamplighter. Get BACK.
+! shake 6
+! sound bell_toll
+~: The air turns cold and grey. The silent bell tolls once, so loudly that it makes no sound at all.
+! boss sexton -> sexton_after
+
+=== sexton_after
+! music town
+~: The grey drains out of the chapel like water out of a bath. Somewhere below, a bell rings once, softly, and stops.
+sexton(sad): I... I'm sorry. I held on so hard that I forgot what I was holding on for.
+sexton: Take the light back to the lantern. Let the dead rest. I think they've been waiting for someone to tell them they could.
+~: You lift your lantern toward the great lamp in the square. Pip leaps out, a streak of gold across the dusk.
+! sound relight
+! shake 3
+~: Lanternvale's great lantern blazes back to life. The humming stops. Somewhere in town, a baby laughs.
+! flag lit.lanternvale
+pip(happy): Pip! Pip pip!
+~: Pip comes back to your lantern, a little brighter than before. It seems to like this work.
+~: (The Mayor will want to hear about this. And hard patrols are open in Lanternvale now.)
+
+=== sexton_retreat
+~: The cold presses you back down the hill. Sexton is still in there, ringing his silent bell. Rest, then try again.
+
+=== sexton_peace
+sexton: The graves are quiet. I visit each one and say the names out loud now. That's better than a bell, I think.
+sexton(sad): My brother Ashlo keeps a much older resting place, far north. The lamplighters' tombs. If you ever pass by, tell him I'm well.
+
+=== talk_townsfolk_a_lanternvale
+?flag boss.sexton -> lv_a_after
+townsfolk_a: I'm a lamplighter. Small lamps, mind you. Street lamps. They keep going out on their own lately.
+
+=== lv_a_after
+townsfolk_a(happy): Every street lamp in town lit itself when the great one came back. Put me right out of a job. Best day ever.
+
+=== talk_townsfolk_b_lanternvale
+?flag boss.sexton -> lv_b_after
+townsfolk_b: Fresh bread! Well, yesterday's bread. Nobody can sleep, so nobody can wake up early to bake. It's a whole cycle.
+
+=== lv_b_after
+townsfolk_b(happy): Fresh bread! Actually fresh! I slept so well I baked forty loaves before breakfast.
+
+=== talk_townsfolk_c_lanternvale
+?flag boss.sexton -> lv_c_after
+townsfolk_c: Halt. Who goes there? Oh, it's you. Carry on. Mind the graveyard, it's been lively.
+
+=== lv_c_after
+townsfolk_c: Quiet night. Very quiet. Almost too quiet. No, that's just normal quiet. I'd forgotten what it sounded like.

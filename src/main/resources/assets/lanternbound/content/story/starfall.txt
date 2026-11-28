@@ -1,0 +1,78 @@
+# Chapter IX: Starfall Rim, where light leaks out of the world.
+
+=== sf_arrive
+! flag ch9.arrived
+! chapter 9
+! title Chapter_IX Where Light Leaks
+~: The ground ends here. Not at a cliff, not at a shore. It just stops, and beyond it is nothing at all, with stars in it.
+~: Thin threads of light trickle over the edge like water off a table and fall away into the dark. The world is leaking.
+
+=== talk_quenna
+?flag ending -> quenna_end
+?flag ch9.done -> quenna_idle
+?flag boss.seraph -> quenna_after
+?done st_rim -> quenna_go
+?flag ch9.rim_given -> quenna_wait
+quenna: Ah. There you are. I saw you coming three nights ago, in the stars. You were taller in the stars.
+quenna: I am Seer Quenna. I can't see the ground, child, but I see everything above it. Sit, sit.
+quenna(worried): The Rim is cracking. Light pours out through the cracks and falls into the nothing. Every day there's less of it.
+quenna: Something guards the edge. A seraph, the old songs say, set there to keep the world in. It's gone mad. It tears the cracks wider.
+quenna: The sky-world has an edge too. An End, they call it, with dragons. Fight there. The echoes of the sky's edge may seal ours.
+! quest st_rim
+! flag ch9.rim_given
+
+=== quenna_wait
+?done st_rim -> quenna_go
+quenna: The End, child. Dragons, or the gloomy seraphs that haunt it, or simply a great deal of fighting at the edge.
+* What do you sell? -> quenna_shop
+* I'll go. -> end_talk
+
+=== quenna_shop
+! shop quenna
+
+=== quenna_go
+quenna: The cracks are holding. For now. The seraph waits at the far edge, north-east, past the tall stone. It knows you're coming.
+~: (Walk to the obelisk at the far rim when you're ready. Reach {gold}level 36{/} first.)
+
+=== sf_rim
+?level 36 -> sf_rim_fight
+~: Wind from nowhere shoves you back from the edge. Something enormous circles out in the dark, just out of sight.
+~: (Reach {gold}level 36{/} before you face the guardian of the Rim.)
+! unflag trig.sf_rim
+
+=== sf_rim_fight
+~: Out of the starry nothing rises a shape of white wings and black glass, its six eyes cracked like the Rim itself.
+! sound seraph_cry
+! shake 6
+! boss seraph -> seraph_after
+
+=== seraph_after
+! music starfall
+~: The seraph folds its wings. Its cracked eyes close, and when they open again, they're clear and gold.
+~: It bows its head to you, then turns and spreads itself along the edge of the world like a great white wall.
+~: The leaking stops. The threads of light curl back up over the Rim and run home into the ground.
+! sound relight
+~: Pip shoots up to the obelisk, and a lantern you hadn't noticed at its tip flickers alight, cold and silver.
+! flag lit.starfall
+~: (Seer Quenna is waiting.)
+
+=== seraph_retreat
+~: A gust from the seraph's wings tumbles you back to Quenna's tent. She tuts at you without looking up.
+! unflag trig.sf_rim
+
+=== quenna_after
+quenna(happy): I saw it. In the stars. A white wall where there was only a wound. You did that.
+quenna: Take this. A shard of the Rim, the oldest light in the world. It will show you a door that isn't quite there.
+! give rim_shard
+quenna(worried): Beyond the north path there's a place where time has come unstitched. The Seam. Be careful. Things repeat there. And unrepeat.
+! flag ch9.done
+! unlock seam
+~: (The Seam, north of Starfall Rim, is open.)
+
+=== quenna_idle
+quenna: The stars are calm. I've been reading them for fun. One of them is shaped like a duck. I'm almost certain.
+* What do you sell? -> quenna_shop
+* Goodbye, Quenna. -> end_talk
+
+=== quenna_end
+quenna(happy): New stars! Hundreds of them! Oh. Oh, no, those are lanterns. Same thing, from where I sit. Lovely.

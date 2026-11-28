@@ -1,0 +1,119 @@
+# Chapter VI: Mirefen and the drowned bell.
+
+=== mf_arrive
+! flag ch6.arrived
+! chapter 6
+! title Chapter_VI The Drowned Bell
+~: Warm mist, warm water, frogs singing in a hundred voices. Mirefen is the kind of place that hugs you whether you want it or not.
+~: But under the frogsong there's another sound. Low, slow, coming up through the mud. Dong. Dong. Like a lullaby for giants.
+
+=== talk_marigold
+?flag ending -> marigold_end
+?flag ch6.done -> marigold_idle
+?flag ch6.sound_given -> marigold_wait
+marigold(happy): Oh, look at you, all damp and lost! Come in, come in, the Lily Pad Inn has a room and a stew with your name on it.
+marigold: I'm Marigold. I run the inn. And the soup kitchen, and the lost and found, and Coil, when he lets me.
+marigold(worried): Something's wrong, sweetheart. Guests go out walking at night and wade straight into the mire. Not to drown. To sleep.
+marigold: They just lie down in the shallows and go still. We pull them out and they won't wake up for days. Some don't wake up at all.
+marigold: There's a ringing under the water, out at the big lake. Fish up whatever is listening to it. Your shadow fishes, doesn't it?
+! quest st_sound
+! flag ch6.sound_given
+
+=== marigold_wait
+?done st_sound -> marigold_sound_done
+marigold: Fishing, love. Sea creatures especially. The bayou up there is lovely this time of year, or so I hear.
+* Can I stay the night? -> marigold_inn
+* Show me what you sell. -> marigold_shop
+* Thanks, Marigold. -> end_talk
+
+=== marigold_sound_done
+marigold(surprised): Two of my sleepers woke up this morning! Asked for breakfast! I cried into the porridge, a little.
+marigold: Coil wants to see you. He's at the dock on the lake. Doesn't talk much. When he does, it's worth hearing.
+* Can I stay the night? -> marigold_inn
+* Show me what you sell. -> marigold_shop
+* I'll go. -> end_talk
+
+=== marigold_inn
+marigold(happy): Of course! Feet up, boots off, stew's hot.
+! inn
+~: You sleep like a stone in a soft bed that smells of lavender and frog. Marigold has left a sandwich by the door.
+
+=== marigold_shop
+! shop marigold
+
+=== marigold_idle
+marigold(happy): Every room full and every guest awake! Best season in years. Stay the night, love?
+* Please. -> marigold_inn
+* Show me what you sell. -> marigold_shop
+* Another time. -> end_talk
+
+=== marigold_end
+marigold(happy): Lanterns on every lily pad! The frogs are singing so loud nobody can sleep. Isn't it wonderful? Nobody's sleeping!
+
+=== talk_coil
+?flag ch6.done -> coil_idle
+?flag boss.drowned_bell -> coil_after
+?done st_chime -> coil_ready
+?flag ch6.chime_given -> coil_wait
+?done st_sound -> coil_quest
+coil: ...
+coil: Ferry's closed.
+
+=== coil_quest
+coil: Lamplighter. Sit.
+coil(sad): I ferried that bell here. Long ago. A bell for the lake, to call the boats home in fog. It sank in a storm.
+coil: It rings now. Under the water. Calling people down instead of home. The grey got into it.
+coil: To pull it up I need a line that has hooked something rare. Your shadow's line. Fish deep. Fish long.
+! quest st_chime
+! flag ch6.chime_given
+
+=== coil_wait
+?done st_chime -> coil_ready
+coil: Rare catches. Or a great deal of fishing. Either.
+
+=== coil_ready
+?level 24 -> coil_row
+coil: The line's ready. You're not.
+~: (Reach {gold}level 24{/} before Coil rows you out to the bell.)
+
+=== coil_row
+coil: Get in.
+~: Coil rows you out over the black water without a sound. In the middle of the lake, he stops, and drops your line over the side.
+~: The line goes taut. The whole lake shivers. Something vast and green and full of silence rises out of the deep.
+! sound bell_toll
+! shake 6
+! boss drowned_bell -> drowned_bell_after
+
+=== drowned_bell_after
+! music mire
+~: The drowned bell cracks down the middle. The sound that comes out of it isn't a toll. It's a sigh.
+~: All across Mirefen, sleepers sit up in their beds, blinking and asking what day it is.
+! sound relight
+~: Pip leaps from your lantern to the old lantern on Coil's dock. Light spills across the water like warm honey.
+! flag lit.mirefen
+coil: ...Good.
+coil(sad): I ferried another lamplighter, once. A tall man with a lantern like the sun. He wanted to go to the top of the sky.
+coil: I asked him why. He said: "To keep an evening." I didn't understand. I think I do now.
+coil: Here. A piece of the bell. It still remembers how to call people home.
+! give drowned_chime
+coil: Cinder Reach is east. They're fighting over a fire. Be careful. Fire doesn't care who's right.
+! flag ch6.done
+! unlock cinder
+~: (Cinder Reach, east of Mirefen, is open.)
+
+=== drowned_bell_retreat
+~: Coil hauls you back into the boat, dripping. "Not today," he says, and rows you home.
+
+=== coil_after
+coil: Ferry's open.
+
+=== coil_idle
+coil: Ferry's open. Where to?
+~: Coil waits. He doesn't actually go anywhere. You get the sense he just likes being asked.
+
+=== talk_townsfolk_a_mirefen
+?flag boss.drowned_bell -> mf_a_after
+townsfolk_a: I'm not sleepy. I'm not sleepy. I'm not... oh, sorry, was I talking? I'm not sleepy.
+
+=== mf_a_after
+townsfolk_a(happy): I'm awake! I've never been so awake! I've had three coffees and I can hear colours.

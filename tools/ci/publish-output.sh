@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Copies the jar, the build log and test reports onto the ci-output branch so
+# they can be fetched with plain git.
+set -u
+outcome="${1:-unknown}"
+work="$(mktemp -d)"
+mkdir -p "$work/libs" "$work/reports"
+cp build/libs/*.jar "$work/libs/" 2>/dev/null || true
+cp -r build/reports/tests "$work/reports/" 2>/dev/null || true
+cp -r build/test-results "$work/reports/" 2>/dev/null || true
+cp build.log "$work/" 2>/dev/null || true
+cp -r run/screenshots "$work/" 2>/dev/null || true
+cp -r build/playtest "$work/" 2>/dev/null || true
+echo "$outcome $(git rev-parse --short HEAD)" > "$work/STATUS"
+
+cd "$work"
+git init -q -b ci-output
+git config user.name "lanternbound-ci"
+git config user.email "ci@softwarevault.dev"
+git add -A
+git commit -q -m "CI output for ${GITHUB_SHA:-local} ($outcome)"
+git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-output

@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "lanternbound",
+	"version": "${version}",
+	"name": "Lanternbound",
+	"description": "A story RPG that lives inside your game. Take quests from its people, do them in Hypixel SkyBlock, and watch your little wanderer grow.",
+	"authors": ["Nykairo"],
+	"contact": {
+		"homepage": "https://softwarevault.dev",
+		"sources": "https://github.com/Nykairo/lanternbound"
+	},
+	"license": "MIT",
+	"icon": "assets/lanternbound/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.softwarevault.lanternbound.client.LanternboundClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -39,8 +39,12 @@ jobs:
 
       - name: Export decompiled sources
         if: ${{ inputs.export_sources }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tools/ci/export-sources.sh
 
       - name: Publish results to ci-output
         if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash tools/ci/publish-output.sh "${{ steps.gradle.outcome }}"

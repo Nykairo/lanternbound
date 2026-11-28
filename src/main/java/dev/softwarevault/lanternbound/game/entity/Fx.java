@@ -1,0 +1,282 @@
+package dev.softwarevault.lanternbound.game.entity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Colors;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.world.Level;
+
+/** Short-lived visuals: sparks, dust, damage numbers, sword swooshes, shock rings. */
+public final class Fx {
+	private enum Kind {
+		PIXEL, SPRITE, TEXT, RING, SWOOSH
+	}
+
+	private static final class P {
+		Kind kind;
+		float x;
+		float y;
+		float vx;
+		float vy;
+		float gravity;
+		float life;
+		float max;
+		int color;
+		int size;
+		String text;
+		Sprite sprite;
+		Sprite[] frames;
+		float radius;
+		boolean lit;
+		Entity follow;
+		float ox;
+		float oy;
+	}
+
+	private final Game game;
+	private final List<P> live = new ArrayList<>();
+	private final List<P> spare = new ArrayList<>();
+
+	public Fx(Game game) {
+		this.game = game;
+	}
+
+	private P make(Kind kind, float x, float y, float life) {
+		P p = spare.isEmpty() ? new P() : spare.remove(spare.size() - 1);
+		p.kind = kind;
+		p.x = x;
+		p.y = y;
+		p.vx = p.vy = p.gravity = 0;
+		p.life = p.max = life;
+		p.color = Canvas.WHITE;
+		p.size = 1;
+		p.text = null;
+		p.sprite = null;
+		p.frames = null;
+		p.radius = 0;
+		p.lit = false;
+		p.follow = null;
+		live.add(p);
+		return p;
+	}
+
+	private float rand(float a, float b) {
+		return a + (float) Math.random() * (b - a);
+	}
+
+	// --- spawners -------------------------------------------------------------------
+
+	public void sparks(float x, float y, int count, int color) {
+		for (int i = 0; i < count; i++) {
+			P p = make(Kind.PIXEL, x, y, rand(0.18f, 0.35f));
+			double a = Math.random() * Math.PI * 2;
+			float s = rand(50, 120);
+			p.vx = (float) Math.cos(a) * s;
+			p.vy = (float) Math.sin(a) * s - 20;
+			p.gravity = 160;
+			p.color = color;
+			p.size = i % 3 == 0 ? 2 : 1;
+		}
+	}
+
+	public void dust(float x, float y) {
+		for (int i = 0; i < 3; i++) {
+			P p = make(Kind.PIXEL, x + rand(-3, 3), y - 1, rand(0.25f, 0.45f));
+			p.vx = rand(-18, 18);
+			p.vy = rand(-16, -4);
+			p.color = 0xB0C8B490;
+			p.size = 2;
+		}
+	}
+
+	public void puff(float x, float y, int color) {
+		P p = make(Kind.SPRITE, x, y, 0.36f);
+		p.frames = frames("fx.puff", 4);
+		p.color = color | 0xFF000000;
+	}
+
+	public void poof(float x, float y, int color) {
+		puff(x, y, color);
+		for (int i = 0; i < 8; i++) {
+			P p = make(Kind.PIXEL, x, y, rand(0.3f, 0.6f));
+			double a = Math.PI * 2 * i / 8;
+			p.vx = (float) Math.cos(a) * 60;
+			p.vy = (float) Math.sin(a) * 40 - 20;
+			p.color = color | 0xFF000000;
+			p.size = 2;
+		}
+	}
+
+	public void ember(float x, float y) {
+		P p = make(Kind.PIXEL, x, y, rand(0.4f, 0.8f));
+		p.vx = rand(-8, 8);
+		p.vy = rand(-30, -14);
+		p.color = Math.random() < 0.5 ? 0xFFFFB050 : 0xFFF5862A;
+		p.lit = true;
+	}
+
+	public void splash(float x, float y, int color) {
+		for (int i = 0; i < 10; i++) {
+			P p = make(Kind.PIXEL, x, y - 1, rand(0.25f, 0.45f));
+			double a = Math.PI + Math.random() * Math.PI;
+			float s = rand(30, 80);
+			p.vx = (float) Math.cos(a) * s;
+			p.vy = (float) Math.sin(a) * s * 0.7f;
+			p.gravity = 180;
+			p.color = color;
+			p.size = 2;
+		}
+	}
+
+	public void ring(float x, float y, float radius, int color) {
+		P p = make(Kind.RING, x, y, 0.32f);
+		p.radius = radius;
+		p.color = color;
+	}
+
+	public void healBurst(float x, float y, int amount) {
+		for (int i = 0; i < 6; i++) {
+			P p = make(Kind.SPRITE, x + rand(-8, 8), y + rand(-4, 6), rand(0.5f, 0.8f));
+			p.sprite = game.atlas().get("fx.plus");
+			p.vy = rand(-28, -16);
+			p.color = 0xFFB4D86B;
+		}
+		P t = make(Kind.TEXT, x, y - 12, 0.9f);
+		t.text = "+" + amount;
+		t.color = Colors.GREEN_LIGHT;
+		t.vy = -22;
+	}
+
+	public void damageNumber(float x, float y, int amount, boolean crit, boolean onFriend) {
+		P p = make(Kind.TEXT, x + rand(-3, 3), y, crit ? 0.85f : 0.65f);
+		p.text = crit ? amount + "!" : Integer.toString(amount);
+		p.color = onFriend ? 0xFFFF8070 : crit ? Colors.GOLD_LIGHT : Colors.WHITE;
+		p.vy = -36;
+		p.vx = rand(-10, 10);
+		p.gravity = 70;
+		p.size = crit ? 2 : 1;
+	}
+
+	public void text(float x, float y, String text, int color, float life) {
+		P p = make(Kind.TEXT, x, y, life);
+		p.text = text;
+		p.color = color;
+		p.vy = -14;
+	}
+
+	public void swoosh(Hero hero, int facing, int step) {
+		P p = make(Kind.SWOOSH, hero.x, hero.y, 0.16f);
+		String dir = Actor.DIR[facing];
+		p.frames = frames("fx.swoosh." + dir + (step == 2 ? "h" : (step % 2 == 0 ? "a" : "b")), 3);
+		p.follow = hero;
+		p.ox = Actor.dirX(facing) * 11;
+		p.oy = -7 + Actor.dirY(facing) * 9;
+		p.color = Hero.CLOAK[Math.floorMod(hero.data.look.cloak, Hero.CLOAK.length)] == 0 ? Canvas.WHITE : 0xF0FFFFFF;
+	}
+
+	/** Gold motes that rain onto the hero when echoes are collected. */
+	public void echo(float x, float y) {
+		P p = make(Kind.SPRITE, x + rand(-60, 60), y - rand(60, 110), rand(0.7f, 1.1f));
+		p.frames = frames("fx.echo", 3);
+		p.vx = (x - p.x) * 1.2f;
+		p.vy = (y - p.y) * 1.1f;
+		p.color = 0xFFFFE07A;
+		p.lit = true;
+	}
+
+	private Sprite[] frames(String base, int n) {
+		Sprite[] out = new Sprite[n];
+		for (int i = 0; i < n; i++) {
+			out[i] = game.atlas().get(base + "." + i);
+		}
+		return out;
+	}
+
+	// --- update and draw ------------------------------------------------------------
+
+	public void tick(Level level, float dt) {
+		for (int i = live.size() - 1; i >= 0; i--) {
+			P p = live.get(i);
+			p.life -= dt;
+			if (p.life <= 0) {
+				live.remove(i);
+				spare.add(p);
+				continue;
+			}
+			p.vy += p.gravity * dt;
+			p.x += p.vx * dt;
+			p.y += p.vy * dt;
+		}
+	}
+
+	public void clear() {
+		spare.addAll(live);
+		live.clear();
+	}
+
+	public void render(Canvas g, Level level, float camX, float camY, float alpha) {
+		for (P p : live) {
+			if (!p.lit) {
+				draw(g, p, camX, camY);
+			}
+		}
+	}
+
+	/** Glowing particles drawn above the darkness. */
+	public void renderLit(Canvas g, Level level, float camX, float camY) {
+		for (P p : live) {
+			if (p.lit) {
+				draw(g, p, camX, camY);
+			}
+		}
+	}
+
+	private void draw(Canvas g, P p, float camX, float camY) {
+		float t = 1 - p.life / p.max;
+		float sx = p.x - camX;
+		float sy = p.y - camY;
+		switch (p.kind) {
+			case PIXEL -> {
+				int a = (int) (((p.color >>> 24) & 255) * Math.min(1, p.life / p.max * 2));
+				g.rect(Math.round(sx), Math.round(sy), p.size, p.size, (a << 24) | (p.color & 0xFFFFFF));
+			}
+			case SPRITE -> {
+				Sprite s = p.frames != null ? p.frames[Math.min(p.frames.length - 1, (int) (t * p.frames.length))] : p.sprite;
+				int a = (int) (((p.color >>> 24) & 255) * Math.min(1, p.life / p.max * 2.5f));
+				g.sprite(s, Math.round(sx - s.w() / 2f), Math.round(sy - s.h() / 2f), 1, (a << 24) | (p.color & 0xFFFFFF));
+			}
+			case TEXT -> {
+				int a = (int) (255 * Math.min(1, p.life / p.max * 3));
+				int w = game.font().width(p.text) * p.size;
+				int color = (a << 24) | (p.color & 0xFFFFFF);
+				int outline = (a << 24) | (Colors.INK & 0xFFFFFF);
+				if (p.size > 1) {
+					game.font().big(g, p.text, Math.round(sx - w / 2f), Math.round(sy), p.size, color, outline);
+				} else {
+					game.font().outline(g, p.text, Math.round(sx - w / 2f), Math.round(sy), color, outline);
+				}
+			}
+			case RING -> {
+				float r = p.radius * Mth.easeOutCubic(t);
+				int a = (int) (230 * (1 - t));
+				int dots = Math.max(12, (int) (r * 0.9f));
+				for (int i = 0; i < dots; i++) {
+					double ang = Math.PI * 2 * i / dots;
+					float rx = sx + (float) Math.cos(ang) * r;
+					float ry = sy + (float) Math.sin(ang) * r * 0.7f;
+					g.rect(Math.round(rx), Math.round(ry), 2, 2, (a << 24) | (p.color & 0xFFFFFF));
+				}
+			}
+			case SWOOSH -> {
+				float fx = p.follow != null ? p.follow.x : p.x;
+				float fy = p.follow != null ? p.follow.y : p.y;
+				Sprite s = p.frames[Math.min(p.frames.length - 1, (int) (t * p.frames.length))];
+				g.sprite(s, Math.round(fx - camX + p.ox - s.w() / 2f), Math.round(fy - camY + p.oy - s.h() / 2f), 1, p.color);
+			}
+		}
+	}
+}

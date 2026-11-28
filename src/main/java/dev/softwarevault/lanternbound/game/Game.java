@@ -1,0 +1,508 @@
+package dev.softwarevault.lanternbound.game;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import dev.softwarevault.lanternbound.game.audio.Audio;
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.data.EnemyDef;
+import dev.softwarevault.lanternbound.game.data.ItemDef;
+import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.RegionDef;
+import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.entity.Enemy;
+import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.entity.Pickup;
+import dev.softwarevault.lanternbound.game.gfx.Atlas;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Ui;
+import dev.softwarevault.lanternbound.game.input.Input;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.QuestState;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.save.SaveStore;
+import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
+import dev.softwarevault.lanternbound.game.scene.TitleScene;
+import dev.softwarevault.lanternbound.game.scene.WorldScene;
+import dev.softwarevault.lanternbound.game.story.Script;
+import dev.softwarevault.lanternbound.game.util.Rng;
+
+/**
+ * One play session inside the game window: scenes, the current save, the world. Runs on
+ * a fixed 60 Hz tick so behaviour is the same at 60 or 240 frames per second.
+ */
+public final class Game {
+	public static final float TICK = 1f / 60f;
+	private static final int MAX_TICKS_PER_FRAME = 5;
+
+	public final Core core;
+	private final Atlas atlas;
+	private final Font font;
+	private final Ui ui;
+	private final Input input = new Input();
+	private final Script script;
+	private Audio audio = Audio.SILENT;
+	public final Rng rng = new Rng(System.nanoTime());
+	private final List<Scene> scenes = new ArrayList<>();
+	private final List<Scene> toAdd = new ArrayList<>();
+	private double accumulator;
+	private float time;
+	private boolean open;
+	private WorldScene world;
+	private int[] lastView = {320, 180};
+
+	Game(Core core) {
+		this.core = core;
+		this.atlas = Atlas.load();
+		this.font = new Font(atlas);
+		this.ui = new Ui(atlas, font);
+		this.script = Script.loadAll();
+	}
+
+	// --- services ---------------------------------------------------------------------
+
+	public Atlas atlas() {
+		return atlas;
+	}
+
+	public Font font() {
+		return font;
+	}
+
+	public Ui ui() {
+		return ui;
+	}
+
+	public Input input() {
+		return input;
+	}
+
+	public Audio audio() {
+		return audio;
+	}
+
+	public void setAudio(Audio audio) {
+		this.audio = audio == null ? Audio.SILENT : audio;
+	}
+
+	public Script script() {
+		return script;
+	}
+
+	public Settings settings() {
+		return core.settings;
+	}
+
+	public float time() {
+		return time;
+	}
+
+	public SaveGame save() {
+		return core.active();
+	}
+
+	public WorldScene world() {
+		return world;
+	}
+
+	public Hero hero() {
+		return world != null && world.level() != null ? world.level().hero : null;
+	}
+
+	/** Today's date as a day number in the player's own time zone; boards and patrols reset with it. */
+	public long day() {
+		return java.time.Instant.ofEpochMilli(now()).atZone(java.time.ZoneId.systemDefault()).toLocalDate().toEpochDay();
+	}
+
+	public long now() {
+		return core.platform.now();
+	}
+
+	// --- scene stack --------------------------------------------------------------------
+
+	public void push(Scene s) {
+		toAdd.add(s);
+	}
+
+	public void pop(Scene s) {
+		if (scenes.remove(s)) {
+			s.exit();
+		}
+		toAdd.remove(s);
+	}
+
+	public Scene top() {
+		if (!toAdd.isEmpty()) {
+			return toAdd.get(toAdd.size() - 1);
+		}
+		return scenes.isEmpty() ? null : scenes.get(scenes.size() - 1);
+	}
+
+	public <T extends Scene> T find(Class<T> type) {
+		for (Scene s : scenes) {
+			if (type.isInstance(s)) {
+				return type.cast(s);
+			}
+		}
+		for (Scene s : toAdd) {
+			if (type.isInstance(s)) {
+				return type.cast(s);
+			}
+		}
+		return null;
+	}
+
+	public void clearScenes() {
+		for (int i = scenes.size() - 1; i >= 0; i--) {
+			scenes.get(i).exit();
+		}
+		scenes.clear();
+		toAdd.clear();
+		world = null;
+	}
+
+	private void flushAdds() {
+		while (!toAdd.isEmpty()) {
+			Scene s = toAdd.remove(0);
+			scenes.add(s);
+			if (s instanceof WorldScene w) {
+				world = w;
+			}
+			s.enter();
+		}
+	}
+
+	// --- the window opening and closing ---------------------------------------------
+
+	/** The game window was opened. */
+	/** True while the top scene wants typed text rather than key presses (name entry). */
+	public boolean wantsText() {
+		Scene top = top();
+		return top != null && top.wantsText();
+	}
+
+	public void open() {
+		core.ensureAccount();
+		open = true;
+		input.releaseAll();
+		if (scenes.isEmpty() && toAdd.isEmpty()) {
+			push(new TitleScene(this));
+		} else if (world != null && save() != null && !save().pending.isEmpty() && find(EchoRainScene.class) == null) {
+			push(new EchoRainScene(this));
+		}
+		if (world != null) {
+			world.resumed();
+		}
+	}
+
+	/** The game window was closed (the session stays around for next time). */
+	public void closed() {
+		open = false;
+		input.releaseAll();
+		storePosition();
+		core.saveActive(false);
+		audio.music(null);
+	}
+
+	public boolean isOpen() {
+		return open;
+	}
+
+	/** Asks the platform to close the window. */
+	public void requestClose() {
+		core.platform.closeGame();
+	}
+
+	void accountChanged() {
+		clearScenes();
+	}
+
+	// --- main loop ----------------------------------------------------------------------
+
+	/** Advances by real elapsed time and draws one frame. */
+	public void frame(double seconds, Canvas g) {
+		lastView[0] = g.width();
+		lastView[1] = g.height();
+		accumulator += Math.min(seconds, 0.25);
+		int ticks = 0;
+		while (accumulator >= TICK && ticks < MAX_TICKS_PER_FRAME) {
+			tick();
+			accumulator -= TICK;
+			ticks++;
+		}
+		if (ticks == MAX_TICKS_PER_FRAME) {
+			accumulator = 0;
+		}
+		render(g, (float) (accumulator / TICK));
+	}
+
+	public void tick() {
+		flushAdds();
+		input.beginTick(TICK);
+		time += TICK;
+		// tick from the top down until a scene pauses what's beneath it
+		int lowest = scenes.size() - 1;
+		while (lowest > 0 && !scenes.get(lowest).pausesBelow()) {
+			lowest--;
+		}
+		List<Scene> snapshot = new ArrayList<>(scenes.subList(Math.max(0, lowest), scenes.size()));
+		for (int i = snapshot.size() - 1; i >= 0; i--) {
+			Scene s = snapshot.get(i);
+			if (scenes.contains(s)) {
+				s.tick(TICK);
+			}
+			// only the top scene gets keyboard presses
+			if (i == snapshot.size() - 1) {
+				input.consumeAll();
+			}
+		}
+		flushAdds();
+		playClock += TICK;
+		if (playClock >= 1f) {
+			playClock -= 1f;
+			if (save() != null && world != null) {
+				save().playSeconds++;
+			}
+		}
+	}
+
+	private float playClock;
+
+	public void render(Canvas g, float alpha) {
+		int first = scenes.size() - 1;
+		while (first > 0 && !scenes.get(first).opaque()) {
+			first--;
+		}
+		for (int i = Math.max(0, first); i < scenes.size(); i++) {
+			scenes.get(i).render(g, alpha);
+		}
+	}
+
+	public int viewWidth() {
+		return lastView[0];
+	}
+
+	public int viewHeight() {
+		return lastView[1];
+	}
+
+	// --- starting and loading saves ----------------------------------------------------
+
+	public SaveGame newGame(int slot, String name, SaveGame.Look look, boolean coop, java.util.function.Consumer<SaveGame> setup) {
+		SaveGame s = new SaveGame();
+		s.slot = slot;
+		s.owner = core.account();
+		s.ownerName = core.platform.accountName();
+		s.seed = rng.nextLong();
+		s.created = now();
+		s.lastPlayed = now();
+		s.hero.name = name;
+		s.hero.look.skin = look.skin;
+		s.hero.look.hair = look.hair;
+		s.hero.look.cloak = look.cloak;
+		s.hero.give("honey_bread", 3);
+		s.world.unlocked.add("hearthstead");
+		if (coop) {
+			s.coop = new SaveGame.Coop();
+			s.coop.server = core.settings.coopServer;
+			s.coop.coopId = Long.toString(rng.nextLong() & Long.MAX_VALUE, 36);
+		}
+		if (setup != null) {
+			setup.accept(s);
+		}
+		core.setActive(s);
+		core.saveActive(true);
+		startWorld(s);
+		world.runScript("prologue_start");
+		return s;
+	}
+
+	public void continueGame(SaveGame s) {
+		core.setActive(s);
+		startWorld(s);
+		if (!s.pending.isEmpty()) {
+			push(new EchoRainScene(this));
+		}
+	}
+
+	private void startWorld(SaveGame s) {
+		clearScenes();
+		world = new WorldScene(this);
+		push(world);
+		flushAdds();
+		String region = Regions.exists(s.world.region) ? s.world.region : "hearthstead";
+		if (s.world.x >= 0 && s.world.y >= 0) {
+			world.load(region, null, s.world.x, s.world.y, s.world.facing);
+		} else {
+			world.load(region, "start", -1, -1, 0);
+		}
+	}
+
+	/** Back to the title screen, saving first. */
+	public void toTitle() {
+		storePosition();
+		core.saveActive(true);
+		clearScenes();
+		push(new TitleScene(this));
+	}
+
+	public void storePosition() {
+		SaveGame s = save();
+		if (s == null || world == null || world.level() == null || world.inArena()) {
+			return;
+		}
+		Hero h = world.level().hero;
+		if (h != null) {
+			s.world.region = world.level().map.id;
+			s.world.x = h.x;
+			s.world.y = h.y;
+			s.world.facing = h.facing;
+			s.hero.hp = h.hp;
+			s.hero.spark = Math.round(h.spark);
+		}
+	}
+
+	public SaveStore.Loaded loadSlot(int slot) {
+		return core.store().load(slot);
+	}
+
+	public void deleteSlot(int slot) {
+		SaveGame a = core.active();
+		if (a != null && a.slot == slot) {
+			core.setActive(null);
+		}
+		core.store().delete(slot);
+		core.store().flush();
+	}
+
+	// --- progress -----------------------------------------------------------------------
+
+	/** Adds experience, levelling up as many times as it covers. Returns levels gained. */
+	public int giveExp(long amount) {
+		SaveGame s = save();
+		if (s == null || amount <= 0) {
+			return 0;
+		}
+		s.hero.exp += amount;
+		int gained = 0;
+		while (s.hero.level < HeroStats.MAX_LEVEL && s.hero.exp >= HeroStats.expToNext(s.hero.level)) {
+			s.hero.exp -= HeroStats.expToNext(s.hero.level);
+			s.hero.level++;
+			gained++;
+		}
+		if (s.hero.level >= HeroStats.MAX_LEVEL) {
+			s.hero.exp = 0;
+		}
+		if (gained > 0) {
+			Hero h = hero();
+			if (h != null) {
+				h.refresh();
+				h.healFull();
+			}
+			s.stats.add("levels", gained);
+		}
+		core.markDirty();
+		return gained;
+	}
+
+	public void giveItem(String id, int count) {
+		SaveGame s = save();
+		if (s == null || count == 0) {
+			return;
+		}
+		if (id.equals("glimmers")) {
+			s.hero.glimmers = Math.max(0, s.hero.glimmers + count);
+		} else {
+			s.hero.give(id, count);
+		}
+		core.markDirty();
+	}
+
+	/** Collects every echo waiting from SkyBlock. Returns what was collected for the scene to show. */
+	public List<SaveGame.Reward> collectEchoes() {
+		SaveGame s = save();
+		List<SaveGame.Reward> out = new ArrayList<>();
+		if (s == null) {
+			return out;
+		}
+		out.addAll(s.pending);
+		s.pending.clear();
+		for (QuestState q : new ArrayList<>(s.quests.active)) {
+			if (q.done) {
+				s.quests.retire(q);
+				QuestDef def = core.quests.get(q.id);
+				if (def != null) {
+					s.stats.add("quests." + def.rank.name().toLowerCase(Locale.ROOT), 1);
+					s.stats.add("quests", 1);
+					if (def.type == QuestDef.Type.STORY) {
+						s.world.flags.add("done." + def.id);
+					}
+				}
+			}
+		}
+		for (SaveGame.Reward r : out) {
+			s.hero.glimmers += r.glimmers;
+			for (var e : r.items.entrySet()) {
+				s.hero.give(e.getKey(), e.getValue());
+			}
+		}
+		core.markDirty();
+		return out;
+	}
+
+	public void onEnemyKilled(Enemy e, dev.softwarevault.lanternbound.game.world.Level level) {
+		SaveGame s = save();
+		if (s == null) {
+			return;
+		}
+		s.stats.add("kills", 1);
+		s.stats.add("kills." + e.def.id(), 1);
+		if (world != null) {
+			world.enemyKilled(e);
+		}
+		if (e.minion) {
+			return;
+		}
+		Hero h = level.hero;
+		float fortune = h == null ? 0 : h.stats.fortune;
+		int glimmers = Math.max(1, Math.round((2 + e.lvl * 0.9f) * (e.def.elite() ? 4 : 1) * (1 + fortune)));
+		int coins = Math.min(5, 1 + glimmers / 12);
+		for (int i = 0; i < coins; i++) {
+			int part = glimmers / coins + (i < glimmers % coins ? 1 : 0);
+			level.add(new Pickup("glimmers", part, e.x, e.y, level.rng.range(-50f, 50f), level.rng.range(-40f, 30f)));
+		}
+		EnemyDef def = e.def;
+		if (!def.drop().isEmpty() && level.rng.chance(def.dropChance())) {
+			level.add(new Pickup(def.drop(), 1, e.x, e.y, level.rng.range(-40f, 40f), level.rng.range(-40f, 30f)));
+		}
+		if (level.rng.chance(def.elite() ? 0.35 : 0.035)) {
+			String[] treats = {"honey_bread", "lantern_oil", "hearty_stew", "ember_tonic", "iron_draught", "swiftleaf"};
+			level.add(new Pickup(treats[level.rng.nextInt(def.elite() ? treats.length : 2)], 1, e.x, e.y,
+					level.rng.range(-40f, 40f), level.rng.range(-40f, 30f)));
+		}
+	}
+
+	public void collect(Pickup p, dev.softwarevault.lanternbound.game.world.Level level) {
+		if (p.item.equals("glimmers")) {
+			giveItem("glimmers", p.amount);
+			audio.play("coin", 0.35f, level.rng.range(1.0f, 1.25f));
+			if (world != null) {
+				world.tallyLoot("glimmers", p.amount);
+			}
+		} else {
+			giveItem(p.item, p.amount);
+			ItemDef def = Items.get(p.item);
+			audio.play("pickup", 0.5f, 1f);
+			level.fx.text(p.x, p.y - 14, "+" + (def == null ? p.item : def.name()), 0xFFB4D86B, 1.0f);
+			if (world != null) {
+				world.tallyLoot(p.item, p.amount);
+			}
+		}
+	}
+
+	public RegionDef region() {
+		return world != null && world.level() != null ? world.level().region : null;
+	}
+}

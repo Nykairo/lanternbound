@@ -1,0 +1,123 @@
+package dev.softwarevault.lanternbound.game.scene;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.Settings;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Colors;
+import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Ui;
+import dev.softwarevault.lanternbound.game.input.Input;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
+
+/** Options that are saved per computer, not per save slot. */
+public final class SettingsScene extends Scene {
+	private static final String[] SPEEDS = {"Slow", "Normal", "Fast", "Very fast"};
+	private int index;
+
+	public SettingsScene(Game game) {
+		super(game);
+	}
+
+	private String[][] rows() {
+		Settings s = game.settings();
+		return new String[][] {
+				{"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
+				{"Music", s.music ? "On" : "Off"},
+				{"Screen shake", s.screenShake ? "On" : "Off"},
+				{"Quest tracker in Minecraft", s.hud ? "On" : "Off"},
+				{"Tracker corner", s.hudCorner.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')},
+				{"Tracker size", s.hudScale + "x"},
+				{"Echo pop-ups", s.toasts ? "On" : "Off"},
+				{"Chat messages", s.chatNotices ? "On" : "Off"},
+				{"Done", ""}};
+	}
+
+	@Override
+	public void tick(float dt) {
+		super.tick(dt);
+		Input in = game.input();
+		int n = rows().length;
+		if (in.repeat(Button.UP)) {
+			index = (index + n - 1) % n;
+			game.audio().play("tick", 0.3f, 1.1f);
+		} else if (in.repeat(Button.DOWN)) {
+			index = (index + 1) % n;
+			game.audio().play("tick", 0.3f, 1.1f);
+		}
+		int[] r = rect();
+		for (int i = 0; i < n; i++) {
+			if (in.mouseIn(r[0] + 6, r[1] + 24 + i * 14, r[2] - 12, 14)) {
+				index = i;
+			}
+		}
+		int dir = in.repeat(Button.LEFT) ? -1 : in.repeat(Button.RIGHT) ? 1 : 0;
+		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked();
+		if (in.pressed(Button.BACK) || confirm && index == n - 1) {
+			game.settings().save();
+			game.audio().play("back", 0.4f, 1f);
+			close();
+			return;
+		}
+		if (confirm) {
+			dir = 1;
+		}
+		if (dir != 0) {
+			change(index, dir);
+			game.audio().play("select", 0.4f, 1f);
+		}
+	}
+
+	private void change(int row, int dir) {
+		Settings s = game.settings();
+		switch (row) {
+			case 0 -> s.textSpeed = Math.floorMod(s.textSpeed + dir, SPEEDS.length);
+			case 1 -> {
+				s.music = !s.music;
+				var w = game.world();
+				game.audio().music(s.music && w != null && w.level() != null ? w.level().map.music : null);
+			}
+			case 2 -> s.screenShake = !s.screenShake;
+			case 3 -> s.hud = !s.hud;
+			case 4 -> {
+				Settings.Corner[] all = Settings.Corner.values();
+				s.hudCorner = all[Math.floorMod(s.hudCorner.ordinal() + dir, all.length)];
+			}
+			case 5 -> s.hudScale = Math.floorMod(s.hudScale - 1 + dir, 3) + 1;
+			case 6 -> s.toasts = !s.toasts;
+			case 7 -> s.chatNotices = !s.chatNotices;
+			default -> {
+			}
+		}
+	}
+
+	private int[] rect() {
+		int w = 230;
+		int h = 30 + rows().length * 14;
+		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
+	}
+
+	@Override
+	public void render(Canvas g, float alpha) {
+		Ui ui = game.ui();
+		Font f = game.font();
+		int[] r = rect();
+		g.rect(0, 0, g.width(), g.height(), 0x66000000);
+		ui.panel(g, r[0], r[1], r[2], r[3], Ui.Style.NORMAL);
+		f.shadow(g, "Settings", r[0] + 10, r[1] + 8, Colors.GOLD_LIGHT);
+		String[][] rows = rows();
+		for (int i = 0; i < rows.length; i++) {
+			int y = r[1] + 24 + i * 14;
+			boolean sel = i == index;
+			if (sel) {
+				g.rect(r[0] + 6, y, r[2] - 12, 12, 0x40F6B93B);
+				ui.cursor(g, r[0] + 9, y + 2, game.time());
+			}
+			f.shadow(g, rows[i][0], r[0] + 21, y + 2, sel ? Colors.GOLD_LIGHT : Colors.TEXT);
+			if (!rows[i][1].isEmpty()) {
+				String v = "< " + rows[i][1] + " >";
+				f.draw(g, v, r[0] + r[2] - 12 - f.width(v), y + 2, sel ? Colors.TEXT : Colors.TEXT_DIM);
+			}
+		}
+	}
+}

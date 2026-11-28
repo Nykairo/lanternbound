@@ -1,0 +1,84 @@
+package dev.softwarevault.lanternbound.game;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import dev.softwarevault.lanternbound.game.util.Json;
+
+/** Options shared by every account on this computer. Stored as plain, editable JSON. */
+public final class Settings {
+	public enum Corner {
+		TOP_RIGHT, TOP_LEFT, MIDDLE_LEFT, MIDDLE_RIGHT
+	}
+
+	public boolean hud = true;
+	public Corner hudCorner = Corner.TOP_RIGHT;
+	public int hudScale = 1;
+	public boolean toasts = true;
+	public boolean chatNotices = false;
+	public boolean screenShake = true;
+	public int textSpeed = 2;
+	public boolean music = true;
+	public String coopServer = "";
+
+	private transient Path file;
+
+	public static Settings load(Path dataDir) {
+		Settings s = new Settings();
+		s.file = dataDir.resolve("settings.json");
+		if (Files.exists(s.file)) {
+			try {
+				Map<String, Object> m = Json.parseObject(Files.readString(s.file, StandardCharsets.UTF_8));
+				s.hud = Json.bool(m, "hud", true);
+				try {
+					s.hudCorner = Corner.valueOf(Json.str(m, "hudCorner", "TOP_RIGHT"));
+				} catch (IllegalArgumentException e) {
+					s.hudCorner = Corner.TOP_RIGHT;
+				}
+				s.hudScale = (int) Math.max(1, Math.min(3, Json.num(m, "hudScale", 1)));
+				s.toasts = Json.bool(m, "toasts", true);
+				s.chatNotices = Json.bool(m, "chatNotices", false);
+				s.screenShake = Json.bool(m, "screenShake", true);
+				s.textSpeed = (int) Math.max(0, Math.min(3, Json.num(m, "textSpeed", 2)));
+				s.music = Json.bool(m, "music", true);
+				s.coopServer = Json.str(m, "coopServer", "");
+			} catch (IOException | RuntimeException e) {
+				// a broken settings file just means defaults
+			}
+		}
+		return s;
+	}
+
+	public void save() {
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("hud", hud);
+		m.put("hudCorner", hudCorner.name());
+		m.put("hudScale", hudScale);
+		m.put("toasts", toasts);
+		m.put("chatNotices", chatNotices);
+		m.put("screenShake", screenShake);
+		m.put("textSpeed", textSpeed);
+		m.put("music", music);
+		m.put("coopServer", coopServer);
+		try {
+			Files.createDirectories(file.getParent());
+			Files.writeString(file, Json.writePretty(m), StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			// not worth crashing over
+		}
+	}
+
+	/** Characters revealed per second by the dialog typewriter. */
+	public float charsPerSecond() {
+		return switch (textSpeed) {
+			case 0 -> 22;
+			case 1 -> 34;
+			case 3 -> 90;
+			default -> 50;
+		};
+	}
+}

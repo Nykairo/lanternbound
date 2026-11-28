@@ -1,0 +1,465 @@
+package dev.softwarevault.lanternbound.game.world;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.data.RegionDef;
+import dev.softwarevault.lanternbound.game.entity.Enemy;
+import dev.softwarevault.lanternbound.game.entity.Entity;
+import dev.softwarevault.lanternbound.game.entity.Fx;
+import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.entity.Npc;
+import dev.softwarevault.lanternbound.game.gfx.Atlas;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Rng;
+
+/**
+ * A loaded map with everything standing on it. Owns collision, the depth-sorted draw
+ * list, lighting and the camera. Exploration, patrols and boss fights all run on one.
+ */
+public final class Level {
+	public static final int T = 16;
+
+	public final Game game;
+	public final MapData map;
+	public final RegionDef region;
+	public final int tw;
+	public final int th;
+	public final int pw;
+	public final int ph;
+	public final Camera camera = new Camera();
+	public final Fx fx;
+	public final Rng rng;
+	public final List<Entity> entities = new ArrayList<>();
+	public final List<PropInstance> props = new ArrayList<>();
+	public Hero hero;
+	public float time;
+	public int hitstop;
+	public int viewW = 320;
+	public int viewH = 180;
+
+	private final Terrain[] ground;
+	private final boolean[] wallTile;
+	private final List<int[]>[] solidsByTile;
+	private final List<PropInstance> decals = new ArrayList<>();
+	private final GroundCache groundCache;
+	private final Lighting lighting;
+	private final List<Entity> pending = new ArrayList<>();
+	private final List<Object> drawList = new ArrayList<>();
+	private boolean firstTick = true;
+
+	@SuppressWarnings("unchecked")
+	public Level(Game game, MapData map, RegionDef region, long seed) {
+		this.game = game;
+		this.map = map;
+		this.region = region;
+		this.tw = map.width;
+		this.th = map.height;
+		this.pw = tw * T;
+		this.ph = th * T;
+		this.rng = new Rng(seed);
+		this.ground = map.ground;
+		this.wallTile = new boolean[tw * th];
+		for (int i = 0; i < ground.length; i++) {
+			wallTile[i] = !ground[i].walkable();
+		}
+		this.solidsByTile = new List[tw * th];
+		Atlas atlas = game.atlas();
+		for (MapData.Placed p : map.props) {
+			addProp(atlas, Props.get(p.prop()), p.tx() * T + T / 2f, p.ty() * T + T - 1);
+		}
+		this.groundCache = new GroundCache(atlas, map);
+		this.lighting = new Lighting(atlas);
+		this.fx = new Fx(game);
+	}
+
+	public PropInstance addProp(Atlas atlas, PropDef def, float ax, float ay) {
+		PropInstance inst = new PropInstance(def, atlas, ax, ay, rng.nextFloat() * 10f);
+		if (def.flat()) {
+			decals.add(inst);
+		} else {
+			props.add(inst);
+		}
+		if (def.solid()) {
+			int[] rect = {Math.round(ax + def.sx()), Math.round(ay + def.sy() + 1), def.sw(), def.sh()};
+			int x0 = Math.max(0, rect[0] / T);
+			int y0 = Math.max(0, rect[1] / T);
+			int x1 = Math.min(tw - 1, (rect[0] + rect[2] - 1) / T);
+			int y1 = Math.min(th - 1, (rect[1] + rect[3] - 1) / T);
+			for (int ty = y0; ty <= y1; ty++) {
+				for (int tx = x0; tx <= x1; tx++) {
+					int i = ty * tw + tx;
+					if (solidsByTile[i] == null) {
+						solidsByTile[i] = new ArrayList<>(2);
+					}
+					solidsByTile[i].add(rect);
+				}
+			}
+		}
+		return inst;
+	}
+
+	/** Removes a prop (and its collision), used when chests open or scenery changes. */
+	public void removeProp(PropInstance inst) {
+		props.remove(inst);
+		decals.remove(inst);
+		if (inst.def.solid()) {
+			for (List<int[]> list : solidsByTile) {
+				if (list != null) {
+					list.removeIf(r -> r[0] == Math.round(inst.x + inst.def.sx()) && r[1] == Math.round(inst.y + inst.def.sy() + 1));
+				}
+			}
+		}
+	}
+
+	public PropInstance propNear(String name, float x, float y, float range) {
+		PropInstance best = null;
+		float bestD = range;
+		for (PropInstance p : props) {
+			if (p.def.name().equals(name)) {
+				float d = (float) Math.hypot(p.x - x, p.y - y);
+				if (d < bestD) {
+					bestD = d;
+					best = p;
+				}
+			}
+		}
+		return best;
+	}
+
+	public void add(Entity e) {
+		pending.add(e);
+	}
+
+	public Terrain terrainAt(float px, float py) {
+		return map.at((int) Math.floor(px / T), (int) Math.floor(py / T));
+	}
+
+	// --- collision ----------------------------------------------------------------
+
+	/** True if a circle of radius r at (x, y) overlaps walls, water or solid props. */
+	public boolean blocked(float x, float y, float r, boolean flying) {
+		if (x - r < 0 || y - r < 0 || x + r > pw || y + r > ph) {
+			return true;
+		}
+		int x0 = (int) ((x - r) / T);
+		int y0 = (int) ((y - r) / T);
+		int x1 = (int) ((x + r) / T);
+		int y1 = (int) ((y + r) / T);
+		for (int ty = y0; ty <= y1; ty++) {
+			for (int tx = x0; tx <= x1; tx++) {
+				if (tx < 0 || ty < 0 || tx >= tw || ty >= th) {
+					return true;
+				}
+				int i = ty * tw + tx;
+				Terrain t = ground[i];
+				boolean wall = flying ? (t.kind == Terrain.Kind.WALL || t.kind == Terrain.Kind.VOID && !flyOverVoid()) : wallTile[i];
+				if (wall && circleRect(x, y, r, tx * T, ty * T, T, T)) {
+					return true;
+				}
+				if (!flying && solidsByTile[i] != null) {
+					for (int[] rect : solidsByTile[i]) {
+						if (circleRect(x, y, r, rect[0], rect[1], rect[2], rect[3])) {
+							return true;
+						}
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	private boolean flyOverVoid() {
+		return false;
+	}
+
+	private static boolean circleRect(float cx, float cy, float r, float rx, float ry, float rw, float rh) {
+		float nx = Math.max(rx, Math.min(cx, rx + rw));
+		float ny = Math.max(ry, Math.min(cy, ry + rh));
+		float dx = cx - nx;
+		float dy = cy - ny;
+		return dx * dx + dy * dy < r * r;
+	}
+
+	/**
+	 * Moves an entity, sliding along whatever it bumps into. Returns false if it hit
+	 * something on either axis.
+	 */
+	public boolean move(Entity e, float dx, float dy, boolean flying) {
+		boolean free = true;
+		// split big steps so fast things (rolls, charges) can't tunnel through thin walls
+		int steps = (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4f);
+		steps = Math.max(1, steps);
+		float sx = dx / steps;
+		float sy = dy / steps;
+		for (int i = 0; i < steps; i++) {
+			if (sx != 0) {
+				if (!blocked(e.x + sx, e.y, e.radius, flying) && !bumpsSolidEntity(e, e.x + sx, e.y)) {
+					e.x += sx;
+				} else {
+					free = false;
+					sx = 0;
+				}
+			}
+			if (sy != 0) {
+				if (!blocked(e.x, e.y + sy, e.radius, flying) && !bumpsSolidEntity(e, e.x, e.y + sy)) {
+					e.y += sy;
+				} else {
+					free = false;
+					sy = 0;
+				}
+			}
+		}
+		return free;
+	}
+
+	private boolean bumpsSolidEntity(Entity mover, float nx, float ny) {
+		if (!(mover instanceof Hero)) {
+			return false;
+		}
+		for (Entity o : entities) {
+			if (o != mover && o.solid && !o.removed) {
+				float rr = o.radius + mover.radius;
+				float dx = o.x - nx;
+				float dy = o.y - ny;
+				if (dx * dx + dy * dy < rr * rr) {
+					// allow moving away from something we already overlap
+					float cdx = o.x - mover.x;
+					float cdy = o.y - mover.y;
+					return dx * dx + dy * dy < cdx * cdx + cdy * cdy;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Finds a walkable spot near the wanted one, spiralling outward. */
+	public float[] nearestFree(float x, float y, float r) {
+		if (!blocked(x, y, r, false)) {
+			return new float[] {x, y};
+		}
+		for (int ring = 1; ring < 40; ring++) {
+			for (int i = 0; i < ring * 8; i++) {
+				double a = Math.PI * 2 * i / (ring * 8);
+				float nx = x + (float) Math.cos(a) * ring * 6;
+				float ny = y + (float) Math.sin(a) * ring * 6;
+				if (!blocked(nx, ny, r, false)) {
+					return new float[] {nx, ny};
+				}
+			}
+		}
+		return new float[] {x, y};
+	}
+
+	/** Straight-line visibility check over walls only, for ranged foes. */
+	public boolean lineOfSight(float x0, float y0, float x1, float y1) {
+		float d = (float) Math.hypot(x1 - x0, y1 - y0);
+		int n = (int) (d / 6) + 1;
+		for (int i = 1; i < n; i++) {
+			float t = i / (float) n;
+			Terrain tr = terrainAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+			if (tr.kind == Terrain.Kind.WALL) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	// --- queries ------------------------------------------------------------------
+
+	public List<Enemy> enemies() {
+		List<Enemy> out = new ArrayList<>();
+		for (Entity e : entities) {
+			if (e instanceof Enemy en && !en.removed && !en.dead()) {
+				out.add(en);
+			}
+		}
+		return out;
+	}
+
+	public int livingEnemies() {
+		int n = 0;
+		for (Entity e : entities) {
+			if (e instanceof Enemy en && !en.removed && !en.dead()) {
+				n++;
+			}
+		}
+		for (Entity e : pending) {
+			if (e instanceof Enemy) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	public Npc npc(String id) {
+		for (Entity e : entities) {
+			if (e instanceof Npc n && n.def.id().equals(id)) {
+				return n;
+			}
+		}
+		for (Entity e : pending) {
+			if (e instanceof Npc n && n.def.id().equals(id)) {
+				return n;
+			}
+		}
+		return null;
+	}
+
+	// --- simulation ---------------------------------------------------------------
+
+	public void tick(float dt) {
+		if (!pending.isEmpty()) {
+			entities.addAll(pending);
+			pending.clear();
+		}
+		time += dt;
+		for (Entity e : entities) {
+			e.savePrevious();
+		}
+		camera.prevX = camera.x;
+		camera.prevY = camera.y;
+		if (hitstop > 0) {
+			hitstop--;
+			fx.tick(this, dt);
+			return;
+		}
+		for (int i = 0; i < entities.size(); i++) {
+			Entity e = entities.get(i);
+			if (!e.removed) {
+				e.tick(this, dt);
+			}
+		}
+		entities.removeIf(e -> e.removed);
+		if (!pending.isEmpty()) {
+			entities.addAll(pending);
+			pending.clear();
+		}
+		fx.tick(this, dt);
+		if (hero != null) {
+			if (firstTick) {
+				camera.snap(hero.x, hero.y - 8, viewW, viewH, pw, ph);
+				firstTick = false;
+			} else {
+				camera.follow(hero.x, hero.y - 8, viewW, viewH, pw, ph, dt);
+			}
+		}
+	}
+
+	public void snapCamera() {
+		firstTick = true;
+		if (hero != null) {
+			camera.snap(hero.x, hero.y - 8, viewW, viewH, pw, ph);
+		}
+	}
+
+	// --- drawing ------------------------------------------------------------------
+
+	private static final Comparator<Object> BY_Y = (a, b) -> Float.compare(sortY(a), sortY(b));
+
+	private static float sortY(Object o) {
+		return o instanceof Entity e ? e.sortY() : ((PropInstance) o).y;
+	}
+
+	public void render(Canvas g, float alpha) {
+		viewW = g.width();
+		viewH = g.height();
+		float cx = Math.round(camera.viewX(alpha) * 4) / 4f;
+		float cy = Math.round(camera.viewY(alpha) * 4) / 4f;
+
+		Sky.draw(g, game.atlas(), map.sky, time, cx, cy);
+		groundCache.draw(g, cx, cy, time);
+
+		int left = (int) cx - 48;
+		int right = (int) cx + viewW + 48;
+		int top = (int) cy - 16;
+		int bottom = (int) cy + viewH + 96;
+
+		for (PropInstance d : decals) {
+			if (d.x > left && d.x < right && d.y > top && d.y < bottom) {
+				d.render(g, d.x - cx, d.y - cy, time);
+			}
+		}
+		for (Entity e : entities) {
+			float ex = e.lerpX(alpha);
+			float ey = e.lerpY(alpha);
+			if (ex > left && ex < right && ey > top && ey < bottom) {
+				e.renderGround(g, this, ex - cx, ey - cy);
+			}
+		}
+
+		drawList.clear();
+		for (PropInstance p : props) {
+			if (p.x > left - 32 && p.x < right + 32 && p.y > top && p.y < bottom) {
+				drawList.add(p);
+			}
+		}
+		for (Entity e : entities) {
+			float ex = e.lerpX(alpha);
+			float ey = e.lerpY(alpha);
+			if (ex > left && ex < right && ey > top && ey < bottom) {
+				drawList.add(e);
+			}
+		}
+		drawList.sort(BY_Y);
+		for (Object o : drawList) {
+			if (o instanceof PropInstance p) {
+				p.render(g, p.x - cx, p.y - cy, time);
+			} else {
+				Entity e = (Entity) o;
+				e.render(g, this, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy);
+			}
+		}
+		fx.render(g, this, cx, cy, alpha);
+
+		float dark = map.dark;
+		if (dark > 0.01f) {
+			lighting.begin(dark, tint());
+			if (hero != null) {
+				lighting.heroLight(hero.lerpX(alpha) - cx, hero.lerpY(alpha) - cy - 10, hero.lanternRadius());
+			}
+			lighting.draw(g);
+			for (PropInstance p : props) {
+				if (p.def.light() > 0 && p.x > left - 60 && p.x < right + 60) {
+					lighting.glow(g, p.x - cx, p.y - cy - 12, p.def.light(), p.def.lightColor(), time, p.phase);
+				}
+			}
+			for (Entity e : entities) {
+				int glow = e instanceof Enemy en ? en.def.glow() : 0;
+				if (glow != 0) {
+					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 6, 30, glow, time, 0);
+				}
+			}
+			fx.renderLit(g, this, cx, cy);
+		}
+		Ambience.draw(g, game.atlas(), region == null ? "none" : region.ambience(), time, cx, cy, dark);
+	}
+
+	private int tint() {
+		return switch (map.set) {
+			case "cinder" -> 0xFF2A0C10;
+			case "void" -> 0xFF0C0818;
+			case "crystal" -> 0xFF081428;
+			case "crypt" -> 0xFF0E0C14;
+			case "swamp", "lune" -> 0xFF0A1420;
+			case "still" -> 0xFF141218;
+			default -> 0xFF0B0816;
+		};
+	}
+
+	/** World pixel to screen pixel, for UI that points at things. */
+	public float screenX(float wx, float alpha) {
+		return wx - camera.viewX(alpha);
+	}
+
+	public float screenY(float wy, float alpha) {
+		return wy - camera.viewY(alpha);
+	}
+
+	public Sprite sprite(String name) {
+		return game.atlas().get(name);
+	}
+}

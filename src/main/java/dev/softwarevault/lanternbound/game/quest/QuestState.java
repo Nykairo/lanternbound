@@ -1,0 +1,107 @@
+package dev.softwarevault.lanternbound.game.quest;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import dev.softwarevault.lanternbound.game.util.Json;
+
+/** A quest someone has taken on. Lives inside the save file. */
+public final class QuestState {
+	public String id;
+	public long uid;
+	public long accepted;
+	public double[] target;
+	public double[] progress;
+	public boolean done;
+	public long doneAt;
+	/** Co-op only: the partner's progress per goal, as last synced. */
+	public double[] partner;
+
+	public QuestState() {
+	}
+
+	QuestState(QuestDef def, long uid, long now) {
+		this.id = def.id;
+		this.uid = uid;
+		this.accepted = now;
+		this.target = new double[def.goals.size()];
+		this.progress = new double[def.goals.size()];
+		this.partner = new double[def.goals.size()];
+	}
+
+	/** Combined progress on one goal (own plus partner on co-op quests). */
+	public double total(int goal) {
+		return progress[goal] + (partner != null && goal < partner.length ? partner[goal] : 0);
+	}
+
+	/** 0..1 for the HUD bar; for either-or quests the best goal counts. */
+	public float fraction(QuestDef def) {
+		float best = def.anyOf ? 0 : 1;
+		for (int i = 0; i < target.length; i++) {
+			float f = target[i] <= 0 ? 0 : (float) Math.min(1, total(i) / target[i]);
+			best = def.anyOf ? Math.max(best, f) : Math.min(best, f);
+		}
+		return best;
+	}
+
+	public boolean calibrating() {
+		for (double t : target) {
+			if (t < 0) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public Map<String, Object> toJson() {
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("id", id);
+		m.put("uid", uid);
+		m.put("accepted", accepted);
+		m.put("target", list(target));
+		m.put("progress", list(progress));
+		if (partner != null) {
+			m.put("partner", list(partner));
+		}
+		m.put("done", done);
+		m.put("doneAt", doneAt);
+		return m;
+	}
+
+	public static QuestState fromJson(Map<String, Object> m) {
+		QuestState q = new QuestState();
+		q.id = Json.str(m, "id", "");
+		q.uid = Json.num(m, "uid", 0);
+		q.accepted = Json.num(m, "accepted", 0);
+		q.target = array(Json.arr(m, "target"));
+		q.progress = array(Json.arr(m, "progress"));
+		q.partner = m.containsKey("partner") ? array(Json.arr(m, "partner")) : new double[q.target.length];
+		if (q.progress.length != q.target.length) {
+			q.progress = java.util.Arrays.copyOf(q.progress, q.target.length);
+		}
+		if (q.partner.length != q.target.length) {
+			q.partner = java.util.Arrays.copyOf(q.partner, q.target.length);
+		}
+		q.done = Json.bool(m, "done", false);
+		q.doneAt = Json.num(m, "doneAt", 0);
+		return q;
+	}
+
+	private static List<Object> list(double[] values) {
+		List<Object> out = new ArrayList<>(values.length);
+		for (double v : values) {
+			out.add(v);
+		}
+		return out;
+	}
+
+	private static double[] array(List<Object> values) {
+		double[] out = new double[values.size()];
+		for (int i = 0; i < out.length; i++) {
+			out[i] = values.get(i) instanceof Number n ? n.doubleValue() : 0;
+		}
+		return out;
+	}
+}

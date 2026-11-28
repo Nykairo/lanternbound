@@ -1,0 +1,344 @@
+package dev.softwarevault.lanternbound.game.story;
+
+import java.util.function.BooleanSupplier;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.arena.BossArena;
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.entity.Actor;
+import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.entity.Npc;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.scene.BoardScene;
+import dev.softwarevault.lanternbound.game.scene.PatrolMenuScene;
+import dev.softwarevault.lanternbound.game.scene.RetireScene;
+import dev.softwarevault.lanternbound.game.scene.ShopScene;
+import dev.softwarevault.lanternbound.game.scene.SmithScene;
+import dev.softwarevault.lanternbound.game.scene.TitleCardScene;
+import dev.softwarevault.lanternbound.game.scene.VisionScene;
+import dev.softwarevault.lanternbound.game.scene.WorldScene;
+import dev.softwarevault.lanternbound.game.world.Level;
+
+/** Carries out story commands and answers story conditions against the current save. */
+public final class StoryHost implements ScriptRunner.Host {
+	private final Game game;
+	private final WorldScene world;
+	private BooleanSupplier waitUntil;
+	private Runnable giveUp;
+	private float waitTimer;
+	private float waitLimit;
+
+	public StoryHost(Game game, WorldScene world) {
+		this.game = game;
+		this.world = world;
+	}
+
+	private SaveGame save() {
+		return game.save();
+	}
+
+	public boolean flag(String name) {
+		SaveGame s = save();
+		if (s == null) {
+			return false;
+		}
+		if (s.world.flags.contains(name)) {
+			return true;
+		}
+		return s.coop != null && s.coop.sharedFlags.contains(name);
+	}
+
+	/** "a,!b,c" style lists: every entry must hold. */
+	public boolean allFlags(String list) {
+		for (String part : list.split(",")) {
+			if (part.isEmpty()) {
+				continue;
+			}
+			boolean neg = part.startsWith("!");
+			if (flag(neg ? part.substring(1) : part) == neg) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	public void setFlag(String name) {
+		save().world.flags.add(name);
+		game.core.markDirty();
+	}
+
+	// --- waiting ----------------------------------------------------------------------
+
+	/** Called by the dialog scene each tick; true once whatever we're waiting for is done. */
+	public boolean waitDone(float dt) {
+		if (waitTimer > 0) {
+			waitTimer -= dt;
+			return waitTimer <= 0;
+		}
+		if (waitUntil != null) {
+			waitLimit -= dt;
+			if (!waitUntil.getAsBoolean() && waitLimit > 0) {
+				return false;
+			}
+			if (waitLimit <= 0 && giveUp != null) {
+				// something was in the way; don't leave the cutscene hanging
+				giveUp.run();
+			}
+			waitUntil = null;
+			giveUp = null;
+			return true;
+		}
+		return true;
+	}
+
+	// --- conditions -------------------------------------------------------------------
+
+	@Override
+	public boolean test(String test, String[] a) {
+		SaveGame s = save();
+		return switch (test) {
+			case "flag" -> flag(a[0]);
+			case "level" -> s.hero.level >= Integer.parseInt(a[0]);
+			case "item" -> s.hero.count(a[0]) >= (a.length > 1 ? Integer.parseInt(a[1]) : 1);
+			case "glimmers" -> s.hero.glimmers >= Long.parseLong(a[0]);
+			case "quest" -> s.quests.isActive(a[0]);
+			case "questdone" -> {
+				var q = s.quests.byId(a[0]);
+				yield q != null && q.done;
+			}
+			case "done" -> flag("done." + a[0]) || s.quests.hasCompleted(a[0]);
+			case "chapter" -> s.world.chapter >= Integer.parseInt(a[0]);
+			case "choice" -> a[1].equals(s.world.choices.get(a[0]));
+			case "coop" -> s.coop != null;
+			case "region" -> world.level() != null && world.level().map.id.equals(a[0]);
+			case "slots" -> s.quests.hasFreeSlot(game.core.quests);
+			default -> throw new IllegalStateException("unknown story condition " + test);
+		};
+	}
+
+	@Override
+	public String expand(String text) {
+		SaveGame s = save();
+		String partner = s != null && s.coop != null && !s.coop.partnerName.isEmpty() ? s.coop.partner.name : "";
+		return text.replace("{hero}", s == null ? "Wren" : s.hero.name)
+				.replace("{partner}", partner)
+				.replace("{skyfolk}", game.core.platform.accountName());
+	}
+
+	// --- commands ---------------------------------------------------------------------
+
+	@Override
+	public boolean command(ScriptRunner runner, Script.Cmd cmd) {
+		String[] a = cmd.args();
+		SaveGame s = save();
+		Level level = world.level();
+		switch (cmd.name()) {
+			case "flag" -> setFlag(a[0]);
+			case "unflag" -> s.world.flags.remove(a[0]);
+			case "chapter" -> s.world.chapter = Math.max(s.world.chapter, Integer.parseInt(a[0]));
+			case "give" -> {
+				int n = a.length > 1 ? Integer.parseInt(a[1]) : 1;
+				game.giveItem(a[0], n);
+				String name = a[0].equals("glimmers") ? "glimmers" : Items.get(a[0]).name();
+				game.audio().play("pickup", 0.6f, 1f);
+				if (level != null && level.hero != null) {
+					level.fx.text(level.hero.x, level.hero.y - 26, "+" + (n > 1 ? n + " " : "") + name, 0xFFFFE07A, 1.6f);
+				}
+			}
+			case "take" -> game.giveItem(a[0], -(a.length > 1 ? Integer.parseInt(a[1]) : 1));
+			case "glimmers" -> game.giveItem("glimmers", Integer.parseInt(a[0]));
+			case "exp" -> {
+				int levels = game.giveExp(Long.parseLong(a[0]));
+				if (levels > 0) {
+					game.audio().play("level_up", 0.7f, 1f);
+				}
+			}
+			case "quest" -> {
+				QuestDef def = game.core.quests.get(a[0]);
+				if (def != null && !s.quests.isActive(def.id) && !flag("done." + def.id)) {
+					s.quests.accept(def, game.core::skillLevel, game.now());
+					game.audio().play("quest_new", 0.6f, 1f);
+					world.banner("New story quest", def.title);
+				}
+			}
+			case "unlock" -> {
+				s.world.unlocked.add(a[0]);
+				setFlag("unlock." + a[0]);
+				if (Regions.exists(a[0])) {
+					world.banner("New place on your map", Regions.get(a[0]).name());
+					game.audio().play("unlock", 0.6f, 1f);
+				}
+			}
+			case "slots" -> s.quests.slots = Math.max(s.quests.slots, Integer.parseInt(a[0]));
+			case "choice" -> s.world.choices.put(a[0], a[1]);
+			case "travel" -> {
+				String after = cmd.target();
+				runner.stop();
+				world.travel(a[0], a.length > 1 ? a[1] : "start");
+				if (!after.isEmpty()) {
+					world.afterTravel(after);
+				}
+				return false;
+			}
+			case "boss" -> {
+				runner.stop();
+				world.startArena(new BossArena(a[0], cmd.target()));
+				return false;
+			}
+			case "sound" -> game.audio().play(a[0], a.length > 1 ? Float.parseFloat(a[1]) : 0.8f, 1f);
+			case "music" -> game.audio().music(a[0].equals("none") || !game.settings().music ? null : a[0]);
+			case "bark" -> game.audio().play("bark_" + a[0] + "_" + a[1], 0.9f, 1f);
+			case "wait" -> {
+				waitTimer = Float.parseFloat(a[0]);
+				return true;
+			}
+			case "face" -> {
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					if (a[1].equals("hero")) {
+						npc.face(level.hero);
+					} else {
+						npc.facing = dir(a[1]);
+					}
+				}
+			}
+			case "heroface" -> {
+				if (a[0].equals("npc")) {
+					Npc npc = level.npc(a[1]);
+					if (npc != null) {
+						level.hero.facing = Actor.facingOf(npc.x - level.hero.x, npc.y - level.hero.y, level.hero.facing);
+					}
+				} else {
+					level.hero.facing = dir(a[0]);
+				}
+			}
+			case "emote" -> {
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					npc.emote = a[1];
+					npc.emoteTime = 1.6f;
+					game.audio().play("emote", 0.5f, 1f);
+				}
+			}
+			case "walk" -> {
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					npc.hidden = false;
+					float tx = Integer.parseInt(a[1]) * Level.T + Level.T / 2f;
+					float ty = Integer.parseInt(a[2]) * Level.T + Level.T - 2;
+					npc.walkTo(tx, ty);
+					waitFor(() -> !npc.walking(), 10f, () -> {
+						npc.x = npc.prevX = tx;
+						npc.y = npc.prevY = ty;
+					});
+					return true;
+				}
+			}
+			case "herowalk" -> {
+				Hero h = level.hero;
+				float tx = Integer.parseInt(a[0]) * Level.T + Level.T / 2f;
+				float ty = Integer.parseInt(a[1]) * Level.T + Level.T - 2;
+				world.scriptedWalk(tx, ty);
+				waitFor(() -> h.walkToX < 0, 10f, () -> {
+					h.walkToX = h.walkToY = -1;
+					h.x = h.prevX = tx;
+					h.y = h.prevY = ty;
+				});
+				return true;
+			}
+			case "hide" -> {
+				setFlag("hide." + a[0]);
+				world.refreshNpcs();
+			}
+			case "show" -> {
+				s.world.flags.remove("hide." + a[0]);
+				world.refreshNpcs();
+			}
+			case "shake" -> {
+				if (game.settings().screenShake) {
+					level.camera.shake(a.length > 0 ? Float.parseFloat(a[0]) : 3f);
+				}
+			}
+			case "title" -> {
+				game.push(new TitleCardScene(game, a[0].replace('_', ' '), Script.rest(a, 1)));
+				waitFor(() -> game.find(TitleCardScene.class) == null, 30f, null);
+				return true;
+			}
+			case "vision" -> {
+				game.push(new VisionScene(game, a[0]));
+				waitFor(() -> game.find(VisionScene.class) == null, 600f, null);
+				return true;
+			}
+			case "shop" -> {
+				runner.stop();
+				game.push(new ShopScene(game, a[0]));
+				return false;
+			}
+			case "board" -> {
+				runner.stop();
+				game.push(new BoardScene(game, world, world.region().id()));
+				return false;
+			}
+			case "patrol" -> {
+				runner.stop();
+				game.push(new PatrolMenuScene(game, world));
+				return false;
+			}
+			case "smith" -> {
+				runner.stop();
+				game.push(new SmithScene(game));
+				return false;
+			}
+			case "inn" -> {
+				if (level.hero != null) {
+					level.hero.healFull();
+				}
+				game.storePosition();
+				game.core.saveActive(false);
+				game.audio().play("rest", 0.7f, 1f);
+			}
+			case "heal" -> {
+				if (level.hero != null) {
+					level.hero.healFull();
+				}
+			}
+			case "save" -> {
+				game.storePosition();
+				game.core.saveActive(false);
+			}
+			case "retire" -> {
+				runner.stop();
+				game.push(new RetireScene.Confirm(game));
+				return false;
+			}
+			case "refresh" -> world.refreshNpcs();
+			case "banner" -> world.banner(a[0].replace('_', ' '), Script.rest(a, 1));
+			default -> throw new IllegalStateException("unknown story command !" + cmd.name());
+		}
+		world.refreshNpcs();
+		return false;
+	}
+
+	private void waitFor(BooleanSupplier done, float limit, Runnable onTimeout) {
+		waitUntil = done;
+		waitLimit = limit;
+		giveUp = onTimeout;
+	}
+
+	private static int dir(String s) {
+		return switch (s) {
+			case "up" -> Actor.UP;
+			case "left" -> Actor.LEFT;
+			case "right" -> Actor.RIGHT;
+			default -> Actor.DOWN;
+		};
+	}
+
+	/** Used by tests: is this hero level enough for the given chapter gate? */
+	public static boolean gate(int level, int need) {
+		return level >= Math.min(HeroStats.MAX_LEVEL, need);
+	}
+}

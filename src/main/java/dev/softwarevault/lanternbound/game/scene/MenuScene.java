@@ -1,0 +1,668 @@
+package dev.softwarevault.lanternbound.game.scene;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.data.ItemDef;
+import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Loot;
+import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Colors;
+import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Ui;
+import dev.softwarevault.lanternbound.game.input.Input;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.quest.Goal;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.QuestState;
+import dev.softwarevault.lanternbound.game.quest.Rank;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
+import dev.softwarevault.lanternbound.game.util.Mth;
+
+/** The big menu: hero and equipment, the bag, quests, and what the mod sees of SkyBlock. */
+public final class MenuScene extends Scene {
+	public enum Tab {
+		HERO, BAG, QUESTS, SKYBLOCK
+	}
+
+	private static final String[] TAB_NAMES = {"Hero", "Bag", "Quests", "SkyBlock"};
+	private static final String[] SLOT_NAMES = {"Weapon", "Armor", "Charm", "Charm", "Quick item"};
+
+	private final WorldScene world;
+	private Tab tab;
+	private int index;
+	private int scroll;
+	private List<String> picker;
+	private int pickerIndex;
+	private int pickerSlot;
+	private String message = "";
+	private float messageTime;
+
+	public MenuScene(Game game, WorldScene world, Tab tab) {
+		super(game);
+		this.world = world;
+		this.tab = tab;
+	}
+
+	private SaveGame save() {
+		return game.save();
+	}
+
+	private Hero hero() {
+		return world.level().hero;
+	}
+
+	private void say(String text) {
+		message = text;
+		messageTime = 2.5f;
+	}
+
+	@Override
+	public void enter() {
+		game.audio().play("menu_open", 0.4f, 1f);
+	}
+
+	// --- input ----------------------------------------------------------------------
+
+	@Override
+	public void tick(float dt) {
+		super.tick(dt);
+		messageTime -= dt;
+		Input in = game.input();
+		if (picker != null) {
+			tickPicker(in);
+			return;
+		}
+		if (in.pressed(Button.BACK)) {
+			game.audio().play("back", 0.4f, 1f);
+			close();
+			return;
+		}
+		int tabs = Tab.values().length;
+		int newTab = tab.ordinal();
+		if (in.pressed(Button.MENU) || in.repeat(Button.RIGHT)) {
+			newTab = (newTab + 1) % tabs;
+		} else if (in.repeat(Button.LEFT)) {
+			newTab = (newTab + tabs - 1) % tabs;
+		} else if (in.pressed(Button.QUESTS)) {
+			newTab = Tab.QUESTS.ordinal();
+		}
+		int[] r = rect();
+		for (int i = 0; i < tabs; i++) {
+			if (in.clicked() && in.mouseIn(r[0] + 8 + i * 66, r[1] + 5, 62, 15)) {
+				newTab = i;
+			}
+		}
+		if (newTab != tab.ordinal()) {
+			tab = Tab.values()[newTab];
+			index = 0;
+			scroll = 0;
+			game.audio().play("tab", 0.4f, 1f);
+			return;
+		}
+		int count = rows();
+		if (count > 0) {
+			if (in.repeat(Button.UP)) {
+				index = (index + count - 1) % count;
+				game.audio().play("tick", 0.3f, 1.1f);
+			} else if (in.repeat(Button.DOWN)) {
+				index = (index + 1) % count;
+				game.audio().play("tick", 0.3f, 1.1f);
+			}
+			int top = r[1] + 30;
+			for (int i = 0; i < visibleRows(); i++) {
+				if (in.mouseIn(r[0] + 10, top + i * 13, listWidth(), 13) && scroll + i < count) {
+					index = scroll + i;
+				}
+			}
+			index = Math.max(0, Math.min(count - 1, index));
+			if (index < scroll) {
+				scroll = index;
+			} else if (index >= scroll + visibleRows()) {
+				scroll = index - visibleRows() + 1;
+			}
+		}
+		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)
+				|| in.clicked() && in.mouseIn(r[0] + 10, r[1] + 30, listWidth(), visibleRows() * 13);
+		if (confirm && count > 0) {
+			activate();
+		}
+	}
+
+	private int[] rect() {
+		int w = Math.min(380, game.viewWidth() - 12);
+		int h = Math.min(220, game.viewHeight() - 12);
+		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
+	}
+
+	private int listWidth() {
+		return 150;
+	}
+
+	private int visibleRows() {
+		return Math.max(4, (rect()[3] - 44) / 13);
+	}
+
+	private int rows() {
+		return switch (tab) {
+			case HERO -> SLOT_NAMES.length;
+			case BAG -> bagItems().size();
+			case QUESTS -> save().quests.active.size();
+			case SKYBLOCK -> 0;
+		};
+	}
+
+	private void activate() {
+		switch (tab) {
+			case HERO -> openPicker(index);
+			case BAG -> useBagItem(bagItems().get(index));
+			case QUESTS -> {
+				QuestState q = save().quests.active.get(index);
+				QuestDef def = game.core.quests.get(q.id);
+				if (q.done) {
+					say("This one is finished. Its echo arrives when you close the menu.");
+					return;
+				}
+				String what = def == null ? "this quest" : "\"" + def.title + "\"";
+				game.push(new ConfirmScene(game, "Give up " + what + "? Progress on it is lost.", "Give up", "Keep it", () -> {
+					save().quests.abandon(q.uid);
+					game.core.markDirty();
+					index = 0;
+				}));
+			}
+			default -> {
+			}
+		}
+	}
+
+	// --- equipment --------------------------------------------------------------------
+
+	private String slotItem(int slot) {
+		SaveGame.Hero h = save().hero;
+		return switch (slot) {
+			case 0 -> h.weapon;
+			case 1 -> h.armor;
+			case 2 -> h.charm1;
+			case 3 -> h.charm2;
+			default -> h.quickItem == null ? "" : h.quickItem;
+		};
+	}
+
+	private ItemDef.Type slotType(int slot) {
+		return switch (slot) {
+			case 0 -> ItemDef.Type.WEAPON;
+			case 1 -> ItemDef.Type.ARMOR;
+			case 2, 3 -> ItemDef.Type.CHARM;
+			default -> ItemDef.Type.CONSUMABLE;
+		};
+	}
+
+	private void openPicker(int slot) {
+		List<String> options = new ArrayList<>();
+		if (slot >= 2) {
+			options.add("");
+		}
+		for (Map.Entry<String, Integer> e : save().hero.bag.entrySet()) {
+			ItemDef d = Items.get(e.getKey());
+			if (d != null && e.getValue() > 0 && d.type() == slotType(slot)) {
+				options.add(d.id());
+			}
+		}
+		options.sort(Comparator.comparingInt((String id) -> id.isEmpty() ? -1 : Items.get(id).level()).thenComparing(id -> id));
+		if (options.isEmpty() || options.size() == 1 && options.get(0).isEmpty() && slotItem(slot).isEmpty()) {
+			say("Nothing in your bag fits there yet.");
+			game.audio().play("deny", 0.4f, 1f);
+			return;
+		}
+		picker = options;
+		pickerSlot = slot;
+		pickerIndex = 0;
+	}
+
+	private void tickPicker(Input in) {
+		if (in.pressed(Button.BACK)) {
+			picker = null;
+			game.audio().play("back", 0.4f, 1f);
+			return;
+		}
+		if (in.repeat(Button.UP)) {
+			pickerIndex = (pickerIndex + picker.size() - 1) % picker.size();
+			game.audio().play("tick", 0.3f, 1.1f);
+		} else if (in.repeat(Button.DOWN)) {
+			pickerIndex = (pickerIndex + 1) % picker.size();
+			game.audio().play("tick", 0.3f, 1.1f);
+		}
+		int[] pr = pickerRect();
+		for (int i = 0; i < Math.min(picker.size(), 10); i++) {
+			if (in.mouseIn(pr[0] + 4, pr[1] + 18 + i * 13, pr[2] - 8, 13)) {
+				pickerIndex = i;
+			}
+		}
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+			equip(pickerSlot, picker.get(pickerIndex));
+			picker = null;
+		}
+	}
+
+	private void equip(int slot, String id) {
+		SaveGame.Hero h = save().hero;
+		if (slot == 4) {
+			h.quickItem = id;
+			game.audio().play("equip", 0.5f, 1f);
+			game.core.markDirty();
+			return;
+		}
+		ItemDef def = id.isEmpty() ? null : Items.get(id);
+		if (def != null && def.level() > h.level) {
+			say(def.name() + " needs level " + def.level() + ".");
+			game.audio().play("deny", 0.4f, 1f);
+			return;
+		}
+		String old = slotItem(slot);
+		if (!id.isEmpty()) {
+			h.give(id, -1);
+		}
+		if (!old.isEmpty()) {
+			h.give(old, 1);
+		}
+		switch (slot) {
+			case 0 -> h.weapon = id;
+			case 1 -> h.armor = id;
+			case 2 -> h.charm1 = id;
+			default -> h.charm2 = id;
+		}
+		hero().refresh();
+		game.audio().play("equip", 0.6f, 1f);
+		game.core.markDirty();
+	}
+
+	// --- bag ------------------------------------------------------------------------
+
+	private List<String> bagItems() {
+		List<String> list = new ArrayList<>();
+		for (Map.Entry<String, Integer> e : save().hero.bag.entrySet()) {
+			if (e.getValue() > 0 && Items.exists(e.getKey())) {
+				list.add(e.getKey());
+			}
+		}
+		list.sort(Comparator.comparingInt((String id) -> Items.get(id).type().ordinal()).thenComparing(id -> Items.get(id).name()));
+		return list;
+	}
+
+	private void useBagItem(String id) {
+		ItemDef def = Items.get(id);
+		SaveGame.Hero h = save().hero;
+		switch (def.type()) {
+			case CONSUMABLE -> {
+				if (def.effect() == ItemDef.Effect.REVIVE) {
+					say("It works on its own if you fall.");
+					return;
+				}
+				if (hero().useItem(world.level(), def)) {
+					h.give(id, -1);
+					game.audio().play("use_item", 0.6f, 1f);
+					say("Used " + def.name() + ".");
+					game.core.markDirty();
+				} else {
+					say("That wouldn't do anything right now.");
+					game.audio().play("deny", 0.4f, 1f);
+				}
+			}
+			case CRATE -> {
+				h.give(id, -1);
+				Loot.Prize prize = Loot.crate(h.level, game.rng);
+				game.giveItem(prize.item(), prize.count());
+				String name = prize.item().equals("glimmers") ? "glimmers" : Items.get(prize.item()).name();
+				say("The crate held " + prize.count() + " " + name + "!");
+				game.audio().play("crate", 0.7f, 1f);
+				save().stats.add("crates", 1);
+			}
+			case WEAPON -> equip(0, id);
+			case ARMOR -> equip(1, id);
+			case CHARM -> equip(h.charm1.isEmpty() || !h.charm2.isEmpty() ? 2 : 3, id);
+			default -> {
+				say(def.type() == ItemDef.Type.KEY ? "Something important. Keep it safe." : "Smiths and shops want these.");
+			}
+		}
+	}
+
+	// --- drawing --------------------------------------------------------------------
+
+	@Override
+	public void render(Canvas g, float alpha) {
+		Ui ui = game.ui();
+		Font f = game.font();
+		int[] r = rect();
+		g.rect(0, 0, g.width(), g.height(), 0x88080612);
+		ui.panel(g, r[0], r[1], r[2], r[3], Ui.Style.NORMAL);
+		for (int i = 0; i < TAB_NAMES.length; i++) {
+			ui.button(g, r[0] + 8 + i * 66, r[1] + 5, 62, 15, TAB_NAMES[i], tab.ordinal() == i, true);
+		}
+		String hint = game.input().key(Button.BACK) + " to close";
+		f.draw(g, hint, r[0] + r[2] - 8 - f.width(hint), r[1] + 9, Colors.TEXT_FAINT);
+		switch (tab) {
+			case HERO -> renderHero(g, r);
+			case BAG -> renderBag(g, r);
+			case QUESTS -> renderQuests(g, r);
+			case SKYBLOCK -> renderSkyblock(g, r);
+		}
+		if (messageTime > 0) {
+			float a = Math.min(1, messageTime);
+			int mw = f.width(message) + 16;
+			g.rect(g.width() / 2f - mw / 2f, r[1] + r[3] - 18, mw, 13, Mth.withAlpha(0xFF120D1C, a * 0.9f));
+			f.centered(g, message, g.width() / 2f, r[1] + r[3] - 16, Mth.withAlpha(Colors.GOLD_LIGHT, a));
+		}
+		if (picker != null) {
+			renderPicker(g);
+		}
+	}
+
+	private void row(Canvas g, int x, int y, int w, boolean sel, String icon, String text, String right, int color) {
+		Font f = game.font();
+		if (sel) {
+			g.rect(x, y, w, 12, 0x40F6B93B);
+		}
+		if (icon != null) {
+			g.sprite(game.atlas().get(icon), x + 2, y - 2, 1, Canvas.WHITE);
+		}
+		f.shadow(g, Hud.clip(f, text, w - 22 - (right.isEmpty() ? 0 : f.width(right) + 4)), x + 20, y + 2, sel ? Colors.GOLD_LIGHT : color);
+		if (!right.isEmpty()) {
+			f.draw(g, right, x + w - 3 - f.width(right), y + 2, Colors.TEXT_DIM);
+		}
+	}
+
+	private void renderHero(Canvas g, int[] r) {
+		Font f = game.font();
+		SaveGame s = save();
+		Hero hero = hero();
+		HeroStats st = hero.stats;
+		int lx = r[0] + 10;
+		int top = r[1] + 30;
+		for (int i = 0; i < SLOT_NAMES.length; i++) {
+			String id = slotItem(i);
+			ItemDef d = id.isEmpty() ? null : Items.get(id);
+			String label = d == null ? "(empty)" : d.name();
+			if (i == 4 && d != null) {
+				label += " x" + s.hero.count(id);
+			}
+			int y = top + i * 26;
+			f.draw(g, SLOT_NAMES[i], lx + 20, y, Colors.TEXT_FAINT);
+			row(g, lx, y + 9, listWidth(), index == i, d == null ? "ui.icon.empty" : d.icon(), label, "", d == null ? Colors.TEXT_FAINT : Colors.TEXT);
+		}
+		// the hero, big
+		int px = r[0] + 190;
+		int py = r[1] + 96;
+		g.rect(px - 30, py - 62, 60, 70, 0x60120D1C);
+		String frame = "idled" + ((int) (game.time() * 2) % 2);
+		Hero.paint(g, game, s.hero.look, frame, px, py, 3, 255, 0);
+		f.centered(g, s.hero.name, px, py + 10, Colors.TEXT);
+		f.centered(g, "Level " + s.hero.level, px, py + 21, Colors.GOLD_LIGHT);
+		long need = HeroStats.expToNext(s.hero.level);
+		float frac = s.hero.level >= HeroStats.MAX_LEVEL ? 1 : s.hero.exp / (float) need;
+		game.ui().bar(g, px - 34, py + 33, 68, 3, frac, Colors.GOLD, 0xFF241A12);
+		String expText = s.hero.level >= HeroStats.MAX_LEVEL ? "max level" : s.hero.exp + " / " + need;
+		f.centered(g, expText, px, py + 39, Colors.TEXT_FAINT);
+
+		int sx = r[0] + r[2] - 112;
+		int sy = r[1] + 30;
+		String[][] stats = {
+				{"Health", hero.hp + " / " + st.maxHp},
+				{"Attack", "" + st.atk},
+				{"Defense", "" + st.def},
+				{"Critical", st.crit + "%"},
+				{"Speed", (st.speed >= 0 ? "+" : "") + st.speed + "%"},
+				{"Spark", Math.round(hero.spark) + " / " + st.maxSpark}};
+		for (int i = 0; i < stats.length; i++) {
+			f.draw(g, stats[i][0], sx, sy + i * 12, Colors.TEXT_DIM);
+			f.draw(g, stats[i][1], sx + 100 - f.width(stats[i][1]), sy + i * 12, Colors.TEXT);
+		}
+		int ky = sy + stats.length * 12 + 8;
+		f.draw(g, "Skills", sx, ky, Colors.GOLD);
+		for (int i = 0; i < 4; i++) {
+			boolean known = HeroStats.hasSkill(s.hero.level, i);
+			String text = known ? Hero.SKILL_NAMES[i] : "Lv " + HeroStats.skillLevel(i);
+			f.draw(g, text, sx + 12, ky + 11 + i * 11, known ? Colors.TEXT : Colors.TEXT_FAINT);
+			f.draw(g, game.input().key(new Button[] {Button.SKILL1, Button.SKILL2, Button.SKILL3, Button.SKILL4}[i]), sx, ky + 11 + i * 11, Colors.TEXT_FAINT);
+		}
+		String id = slotItem(index);
+		if (!id.isEmpty() && Items.exists(id)) {
+			describe(g, Items.get(id), r[0] + 10, r[1] + r[3] - 30, 260);
+		}
+	}
+
+	private void describe(Canvas g, ItemDef d, int x, int y, int w) {
+		Font f = game.font();
+		List<String> lines = f.wrap(d.desc(), w);
+		String stats = statLine(d);
+		if (!stats.isEmpty()) {
+			f.draw(g, stats, x, y, Colors.GREEN_LIGHT);
+			y += 10;
+		}
+		for (int i = 0; i < Math.min(2, lines.size()); i++) {
+			f.draw(g, lines.get(i), x, y + i * 10, Colors.TEXT_DIM);
+		}
+	}
+
+	private static String statLine(ItemDef d) {
+		StringBuilder sb = new StringBuilder();
+		if (d.atk() != 0) {
+			sb.append("ATK +").append(d.atk()).append("  ");
+		}
+		if (d.def() != 0) {
+			sb.append("DEF +").append(d.def()).append("  ");
+		}
+		if (d.hp() != 0) {
+			sb.append("HP +").append(d.hp()).append("  ");
+		}
+		if (d.crit() != 0) {
+			sb.append("CRIT +").append(d.crit()).append("%  ");
+		}
+		if (d.speed() != 0) {
+			sb.append("SPD +").append(d.speed()).append("%  ");
+		}
+		if (d.spark() != 0) {
+			sb.append("SPARK +").append(d.spark()).append("  ");
+		}
+		if (d.equippable() && d.level() > 1) {
+			sb.append("Lv ").append(d.level());
+		}
+		return sb.toString().trim();
+	}
+
+	private void renderBag(Canvas g, int[] r) {
+		Font f = game.font();
+		List<String> items = bagItems();
+		int lx = r[0] + 10;
+		int top = r[1] + 30;
+		if (items.isEmpty()) {
+			f.draw(g, "Your bag is empty.", lx + 4, top + 4, Colors.TEXT_FAINT);
+		}
+		for (int i = 0; i < visibleRows() && scroll + i < items.size(); i++) {
+			String id = items.get(scroll + i);
+			ItemDef d = Items.get(id);
+			row(g, lx, top + i * 13, listWidth(), scroll + i == index, d.icon(), d.name(), "x" + save().hero.count(id), Colors.TEXT);
+		}
+		f.draw(g, save().hero.glimmers + " glimmers", r[0] + r[2] - 10 - f.width(save().hero.glimmers + " glimmers"), r[1] + 30, Colors.GOLD);
+		if (!items.isEmpty()) {
+			ItemDef d = Items.get(items.get(Math.min(index, items.size() - 1)));
+			int dx = lx + listWidth() + 14;
+			int dy = top + 14;
+			g.sprite(game.atlas().get(d.icon()), dx, dy, 2, Canvas.WHITE);
+			f.shadow(g, d.name(), dx + 38, dy + 2, Colors.GOLD_LIGHT);
+			f.draw(g, d.type().name().charAt(0) + d.type().name().substring(1).toLowerCase(Locale.ROOT), dx + 38, dy + 13, Colors.TEXT_FAINT);
+			describe(g, d, dx, dy + 40, r[0] + r[2] - dx - 10);
+			String action = switch (d.type()) {
+				case CONSUMABLE -> d.effect() == ItemDef.Effect.REVIVE ? "" : "Use";
+				case CRATE -> "Open";
+				case WEAPON, ARMOR, CHARM -> "Equip";
+				default -> "";
+			};
+			if (!action.isEmpty()) {
+				game.ui().hint(g, dx, r[1] + r[3] - 34, game.input().key(Button.CONFIRM), action);
+			}
+		}
+	}
+
+	private void renderQuests(Canvas g, int[] r) {
+		Font f = game.font();
+		SaveGame s = save();
+		List<QuestState> active = s.quests.active;
+		int lx = r[0] + 10;
+		int top = r[1] + 30;
+		String slots = "Slots " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
+		f.draw(g, slots, r[0] + r[2] - 10 - f.width(slots), r[1] + 30, Colors.TEXT_DIM);
+		if (active.isEmpty()) {
+			f.draw(g, "No quests right now.", lx + 4, top + 4, Colors.TEXT_FAINT);
+			f.draw(g, "Notice boards in each town have new ones every day.", lx + 4, top + 16, Colors.TEXT_FAINT);
+		}
+		for (int i = 0; i < visibleRows() && scroll + i < active.size(); i++) {
+			QuestState q = active.get(scroll + i);
+			QuestDef def = game.core.quests.get(q.id);
+			if (def == null) {
+				continue;
+			}
+			String right = q.done ? "done" : Math.round(q.fraction(def) * 100) + "%";
+			row(g, lx, top + i * 13, listWidth(), scroll + i == index, "ui.icon.rank" + def.rank.ordinal(), def.title, right,
+					def.type == QuestDef.Type.STORY ? Colors.GOLD : Colors.TEXT);
+		}
+		if (!active.isEmpty()) {
+			QuestState q = active.get(Math.min(index, active.size() - 1));
+			QuestDef def = game.core.quests.get(q.id);
+			if (def != null) {
+				questDetail(g, def, q, lx + listWidth() + 14, top, r[0] + r[2] - (lx + listWidth() + 14) - 10);
+			}
+		}
+		int cy = r[1] + r[3] - 14;
+		int cx = lx;
+		for (Rank rank : Rank.values()) {
+			long n = s.stats.get("quests." + rank.name().toLowerCase(Locale.ROOT));
+			String t = rank.label + " " + n;
+			f.draw(g, t, cx, cy, rank.color);
+			cx += f.width(t) + 10;
+		}
+	}
+
+	private void questDetail(Canvas g, QuestDef def, QuestState q, int x, int y, int w) {
+		Font f = game.font();
+		f.shadow(g, Hud.clip(f, def.title, w), x, y, Colors.GOLD_LIGHT);
+		f.draw(g, def.rank.label + "  " + def.rank.starString(), x, y + 11, def.rank.color);
+		int ly = y + 24;
+		for (String l : f.wrap(def.text, w)) {
+			if (ly > y + 64) {
+				break;
+			}
+			f.draw(g, l, x, ly, Colors.TEXT_DIM);
+			ly += 10;
+		}
+		ly += 4;
+		for (int i = 0; i < def.goals.size(); i++) {
+			Goal goal = def.goals.get(i);
+			double target = q.target[i];
+			String desc = target <= 0 ? goal.describe(0) : goal.describe(target);
+			if (def.anyOf && i > 0) {
+				f.draw(g, "or", x, ly, Colors.TEXT_FAINT);
+				ly += 9;
+			}
+			for (String l : f.wrap(desc, w - 4)) {
+				f.draw(g, l, x + 4, ly, Colors.TEXT);
+				ly += 10;
+			}
+			if (target > 0) {
+				float frac = (float) Math.min(1, q.progress[i] / target);
+				game.ui().bar(g, x + 4, ly + 1, w - 60, 3, frac, def.rank.color, 0xFF1A1426);
+				String p = Mth.compact((long) q.progress[i]) + "/" + Mth.compact((long) target);
+				f.draw(g, p, x + w - f.width(p), ly - 2, Colors.TEXT_DIM);
+				ly += 9;
+			} else {
+				f.draw(g, "Target set on your next SkyBlock visit", x + 4, ly, Colors.TEXT_FAINT);
+				ly += 10;
+			}
+		}
+		String reward = "+" + def.exp + " exp  +" + def.glimmers + " glimmers";
+		f.draw(g, reward, x, Math.max(ly + 4, y + 110), Colors.GOLD);
+	}
+
+	private void renderSkyblock(Canvas g, int[] r) {
+		Font f = game.font();
+		SkyblockTracker t = game.core.tracker;
+		int x = r[0] + 14;
+		int y = r[1] + 32;
+		boolean on = t.onSkyblock();
+		f.shadow(g, on ? "Connected to SkyBlock" : "Not on SkyBlock right now", x, y, on ? Colors.GREEN_LIGHT : Colors.TEXT_DIM);
+		y += 12;
+		if (on) {
+			f.draw(g, "Island: " + t.island().where() + "   Profile: " + (t.profile().isEmpty() ? "?" : t.profile()), x, y, Colors.TEXT);
+		} else {
+			f.draw(g, "Join Hypixel SkyBlock and your quests start counting.", x, y, Colors.TEXT_FAINT);
+		}
+		y += 16;
+		f.draw(g, "Skill levels the mod has seen", x, y, Colors.GOLD);
+		y += 12;
+		Skill[] skills = Skill.values();
+		int col = 0;
+		for (Skill sk : skills) {
+			int lvl = game.core.skillLevel(sk);
+			String v = lvl < 0 ? "?" : "" + lvl;
+			int cx = x + col * 118;
+			f.draw(g, sk.label, cx, y, Colors.TEXT_DIM);
+			f.draw(g, v, cx + 100 - f.width(v), y, lvl < 0 ? Colors.TEXT_FAINT : Colors.TEXT);
+			col++;
+			if (col == 3) {
+				col = 0;
+				y += 11;
+			}
+		}
+		y += 16;
+		String[] tips = {
+				"Quests count what happens in SkyBlock: skill exp, kills, catches,",
+				"commissions, dungeon runs, visitors and more. Targets scale with",
+				"your skill level, so they stay fair at every stage of the game.",
+				"\"?\" means the mod hasn't seen that skill gain exp yet."};
+		for (String tip : tips) {
+			f.draw(g, tip, x, y, Colors.TEXT_FAINT);
+			y += 10;
+		}
+	}
+
+	private int[] pickerRect() {
+		int w = 180;
+		int h = 24 + Math.min(10, picker.size()) * 13;
+		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
+	}
+
+	private void renderPicker(Canvas g) {
+		Font f = game.font();
+		int[] r = pickerRect();
+		g.rect(0, 0, g.width(), g.height(), 0x66000000);
+		game.ui().panel(g, r[0], r[1], r[2], r[3], Ui.Style.GOLD);
+		f.shadow(g, "Choose " + SLOT_NAMES[pickerSlot].toLowerCase(Locale.ROOT), r[0] + 8, r[1] + 6, Colors.GOLD_LIGHT);
+		int start = Math.max(0, Math.min(pickerIndex - 9, picker.size() - 10));
+		for (int i = 0; i < Math.min(10, picker.size()); i++) {
+			String id = picker.get(start + i);
+			ItemDef d = id.isEmpty() ? null : Items.get(id);
+			String name = d == null ? "(nothing)" : d.name();
+			String right = d == null ? "" : pickerSlot == 4 ? "x" + save().hero.count(id) : d.level() > save().hero.level ? "Lv " + d.level() : statShort(d);
+			int color = d != null && d.equippable() && d.level() > save().hero.level ? Colors.TEXT_FAINT : Colors.TEXT;
+			row(g, r[0] + 4, r[1] + 18 + i * 13, r[2] - 8, start + i == pickerIndex, d == null ? "ui.icon.empty" : d.icon(), name, right, color);
+		}
+	}
+
+	private static String statShort(ItemDef d) {
+		if (d.atk() > 0) {
+			return "ATK " + d.atk();
+		}
+		if (d.def() > 0) {
+			return "DEF " + d.def();
+		}
+		return "";
+	}
+}

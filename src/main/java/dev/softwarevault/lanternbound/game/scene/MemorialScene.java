@@ -1,0 +1,87 @@
+package dev.softwarevault.lanternbound.game.scene;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Colors;
+import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.util.Mth;
+
+/** A retired story: a stone on the hill, and the option to watch their later life again. */
+public final class MemorialScene extends Scene {
+	private final SaveGame save;
+	private final MenuList menu;
+	private final float[] lx = new float[10];
+	private final float[] ly = new float[10];
+	private final float[] ls = new float[10];
+
+	public MemorialScene(Game game, SaveGame save, Runnable onChange) {
+		super(game);
+		this.save = save;
+		this.menu = new MenuList(game);
+		menu.add("Watch their story again", () -> game.push(new RetireScene(game, save, true)));
+		menu.add("Let them rest (delete)", () -> game.push(new ConfirmScene(game,
+				"Remove " + save.hero.name + "'s memorial and free the slot?", "Remove", "Keep", () -> {
+					game.deleteSlot(save.slot);
+					close();
+					onChange.run();
+				})));
+		menu.add("Back", this::close);
+		for (int i = 0; i < lx.length; i++) {
+			lx[i] = game.rng.range(0f, 1f);
+			ly[i] = game.rng.range(0f, 1.2f);
+			ls[i] = game.rng.range(0.5f, 1f);
+		}
+	}
+
+	@Override
+	public boolean opaque() {
+		return true;
+	}
+
+	@Override
+	public void tick(float dt) {
+		super.tick(dt);
+		for (int i = 0; i < lx.length; i++) {
+			ly[i] -= dt * 0.015f * ls[i];
+			if (ly[i] < -0.1f) {
+				ly[i] = 1.1f;
+			}
+		}
+		if (game.input().pressed(Button.BACK)) {
+			close();
+			return;
+		}
+		menu.tick();
+	}
+
+	@Override
+	public void render(Canvas g, float alpha) {
+		TitleScene.drawSky(g, game, game.time(), lx, ly, ls);
+		Font f = game.font();
+		Sprite stone = game.atlas().get("retire.stone");
+		int cx = g.width() / 2;
+		int sy = g.height() / 2 - 10;
+		g.sprite(stone, cx - stone.w(), sy - stone.h() * 2, 2, Canvas.WHITE);
+		f.big(g, save.hero.name, cx - f.bigWidth(save.hero.name, 2) / 2f, 14, 2, Colors.GOLD_LIGHT, 0xFF120D1C);
+		String ep = save.epitaph == null || save.epitaph.isEmpty() ? "Lamplighter of Hearthstead." : save.epitaph;
+		int y = 36;
+		for (String l : f.wrap(ep, 260)) {
+			f.centered(g, l, cx, y, Colors.TEXT);
+			y += 10;
+		}
+		String lvl = "Level " + save.hero.level + "  .  " + save.stats.get("quests") + " echoes  .  " + PauseScene.playTime(save.playSeconds);
+		f.centered(g, lvl, cx, y + 2, Colors.TEXT_DIM);
+		float glow = 0.6f + 0.4f * (float) Math.sin(game.time() * 1.5f);
+		g.rect(cx - 1, sy - stone.h() * 2 - 8, 2, 2, Mth.withAlpha(0xFFFFE07A, glow));
+		int mw = 170;
+		menu.x = cx - mw / 2;
+		menu.y = sy + 12;
+		menu.w = mw;
+		game.ui().panel(g, menu.x - 6, menu.y - 6, mw + 12, menu.height() + 10, dev.softwarevault.lanternbound.game.gfx.Ui.Style.DARK);
+		menu.render(g);
+	}
+}

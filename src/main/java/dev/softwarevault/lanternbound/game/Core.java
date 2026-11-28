@@ -1,0 +1,202 @@
+package dev.softwarevault.lanternbound.game;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+import java.util.UUID;
+
+import dev.softwarevault.lanternbound.game.content.QuestTable;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.QuestState;
+import dev.softwarevault.lanternbound.game.quest.Quests;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.save.SaveStore;
+import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
+import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
+
+/**
+ * The part of Lanternbound that runs all the time, even with the game window closed:
+ * it keeps the active save loaded, listens to SkyBlock, ticks quests forward and queues
+ * the little notices the HUD shows.
+ */
+public final class Core {
+	private static final long AUTOSAVE_MS = 30_000;
+
+	public record Notice(String title, String detail, int color, String sound) {
+	}
+
+	public final Platform platform;
+	public final Settings settings;
+	public final Quests quests;
+	public final SkyblockTracker tracker;
+	private SaveStore store;
+	private UUID account;
+	private SaveGame active;
+	private boolean dirty;
+	private long lastSave;
+	private final Deque<Notice> notices = new ArrayDeque<>();
+	private Game game;
+	private final AccountData accountData = new AccountData();
+
+	public Core(Platform platform) {
+		this.platform = platform;
+		this.settings = Settings.load(platform.dataDir());
+		this.quests = QuestTable.build();
+		this.tracker = new SkyblockTracker(this::onEvent);
+	}
+
+	/** Makes sure saves belong to the account that is signed in right now. */
+	public void ensureAccount() {
+		UUID now = platform.accountId();
+		if (now == null || now.equals(account)) {
+			return;
+		}
+		if (store != null) {
+			saveActive(true);
+			store.close();
+		}
+		account = now;
+		store = new SaveStore(platform.dataDir(), now, e -> platform.warn("Lanternbound could not save", e));
+		accountData.load(store.folder());
+		active = null;
+		int slot = accountData.activeSlot;
+		if (slot >= 1 && slot <= SaveStore.SLOTS) {
+			SaveStore.Loaded l = store.load(slot);
+			if (l.save() != null && !l.save().retired) {
+				active = l.save();
+			}
+		}
+		if (game != null) {
+			game.accountChanged();
+		}
+	}
+
+	public SaveStore store() {
+		ensureAccount();
+		return store;
+	}
+
+	public UUID account() {
+		return account;
+	}
+
+	public SaveGame active() {
+		return active;
+	}
+
+	/** Makes a save the one SkyBlock progress counts toward. */
+	public void setActive(SaveGame save) {
+		if (active != null && active != save) {
+			saveActive(true);
+		}
+		active = save;
+		accountData.activeSlot = save == null ? 0 : save.slot;
+		accountData.save(store.folder());
+	}
+
+	public void markDirty() {
+		dirty = true;
+	}
+
+	public void saveActive(boolean immediate) {
+		if (active == null || store == null) {
+			return;
+		}
+		active.lastPlayed = platform.now();
+		if (immediate) {
+			try {
+				store.saveNow(active);
+			} catch (java.io.IOException e) {
+				platform.warn("Lanternbound could not save", e);
+			}
+		} else {
+			store.saveAsync(active);
+		}
+		dirty = false;
+		lastSave = platform.now();
+	}
+
+	/** Called every client tick (20 per second). Keeps this cheap. */
+	public void clientTick() {
+		ensureAccount();
+		long now = platform.now();
+		if (dirty && now - lastSave > AUTOSAVE_MS) {
+			saveActive(false);
+		}
+	}
+
+	public void shutdown() {
+		saveActive(true);
+		if (store != null) {
+			store.close();
+		}
+	}
+
+	// --- SkyBlock ---------------------------------------------------------------------
+
+	private void onEvent(SbEvent e) {
+		SaveGame save = active;
+		if (save == null || save.retired) {
+			return;
+		}
+		long now = platform.now();
+		if (e instanceof SbEvent.SkillXp xp) {
+			save.stats.add("sb.xp." + xp.skill().name().toLowerCase(java.util.Locale.ROOT), Math.round(xp.amount()));
+		} else {
+			save.stats.add("sb." + e.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT), 1);
+		}
+		List<QuestState> finished = save.quests.onEvent(e, quests, now);
+		for (QuestState q : finished) {
+			QuestDef def = quests.get(q.id);
+			if (def == null) {
+				continue;
+			}
+			SaveGame.Reward r = new SaveGame.Reward();
+			r.quest = def.id;
+			r.title = def.title;
+			r.rank = def.rank.ordinal();
+			r.exp = def.exp;
+			r.glimmers = def.glimmers;
+			r.items.putAll(def.items);
+			save.pending.add(r);
+			notice(new Notice("Echo gathered!", def.title, def.rank.color, def.rank.ordinal() >= 3 ? "quest_done_big" : "quest_done"));
+		}
+		markDirty();
+	}
+
+	/** Lets tests and the debug command feed events directly. */
+	public void inject(SbEvent e) {
+		onEvent(e);
+	}
+
+	public void notice(Notice n) {
+		if (notices.size() < 12) {
+			notices.add(n);
+		}
+	}
+
+	public Notice pollNotice() {
+		return notices.poll();
+	}
+
+	/** Levels known for the current SkyBlock profile, used to size skill quests. */
+	public int skillLevel(dev.softwarevault.lanternbound.game.skyblock.Skill skill) {
+		int live = tracker.level(skill);
+		if (live >= 0) {
+			accountData.remember(tracker.profile(), skill, live);
+			return live;
+		}
+		return accountData.recall(tracker.profile(), skill);
+	}
+
+	public Game game() {
+		if (game == null) {
+			game = new Game(this);
+		}
+		return game;
+	}
+
+	public boolean gameStarted() {
+		return game != null;
+	}
+}

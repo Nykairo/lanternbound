@@ -1,0 +1,23 @@
+package dev.softwarevault.lanternbound.game.audio;
+
+/** Sound output. Ids are file names under assets/lanternbound/sounds without the extension. */
+public interface Audio {
+	Audio SILENT = new Audio() {
+		@Override
+		public void play(String id, float volume, float pitch) {
+		}
+
+		@Override
+		public void music(String track) {
+		}
+	};
+
+	void play(String id, float volume, float pitch);
+
+	default void play(String id) {
+		play(id, 1f, 1f);
+	}
+
+	/** Starts a looping music track, or stops music when track is null. */
+	void music(String track);
+}

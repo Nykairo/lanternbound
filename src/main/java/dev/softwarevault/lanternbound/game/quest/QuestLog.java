@@ -1,0 +1,286 @@
+package dev.softwarevault.lanternbound.game.quest;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.ToIntFunction;
+
+import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
+import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.util.Json;
+import dev.softwarevault.lanternbound.game.util.Rng;
+
+/** Active quests, notice boards and history for one save. */
+public final class QuestLog {
+	public static final int MAX_SLOTS = 5;
+	private static final int BOARD_SIZE = 4;
+
+	public final List<QuestState> active = new ArrayList<>();
+	public final Map<String, Integer> completed = new LinkedHashMap<>();
+	public final Map<String, Board> boards = new LinkedHashMap<>();
+	public long nextUid = 1;
+	public int slots = 3;
+
+	public static final class Board {
+		public long day;
+		public final List<String> offers = new ArrayList<>();
+	}
+
+	// --- queries ------------------------------------------------------------------
+
+	public int sideQuestCount(Quests quests) {
+		int n = 0;
+		for (QuestState q : active) {
+			QuestDef def = quests.get(q.id);
+			if (def != null && def.type != QuestDef.Type.STORY) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	public boolean hasFreeSlot(Quests quests) {
+		return sideQuestCount(quests) < slots;
+	}
+
+	public boolean isActive(String id) {
+		for (QuestState q : active) {
+			if (q.id.equals(id)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public boolean hasCompleted(String id) {
+		return completed.getOrDefault(id, 0) > 0;
+	}
+
+	public QuestState byUid(long uid) {
+		for (QuestState q : active) {
+			if (q.uid == uid) {
+				return q;
+			}
+		}
+		return null;
+	}
+
+	public QuestState byId(String id) {
+		for (QuestState q : active) {
+			if (q.id.equals(id)) {
+				return q;
+			}
+		}
+		return null;
+	}
+
+	// --- changes ------------------------------------------------------------------
+
+	/** Takes on a quest, working out level-scaled targets right away when the level is known. */
+	public QuestState accept(QuestDef def, ToIntFunction<Skill> levels, long now) {
+		QuestState q = new QuestState(def, nextUid++, now);
+		for (int i = 0; i < def.goals.size(); i++) {
+			Goal g = def.goals.get(i);
+			q.target[i] = g.target(g.levelFor(levels));
+		}
+		active.add(q);
+		for (Board b : boards.values()) {
+			b.offers.remove(def.id);
+		}
+		return q;
+	}
+
+	public boolean abandon(long uid) {
+		return active.removeIf(q -> q.uid == uid && !q.done);
+	}
+
+	/** Removes a finished quest after its reward was handed out. */
+	public void retire(QuestState q) {
+		active.remove(q);
+		completed.merge(q.id, 1, Integer::sum);
+	}
+
+	/**
+	 * Feeds one SkyBlock event to every active quest. Returns the quests that finished
+	 * because of it, so the caller can hand out rewards and show a toast.
+	 */
+	public List<QuestState> onEvent(SbEvent e, Quests quests, long now) {
+		List<QuestState> finished = null;
+		for (QuestState q : active) {
+			if (q.done) {
+				continue;
+			}
+			QuestDef def = quests.get(q.id);
+			if (def == null) {
+				continue;
+			}
+			boolean changed = false;
+			for (int i = 0; i < def.goals.size(); i++) {
+				Goal g = def.goals.get(i);
+				double add = g.progress(e);
+				if (add <= 0) {
+					continue;
+				}
+				if (q.target[i] < 0) {
+					// first XP for a quest that was waiting to learn the player's level
+					int level = e instanceof SbEvent.SkillXp x && x.level() >= 0 ? x.level() : Goal.FALLBACK_LEVEL;
+					q.target[i] = g.target(level);
+				}
+				q.progress[i] += add;
+				changed = true;
+			}
+			if (changed && isSatisfied(def, q)) {
+				q.done = true;
+				q.doneAt = now;
+				if (finished == null) {
+					finished = new ArrayList<>();
+				}
+				finished.add(q);
+			}
+		}
+		return finished == null ? List.of() : finished;
+	}
+
+	/** Re-checks completion, used after co-op partner progress arrives. */
+	public List<QuestState> recheck(Quests quests, long now) {
+		List<QuestState> finished = new ArrayList<>();
+		for (QuestState q : active) {
+			QuestDef def = quests.get(q.id);
+			if (!q.done && def != null && isSatisfied(def, q)) {
+				q.done = true;
+				q.doneAt = now;
+				finished.add(q);
+			}
+		}
+		return finished;
+	}
+
+	public static boolean isSatisfied(QuestDef def, QuestState q) {
+		boolean any = false;
+		boolean all = true;
+		for (int i = 0; i < def.goals.size(); i++) {
+			boolean ok = q.target[i] >= 0 && q.total(i) >= q.target[i] - 1e-6;
+			any |= ok;
+			all &= ok;
+		}
+		return def.anyOf ? any : all;
+	}
+
+	/**
+	 * Today's offers for a region's board. A new day rolls a fresh set; offers you already
+	 * took are left out. Deterministic for a given save seed, region and day.
+	 */
+	public List<String> offers(String region, long day, long seed, Quests quests, Set<String> flags) {
+		Board board = boards.get(region);
+		if (board == null || board.day != day) {
+			board = new Board();
+			board.day = day;
+			board.offers.addAll(roll(region, day, seed, quests, flags));
+			boards.put(region, board);
+		}
+		board.offers.removeIf(this::isActive);
+		return board.offers;
+	}
+
+	private List<String> roll(String region, long day, long seed, Quests quests, Set<String> flags) {
+		List<QuestDef> pool = new ArrayList<>();
+		for (QuestDef d : quests.boardQuests(region)) {
+			if ((d.requires.isEmpty() || flags.contains(d.requires)) && !isActive(d.id)) {
+				pool.add(d);
+			}
+		}
+		Rng rng = new Rng(Rng.hash(seed, region, day));
+		List<String> picked = new ArrayList<>();
+		int[] weights = {34, 32, 20, 9, 5};
+		boolean easyOrMedium = false;
+		for (int tries = 0; tries < 60 && picked.size() < BOARD_SIZE && !pool.isEmpty(); tries++) {
+			int total = 0;
+			for (QuestDef d : pool) {
+				total += weights[d.rank.ordinal()];
+			}
+			int r = rng.nextInt(Math.max(1, total));
+			QuestDef choice = pool.get(0);
+			for (QuestDef d : pool) {
+				r -= weights[d.rank.ordinal()];
+				if (r < 0) {
+					choice = d;
+					break;
+				}
+			}
+			// leave the last spot for something approachable if the roll was all hard ones
+			if (picked.size() == BOARD_SIZE - 1 && !easyOrMedium && choice.rank.ordinal() > 1) {
+				QuestDef gentle = null;
+				for (QuestDef d : pool) {
+					if (d.rank.ordinal() <= 1) {
+						gentle = d;
+						break;
+					}
+				}
+				if (gentle != null) {
+					choice = gentle;
+				}
+			}
+			picked.add(choice.id);
+			pool.remove(choice);
+			easyOrMedium |= choice.rank.ordinal() <= 1;
+		}
+		return picked;
+	}
+
+	// --- saving -------------------------------------------------------------------
+
+	public Map<String, Object> toJson() {
+		Map<String, Object> m = new LinkedHashMap<>();
+		List<Object> list = new ArrayList<>();
+		for (QuestState q : active) {
+			list.add(q.toJson());
+		}
+		m.put("active", list);
+		m.put("completed", new LinkedHashMap<String, Object>(completed));
+		Map<String, Object> b = new LinkedHashMap<>();
+		for (Map.Entry<String, Board> e : boards.entrySet()) {
+			Map<String, Object> bm = new LinkedHashMap<>();
+			bm.put("day", e.getValue().day);
+			bm.put("offers", new ArrayList<Object>(e.getValue().offers));
+			b.put(e.getKey(), bm);
+		}
+		m.put("boards", b);
+		m.put("nextUid", nextUid);
+		m.put("slots", slots);
+		return m;
+	}
+
+	@SuppressWarnings("unchecked")
+	public static QuestLog fromJson(Map<String, Object> m) {
+		QuestLog log = new QuestLog();
+		for (Object o : Json.arr(m, "active")) {
+			if (o instanceof Map) {
+				log.active.add(QuestState.fromJson((Map<String, Object>) o));
+			}
+		}
+		for (Map.Entry<String, Object> e : Json.obj(m, "completed").entrySet()) {
+			if (e.getValue() instanceof Number n) {
+				log.completed.put(e.getKey(), n.intValue());
+			}
+		}
+		for (Map.Entry<String, Object> e : Json.obj(m, "boards").entrySet()) {
+			if (e.getValue() instanceof Map) {
+				Map<String, Object> bm = (Map<String, Object>) e.getValue();
+				Board board = new Board();
+				board.day = Json.num(bm, "day", 0);
+				for (Object o : Json.arr(bm, "offers")) {
+					board.offers.add(String.valueOf(o));
+				}
+				log.boards.put(e.getKey(), board);
+			}
+		}
+		log.nextUid = Math.max(1, Json.num(m, "nextUid", 1));
+		for (QuestState q : log.active) {
+			log.nextUid = Math.max(log.nextUid, q.uid + 1);
+		}
+		log.slots = (int) Math.max(1, Math.min(MAX_SLOTS, Json.num(m, "slots", 3)));
+		return log;
+	}
+}

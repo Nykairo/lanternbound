@@ -1,0 +1,250 @@
+package dev.softwarevault.lanternbound.game.scene;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Colors;
+import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.gfx.Ui;
+import dev.softwarevault.lanternbound.game.input.Input;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.save.SaveStore;
+import dev.softwarevault.lanternbound.game.story.Chapters;
+import dev.softwarevault.lanternbound.game.util.Mth;
+
+/** The title screen: three story slots under a sky full of rising lanterns. */
+public final class TitleScene extends Scene {
+	private static final int LANTERNS = 22;
+	private final SaveStore.Loaded[] slots = new SaveStore.Loaded[SaveStore.SLOTS];
+	private final float[] lx = new float[LANTERNS];
+	private final float[] ly = new float[LANTERNS];
+	private final float[] ls = new float[LANTERNS];
+	private int index;
+
+	public TitleScene(Game game) {
+		super(game);
+		for (int i = 0; i < LANTERNS; i++) {
+			lx[i] = game.rng.range(0f, 1f);
+			ly[i] = game.rng.range(0f, 1.2f);
+			ls[i] = game.rng.range(0.6f, 1.4f);
+		}
+	}
+
+	@Override
+	public void enter() {
+		reload();
+		game.audio().music(game.settings().music ? "title" : null);
+	}
+
+	void reload() {
+		for (int i = 0; i < slots.length; i++) {
+			slots[i] = game.loadSlot(i);
+		}
+	}
+
+	private int entries() {
+		return slots.length + 2;
+	}
+
+	@Override
+	public void tick(float dt) {
+		super.tick(dt);
+		for (int i = 0; i < LANTERNS; i++) {
+			ly[i] -= dt * 0.018f * ls[i];
+			if (ly[i] < -0.1f) {
+				ly[i] = 1.1f;
+				lx[i] = game.rng.range(0f, 1f);
+			}
+		}
+		Input in = game.input();
+		int n = entries();
+		if (in.repeat(Button.UP)) {
+			index = (index + n - 1) % n;
+			game.audio().play("tick", 0.3f, 1.1f);
+		} else if (in.repeat(Button.DOWN)) {
+			index = (index + 1) % n;
+			game.audio().play("tick", 0.3f, 1.1f);
+		}
+		for (int i = 0; i < n; i++) {
+			int[] r = entryRect(i);
+			if (in.mouseIn(r[0], r[1], r[2], r[3]) && index != i) {
+				index = i;
+			}
+		}
+		if (in.pressed(Button.BACK)) {
+			game.requestClose();
+			return;
+		}
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+			game.audio().play("select", 0.5f, 1f);
+			activate(index);
+		}
+	}
+
+	private void activate(int i) {
+		if (i == slots.length) {
+			game.push(new SettingsScene(game));
+			return;
+		}
+		if (i == slots.length + 1) {
+			game.requestClose();
+			return;
+		}
+		SaveStore.Loaded l = slots[i];
+		int slot = i;
+		switch (l.status()) {
+			case EMPTY -> game.push(new ChoiceScene(game, "A new story", List.of("Play alone", "Play co-op (two heroes)"),
+					pick -> game.push(new CreateScene(game, slot, pick == 1))));
+			case OK, RECOVERED -> {
+				SaveGame s = l.save();
+				if (s.retired) {
+					game.push(new MemorialScene(game, s, this::reload));
+					return;
+				}
+				List<String> options = new ArrayList<>(List.of("Continue", "Delete this story"));
+				if (s.coop != null) {
+					options.add(1, "Partner card");
+				}
+				game.push(new ChoiceScene(game, s.hero.name + ", level " + s.hero.level, options, pick -> {
+					String what = options.get(pick);
+					if (what.equals("Continue")) {
+						game.continueGame(s);
+					} else if (what.equals("Partner card")) {
+						game.push(new PartnerScene(game, s));
+					} else {
+						confirmDelete(slot, s.hero.name);
+					}
+				}));
+			}
+			case WRONG_ACCOUNT, DAMAGED -> game.push(new ChoiceScene(game, l.status() == SaveStore.Status.WRONG_ACCOUNT
+					? "This story belongs to another account" : "This story can't be read", List.of("Leave it", "Delete it"), pick -> {
+						if (pick == 1) {
+							confirmDelete(slot, "this story");
+						}
+					}));
+		}
+	}
+
+	private void confirmDelete(int slot, String name) {
+		game.push(new ConfirmScene(game, "Delete " + name + " for good? This can't be undone.", "Delete", "Keep", () -> {
+			game.deleteSlot(slot);
+			reload();
+			game.audio().play("delete", 0.5f, 1f);
+		}));
+	}
+
+	private int[] entryRect(int i) {
+		int w = 200;
+		int x = (game.viewWidth() - w) / 2;
+		int top = Math.max(70, game.viewHeight() / 2 - 22);
+		if (i < slots.length) {
+			return new int[] {x, top + i * 30, w, 27};
+		}
+		int bw = 97;
+		int y = top + slots.length * 30 + 4;
+		return new int[] {x + (i - slots.length) * (bw + 6), y, bw, 15};
+	}
+
+	@Override
+	public boolean opaque() {
+		return true;
+	}
+
+	@Override
+	public void render(Canvas g, float alpha) {
+		drawSky(g, game, game.time(), lx, ly, ls);
+		Font f = game.font();
+		Ui ui = game.ui();
+		Sprite logo = game.atlas().get("title.logo");
+		int scale = g.width() >= logo.w() * 2 + 40 ? 2 : 1;
+		float bob = (float) Math.sin(game.time() * 1.3f) * 2;
+		g.sprite(logo, (g.width() - logo.w() * scale) / 2f, 10 + bob, scale, Canvas.WHITE);
+		f.centered(g, "a story told in echoes", g.width() / 2f, 14 + logo.h() * scale, Colors.TEXT_DIM);
+
+		for (int i = 0; i < slots.length; i++) {
+			drawSlot(g, i, entryRect(i), index == i);
+		}
+		ui.button(g, entryRect(3)[0], entryRect(3)[1], entryRect(3)[2], 15, "Settings", index == 3, true);
+		ui.button(g, entryRect(4)[0], entryRect(4)[1], entryRect(4)[2], 15, "Back to Minecraft", index == 4, true);
+
+		f.draw(g, "Signed in as " + game.core.platform.accountName(), 6, g.height() - 12, Colors.TEXT_FAINT);
+		String status = game.core.platform.skyblockStatus();
+		if (!status.isEmpty()) {
+			f.draw(g, status, 6, g.height() - 22, Colors.TEAL);
+		}
+		String version = "v1.0.0";
+		f.draw(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT);
+	}
+
+	private void drawSlot(Canvas g, int i, int[] r, boolean sel) {
+		Font f = game.font();
+		game.ui().panel(g, r[0], r[1], r[2], r[3], sel ? Ui.Style.SELECTED : Ui.Style.NORMAL);
+		SaveStore.Loaded l = slots[i];
+		String label = "Story " + (i + 1);
+		switch (l.status()) {
+			case EMPTY -> {
+				f.shadow(g, label, r[0] + 10, r[1] + 5, Colors.TEXT_DIM);
+				f.draw(g, "Empty. Start a new story here.", r[0] + 10, r[1] + 15, Colors.TEXT_FAINT);
+			}
+			case WRONG_ACCOUNT -> {
+				f.shadow(g, label, r[0] + 10, r[1] + 5, Colors.TEXT_DIM);
+				f.draw(g, "Belongs to another Minecraft account", r[0] + 10, r[1] + 15, Colors.RED_LIGHT);
+			}
+			case DAMAGED -> {
+				f.shadow(g, label, r[0] + 10, r[1] + 5, Colors.TEXT_DIM);
+				f.draw(g, "Damaged and no backup could be read", r[0] + 10, r[1] + 15, Colors.RED_LIGHT);
+			}
+			default -> {
+				SaveGame s = l.save();
+				String frame = sel ? "walkd" + ((int) (game.time() * 6) % 4) : "idled0";
+				Hero.paint(g, game, s.hero.look, frame, r[0] + 16, r[1] + 25, 1, s.retired ? 140 : 255, s.retired ? 1 : 0);
+				String name = s.hero.name + (s.coop != null && !s.coop.partnerName.isEmpty() ? " & " + s.coop.partnerName : "");
+				f.shadow(g, Hud.clip(f, name, r[2] - 70), r[0] + 30, r[1] + 5, sel ? Colors.GOLD_LIGHT : Colors.TEXT);
+				String lvl = s.retired ? "at rest" : "Lv " + s.hero.level;
+				f.draw(g, lvl, r[0] + r[2] - 8 - f.width(lvl), r[1] + 5, s.retired ? Colors.TEXT_DIM : Colors.GOLD_LIGHT);
+				String line = s.retired ? "Their story is told" : Hud.clip(f, Chapters.name(s.world.chapter), r[2] - 90);
+				f.draw(g, line, r[0] + 30, r[1] + 15, Colors.TEXT_DIM);
+				String played = PauseScene.playTime(s.playSeconds);
+				f.draw(g, played, r[0] + r[2] - 8 - f.width(played), r[1] + 15, Colors.TEXT_FAINT);
+				if (l.status() == SaveStore.Status.RECOVERED) {
+					g.sprite(game.atlas().get("ui.icon.mended"), r[0] + r[2] - 12, r[1] - 3, 1, Canvas.WHITE);
+				}
+			}
+		}
+	}
+
+	/** The night sky shared by the title, the memorial and the credits. */
+	static void drawSky(Canvas g, Game game, float time, float[] lx, float[] ly, float[] ls) {
+		int h = g.height();
+		int[] bands = {0xFF0B0820, 0xFF120D2C, 0xFF1C1238, 0xFF2A1740, 0xFF3D1E48, 0xFF5A2A4C};
+		int bandH = h / bands.length + 1;
+		for (int i = 0; i < bands.length; i++) {
+			g.rect(0, i * bandH, g.width(), bandH, bands[i]);
+		}
+		for (int i = 0; i < 90; i++) {
+			float sx = (float) ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * g.width();
+			float sy = (float) ((Math.sin(i * 78.233) * 12543.123) % 1 + 1) % 1 * h * 0.7f;
+			float tw = 0.5f + 0.5f * (float) Math.sin(time * (1 + i % 5 * 0.4f) + i);
+			g.rect(Math.round(sx), Math.round(sy), 1, 1, Mth.withAlpha(0xFFFFF6DE, 0.25f + tw * 0.6f));
+		}
+		Sprite isles = game.atlas().get("title.isles");
+		float drift = (time * 3) % isles.w();
+		for (float x = -drift; x < g.width(); x += isles.w()) {
+			g.sprite(isles, Math.round(x), h - isles.h(), 1, Canvas.WHITE);
+		}
+		Sprite lantern = game.atlas().get("title.lantern");
+		for (int i = 0; i < lx.length; i++) {
+			float sway = (float) Math.sin(time * 0.8f + i) * 6;
+			float x = lx[i] * g.width() + sway;
+			float y = ly[i] * h;
+			int a = Math.round(255 * Mth.clamp(Math.min(ly[i] * 3, (1.1f - ly[i]) * 4), 0, 1));
+			g.sprite(lantern, Math.round(x), Math.round(y), 1, (a << 24) | 0xFFFFFF);
+		}
+	}
+}

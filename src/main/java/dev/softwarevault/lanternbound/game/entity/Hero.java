@@ -1,0 +1,627 @@
+package dev.softwarevault.lanternbound.game.entity;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.combat.Damage;
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.data.ItemDef;
+import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.input.Input;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.world.Level;
+import dev.softwarevault.lanternbound.game.world.Terrain;
+
+/**
+ * The player's wanderer. Also used (with AI instead of keys) for the co-op partner.
+ */
+public class Hero extends Actor {
+	public static final int[] SKIN = {0xFFF8D9C0, 0xFFF2C9A5, 0xFFDDAA80, 0xFFB57D58, 0xFF835739, 0xFF5C3B29};
+	public static final int[] HAIR = {0xFF2E2742, 0xFF5A3826, 0xFF8A4F2D, 0xFFDDA845, 0xFFEAE6DC, 0xFFC4505A, 0xFF4F7A9E, 0xFF7A5AA6, 0xFF5E8F4A};
+	public static final int[] CLOAK = {0xFF3B7FBF, 0xFFC4505A, 0xFF4F8F4A, 0xFF7A5AA6, 0xFFD98A3A, 0xFF3A9E96, 0xFF5A5E78, 0xFFD9779E, 0xFF7A5238};
+	public static final String[] HAIR_NAMES = {"Ink", "Chestnut", "Auburn", "Wheat", "Snow", "Rose", "Tide", "Dusk", "Moss"};
+	public static final String[] CLOAK_NAMES = {"Sky", "Ember", "Fern", "Plum", "Amber", "Lagoon", "Slate", "Blossom", "Bark"};
+
+	private static final float SPEED = 74;
+	private static final float SWING_TIME = 0.30f;
+	private static final float ROLL_TIME = 0.26f;
+	private static final float ROLL_SPEED = 182;
+
+	enum State {
+		MOVE, ATTACK, ROLL, HURT, CAST, DOWN
+	}
+
+	public final SaveGame.Hero data;
+	public HeroStats stats;
+	public float spark;
+	public boolean locked;
+	/** Target of a scripted walk, or -1. */
+	public float walkToX = -1;
+	public float walkToY = -1;
+	/** Old age tints the hair and slows the walk, used by the retirement film. */
+	public float age;
+
+	State state = State.MOVE;
+	float stateTime;
+	int combo;
+	boolean buffered;
+	private final Set<Actor> hitThisSwing = new HashSet<>();
+	float rollDX;
+	float rollDY;
+	float rollCooldown;
+	public final float[] skillCooldown = new float[4];
+	float itemCooldown;
+	float atkBuff;
+	float atkBuffTime;
+	float defBuff;
+	float defBuffTime;
+	float speedBuff;
+	float speedBuffTime;
+	float sinceHurt = 99;
+	private float stepDist;
+	private float walkClock;
+	private float idleClock;
+	private float regenClock;
+	public float downTime;
+
+	// what the controller wants this tick
+	protected float moveX;
+	protected float moveY;
+	protected boolean wantAttack;
+	protected boolean wantRoll;
+	protected int wantSkill = -1;
+	protected boolean wantItem;
+
+	public Hero(SaveGame.Hero data, float x, float y) {
+		super(x, y);
+		this.data = data;
+		this.radius = 5;
+		refresh();
+		this.hp = data.hp > 0 ? Math.min(data.hp, maxHp) : maxHp;
+		this.spark = data.spark >= 0 ? Math.min(data.spark, stats.maxSpark) : stats.maxSpark;
+	}
+
+	/** Recalculates stats after a level up or gear change, keeping health proportional. */
+	public void refresh() {
+		int oldMax = maxHp;
+		stats = HeroStats.of(data);
+		maxHp = stats.maxHp;
+		if (oldMax > 0 && hp > 0) {
+			hp = Math.max(1, Math.min(maxHp, Math.round(hp * (maxHp / (float) oldMax))));
+		}
+		spark = Math.min(spark, stats.maxSpark);
+	}
+
+	public void healFull() {
+		hp = maxHp;
+		spark = stats.maxSpark;
+		burnTime = 0;
+		state = State.MOVE;
+		downTime = 0;
+	}
+
+	@Override
+	public int defense() {
+		return Math.round(stats.def * (1 + (defBuffTime > 0 ? defBuff : 0)));
+	}
+
+	@Override
+	public int level() {
+		return stats.level;
+	}
+
+	@Override
+	public boolean friendly() {
+		return true;
+	}
+
+	public float lanternRadius() {
+		return 78 + (data.charm1.equals("lantern_charm") || data.charm2.equals("lantern_charm") ? 14 : 0);
+	}
+
+	public boolean busy() {
+		return state == State.ATTACK || state == State.ROLL || state == State.CAST;
+	}
+
+	public boolean rolling() {
+		return state == State.ROLL;
+	}
+
+	// --- control ------------------------------------------------------------------
+
+	/** Reads the keyboard. The co-op partner overrides this with its own head. */
+	protected void think(Level level) {
+		Input in = level.game.input();
+		moveX = in.axisX();
+		moveY = in.axisY();
+		wantAttack = in.pressed(Button.ATTACK);
+		wantRoll = in.pressed(Button.DODGE);
+		wantItem = in.pressed(Button.ITEM);
+		wantSkill = in.pressed(Button.SKILL1) ? 0 : in.pressed(Button.SKILL2) ? 1 : in.pressed(Button.SKILL3) ? 2 : in.pressed(Button.SKILL4) ? 3 : -1;
+	}
+
+	@Override
+	public void tick(Level level, float dt) {
+		tickStatus(level, dt);
+		sinceHurt += dt;
+		stateTime += dt;
+		rollCooldown -= dt;
+		itemCooldown -= dt;
+		for (int i = 0; i < 4; i++) {
+			skillCooldown[i] -= dt;
+		}
+		atkBuffTime -= dt;
+		defBuffTime -= dt;
+		speedBuffTime -= dt;
+
+		if (state == State.DOWN) {
+			downTime += dt;
+			applyKnockback(level, dt, false);
+			return;
+		}
+		if (dead()) {
+			enterDown(level);
+			return;
+		}
+
+		// slow passive recovery
+		spark = Math.min(stats.maxSpark, spark + dt * 3.5f);
+		if (stats.regen > 0 && sinceHurt > 3) {
+			regenClock += dt;
+			if (regenClock >= 1) {
+				regenClock -= 1;
+				hp = Math.min(maxHp, hp + Math.max(1, Math.round(stats.regen * maxHp / 100f)));
+			}
+		}
+
+		if (walkToX >= 0) {
+			// a cutscene is steering us
+			float dx = walkToX - x;
+			float dy = walkToY - y;
+			if (dx * dx + dy * dy < 2.5f) {
+				walkToX = walkToY = -1;
+				moveX = moveY = 0;
+			} else {
+				moveX = dx;
+				moveY = dy;
+			}
+			wantAttack = wantRoll = wantItem = false;
+			wantSkill = -1;
+		} else if (locked) {
+			moveX = moveY = 0;
+			wantAttack = wantRoll = wantItem = false;
+			wantSkill = -1;
+		} else {
+			think(level);
+		}
+
+		switch (state) {
+			case MOVE -> tickMove(level, dt);
+			case ATTACK -> tickAttack(level, dt);
+			case ROLL -> tickRoll(level, dt);
+			case HURT -> {
+				if (stateTime > 0.16f) {
+					state = State.MOVE;
+				}
+			}
+			case CAST -> {
+				if (stateTime > 0.25f) {
+					state = State.MOVE;
+				}
+			}
+			default -> {
+			}
+		}
+		applyKnockback(level, dt, false);
+	}
+
+	private void tickMove(Level level, float dt) {
+		float len = (float) Math.sqrt(moveX * moveX + moveY * moveY);
+		if (len > 0.01f) {
+			float speed = SPEED * (1 + stats.speed / 100f + (speedBuffTime > 0 ? speedBuff : 0)) * (age > 0 ? 0.55f : 1f);
+			float vx = moveX / len * speed;
+			float vy = moveY / len * speed;
+			float ox = x;
+			float oy = y;
+			level.move(this, vx * dt, vy * dt, false);
+			facing = facingOf(moveX, moveY, facing);
+			float moved = (float) Math.hypot(x - ox, y - oy);
+			walkClock += moved;
+			stepDist += moved;
+			if (stepDist > 22) {
+				stepDist = 0;
+				Terrain t = level.terrainAt(x, y);
+				if (this.getClass() == Hero.class) {
+					level.game.audio().play(t.footstep(), 0.22f, level.rng.range(0.9f, 1.1f));
+				}
+				if (t == Terrain.SAND || t == Terrain.SNOW || t == Terrain.ASH || t == Terrain.DIRT) {
+					level.fx.dust(x, y);
+				}
+			}
+			idleClock = 0;
+		} else {
+			idleClock += dt;
+			walkClock = 0;
+		}
+		if (wantAttack) {
+			startSwing(level, 0);
+		} else if (wantRoll && rollCooldown <= 0) {
+			startRoll(level);
+		} else if (wantSkill >= 0) {
+			useSkill(level, wantSkill);
+		} else if (wantItem) {
+			useQuickItem(level);
+		}
+	}
+
+	// --- attacking ----------------------------------------------------------------
+
+	private void startSwing(Level level, int step) {
+		state = State.ATTACK;
+		stateTime = 0;
+		combo = step;
+		buffered = false;
+		hitThisSwing.clear();
+		if (Math.abs(moveX) + Math.abs(moveY) > 0) {
+			facing = facingOf(moveX, moveY, facing);
+		}
+		// the finisher steps forward a little
+		if (step == 2) {
+			kbX += dirX(facing) * 90;
+			kbY += dirY(facing) * 90;
+		}
+		level.game.audio().play(step == 2 ? "swing_heavy" : "swing", 0.6f, 0.95f + step * 0.06f + level.rng.range(-0.04f, 0.04f));
+		level.fx.swoosh(this, facing, step);
+	}
+
+	private float swingTime() {
+		return SWING_TIME * (1 - stats.swing) * (combo == 2 ? 1.25f : 1f);
+	}
+
+	private void tickAttack(Level level, float dt) {
+		float t = stateTime / swingTime();
+		if (t > 0.12f && t < 0.55f) {
+			hitArc(level);
+		}
+		if (wantAttack && t > 0.35f) {
+			buffered = true;
+		}
+		if (wantRoll && t > 0.4f && rollCooldown <= 0) {
+			startRoll(level);
+			return;
+		}
+		if (t >= 1f) {
+			if (buffered && combo < 2) {
+				startSwing(level, combo + 1);
+			} else {
+				state = State.MOVE;
+				stateTime = 0;
+			}
+		}
+	}
+
+	private void hitArc(Level level) {
+		float reach = 21 + stats.reach + (combo == 2 ? 4 : 0);
+		float cx = x + dirX(facing) * 6;
+		float cy = y - 6 + dirY(facing) * 5;
+		for (Enemy e : level.enemies()) {
+			if (hitThisSwing.contains(e)) {
+				continue;
+			}
+			float dx = e.x - cx;
+			float dy = (e.y - e.z) - cy;
+			float dist = (float) Math.sqrt(dx * dx + dy * dy);
+			if (dist > reach + e.radius) {
+				continue;
+			}
+			// inside a wide cone in front of us (close things always count)
+			float dot = dist < 8 ? 1 : (dx * dirX(facing) + dy * dirY(facing)) / dist;
+			if (dot < 0.15f) {
+				continue;
+			}
+			hitThisSwing.add(e);
+			strike(level, e, combo == 2 ? 1.5f : 1f, combo == 2 ? 170 : 110);
+		}
+	}
+
+	/** One blow against a foe: damage, knockback, effects and on-hit perks. */
+	public void strike(Level level, Enemy e, float mult, float knock) {
+		float atk = stats.atk * (1 + (atkBuffTime > 0 ? atkBuff : 0));
+		Damage.Hit hit = Damage.roll(atk, mult, e.defense(), level(), stats.crit, level.rng);
+		float dx = e.x - x;
+		float dy = e.y - y;
+		float d = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
+		float kb = knock * (1 + stats.knockback) * e.knockbackTaken();
+		if (e.hurt(level, hit.amount(), dx / d * kb, dy / d * kb, hit.crit())) {
+			level.hitstop = Math.max(level.hitstop, hit.crit() ? 4 : 2);
+			level.game.audio().play(hit.crit() ? "hit_crit" : "hit", 0.7f, level.rng.range(0.92f, 1.08f));
+			level.fx.sparks(e.x, e.y - 8 - e.z, hit.crit() ? 9 : 5, hit.crit() ? 0xFFFFE07A : 0xFFFFFFFF);
+			if (hit.crit()) {
+				level.camera.shake(2f);
+			}
+			spark = Math.min(stats.maxSpark, spark + 4);
+			if (stats.lifesteal > 0) {
+				hp = Math.min(maxHp, hp + Math.max(1, Math.round(hit.amount() * stats.lifesteal)));
+			}
+			if (stats.burn > 0) {
+				e.ignite(Math.max(1, Math.round(stats.atk * stats.burn * 0.4f)), 2.5f);
+			}
+		}
+	}
+
+	private void startRoll(Level level) {
+		float dx = moveX;
+		float dy = moveY;
+		if (Math.abs(dx) + Math.abs(dy) < 0.01f) {
+			dx = dirX(facing);
+			dy = dirY(facing);
+		}
+		float len = (float) Math.sqrt(dx * dx + dy * dy);
+		rollDX = dx / len;
+		rollDY = dy / len;
+		facing = facingOf(dx, dy, facing);
+		state = State.ROLL;
+		stateTime = 0;
+		invulnerable = Math.max(invulnerable, 0.2f);
+		rollCooldown = 0.45f * (1 - stats.dodge) + ROLL_TIME;
+		level.game.audio().play("roll", 0.5f, level.rng.range(0.95f, 1.05f));
+		level.fx.dust(x, y);
+	}
+
+	private void tickRoll(Level level, float dt) {
+		float k = 1 - stateTime / ROLL_TIME;
+		level.move(this, rollDX * ROLL_SPEED * (0.4f + 0.6f * k) * dt, rollDY * ROLL_SPEED * (0.4f + 0.6f * k) * dt, false);
+		if (stateTime >= ROLL_TIME) {
+			state = State.MOVE;
+			stateTime = 0;
+		}
+	}
+
+	// --- skills -------------------------------------------------------------------
+
+	public static final String[] SKILL_NAMES = {"Lantern Flare", "Ember Bolt", "Second Wind", "Dawn Burst"};
+	public static final int[] SKILL_COST = {30, 14, 40, 100};
+	public static final float[] SKILL_COOLDOWN = {4f, 0.7f, 18f, 30f};
+
+	public boolean skillReady(int i) {
+		return HeroStats.hasSkill(level(), i) && skillCooldown[i] <= 0 && spark >= SKILL_COST[i];
+	}
+
+	void useSkill(Level level, int i) {
+		if (!HeroStats.hasSkill(level(), i)) {
+			return;
+		}
+		if (skillCooldown[i] > 0 || spark < SKILL_COST[i]) {
+			if (this.getClass() == Hero.class) {
+				level.game.audio().play("deny", 0.5f, 1f);
+			}
+			return;
+		}
+		spark -= SKILL_COST[i];
+		skillCooldown[i] = SKILL_COOLDOWN[i] * (1 - stats.cooldown);
+		state = State.CAST;
+		stateTime = 0;
+		switch (i) {
+			case 0 -> {
+				level.game.audio().play("flare", 0.7f, 1f);
+				level.fx.ring(x, y - 6, 44, 0xFFFFE07A);
+				level.camera.shake(1.5f);
+				for (Enemy e : level.enemies()) {
+					if (e.distTo(this) < 46 + e.radius) {
+						strike(level, e, 1.4f, 220);
+					}
+				}
+			}
+			case 1 -> {
+				level.game.audio().play("bolt", 0.6f, level.rng.range(0.95f, 1.05f));
+				float vx = dirX(facing) * 230;
+				float vy = dirY(facing) * 230;
+				level.add(Projectile.heroBolt(this, x + dirX(facing) * 8, y - 8 + dirY(facing) * 4, vx, vy));
+			}
+			case 2 -> {
+				level.game.audio().play("heal", 0.6f, 1f);
+				int amount = Math.round(maxHp * 0.3f);
+				hp = Math.min(maxHp, hp + amount);
+				level.fx.healBurst(x, y - 8, amount);
+			}
+			default -> {
+				level.game.audio().play("dawn", 0.8f, 1f);
+				level.fx.ring(x, y - 6, 74, 0xFFFFF6D2);
+				level.fx.ring(x, y - 6, 54, 0xFFFFE07A);
+				level.camera.shake(4f);
+				level.hitstop = 6;
+				hp = Math.min(maxHp, hp + Math.round(maxHp * 0.15f));
+				for (Enemy e : level.enemies()) {
+					if (e.distTo(this) < 76 + e.radius) {
+						strike(level, e, 3f, 260);
+					}
+				}
+			}
+		}
+	}
+
+	void useQuickItem(Level level) {
+		String id = data.quickItem;
+		if (itemCooldown > 0 || id.isEmpty() || data.count(id) <= 0) {
+			if (this.getClass() == Hero.class) {
+				level.game.audio().play("deny", 0.5f, 1f);
+			}
+			return;
+		}
+		if (useItem(level, Items.get(id))) {
+			data.give(id, -1);
+			itemCooldown = 1f;
+		}
+	}
+
+	/** Uses a consumable on this hero; returns true if it did anything. */
+	public boolean useItem(Level level, ItemDef item) {
+		if (item == null || item.type() != ItemDef.Type.CONSUMABLE) {
+			return false;
+		}
+		switch (item.effect()) {
+			case HEAL -> {
+				if (hp >= maxHp) {
+					return false;
+				}
+				int amount = Math.round(maxHp * item.power());
+				hp = Math.min(maxHp, hp + amount);
+				if (level != null) {
+					level.fx.healBurst(x, y - 8, amount);
+				}
+			}
+			case SPARK -> {
+				if (spark >= stats.maxSpark) {
+					return false;
+				}
+				spark = Math.min(stats.maxSpark, spark + item.power());
+			}
+			case ATK_UP -> {
+				atkBuff = item.power();
+				atkBuffTime = item.seconds();
+			}
+			case DEF_UP -> {
+				defBuff = item.power();
+				defBuffTime = item.seconds();
+			}
+			case SPEED_UP -> {
+				speedBuff = item.power();
+				speedBuffTime = item.seconds();
+			}
+			default -> {
+				return false;
+			}
+		}
+		if (level != null) {
+			level.game.audio().play("drink", 0.6f, 1f);
+		}
+		return true;
+	}
+
+	public float buffTime(int which) {
+		return switch (which) {
+			case 0 -> Math.max(0, atkBuffTime);
+			case 1 -> Math.max(0, defBuffTime);
+			default -> Math.max(0, speedBuffTime);
+		};
+	}
+
+	// --- getting hurt -------------------------------------------------------------
+
+	@Override
+	public boolean hurt(Level level, int amount, float knockX, float knockY, boolean crit) {
+		if (state == State.DOWN || state == State.ROLL && stateTime < 0.2f) {
+			return false;
+		}
+		boolean hit = super.hurt(level, amount, knockX, knockY, crit);
+		if (hit) {
+			invulnerable = 0.7f;
+			sinceHurt = 0;
+			if (state != State.DOWN) {
+				state = State.HURT;
+				stateTime = 0;
+			}
+			level.camera.shake(2.2f);
+			level.game.audio().play("hurt", 0.7f, level.rng.range(0.95f, 1.05f));
+		}
+		return hit;
+	}
+
+	private void enterDown(Level level) {
+		if (state == State.DOWN) {
+			return;
+		}
+		// a phoenix feather catches you once
+		if (this.getClass() == Hero.class && data.count("phoenix_feather") > 0) {
+			data.give("phoenix_feather", -1);
+			hp = Math.round(maxHp * 0.5f);
+			invulnerable = 2f;
+			level.fx.ring(x, y - 8, 40, 0xFFFFA060);
+			level.game.audio().play("revive", 0.8f, 1f);
+			return;
+		}
+		state = State.DOWN;
+		stateTime = 0;
+		downTime = 0;
+		level.game.audio().play("down", 0.8f, 1f);
+	}
+
+	public boolean down() {
+		return state == State.DOWN;
+	}
+
+	public void revive(float fraction) {
+		hp = Math.max(1, Math.round(maxHp * fraction));
+		state = State.MOVE;
+		invulnerable = 1.5f;
+		downTime = 0;
+	}
+
+	// --- drawing ------------------------------------------------------------------
+
+	String frameName() {
+		String d = DIR[facing];
+		return switch (state) {
+			case ATTACK -> "atk" + d + Math.min(2, (int) (stateTime / swingTime() * 3));
+			case ROLL -> "roll" + d + Math.min(1, (int) (stateTime / ROLL_TIME * 2));
+			case HURT, DOWN -> "hurt" + d + "0";
+			case CAST -> "atk" + d + "2";
+			default -> walkClock > 0
+					? "walk" + d + ((int) (walkClock / 9) % 4)
+					: "idle" + d + ((int) (idleClock / 0.55f) % 2);
+		};
+	}
+
+	@Override
+	public void renderGround(Canvas g, Level level, float ix, float iy) {
+		Sprite shadow = level.sprite("fx.shadow");
+		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x60000000);
+	}
+
+	@Override
+	public void render(Canvas g, Level level, float ix, float iy) {
+		if (invulnerable > 0 && state != State.ROLL && sinceHurt < 1 && ((int) (invulnerable * 20) & 1) == 1) {
+			return;
+		}
+		int alpha = state == State.DOWN ? 170 : 255;
+		draw(g, level.game, frameName(), Math.round(ix), Math.round(iy - z), alpha, flash > 0);
+	}
+
+	/** Draws the layered hero with its colours; also used by menus and the retirement film. */
+	public void draw(Canvas g, Game game, String frame, float sx, float sy, int alpha, boolean flashing) {
+		SaveGame.Look look = data.look;
+		int a = alpha << 24;
+		int hair = age > 0 ? Mth.lerpColor(HAIR[Math.floorMod(look.hair, HAIR.length)], 0xFFE8E6E2, Math.min(1, age)) : HAIR[Math.floorMod(look.hair, HAIR.length)];
+		drawLayer(g, game, "skin", frame, sx, sy, a | (SKIN[Math.floorMod(look.skin, SKIN.length)] & 0xFFFFFF));
+		drawLayer(g, game, "cloak", frame, sx, sy, a | (CLOAK[Math.floorMod(look.cloak, CLOAK.length)] & 0xFFFFFF));
+		drawLayer(g, game, "hair", frame, sx, sy, a | (hair & 0xFFFFFF));
+		drawLayer(g, game, "body", frame, sx, sy, a | 0xFFFFFF);
+		if (flashing) {
+			Sprite f = game.atlas().get("hero.flash." + frame);
+			g.sprite(f, sx - f.ox(), sy - f.oy(), 1, 0xD0FFFFFF);
+		}
+	}
+
+	/** Draws any look at any size, for menus and cutscenes. (sx, sy) is the feet position. */
+	public static void paint(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, int scale, int alpha, float age) {
+		int a = alpha << 24;
+		int hairBase = HAIR[Math.floorMod(look.hair, HAIR.length)];
+		int hair = age > 0 ? Mth.lerpColor(hairBase, 0xFFE8E6E2, Math.min(1, age)) : hairBase;
+		String[] layers = {"skin", "cloak", "hair", "body"};
+		int[] tints = {SKIN[Math.floorMod(look.skin, SKIN.length)], CLOAK[Math.floorMod(look.cloak, CLOAK.length)], hair, 0xFFFFFFFF};
+		for (int i = 0; i < layers.length; i++) {
+			Sprite s = game.atlas().get("hero." + layers[i] + "." + frame);
+			g.sprite(s, sx - s.ox() * scale, sy - s.oy() * scale, scale, a | (tints[i] & 0xFFFFFF));
+		}
+	}
+
+	private static void drawLayer(Canvas g, Game game, String layer, String frame, float sx, float sy, int tint) {
+		Sprite s = game.atlas().get("hero." + layer + "." + frame);
+		g.sprite(s, sx - s.ox(), sy - s.oy(), 1, tint);
+	}
+}

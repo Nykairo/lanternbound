@@ -1,0 +1,696 @@
+package dev.softwarevault.lanternbound.game.entity;
+
+import dev.softwarevault.lanternbound.game.combat.Damage;
+import dev.softwarevault.lanternbound.game.data.EnemyDef;
+import dev.softwarevault.lanternbound.game.data.EnemyDef.Ai;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.world.Level;
+
+/**
+ * A patrol foe. Every kind shares one state machine (roam, close in, wind up, act,
+ * recover) and the {@link Ai} type decides what each step means. Wind-ups always show
+ * a tell (flash, shake or a warning ring) so fights stay readable.
+ */
+public class Enemy extends Actor {
+	enum Phase {
+		SPAWN, ROAM, CLOSE, WINDUP, ACT, RECOVER, DYING
+	}
+
+	public final EnemyDef def;
+	public final int lvl;
+	private final int atk;
+	private final int def_;
+	Phase phase = Phase.SPAWN;
+	float phaseTime;
+	float vx;
+	float vy;
+	float homeX;
+	float homeY;
+	float wanderX;
+	float wanderY;
+	float thinkClock;
+	float orbit;
+	float actX;
+	float actY;
+	float cooldown;
+	boolean touchedThisAct;
+	int summoned;
+	private float animClock;
+	/** Set by patrols so a whole wave can be counted. */
+	public int wave;
+	/** Boss minions don't drop loot or count toward patrol rewards. */
+	public boolean minion;
+
+	public Enemy(EnemyDef def, int level, float x, float y) {
+		super(x, y);
+		this.def = def;
+		this.lvl = level;
+		this.maxHp = Math.max(1, Math.round(Damage.enemyHp(level) * def.hpMul()));
+		this.hp = maxHp;
+		this.atk = Math.max(1, Math.round(Damage.enemyAtk(level) * def.atkMul()));
+		this.def_ = Math.round(Damage.enemyDef(level) * def.defMul());
+		this.radius = def.radius();
+		this.homeX = x;
+		this.homeY = y;
+		this.wanderX = x;
+		this.wanderY = y;
+		this.orbit = (float) ((x * 0.37f + y * 0.71f) % (Math.PI * 2));
+	}
+
+	@Override
+	public int defense() {
+		return def_;
+	}
+
+	@Override
+	public int level() {
+		return lvl;
+	}
+
+	@Override
+	public boolean friendly() {
+		return false;
+	}
+
+	public int attack() {
+		return atk;
+	}
+
+	/** Heavy foes barely budge when hit. */
+	public float knockbackTaken() {
+		if (def.ai() == Ai.TANK) {
+			return 0.25f;
+		}
+		return def.elite() ? 0.5f : 1f;
+	}
+
+	private void setPhase(Phase p) {
+		phase = p;
+		phaseTime = 0;
+		touchedThisAct = false;
+	}
+
+	/** True while it is winding up an attack, so allies can get out of the way. */
+	public boolean telegraphing() {
+		return phase == Phase.WINDUP;
+	}
+
+	/** Closest living hero or companion to chase. */
+	private Hero target(Level level) {
+		Hero best = null;
+		float bestD = Float.MAX_VALUE;
+		for (Entity e : level.entities) {
+			if (e instanceof Hero h && !h.down() && !h.removed) {
+				float d = distTo(h);
+				if (d < bestD) {
+					bestD = d;
+					best = h;
+				}
+			}
+		}
+		return best;
+	}
+
+	@Override
+	public void tick(Level level, float dt) {
+		tickStatus(level, dt);
+		phaseTime += dt;
+		animClock += dt;
+		cooldown -= dt;
+		if (phase == Phase.DYING) {
+			if (phaseTime > 0.3f) {
+				removed = true;
+			}
+			return;
+		}
+		if (phase == Phase.SPAWN) {
+			if (phaseTime > 0.45f) {
+				setPhase(Phase.ROAM);
+			}
+			return;
+		}
+		Hero t = target(level);
+		boolean flying = def.flying();
+		if (t == null) {
+			roam(level, dt, flying);
+			applyKnockback(level, dt, flying);
+			return;
+		}
+		float dx = t.x - x;
+		float dy = t.y - y;
+		float dist = (float) Math.sqrt(dx * dx + dy * dy);
+		if (Math.abs(dx) > 2) {
+			facing = dx < 0 ? LEFT : RIGHT;
+		}
+
+		switch (def.ai()) {
+			case WISP -> wisp(level, t, dist, dx, dy, dt);
+			case SWARM -> swarm(level, t, dist, dx, dy, dt);
+			case FLYER -> flyer(level, t, dist, dx, dy, dt);
+			case HOPPER -> hopper(level, t, dist, dx, dy, dt);
+			case SHOOTER -> shooter(level, t, dist, dx, dy, dt);
+			case CHARGER -> charger(level, t, dist, dx, dy, dt);
+			case TANK -> tank(level, t, dist, dx, dy, dt);
+			case BLINKER -> blinker(level, t, dist, dx, dy, dt);
+			case SUMMONER -> summoner(level, t, dist, dx, dy, dt);
+			default -> shambler(level, t, dist, dx, dy, dt);
+		}
+		applyKnockback(level, dt, flying);
+		if (contactActive()) {
+			touch(level, t);
+		}
+	}
+
+	private boolean contactActive() {
+		return switch (def.ai()) {
+			case WISP, SWARM -> phase != Phase.RECOVER;
+			case FLYER, CHARGER -> phase == Phase.ACT;
+			case SHAMBLER -> phase == Phase.ACT;
+			case BLINKER -> phase == Phase.ACT;
+			default -> false;
+		};
+	}
+
+	private void touch(Level level, Hero t) {
+		if (touchedThisAct && phase == Phase.ACT) {
+			return;
+		}
+		float rr = radius + t.radius + 2;
+		if (Math.abs(t.x - x) < rr && Math.abs(t.y - y) < rr && distTo(t) < rr && z < 10) {
+			hit(level, t, 1f, 120);
+			touchedThisAct = true;
+			if (def.ai() == Ai.WISP || def.ai() == Ai.SWARM) {
+				setPhase(Phase.RECOVER);
+			}
+		}
+	}
+
+	void hit(Level level, Hero t, float mult, float knock) {
+		Damage.Hit hit = Damage.roll(atk, mult, t.defense(), lvl, 0, level.rng);
+		float dx = t.x - x;
+		float dy = t.y - y;
+		float d = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
+		t.hurt(level, hit.amount(), dx / d * knock, dy / d * knock, false);
+	}
+
+	private void roam(Level level, float dt, boolean flying) {
+		thinkClock -= dt;
+		if (thinkClock <= 0) {
+			thinkClock = level.rng.range(1.2f, 2.8f);
+			wanderX = homeX + level.rng.range(-40f, 40f);
+			wanderY = homeY + level.rng.range(-30f, 30f);
+		}
+		steer(level, wanderX, wanderY, def.speed() * 0.4f, dt, flying);
+	}
+
+	private void steer(Level level, float tx, float ty, float speed, float dt, boolean flying) {
+		float dx = tx - x;
+		float dy = ty - y;
+		float d = (float) Math.sqrt(dx * dx + dy * dy);
+		if (d < 2) {
+			return;
+		}
+		if (!level.move(this, dx / d * speed * dt, dy / d * speed * dt, flying)) {
+			// stuck on scenery: nudge sideways so it walks around corners
+			level.move(this, -dy / d * speed * dt * 0.8f, dx / d * speed * dt * 0.8f, flying);
+		}
+	}
+
+	// --- behaviours -----------------------------------------------------------------
+
+	private void wisp(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		if (phase == Phase.RECOVER) {
+			level.move(this, -dx / Math.max(dist, 1) * 40 * dt, -dy / Math.max(dist, 1) * 40 * dt, true);
+			if (phaseTime > 0.8f) {
+				setPhase(Phase.CLOSE);
+			}
+			return;
+		}
+		float wob = (float) Math.sin(animClock * 3 + orbit) * 18;
+		steer(level, t.x + wob, t.y - 4, def.speed(), dt, true);
+		z = 6 + (float) Math.sin(animClock * 2.5) * 2;
+	}
+
+	private void swarm(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		if (phase == Phase.RECOVER) {
+			if (phaseTime > 0.6f) {
+				setPhase(Phase.CLOSE);
+			}
+			roam(level, dt, false);
+			return;
+		}
+		if (dist > 140) {
+			roam(level, dt, false);
+			return;
+		}
+		float jitter = (float) Math.sin(animClock * 9 + orbit) * 14;
+		steer(level, t.x - dy / Math.max(dist, 1) * jitter, t.y + dx / Math.max(dist, 1) * jitter, def.speed(), dt, false);
+	}
+
+	private void shambler(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				if (dist > 150 && phase == Phase.ROAM) {
+					roam(level, dt, false);
+					return;
+				}
+				phase = Phase.CLOSE;
+				steer(level, t.x, t.y, def.speed(), dt, false);
+				if (dist < 22 && cooldown <= 0) {
+					setPhase(Phase.WINDUP);
+					actX = dx / Math.max(dist, 1);
+					actY = dy / Math.max(dist, 1);
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.42f) {
+					setPhase(Phase.ACT);
+					level.game.audio().play("lunge", 0.4f, level.rng.range(0.9f, 1.1f));
+				}
+			}
+			case ACT -> {
+				level.move(this, actX * 150 * dt, actY * 150 * dt, false);
+				if (phaseTime > 0.16f) {
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 0.6f) {
+					cooldown = 0.4f;
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private void flyer(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		z = 10;
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				phase = Phase.CLOSE;
+				orbit += dt * 1.6f;
+				float ox = t.x + (float) Math.cos(orbit) * 52;
+				float oy = t.y + (float) Math.sin(orbit) * 34;
+				steer(level, ox, oy, def.speed(), dt, true);
+				if (cooldown <= 0 && dist < 110 && phaseTime > 1.6f) {
+					setPhase(Phase.WINDUP);
+				}
+			}
+			case WINDUP -> {
+				z = 14;
+				if (phaseTime > 0.45f) {
+					float d = Math.max(1, dist);
+					actX = dx / d;
+					actY = dy / d;
+					setPhase(Phase.ACT);
+					level.game.audio().play("dive", 0.4f, level.rng.range(0.95f, 1.1f));
+				}
+			}
+			case ACT -> {
+				z = 4;
+				level.move(this, actX * def.speed() * 2.6f * dt, actY * def.speed() * 2.6f * dt, true);
+				if (phaseTime > 0.5f) {
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 0.5f) {
+					cooldown = level.rng.range(0.8f, 1.6f);
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private void hopper(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		switch (phase) {
+			case ROAM, CLOSE, RECOVER -> {
+				z = 0;
+				if (phaseTime > (phase == Phase.RECOVER ? 0.5f : 0.7f) && dist < 170) {
+					float d = Math.max(1, dist);
+					float hop = Math.min(dist, 56);
+					actX = x + dx / d * hop;
+					actY = y + dy / d * hop;
+					setPhase(Phase.WINDUP);
+				} else if (dist >= 170) {
+					roam(level, dt, false);
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.3f) {
+					setPhase(Phase.ACT);
+					level.game.audio().play("hop", 0.35f, level.rng.range(0.9f, 1.2f));
+				}
+			}
+			case ACT -> {
+				float air = 0.55f;
+				float k = Math.min(1, phaseTime / air);
+				z = (float) Math.sin(k * Math.PI) * 18;
+				steer(level, actX, actY, def.speed() * 1.5f, dt, false);
+				if (k >= 1) {
+					z = 0;
+					level.fx.splash(x, y, def.glow() != 0 ? 0xFFF5862A : 0xFFB4D86B);
+					if (distTo(t) < 20 + t.radius) {
+						hit(level, t, 1.1f, 140);
+					}
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	private void shooter(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		boolean flying = def.flying();
+		if (flying) {
+			z = 8 + (float) Math.sin(animClock * 2.2) * 2;
+		}
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				phase = Phase.CLOSE;
+				float d = Math.max(1, dist);
+				if (dist < 62) {
+					steer(level, x - dx / d * 30, y - dy / d * 30, def.speed(), dt, flying);
+				} else if (dist > 125) {
+					steer(level, t.x, t.y, def.speed(), dt, flying);
+				} else {
+					orbit += dt * 0.8f;
+					steer(level, x + (float) Math.cos(orbit) * 20, y + (float) Math.sin(orbit) * 20, def.speed() * 0.5f, dt, flying);
+				}
+				if (cooldown <= 0 && dist < 170 && level.lineOfSight(x, y - 6, t.x, t.y - 6)) {
+					setPhase(Phase.WINDUP);
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.55f) {
+					fire(level, t);
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 0.35f) {
+					cooldown = level.rng.range(1.3f, 2.3f);
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private void fire(Level level, Hero t) {
+		float ox = x;
+		float oy = y - 8 - z;
+		float dx = t.x - ox;
+		float dy = t.y - 6 - oy;
+		float d = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
+		float speed = def.projSpeed() > 0 ? def.projSpeed() : 110;
+		int shots = def.elite() ? 3 : 1;
+		for (int i = 0; i < shots; i++) {
+			double spread = (i - (shots - 1) / 2.0) * 0.28;
+			double a = Math.atan2(dy, dx) + spread;
+			level.add(Projectile.enemyShot(this, def.projectile().isEmpty() ? "p_orb" : def.projectile(), ox, oy,
+					(float) Math.cos(a) * speed, (float) Math.sin(a) * speed, atk));
+		}
+		level.game.audio().play("shoot", 0.35f, level.rng.range(0.9f, 1.15f));
+	}
+
+	private void charger(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				phase = Phase.CLOSE;
+				if (dist > 95) {
+					steer(level, t.x, t.y, def.speed(), dt, false);
+				} else if (cooldown <= 0 && level.lineOfSight(x, y - 4, t.x, t.y - 4)) {
+					float d = Math.max(1, dist);
+					actX = dx / d;
+					actY = dy / d;
+					setPhase(Phase.WINDUP);
+				} else {
+					orbit += dt;
+					steer(level, t.x + (float) Math.cos(orbit) * 70, t.y + (float) Math.sin(orbit) * 50, def.speed() * 0.6f, dt, false);
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.65f) {
+					setPhase(Phase.ACT);
+					level.game.audio().play("charge", 0.45f, level.rng.range(0.9f, 1.05f));
+				}
+			}
+			case ACT -> {
+				boolean free = level.move(this, actX * def.speed() * 3.4f * dt, actY * def.speed() * 3.4f * dt, false);
+				if (phaseTime % 0.08f < dt) {
+					level.fx.dust(x, y);
+				}
+				if (!free) {
+					// slammed into something, dazed for a moment: a chance to punish
+					level.camera.shake(2);
+					level.game.audio().play("thud", 0.5f, 0.8f);
+					setPhase(Phase.RECOVER);
+					cooldown = 0.6f;
+				} else if (phaseTime > 0.75f) {
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 0.9f) {
+					cooldown = level.rng.range(1.0f, 1.8f);
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private void tank(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				phase = Phase.CLOSE;
+				steer(level, t.x, t.y, def.speed(), dt, false);
+				if (dist < 34 && cooldown <= 0) {
+					setPhase(Phase.WINDUP);
+					actX = x;
+					actY = y;
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.9f) {
+					level.camera.shake(3.5f);
+					level.game.audio().play("slam", 0.7f, level.rng.range(0.85f, 1f));
+					level.fx.ring(x, y, slamRadius(), 0xFFFFB070);
+					for (Entity e : level.entities) {
+						if (e instanceof Hero h && !h.down() && h.distTo(x, y) < slamRadius() + h.radius) {
+							hit(level, h, 1.6f, 200);
+						}
+					}
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 1.0f) {
+					cooldown = 0.8f;
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private float slamRadius() {
+		return def.elite() ? 38 : 30;
+	}
+
+	private void blinker(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				phase = Phase.CLOSE;
+				if (dist > 60) {
+					steer(level, t.x, t.y, def.speed() * 0.5f, dt, def.flying());
+				}
+				if (cooldown <= 0 && phaseTime > 1.2f) {
+					// pick a spot beside the target and fade over there
+					double a = level.rng.nextFloat() * Math.PI * 2;
+					float[] spot = level.nearestFree(t.x + (float) Math.cos(a) * 34, t.y + (float) Math.sin(a) * 26, radius);
+					actX = spot[0];
+					actY = spot[1];
+					setPhase(Phase.WINDUP);
+					level.fx.puff(x, y - 6, 0xFF6F4B93);
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.25f && (x != actX || y != actY)) {
+					x = prevX = actX;
+					y = prevY = actY;
+					level.fx.puff(x, y - 6, 0xFF6F4B93);
+					level.game.audio().play("blink", 0.4f, level.rng.range(0.9f, 1.1f));
+				}
+				if (phaseTime > 0.65f) {
+					float d = Math.max(1, dist);
+					actX = dx / d;
+					actY = dy / d;
+					setPhase(Phase.ACT);
+				}
+			}
+			case ACT -> {
+				level.move(this, actX * 170 * dt, actY * 170 * dt, def.flying());
+				if (phaseTime > 0.18f) {
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 0.7f) {
+					cooldown = level.rng.range(1.4f, 2.4f);
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private void summoner(Level level, Hero t, float dist, float dx, float dy, float dt) {
+		switch (phase) {
+			case ROAM, CLOSE -> {
+				phase = Phase.CLOSE;
+				float d = Math.max(1, dist);
+				if (dist < 80) {
+					steer(level, x - dx / d * 30, y - dy / d * 30, def.speed(), dt, false);
+				} else if (dist > 140) {
+					steer(level, t.x, t.y, def.speed(), dt, false);
+				}
+				if (cooldown <= 0) {
+					setPhase(Phase.WINDUP);
+				}
+			}
+			case WINDUP -> {
+				if (phaseTime > 0.8f) {
+					int alive = 0;
+					for (Entity e : level.entities) {
+						if (e instanceof Enemy en && en.minion && !en.dead()) {
+							alive++;
+						}
+					}
+					if (alive < 4 && summoned < 10) {
+						for (int i = 0; i < 2; i++) {
+							float[] spot = level.nearestFree(x + level.rng.range(-24f, 24f), y + level.rng.range(-18f, 18f), 5);
+							Enemy m = new Enemy(minionDef(), Math.max(1, lvl - 1), spot[0], spot[1]);
+							m.minion = true;
+							m.wave = wave;
+							level.add(m);
+							level.fx.puff(spot[0], spot[1] - 6, 0xFF8A86A0);
+							summoned++;
+						}
+						level.game.audio().play("summon", 0.5f, 1f);
+					} else {
+						fire(level, t);
+					}
+					setPhase(Phase.RECOVER);
+				}
+			}
+			default -> {
+				if (phaseTime > 0.8f) {
+					cooldown = level.rng.range(2.6f, 3.6f);
+					setPhase(Phase.CLOSE);
+				}
+			}
+		}
+	}
+
+	private EnemyDef minionDef() {
+		return switch (def.id()) {
+			case "paradox" -> dev.softwarevault.lanternbound.game.data.Enemies.get("tick");
+			default -> dev.softwarevault.lanternbound.game.data.Enemies.get("dimwisp");
+		};
+	}
+
+	// --- dying ----------------------------------------------------------------------
+
+	@Override
+	protected void onHurt(Level level, int amount, boolean crit) {
+		// getting hit while winding up doesn't cancel tanks and elites, but it does cancel small fry
+		if (!def.elite() && def.ai() != Ai.TANK && phase == Phase.WINDUP && crit) {
+			setPhase(Phase.RECOVER);
+		}
+	}
+
+	@Override
+	protected void onDeath(Level level) {
+		setPhase(Phase.DYING);
+		level.fx.poof(x, y - 6, def.glow() != 0 ? def.glow() : 0xFFCFCDD6);
+		level.game.audio().play(def.elite() ? "die_big" : "die", 0.6f, level.rng.range(0.9f, 1.1f));
+		level.game.onEnemyKilled(this, level);
+	}
+
+	// --- drawing --------------------------------------------------------------------
+
+	private String frame() {
+		String side = facing == LEFT ? "l" : "r";
+		String f = switch (phase) {
+			case WINDUP -> "wind";
+			case ACT -> "act";
+			default -> Integer.toString((int) (animClock / 0.22f) % 2);
+		};
+		return def.sprite() + "." + side + "." + f;
+	}
+
+	@Override
+	public void renderGround(Canvas g, Level level, float ix, float iy) {
+		if (phase == Phase.DYING) {
+			return;
+		}
+		Sprite shadow = level.sprite(radius > 8 ? "fx.shadow_l" : "fx.shadow");
+		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x55000000);
+		if (phase == Phase.WINDUP) {
+			float pulse = 0.5f + 0.5f * (float) Math.sin(phaseTime * 22);
+			int a = (int) (90 + 120 * pulse);
+			switch (def.ai()) {
+				case TANK -> warn(g, level, actX - (x - ix), actY - (y - iy), slamRadius(), a);
+				case HOPPER -> warn(g, level, actX - (x - ix), actY - (y - iy), 14, a);
+				case CHARGER -> {
+					Sprite dot = level.sprite("fx.warn_dot");
+					for (int i = 1; i <= 6; i++) {
+						g.sprite(dot, Math.round(ix + actX * i * 14) - 2, Math.round(iy + actY * i * 14) - 2, 1, (a << 24) | 0xFF7060);
+					}
+				}
+				default -> {
+				}
+			}
+		}
+	}
+
+	private static void warn(Canvas g, Level level, float cx, float cy, float r, int alpha) {
+		String name = r <= 16 ? "fx.warn_16" : r <= 32 ? "fx.warn_32" : "fx.warn_48";
+		Sprite s = level.sprite(name);
+		g.sprite(s, Math.round(cx - s.w() / 2f), Math.round(cy - s.h() / 2f), 1, (alpha << 24) | 0xFF6050);
+	}
+
+	@Override
+	public void render(Canvas g, Level level, float ix, float iy) {
+		String name = frame();
+		Sprite s = level.game.atlas().get(name);
+		int alpha = 255;
+		float sink = 0;
+		if (phase == Phase.SPAWN) {
+			alpha = (int) (255 * Math.min(1, phaseTime / 0.45f));
+		} else if (phase == Phase.DYING) {
+			alpha = (int) (255 * Math.max(0, 1 - phaseTime / 0.3f));
+			sink = phaseTime * 10;
+		}
+		float shakeX = phase == Phase.WINDUP && def.ai() != Ai.FLYER ? (float) Math.sin(phaseTime * 60) : 0;
+		float sx = Math.round(ix + shakeX) - s.ox();
+		float sy = Math.round(iy - z + sink) - s.oy();
+		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
+		boolean tell = phase == Phase.WINDUP && ((int) (phaseTime * 14) & 1) == 0;
+		if (flash > 0 || tell) {
+			Sprite f = level.game.atlas().get(name + ".flash");
+			g.sprite(f, sx, sy, 1, flash > 0 ? 0xE0FFFFFF : 0x90FF5040);
+		}
+		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
+			level.fx.ember(x + level.rng.range(-4f, 4f), y - 6 - z);
+		}
+		// small health bar once damaged
+		if (hp < maxHp && phase != Phase.DYING) {
+			int w = def.elite() ? 22 : 14;
+			float bx = Math.round(ix) - w / 2f;
+			float by = Math.round(iy - z) - s.oy() - 4;
+			g.rect(bx - 1, by - 1, w + 2, 4, 0xC0140E1E);
+			g.rect(bx, by, Math.max(1, w * hp / (float) maxHp), 2, def.elite() ? 0xFFF6B93B : 0xFFE05A4C);
+		}
+	}
+}

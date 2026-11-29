@@ -26,6 +26,7 @@ public final class LanternboundClient implements ClientModInitializer {
 	private static McPlatform platform;
 	private static SkyblockFeed feed;
 	private static KeyMapping openKey;
+	private static SelfTest selfTest;
 
 	@Override
 	public void onInitializeClient() {
@@ -34,6 +35,7 @@ public final class LanternboundClient implements ClientModInitializer {
 		platform.tracker = core.tracker;
 		audio = new McAudio();
 		feed = new SkyblockFeed(core.tracker);
+		selfTest = SelfTest.fromSystem();
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lanternbound", "main"));
 		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lanternbound.open", InputConstants.KEY_J, category));
@@ -70,6 +72,9 @@ public final class LanternboundClient implements ClientModInitializer {
 			if (mc.gui.screen() == null) {
 				mc.gui.setScreen(newScreen());
 			}
+		}
+		if (selfTest != null) {
+			selfTest.tick(mc);
 		}
 	}
 }

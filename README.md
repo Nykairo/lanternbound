@@ -4,7 +4,9 @@ A little story RPG that lives inside Minecraft. Its people hand you quests, you 
 while playing Hypixel SkyBlock, and every finished quest falls back into the game as an
 echo that levels up your wanderer. Press **J** anywhere in Minecraft to open it.
 
-Fabric mod for **Minecraft 26.2** (Fabric Loader 0.19.3, Fabric API 0.157.0, Java 25).
+Fabric mod for **Minecraft 26.2** (Fabric Loader 0.19.3 or newer, Java 25). The jar is
+all it needs: the bits of Fabric API it uses travel inside it, so it runs in an otherwise
+empty mods folder and just as well next to a full Fabric API, Sodium, Iris and friends.
 Client side only, so it is fine on any server.
 
 ![](tools/package/branding/profile-icon.png)
@@ -38,6 +40,14 @@ Client side only, so it is fine on any server.
   shots, eats when low, casts what is ready and picks up the loot. Press F in any fight to
   switch, or set it in Settings (Fights: Manual or Auto). You can still eat and cast by
   hand while it fights.
+- **Your wanderer wears your skin.** The little hero keeps its own pixel-art shape but takes
+  its colours from your Minecraft skin: skin tone, hair, eyes, shirt, trousers, shoes and,
+  if your outfit has one, an accent colour for the scarf. The mod reads the skin the same
+  way Minecraft does (from the profile Minecraft already fetched, or the default skin of
+  an account without one), only downloads it again when it changed, and remembers the
+  colours so the hero is dressed from the first frame. Rather pick colours yourself? Choose
+  "Chosen" on the look screen or set "Hero wears" in Settings. A co-op friend's hero comes
+  in their skin's colours, and a retired hero keeps the colours they had.
 - **Three stories per Minecraft account.** Saves are tied to the account that made them
   and signed, so they cannot be swapped between accounts or edited by hand.
 - **Co-op.** Make a two-hero story with a friend who also has the mod. You swap partner
@@ -55,7 +65,7 @@ Client side only, so it is fine on any server.
 Close Minecraft first.
 
 **Windows:** run `Lanternbound-1.0.0-Setup.exe`. It finds your `.minecraft` folder,
-puts the mod and Fabric API in `mods`, adds Fabric Loader and gives the Minecraft
+puts the mod in `mods`, adds Fabric Loader and gives the Minecraft
 Launcher a **Lanternbound** profile. Uninstall it from Windows settings like any other
 program; your saved stories stay.
 
@@ -65,8 +75,9 @@ Prism or MultiMC instances, and asks which one to use. `./install.sh --help` lis
 options, `./install.sh --remove` takes it out again.
 
 **Any other launcher** (Prism, MultiMC, Modrinth App and friends): make a Minecraft 26.2
-instance with Fabric Loader, then copy the two jars from the ZIP's `files` folder into its
-`mods` folder.
+instance with Fabric Loader, then copy `lanternbound-1.0.0+26.2.jar` from the ZIP's `files`
+folder into its `mods` folder. That is all; no Fabric API needed (it does no harm if one
+is there already).
 
 Then start the Lanternbound profile, join SkyBlock and press **J**.
 
@@ -152,5 +163,5 @@ Still open:
 
 ## License
 
-MIT, see `LICENSE`. Fabric API is Apache 2.0 and ships unchanged in the installers; see
-`tools/package/THIRD-PARTY.txt`.
+MIT, see `LICENSE`. The Fabric API modules inside the jar are Apache 2.0 and unchanged;
+see `tools/package/THIRD-PARTY.txt`.

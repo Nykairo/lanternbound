@@ -1,5 +1,5 @@
 ; Lanternbound setup for Windows, built by tools/package/package.sh with makensis.
-; It puts the mod and Fabric API into .minecraft\mods, adds Fabric Loader as a version
+; It puts the mod into .minecraft\mods, adds Fabric Loader as a version
 ; and gives the Minecraft Launcher a "Lanternbound" profile. Saved stories are never touched.
 
 Unicode true
@@ -44,7 +44,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ABORTWARNING_TEXT "Leave without lighting the lantern?"
 
 !define MUI_WELCOMEPAGE_TITLE "Light a lantern in your game"
-!define MUI_WELCOMEPAGE_TEXT "Lanternbound is a little story RPG that lives inside Minecraft ${MC}. Its people hand you quests, you do them in Hypixel SkyBlock, and your wanderer grows.$\r$\n$\r$\nThis puts Lanternbound, Fabric Loader and Fabric API into your Minecraft folder and adds a Lanternbound profile to the Minecraft Launcher.$\r$\n$\r$\nClose Minecraft before you go on."
+!define MUI_WELCOMEPAGE_TEXT "Lanternbound is a little story RPG that lives inside Minecraft ${MC}. Its people hand you quests, you do them in Hypixel SkyBlock, and your wanderer grows.$\r$\n$\r$\nThis puts Lanternbound and Fabric Loader into your Minecraft folder and adds a Lanternbound profile to the Minecraft Launcher.$\r$\n$\r$\nClose Minecraft before you go on."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_PAGE_HEADER_TEXT "Where is Minecraft?"
@@ -81,16 +81,6 @@ Section "Lanternbound"
 	SetOutPath "$INSTDIR\mods"
 	File "${STAGE}/${MODJAR}"
 	DetailPrint "Lanternbound: mods\${MODJAR}"
-
-	; keep a Fabric API the player already has for this Minecraft version
-	FindFirst $0 $1 "$INSTDIR\mods\fabric-api-*+${MC}*.jar"
-	FindClose $0
-	${If} $1 == ""
-		File "${STAGE}/${APIJAR}"
-		DetailPrint "Fabric API: mods\${APIJAR}"
-	${Else}
-		DetailPrint "Fabric API: already there ($1)"
-	${EndIf}
 
 	SetOutPath "$INSTDIR\versions\${PROFILE}"
 	File "${STAGE}/${PROFILE}.json"

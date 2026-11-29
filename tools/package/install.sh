@@ -2,7 +2,7 @@
 # Lanternbound installer for Linux.
 #
 # Double-click it, or run ./install.sh from a terminal. It finds Minecraft, puts the mod
-# and Fabric API in the mods folder and adds a "Lanternbound" profile to the launcher.
+# in the mods folder and adds a "Lanternbound" profile to the launcher.
 #
 #   ./install.sh                  ask which Minecraft to use
 #   ./install.sh --yes            use the first Minecraft found, ask nothing
@@ -89,7 +89,6 @@ fail() {
 # ---------------------------------------------------------------- what we are installing
 
 MODJAR="$(cd "$FILES" 2> /dev/null && ls lanternbound-*.jar 2> /dev/null | head -n 1)"
-APIJAR="$(cd "$FILES" 2> /dev/null && ls fabric-api-*.jar 2> /dev/null | head -n 1)"
 PROFILE_JSON="$(cd "$FILES" 2> /dev/null && ls fabric-loader-*.json 2> /dev/null | head -n 1)"
 PROFILE_ID="${PROFILE_JSON%.json}"
 MC_VERSION="${PROFILE_ID##*-}"
@@ -112,7 +111,7 @@ echo
 light_up
 
 if [ "$REMOVE" = 0 ]; then
-	[ -n "$MODJAR" ] && [ -n "$APIJAR" ] && [ -n "$PROFILE_JSON" ] ||
+	[ -n "$MODJAR" ] && [ -n "$PROFILE_JSON" ] ||
 		fail "the files folder next to this script is missing pieces. Unpack the whole ZIP and try again."
 fi
 
@@ -260,24 +259,6 @@ mkdir -p "$TARGET/mods" || fail "cannot write to $TARGET/mods"
 rm -f "$TARGET"/mods/lanternbound-*.jar
 cp "$FILES/$MODJAR" "$TARGET/mods/" || fail "could not copy $MODJAR"
 fine "mods/$MODJAR"
-
-step "Adding Fabric API"
-existing="$(cd "$TARGET/mods" && ls fabric-api-*"+$MC_VERSION"*.jar 2> /dev/null | head -n 1)"
-if [ -n "$existing" ]; then
-	fine "already there ($existing)"
-else
-	cp "$FILES/$APIJAR" "$TARGET/mods/" || fail "could not copy $APIJAR"
-	fine "mods/$APIJAR"
-	others=""
-	for jar in "$TARGET"/mods/fabric-api-*.jar; do
-		[ -e "$jar" ] && [ "${jar##*/}" != "$APIJAR" ] && others="$others ${jar##*/}"
-	done
-	others="${others# }"
-	if [ -n "$others" ]; then
-		note "Another Fabric API is in there too ($others)."
-		note "If Minecraft complains about it, move that one out of the mods folder."
-	fi
-fi
 
 if is_instance "$TARGET"; then
 	step "Launcher instance"

@@ -2,6 +2,7 @@ package dev.softwarevault.lanternbound.client;
 
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 
 import dev.softwarevault.lanternbound.game.Platform;
+import dev.softwarevault.lanternbound.game.look.SkinImage;
 import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
 
 /** Lanternbound's view of the Minecraft client: who is signed in, where to save, the clipboard. */
@@ -65,6 +67,11 @@ final class McPlatform implements Platform {
 	@Override
 	public void setClipboard(String text) {
 		Minecraft.getInstance().keyboardHandler.setClipboard(text);
+	}
+
+	@Override
+	public void loadSkin(String known, BiConsumer<String, SkinImage> done) {
+		McSkins.load(known, done);
 	}
 
 	@Override

@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import dev.softwarevault.lanternbound.game.quest.QuestLog;
+import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.util.Json;
 
 /** Everything one save slot remembers. Plain data; game rules live elsewhere. */
@@ -41,19 +42,37 @@ public final class SaveGame {
 		public int skin = 1;
 		public int hair = 2;
 		public int cloak = 0;
+		/** Wears the colours of the player's own Minecraft skin instead of the three picked above. */
+		public boolean ownSkin;
+		/** Colours kept from a skin: a partner's, or the player's own when the hero retired. Null if none. */
+		public int[] tones;
+
+		public void copy(Look other) {
+			skin = other.skin;
+			hair = other.hair;
+			cloak = other.cloak;
+			ownSkin = other.ownSkin;
+			tones = other.tones == null ? null : other.tones.clone();
+		}
 
 		Map<String, Object> toJson() {
 			Map<String, Object> m = new LinkedHashMap<>();
 			m.put("skin", skin);
 			m.put("hair", hair);
 			m.put("cloak", cloak);
+			m.put("ownSkin", ownSkin);
+			if (tones != null) {
+				m.put("tones", HeroLook.write(tones));
+			}
 			return m;
 		}
 
-		void read(Map<String, Object> m) {
+		void read(Map<String, Object> m, boolean ownSkinUnlessSaid) {
 			skin = (int) Json.num(m, "skin", 1);
 			hair = (int) Json.num(m, "hair", 2);
 			cloak = (int) Json.num(m, "cloak", 0);
+			ownSkin = Json.bool(m, "ownSkin", ownSkinUnlessSaid);
+			tones = HeroLook.read(Json.str(m, "tones", ""));
 		}
 	}
 
@@ -106,9 +125,10 @@ public final class SaveGame {
 			return m;
 		}
 
-		void read(Map<String, Object> m) {
+		/** Heroes from before skins counted start wearing the player's skin; partners never do. */
+		void read(Map<String, Object> m, boolean ownSkinUnlessSaid) {
 			name = Json.str(m, "name", "Wren");
-			look.read(Json.obj(m, "look"));
+			look.read(Json.obj(m, "look"), ownSkinUnlessSaid);
 			level = (int) Math.max(1, Json.num(m, "level", 1));
 			exp = Math.max(0, Json.num(m, "exp", 0));
 			hp = (int) Json.num(m, "hp", -1);
@@ -271,7 +291,8 @@ public final class SaveGame {
 			c.partnerId = Json.str(m, "partnerId", "");
 			c.partnerName = Json.str(m, "partnerName", "");
 			c.lastSync = Json.num(m, "lastSync", 0);
-			c.partner.read(Json.obj(m, "partner"));
+			c.partner.read(Json.obj(m, "partner"), false);
+			c.partner.look.ownSkin = false;
 			Json.arr(m, "sharedFlags").forEach(o -> c.sharedFlags.add(String.valueOf(o)));
 			return c;
 		}
@@ -319,7 +340,8 @@ public final class SaveGame {
 		s.created = Json.num(m, "created", 0);
 		s.lastPlayed = Json.num(m, "lastPlayed", 0);
 		s.playSeconds = Json.num(m, "playSeconds", 0);
-		s.hero.read(Json.obj(m, "hero"));
+		// a hero who retired before skins counted keeps the colours they were remembered in
+		s.hero.read(Json.obj(m, "hero"), !Json.bool(m, "retired", false));
 		s.world.read(Json.obj(m, "world"));
 		s.quests = QuestLog.fromJson(Json.obj(m, "quests"));
 		s.stats.read(Json.obj(m, "stats"));

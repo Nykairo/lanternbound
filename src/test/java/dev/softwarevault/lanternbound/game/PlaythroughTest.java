@@ -1,5 +1,6 @@
 package dev.softwarevault.lanternbound.game;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -19,6 +20,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.look.SkinPainter;
+import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.save.SaveStore;
 import dev.softwarevault.lanternbound.game.scene.MemorialScene;
@@ -30,6 +33,8 @@ import dev.softwarevault.lanternbound.game.skyblock.Skill;
 /** Plays the whole game, start to finish, through the same code paths a player uses. */
 class PlaythroughTest {
 	private static final UUID ME = UUID.fromString("5f3b2c1a-0d4e-4b7a-9c21-6a8e0f1d2b3c");
+	private static final SkinPainter.Outfit MY_OUTFIT = new SkinPainter.Outfit(0xFF3B2A1E, 0xFFC8946A, 0xFF4A3A80, 0xFF8C2A3A, 0xFF2E3A4E, 0xFF6A6A6A);
+	private static final SkinPainter.Outfit FRIEND_OUTFIT = new SkinPainter.Outfit(0xFFE8D27A, 0xFFF2D2B8, 0xFF2F7A4A, 0xFF5A3A8C, 0xFF9A8A6A, 0xFF3A2A20);
 
 	@Test
 	void prologueAndFirstChapter() throws Exception {
@@ -61,11 +66,16 @@ class PlaythroughTest {
 	void soloStoryFromTitleToRetirement() throws Exception {
 		Path dir = Files.createTempDirectory("lb-solo");
 		TestPlatform p = new TestPlatform(dir, ME, "Skyfolk");
+		p.skin = SkinPainter.person(MY_OUTFIT, false, false, 1).image();
+		int[] myColours = SkinTones.of(p.skin);
 		java.util.Set<String> played = java.util.concurrent.ConcurrentHashMap.newKeySet();
 		dev.softwarevault.lanternbound.game.story.ScriptRunner.watcher = played::add;
 		GameBot bot = new GameBot(p);
 		bot.newStory(0, "Wren", false, null);
 		bot.settle();
+		assertTrue(bot.save().hero.look.ownSkin, "a new hero wears the player's skin");
+		assertArrayEquals(myColours, bot.core.skinTones(), "the skin was read");
+		assertEquals(1, p.skinReads, "once");
 		bot.playUntil("ch2.done");
 
 		// close Minecraft, open it again, continue from the title screen
@@ -76,6 +86,11 @@ class PlaythroughTest {
 		bot.restart();
 		assertTrue(bot.top() instanceof TitleScene);
 		assertTrue(bot.core.active() != null && bot.core.active().slot == 0, "the active slot comes back after a restart");
+		assertArrayEquals(myColours, bot.core.skinTones(), "the skin's colours are there from the first frame");
+		p.skin = null;
+		bot.ticks(10);
+		assertEquals(2, p.skinReads, "asked again in case the skin changed, without a second reading when it did not");
+		assertArrayEquals(myColours, bot.core.skinTones());
 		bot.continueStory(0);
 		assertEquals(before, bot.progressKey(), "the story is exactly where we left it");
 		assertEquals(level, bot.save().hero.level);
@@ -98,6 +113,8 @@ class PlaythroughTest {
 		SaveStore.Loaded l = bot.core.store().load(0);
 		assertEquals(SaveStore.Status.OK, l.status());
 		assertTrue(l.save().retired, "the save is a memorial now");
+		assertTrue(!l.save().hero.look.ownSkin, "a retired hero keeps the colours they had");
+		assertArrayEquals(myColours, l.save().hero.look.tones);
 		assertTrue(l.save().epitaph.contains("Lamplighter"), l.save().epitaph);
 
 		// SkyBlock goes on, but a retired hero gets nothing more
@@ -194,10 +211,12 @@ class PlaythroughTest {
 	void coopWithAFriendsCard() throws Exception {
 		// the friend starts first, with a companion of their own making
 		TestPlatform pb = new TestPlatform(Files.createTempDirectory("lb-friend"), FRIEND, "Pal");
+		pb.skin = SkinPainter.person(FRIEND_OUTFIT, false, true, 1).image();
 		GameBot b = new GameBot(pb);
 		b.newStory(0, "Ash", true, "Bea");
 		b.settle();
 		assertTrue(b.save().coop != null && b.save().coop.partnerName.equals("Bea"), "local partner made");
+		assertTrue(!b.save().coop.partner.look.ownSkin && b.save().coop.partner.look.tones == null, "a companion wears picked colours");
 		assertTrue(b.world().partner() != null, "the companion walks with you");
 		String card = copyCard(b);
 		assertTrue(card.startsWith("LBP1:"), "partner card copied: " + card);
@@ -209,6 +228,8 @@ class PlaythroughTest {
 		a.newStory(1, "Wren", true, null);
 		a.settle();
 		assertEquals("Ash", a.save().coop.partnerName);
+		assertTrue(!a.save().coop.partner.look.ownSkin, "the friend's hero does not wear my skin");
+		assertArrayEquals(SkinTones.of(pb.skin), a.save().coop.partner.look.tones, "it wears my friend's");
 		assertEquals(b.save().coop.coopId, a.save().coop.coopId, "both saves share one co-op id");
 		assertTrue(a.world().partner() != null);
 

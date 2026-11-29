@@ -7,23 +7,31 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import dev.softwarevault.lanternbound.game.look.HeroLook;
+import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
 import dev.softwarevault.lanternbound.game.util.Json;
 
 /**
- * Small per-account notes: which slot is active and the SkyBlock skill levels last seen
- * on each profile (so quests can be sized before Hypixel shows the level again).
+ * Small per-account notes: which slot is active, the SkyBlock skill levels last seen on each
+ * profile (so quests can be sized before Hypixel shows the level again) and the colours read
+ * from the player's skin (so the hero wears them from the first frame).
  */
 final class AccountData {
 	/** The slot SkyBlock progress counts toward, or -1 for none. */
 	int activeSlot = -1;
 	private final Map<String, Map<String, Object>> levels = new LinkedHashMap<>();
+	/** Which skin the colours were read from; null when they should be read again. */
+	private String skinKey;
+	private int[] skinTones;
 	private boolean changed;
 
 	@SuppressWarnings("unchecked")
 	void load(Path folder) {
 		activeSlot = -1;
 		levels.clear();
+		skinKey = null;
+		skinTones = null;
 		Path f = folder.resolve("account.json");
 		if (!Files.exists(f)) {
 			return;
@@ -36,6 +44,13 @@ final class AccountData {
 					levels.put(e.getKey(), new LinkedHashMap<>((Map<String, Object>) e.getValue()));
 				}
 			}
+			Map<String, Object> skin = Json.obj(m, "skin");
+			skinTones = HeroLook.read(Json.str(skin, "tones", ""));
+			// colours from an older way of reading skins are worn until the skin has been read again
+			if (skinTones != null && Json.num(skin, "version", 0) == SkinTones.VERSION) {
+				String key = Json.str(skin, "key", "");
+				skinKey = key.isEmpty() ? null : key;
+			}
 		} catch (IOException | RuntimeException e) {
 			activeSlot = -1;
 		}
@@ -45,6 +60,13 @@ final class AccountData {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("activeSlot", activeSlot);
 		m.put("skillLevels", new LinkedHashMap<String, Object>(levels));
+		if (skinTones != null) {
+			Map<String, Object> skin = new LinkedHashMap<>();
+			skin.put("key", skinKey == null ? "" : skinKey);
+			skin.put("version", SkinTones.VERSION);
+			skin.put("tones", HeroLook.write(skinTones));
+			m.put("skin", skin);
+		}
 		try {
 			Files.createDirectories(folder);
 			Files.writeString(folder.resolve("account.json"), Json.writePretty(m), StandardCharsets.UTF_8);
@@ -72,6 +94,20 @@ final class AccountData {
 			return n.intValue();
 		}
 		return -1;
+	}
+
+	String skinKey() {
+		return skinKey;
+	}
+
+	int[] skinTones() {
+		return skinTones;
+	}
+
+	void skin(String key, int[] tones) {
+		skinKey = key;
+		skinTones = tones;
+		changed = true;
 	}
 
 	boolean changed() {

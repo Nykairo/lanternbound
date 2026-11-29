@@ -7,7 +7,6 @@ import java.util.Set;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.data.Npcs;
-import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -15,6 +14,7 @@ import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.story.ScriptRunner;
@@ -376,12 +376,15 @@ public final class DialogScene extends Scene {
 		g.sprite(p, x + 2, y + 2 + bob, 1, Canvas.WHITE);
 	}
 
-	/** The hero's face is drawn in tintable layers so it matches the look picked at the start. */
+	/** The hero's face is drawn in tintable layers, so it wears the same colours as the hero. */
 	void drawHeroPortrait(Canvas g, SaveGame.Look look, int x, int y) {
 		int bob = reveal < pageLength && (int) (game.time() * 8) % 2 == 0 ? 1 : 0;
-		g.sprite(game.atlas().get("portrait.hero.cloak"), x, y + bob, 1, Hero.CLOAK[Math.floorMod(look.cloak, Hero.CLOAK.length)]);
-		g.sprite(game.atlas().get("portrait.hero.skin"), x, y + bob, 1, Hero.SKIN[Math.floorMod(look.skin, Hero.SKIN.length)]);
-		g.sprite(game.atlas().get("portrait.hero.hair"), x, y + bob, 1, Hero.HAIR[Math.floorMod(look.hair, Hero.HAIR.length)]);
+		int[] mine = game.skinTones();
+		for (int part : PORTRAIT_PARTS) {
+			g.sprite(game.atlas().get("portrait.hero." + HeroLook.LAYER[part]), x, y + bob, 1, HeroLook.tone(look, part, mine));
+		}
 		g.sprite(game.atlas().get("portrait.hero.line"), x, y + bob, 1, Canvas.WHITE);
 	}
+
+	private static final int[] PORTRAIT_PARTS = {HeroLook.CLOAK, HeroLook.SKIN, HeroLook.HAIR, HeroLook.SCARF, HeroLook.EYES};
 }

@@ -11,6 +11,7 @@ import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.quest.Rank;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.util.Mth;
@@ -132,6 +133,11 @@ public final class RetireScene extends Scene {
 		if (!replay) {
 			save.retired = true;
 			save.retiredAt = game.now();
+			// remembered as they looked on the day, whatever skin the player wears later
+			if (save.hero.look.ownSkin) {
+				save.hero.look.tones = HeroLook.resolve(save.hero.look, game.skinTones());
+				save.hero.look.ownSkin = false;
+			}
 			save.epitaph = epitaph();
 			game.core.markDirty();
 			game.core.saveActive(true);

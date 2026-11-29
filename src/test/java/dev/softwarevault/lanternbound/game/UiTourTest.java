@@ -23,6 +23,7 @@ import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.look.SkinPainter;
 import dev.softwarevault.lanternbound.game.quest.QuestLog;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
@@ -86,6 +87,9 @@ class UiTourTest {
 			this.w = w;
 			this.h = h;
 			TestPlatform p = new TestPlatform(Files.createTempDirectory("lb-tour"), UUID.randomUUID(), "Wanderwide");
+			// a red-haired player in a teal hoodie, so every screen shows the hero in skin colours
+			p.skin = SkinPainter.person(new SkinPainter.Outfit(0xFFB5482A, 0xFFF0C8A0, 0xFF2F6B3A, 0xFF2A8C8C, 0xFF3B3F5C, 0xFF2B2B2B),
+					false, true, 1).image();
 			bot = new GameBot(p, w, h);
 			bot.renderEvery = 1;
 		}
@@ -165,6 +169,13 @@ class UiTourTest {
 			bot.press(Button.CONFIRM);
 			bot.ticks(10);
 			snap("05-look");
+			bot.press(Button.DOWN);
+			bot.press(Button.RIGHT);
+			bot.ticks(4);
+			snap("05-look-chosen");
+			bot.press(Button.UP);
+			bot.press(Button.RIGHT);
+			bot.press(Button.DOWN);
 			bot.press(Button.DOWN);
 			bot.press(Button.DOWN);
 			bot.press(Button.DOWN);

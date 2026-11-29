@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.CRC32;
 
+import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.quest.Quests;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
@@ -30,12 +31,16 @@ public final class PartnerCard {
 	private PartnerCard() {
 	}
 
-	public static String encode(SaveGame save, Quests quests) {
+	/** {@code mine}: the colours of the player's own skin (or null), so a friend sees the hero as they do. */
+	public static String encode(SaveGame save, Quests quests, int[] mine) {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("name", save.hero.name);
 		m.put("skin", (long) save.hero.look.skin);
 		m.put("hair", (long) save.hero.look.hair);
 		m.put("cloak", (long) save.hero.look.cloak);
+		if (save.hero.look.ownSkin && mine != null || save.hero.look.tones != null) {
+			m.put("tones", HeroLook.write(HeroLook.resolve(save.hero.look, mine)));
+		}
 		m.put("level", (long) save.hero.level);
 		m.put("weapon", save.hero.weapon);
 		m.put("armor", save.hero.armor);
@@ -95,6 +100,7 @@ public final class PartnerCard {
 			look.skin = (int) Json.num(m, "skin", 0);
 			look.hair = (int) Json.num(m, "hair", 0);
 			look.cloak = (int) Json.num(m, "cloak", 0);
+			look.tones = HeroLook.read(Json.str(m, "tones", ""));
 			Map<String, double[]> progress = new LinkedHashMap<>();
 			for (Map.Entry<String, Object> e : Json.obj(m, "progress").entrySet()) {
 				List<Object> values = (List<Object>) e.getValue();
@@ -134,9 +140,8 @@ public final class PartnerCard {
 		c.partnerName = card.name();
 		c.partnerId = card.player();
 		c.partner.name = card.name();
-		c.partner.look.skin = card.look().skin;
-		c.partner.look.hair = card.look().hair;
-		c.partner.look.cloak = card.look().cloak;
+		c.partner.look.copy(card.look());
+		c.partner.look.ownSkin = false;
 		c.partner.level = card.level();
 		c.partner.weapon = card.weapon();
 		c.partner.armor = card.armor();
@@ -168,9 +173,8 @@ public final class PartnerCard {
 		SaveGame.Coop c = save.coop;
 		c.partnerName = name;
 		c.partner.name = name;
-		c.partner.look.skin = look.skin;
-		c.partner.look.hair = look.hair;
-		c.partner.look.cloak = look.cloak;
+		c.partner.look.copy(look);
+		c.partner.look.ownSkin = false;
 		c.code = "local";
 		keepUp(save);
 	}

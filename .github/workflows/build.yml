@@ -10,6 +10,10 @@ on:
         description: "Export decompiled 26.2 sources to the mc-sources branch"
         type: boolean
         default: false
+      preview_players:
+        description: "Minecraft names whose skins the smoke test dresses the hero in (comma separated)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -40,6 +44,8 @@ jobs:
       - name: Play it in a real client
         id: client
         if: ${{ steps.gradle.outcome == 'success' }}
+        env:
+          LANTERNBOUND_PREVIEW_PLAYERS: ${{ inputs.preview_players }}
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-utils > /dev/null
@@ -47,6 +53,35 @@ jobs:
           test "${PIPESTATUS[0]}" -eq 0
         continue-on-error: true
         timeout-minutes: 20
+
+      # the jar on its own: Minecraft, Fabric Loader and nothing else in the mods folder
+      - name: Run with nothing but Fabric Loader
+        id: alone
+        if: ${{ steps.gradle.outcome == 'success' }}
+        run: |
+          jar="build/libs/lanternbound-$(grep ^mod_version= gradle.properties | cut -d= -f2)+$(grep ^minecraft_version= gradle.properties | cut -d= -f2).jar"
+          python3 tools/ci/check-bundled.py "$jar" 2>&1 | tee alone.log
+          test "${PIPESTATUS[0]}" -eq 0
+          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runOnlyThisMod --no-daemon --stacktrace >> alone.log 2>&1 || true
+          report=build/only-this-mod/self-test.txt
+          cat "$report" | tee -a alone.log
+          grep -qx done "$report" && ! grep -q '^fail' "$report" && grep -qx 'ok full Fabric API installed: false' "$report"
+        continue-on-error: true
+        timeout-minutes: 15
+
+      # and next to what SkyBlock players tend to have already
+      - name: Run next to Fabric API, Sodium and Iris
+        id: pack
+        if: ${{ steps.gradle.outcome == 'success' }}
+        run: |
+          python3 tools/ci/fetch-pack.py build/with-pack/mods 2>&1 | tee pack.log
+          test "${PIPESTATUS[0]}" -eq 0
+          xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runWithPack --no-daemon --stacktrace >> pack.log 2>&1 || true
+          report=build/with-pack/self-test.txt
+          cat "$report" | tee -a pack.log
+          grep -qx done "$report" && ! grep -q '^fail' "$report" && grep -qx 'ok full Fabric API installed: true' "$report"
+        continue-on-error: true
+        timeout-minutes: 15
 
       - name: Package the release
         id: package
@@ -77,6 +112,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLIENT_OUTCOME: ${{ steps.client.outcome }}
+          ALONE_OUTCOME: ${{ steps.alone.outcome }}
+          PACK_OUTCOME: ${{ steps.pack.outcome }}
           PACKAGE_OUTCOME: ${{ steps.package.outcome }}
         run: bash tools/ci/publish-output.sh "${{ steps.gradle.outcome }}"
 

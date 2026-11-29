@@ -225,6 +225,11 @@ public final class Game {
 		clearScenes();
 	}
 
+	/** The colours of the player's own Minecraft skin, or null while they are not known. */
+	public int[] skinTones() {
+		return core.skinTones();
+	}
+
 	// --- main loop ----------------------------------------------------------------------
 
 	/** Advances by real elapsed time and draws one frame. */
@@ -306,9 +311,7 @@ public final class Game {
 		s.created = now();
 		s.lastPlayed = now();
 		s.hero.name = name;
-		s.hero.look.skin = look.skin;
-		s.hero.look.hair = look.hair;
-		s.hero.look.cloak = look.cloak;
+		s.hero.look.copy(look);
 		s.hero.give("honey_bread", 3);
 		s.world.unlocked.add("hearthstead");
 		if (coop) {

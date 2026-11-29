@@ -626,13 +626,19 @@ final class GameBot {
 		}
 		type(name);
 		press(Button.CONFIRM);
+		// try every row, then go back to wearing the player's own skin
+		press(Button.DOWN);
 		press(Button.RIGHT);
 		press(Button.DOWN);
 		press(Button.RIGHT);
 		press(Button.RIGHT);
 		press(Button.DOWN);
 		press(Button.LEFT);
-		press(Button.DOWN);
+		press(Button.UP);
+		press(Button.UP);
+		press(Button.UP);
+		press(Button.RIGHT);
+		press(Button.CONFIRM);
 		press(Button.CONFIRM);
 		if (coop) {
 			if (partnerName == null) {

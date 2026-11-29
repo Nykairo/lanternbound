@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,29 @@ class SaveStoreTest {
 		assertEquals(SaveStore.Status.EMPTY, store.load(1).status(), "slots don't bleed into each other");
 		store.close();
 		assertTrue(errors.isEmpty(), errors.toString());
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void heroesFromBeforeSkinsCountedWearTheSkinButPartnersAndMemorialsDoNot() {
+		SaveGame s = make(0, ME, "Wren", 10);
+		s.coop = new SaveGame.Coop();
+		Map<String, Object> m = s.toJson();
+		// saves written before skins counted have no "ownSkin" at all
+		((Map<String, Object>) ((Map<String, Object>) m.get("hero")).get("look")).remove("ownSkin");
+		Map<String, Object> partner = (Map<String, Object>) ((Map<String, Object>) m.get("coop")).get("partner");
+		((Map<String, Object>) partner.get("look")).remove("ownSkin");
+		SaveGame back = SaveGame.fromJson(m);
+		assertTrue(back.hero.look.ownSkin, "the hero starts wearing the player's skin");
+		assertTrue(!back.coop.partner.look.ownSkin, "a partner never wears the player's skin");
+		m.put("retired", true);
+		assertTrue(!SaveGame.fromJson(m).hero.look.ownSkin, "a hero who retired long ago keeps the colours they were remembered in");
+
+		back.hero.look.ownSkin = false;
+		back.hero.look.tones = new int[] {0xFF111111, 0xFF222222, 0xFF333333, 0xFF444444, 0xFF555555, 0xFF666666, 0xFF777777};
+		SaveGame again = SaveGame.fromJson(back.toJson());
+		assertTrue(!again.hero.look.ownSkin);
+		assertEquals(java.util.Arrays.toString(back.hero.look.tones), java.util.Arrays.toString(again.hero.look.tones), "kept colours survive");
 	}
 
 	@Test

@@ -4,6 +4,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+
+import dev.softwarevault.lanternbound.game.look.SkinImage;
 
 /** A pretend Minecraft for tests: a fixed account, a temp folder and a clock we control. */
 final class TestPlatform implements Platform {
@@ -15,6 +18,10 @@ final class TestPlatform implements Platform {
 	final List<String> warnings = new ArrayList<>();
 	final List<Throwable> errors = new ArrayList<>();
 	int closeRequests;
+	/** The skin handed over when the game asks for one; null for a host without skins. */
+	SkinImage skin;
+	String skinKey = "test-skin";
+	int skinReads;
 
 	TestPlatform(Path dir, UUID account, String name) {
 		this.dir = dir;
@@ -67,6 +74,14 @@ final class TestPlatform implements Platform {
 	@Override
 	public void setClipboard(String text) {
 		clipboard = text;
+	}
+
+	@Override
+	public void loadSkin(String known, BiConsumer<String, SkinImage> done) {
+		skinReads++;
+		if (skin != null && !skinKey.equals(known)) {
+			done.accept(skinKey, skin);
+		}
 	}
 
 	void advance(long ms) {

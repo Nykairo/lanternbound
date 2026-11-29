@@ -5,13 +5,19 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
+import dev.softwarevault.lanternbound.game.look.HeroLook;
+import dev.softwarevault.lanternbound.game.look.SkinImage;
+import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.scene.RetireScene;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
@@ -117,6 +123,102 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		});
 	}
 
+	/**
+	 * Waits for this account's skin to be read (a default skin, offline in CI) and checks that
+	 * Minecraft's own image reader gives the same pixels as Java's, so colours are not swapped.
+	 */
+	private static void skinRead(ClientGameTestContext ctx) {
+		for (int i = 0; i < 60 && ctx.computeOnClient(mc -> LanternboundClient.core().skinTones() == null); i++) {
+			ctx.waitTicks(10);
+		}
+		int[] tones = ctx.computeOnClient(mc -> LanternboundClient.core().skinTones());
+		if (tones == null) {
+			throw new AssertionError("the player's skin was never read");
+		}
+		System.out.println("[lanternbound-smoke] skin colours " + HeroLook.write(tones));
+		ctx.runOnClient(mc -> {
+			PlayerSkin skin = DefaultPlayerSkin.get(mc.getUser().getProfileId());
+			try (var in = mc.getResourceManager().open(skin.body().texturePath())) {
+				byte[] png = in.readAllBytes();
+				SkinImage ours = McSkins.decode(png, skin.model() == PlayerModelType.SLIM);
+				java.awt.image.BufferedImage ref = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(png));
+				int[] expected = ref.getRGB(0, 0, ref.getWidth(), ref.getHeight(), null, 0, ref.getWidth());
+				for (int i = 0; i < expected.length; i++) {
+					int a = ours.argb()[i];
+					int b = expected[i];
+					if (a != b && ((a >>> 24) != 0 || (b >>> 24) != 0)) {
+						throw new AssertionError("pixel " + i + " of " + skin.body().texturePath() + " reads as "
+								+ Integer.toHexString(a) + " in game but " + Integer.toHexString(b) + " in Java");
+					}
+				}
+				if (!java.util.Arrays.equals(SkinTones.of(ours), LanternboundClient.core().skinTones())) {
+					throw new AssertionError("the hero's colours do not match the default skin " + skin.body().texturePath());
+				}
+				System.out.println("[lanternbound-smoke] default skin " + skin.body().texturePath() + " reads the same in game and in Java");
+			} catch (java.io.IOException e) {
+				throw new java.io.UncheckedIOException(e);
+			}
+		});
+	}
+
+	/**
+	 * The hero in the colours of a few real skins, fetched the way the mod fetches the player's:
+	 * a profile, its skin texture, the download. Needs the internet, so a failure to reach
+	 * Mojang only gets logged. LANTERNBOUND_PREVIEW_PLAYERS can name other players.
+	 */
+	private static void realSkins(ClientGameTestContext ctx) {
+		String names = System.getenv().getOrDefault("LANTERNBOUND_PREVIEW_PLAYERS", "");
+		if (names.isBlank()) {
+			names = "Notch,jeb_,Dinnerbone";
+		}
+		int n = 0;
+		for (String name : names.split(",")) {
+			n++;
+			try {
+				java.util.UUID id = uuidOf(name.strip());
+				var result = ctx.computeOnClient(mc -> mc.services().sessionService().fetchProfile(id, false));
+				var texture = result == null ? null : McSkins.skinOf(result.profile());
+				if (texture == null) {
+					System.out.println("[lanternbound-smoke] preview " + n + ": no skin");
+					continue;
+				}
+				int[] tones = SkinTones.of(McSkins.fetch(texture));
+				System.out.println("[lanternbound-smoke] preview " + n + ": " + HeroLook.write(tones));
+				ctx.runOnClient(mc -> {
+					var look = LanternboundClient.core().game().save().hero.look;
+					look.ownSkin = false;
+					look.tones = tones;
+				});
+				ctx.waitTicks(5);
+				shot(ctx, "lanternbound-07c-skin-" + n);
+			} catch (Exception e) {
+				System.out.println("[lanternbound-smoke] preview " + n + " skipped: " + e);
+			}
+		}
+		ctx.runOnClient(mc -> {
+			var look = LanternboundClient.core().game().save().hero.look;
+			look.ownSkin = true;
+			look.tones = null;
+		});
+	}
+
+	private static java.util.UUID uuidOf(String name) throws java.io.IOException {
+		var c = (java.net.HttpURLConnection) java.net.URI.create("https://api.mojang.com/users/profiles/minecraft/" + name).toURL().openConnection();
+		c.setConnectTimeout(8000);
+		c.setReadTimeout(8000);
+		try (var in = c.getInputStream()) {
+			String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+			var m = java.util.regex.Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-f]{32})\"").matcher(json);
+			if (!m.find()) {
+				throw new java.io.IOException("no such player");
+			}
+			String hex = m.group(1);
+			return new java.util.UUID(Long.parseUnsignedLong(hex.substring(0, 16), 16), Long.parseUnsignedLong(hex.substring(16), 16));
+		} finally {
+			c.disconnect();
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(TitleScreen.class);
@@ -133,13 +235,20 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		ctx.waitTicks(5);
 		shot(ctx, "lanternbound-03-name");
 		press(ctx, InputConstants.KEY_RETURN, 5);
-		press(ctx, InputConstants.KEY_RIGHT, 3);
+		// the hero wears this account's skin; picking a colour switches to picked colours
+		skinRead(ctx);
+		shot(ctx, "lanternbound-04-look");
 		press(ctx, InputConstants.KEY_DOWN, 3);
 		press(ctx, InputConstants.KEY_RIGHT, 3);
 		press(ctx, InputConstants.KEY_DOWN, 3);
 		press(ctx, InputConstants.KEY_LEFT, 3);
-		shot(ctx, "lanternbound-04-look");
-		press(ctx, InputConstants.KEY_DOWN, 3);
+		shot(ctx, "lanternbound-04b-look-chosen");
+		press(ctx, InputConstants.KEY_UP, 3);
+		press(ctx, InputConstants.KEY_UP, 3);
+		press(ctx, InputConstants.KEY_RIGHT, 3);
+		for (int i = 0; i < 4; i++) {
+			press(ctx, InputConstants.KEY_DOWN, 3);
+		}
 		press(ctx, InputConstants.KEY_RETURN, 30);
 		shot(ctx, "lanternbound-05-prologue");
 
@@ -154,6 +263,10 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		}
 		shot(ctx, "lanternbound-07-hearthstead");
 		shotFullHd(ctx, "lanternbound-07b-hearthstead-1080p");
+		if (!ctx.computeOnClient(mc -> LanternboundClient.core().game().save().hero.look.ownSkin)) {
+			throw new AssertionError("the new hero should wear the player's skin");
+		}
+		realSkins(ctx);
 
 		// walk a little, then the bag and the map
 		ctx.getInput().holdKeyFor(InputConstants.KEY_D, 40);

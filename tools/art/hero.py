@@ -1,8 +1,10 @@
 """The hero (and co-op partner) sprite sheet.
 
-The hero is split into layers so the game can recolor cloak, hair and skin
-at runtime by multiplying a grey ramp with the chosen tint:
-  hero.<layer>.<dir>.<anim><frame>   layer in body|skin|hair|cloak
+The hero is split into layers so the game can recolor every part that a Minecraft
+skin has a colour for, by multiplying a grey ramp with a tint at runtime:
+  hero.<layer>.<dir>.<anim><frame>
+  layer in body|skin|hair|cloak|legs|boots|scarf|eyes
+"body" keeps the fixed parts: outline, eye shine, blush, mouth, belt, lantern, sword.
 Directions: d (down), u (up), l (left), r (right, mirrored from left).
 """
 
@@ -15,21 +17,44 @@ ANCHOR = (8, 22)
 # grey levels for tinted layers
 G_HI, G_MID, G_LO = rgba("ffffff"), rgba("cfcfcf"), rgba("9a9a9a")
 
+LAYERS = ("body", "skin", "hair", "cloak", "legs", "boots", "scarf", "eyes")
+# these used to be one untinted layer; a pixel belongs to exactly one of them
+BODY_GROUP = ("body", "legs", "boots", "scarf", "eyes")
+
 LAYER_OF = {
     "h": "hair", "H": "hair", "k": "hair",
     "s": "skin", "S": "skin",
     "c": "cloak", "C": "cloak", "q": "cloak",
+    "p": "legs", "P": "legs",
+    "b": "boots", "B": "boots",
+    "f": "scarf", "F": "scarf",
+    "e": "eyes",
+}
+
+# what the newer tinted parts are multiplied with when the look has no colour of its own for them
+DEFAULT_TINT = {"legs": rgba("2e3152"), "boots": P.WOOD[1], "scarf": P.LANTERN[3], "eyes": rgba("231a33")}
+
+# the exact colours those parts were painted with; the townsfolk are cut from the hero and keep these
+PAINTED = {
+    "p": rgba("2e3152"), "P": rgba("22243f"),
+    "b": P.WOOD[1], "B": P.WOOD[0],
+    "f": P.LANTERN[3], "F": P.LANTERN[2],
+    "e": rgba("231a33"),
 }
 
 COLORS = {
-    "o": P.INK, "e": rgba("231a33"), "w": rgba("ffffff"), "m": rgba("8b4a48"),
-    "r": rgba("f08f86"), "b": P.WOOD[1], "B": P.WOOD[0], "l": P.EARTH[1],
-    "g": P.GOLD[3], "p": rgba("2e3152"), "P": rgba("22243f"),
+    "o": P.INK, "w": rgba("ffffff"), "m": rgba("8b4a48"),
+    "r": rgba("f08f86"), "l": P.EARTH[1],
+    "g": P.GOLD[3],
     "L": P.LANTERN[4], "G": P.GOLD[1], "y": P.LANTERN[3],
     "h": G_HI, "H": G_MID, "k": G_LO,
     "s": G_HI, "S": G_MID,
     "c": G_HI, "C": G_MID, "q": G_LO,
-    "f": P.LANTERN[3], "F": P.LANTERN[2],
+    # shade steps close to the painted ones: 22243f is about 0.74 of 2e3152, 3b2320 about 0.66 of 5d3527
+    "p": G_HI, "P": rgba("bdbdbd"),
+    "b": G_HI, "B": rgba("a8a8a8"),
+    "f": G_HI, "F": rgba("d6d6d6"),
+    "e": G_HI,
     "x": rgba("c7cbe0"), "X": rgba("8a8fae"),   # sword steel
     "j": P.WOOD[2],                              # sword hilt / cane
 }
@@ -135,8 +160,8 @@ WALK_CYCLE = ["stepA", "stand", "stepB", "stand"]
 
 
 def _draw(rows, oy=0, ox=0):
-    """Splits one grid into the four layers."""
-    layers = {name: Pix(W, H) for name in ("body", "skin", "hair", "cloak")}
+    """Splits one grid into the layers."""
+    layers = {name: Pix(W, H) for name in LAYERS}
     for y, line in enumerate(rows):
         for x, ch in enumerate(line):
             if ch == "." or ch == " ":
@@ -147,12 +172,37 @@ def _draw(rows, oy=0, ox=0):
 
 
 def _merge(into, other):
+    # inside the body group a later pixel replaces an earlier one, whichever part it is
+    for k in BODY_GROUP:
+        src = other[k].p
+        for y in range(H):
+            for x in range(W):
+                if src[x, y][3]:
+                    for j in BODY_GROUP:
+                        if j != k:
+                            into[j].p[x, y] = (0, 0, 0, 0)
     for k in into:
         into[k].paste(other[k], 0, 0)
 
 
+def flat_body(layers):
+    """The body group back in its painted colours, as one image (what "body" used to be)."""
+    from PIL import Image
+    out = layers["body"].img.copy()
+    px_ = out.load()
+    for k in BODY_GROUP[1:]:
+        back = {COLORS[ch][:3]: PAINTED[ch] for ch, layer in LAYER_OF.items() if layer == k}
+        src = layers[k].p
+        for y in range(H):
+            for x in range(W):
+                c = src[x, y]
+                if c[3]:
+                    px_[x, y] = back[c[:3]]
+    return out
+
+
 def compose(head, body, legs, bob=0, head_dx=0, extra=None):
-    out = {name: Pix(W, H) for name in ("body", "skin", "hair", "cloak")}
+    out = {name: Pix(W, H) for name in LAYERS}
     # legs first, body over the hips, head on top
     _merge(out, _draw(legs, oy=19))
     _merge(out, _draw(body, oy=12 + bob))
@@ -239,7 +289,7 @@ def build(sprites, meta):
 def preview(path, tints=None):
     """Renders a tinted preview sheet for checking the art by eye."""
     from PIL import Image
-    tints = tints or {"skin": rgba("f2c9a5"), "hair": rgba("8a4f2d"), "cloak": rgba("3b7fbf"), "body": None}
+    tints = tints or dict(DEFAULT_TINT, skin=rgba("f2c9a5"), hair=rgba("8a4f2d"), cloak=rgba("3b7fbf"), body=None)
     fr = frames()
     names = sorted(fr)
     cols = 12
@@ -248,7 +298,7 @@ def preview(path, tints=None):
     for i, name in enumerate(names):
         layers = fr[name]
         cell = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        for layer in ("skin", "cloak", "hair", "body"):
+        for layer in ("skin", "cloak", "hair") + BODY_GROUP:
             img = layers[layer].img.copy()
             t = tints.get(layer)
             if t:

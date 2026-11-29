@@ -2,6 +2,9 @@ package dev.softwarevault.lanternbound.game;
 
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+
+import dev.softwarevault.lanternbound.game.look.SkinImage;
 
 /** What the game needs from whoever hosts it (Minecraft in practice, a test harness otherwise). */
 public interface Platform {
@@ -36,5 +39,13 @@ public interface Platform {
 	/** Short status line shown on the title screen, e.g. "On SkyBlock: Hub". */
 	default String skyblockStatus() {
 		return "";
+	}
+
+	/**
+	 * Looks up the player's skin in the background and hands it over, from any thread, unless it
+	 * is still the one handed over last time ({@code known} is the key it came with then, or
+	 * null). Hosts without skins never call back.
+	 */
+	default void loadSkin(String known, BiConsumer<String, SkinImage> done) {
 	}
 }

@@ -28,7 +28,7 @@ function Install() {
 Install
 $jars = @(Get-ChildItem "$mc\mods" -Filter "lanternbound-*.jar")
 Must ($jars.Count -eq 1 -and $jars[0].Name -ne "lanternbound-0.9.0+26.2.jar") "exactly one new Lanternbound jar ($($jars.Name -join ', '))"
-Must ((Get-ChildItem "$mc\mods" -Filter "fabric-api-*.jar").Count -eq 1) "Fabric API jar in mods"
+Must ((Get-ChildItem "$mc\mods" -Filter "fabric-api-*.jar").Count -eq 0) "no separate Fabric API needed, the mod carries what it uses"
 $version = Get-ChildItem "$mc\versions" -Directory | Select-Object -First 1
 $vjson = Get-Content -Raw "$($version.FullName)\$($version.Name).json" | ConvertFrom-Json
 Must ($vjson.id -eq $version.Name -and $vjson.inheritsFrom -eq "26.2") "Fabric version $($version.Name) inherits from 26.2"

@@ -13,10 +13,23 @@ repositories {
 	mavenCentral()
 }
 
+// The few Fabric API modules Lanternbound uses travel inside its jar, so the jar needs
+// nothing but Fabric Loader. When a full Fabric API is installed as well, the loader keeps
+// the newer copy of each module. tools/ci/check-bundled.py makes sure nothing is missing.
+def bundledApi = [
+		"fabric-api-base",
+		"fabric-key-mapping-api-v1",
+		"fabric-lifecycle-events-v1",
+		"fabric-message-api-v1",
+		"fabric-networking-api-v1",
+		"fabric-rendering-v1",
+]
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	bundledApi.each { include fabricApi.module(it, project.fabric_api_version) }
 
 	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -41,6 +54,23 @@ fabricApi {
 		enableClientGameTests = true
 		eula = true
 	}
+}
+
+// Minecraft with Fabric Loader and this jar and nothing else, the way a player gets it who
+// drops the jar into an empty mods folder. The mod looks itself over, writes a report and
+// quits (see SelfTest). CI runs this under a virtual display.
+tasks.register("runOnlyThisMod", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	useXVFB = false
+	runDir = layout.buildDirectory.dir("only-this-mod")
+	jvmArgs.add(layout.buildDirectory.file("only-this-mod/self-test.txt").map { "-Dlanternbound.selfTest=" + it.asFile.absolutePath })
+}
+
+// The same next to what a SkyBlock player tends to have already: the newest Fabric API,
+// Sodium and Iris. CI puts those into build/with-pack/mods before running it.
+tasks.register("runWithPack", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	useXVFB = false
+	runDir = layout.buildDirectory.dir("with-pack")
+	jvmArgs.add(layout.buildDirectory.file("with-pack/self-test.txt").map { "-Dlanternbound.selfTest=" + it.asFile.absolutePath })
 }
 
 tasks.withType(JavaCompile).configureEach {

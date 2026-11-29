@@ -41,6 +41,8 @@ public final class CreateScene extends Scene {
 		this.slot = slot;
 		this.coop = coop;
 		suggestion = game.rng.nextInt(SUGGESTIONS.length);
+		// your own hero wears your Minecraft skin unless you pick colours yourself
+		look.ownSkin = true;
 		partnerLook.hair = 3;
 		partnerLook.cloak = 2;
 		partnerLook.skin = 1;
@@ -121,20 +123,41 @@ public final class CreateScene extends Scene {
 		}
 	}
 
+	/**
+	 * Rows of the look screen: whose colours to wear (your own hero only), skin, hair, cloak, done.
+	 * {@code row} counts from the first row shown.
+	 */
+	private static final int WEAR = 0;
+	private static final int SKIN = 1;
+	private static final int HAIR = 2;
+	private static final int CLOAK = 3;
+	private static final int DONE = 4;
+
+	private int firstRow(SaveGame.Look l) {
+		return l == look ? WEAR : SKIN;
+	}
+
 	private void tickLook(Input in, SaveGame.Look l, Runnable next, Runnable back) {
+		int rows = DONE + 1 - firstRow(l);
 		if (in.repeat(Button.UP)) {
-			row = (row + 3) % 4;
+			row = (row + rows - 1) % rows;
 			game.audio().play("tick", 0.3f, 1.1f);
 		} else if (in.repeat(Button.DOWN)) {
-			row = (row + 1) % 4;
+			row = (row + 1) % rows;
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
+		int at = row + firstRow(l);
 		int dir = in.repeat(Button.LEFT) ? -1 : in.repeat(Button.RIGHT) ? 1 : 0;
-		if (dir != 0 && row < 3) {
-			switch (row) {
-				case 0 -> l.skin = Math.floorMod(l.skin + dir, Hero.SKIN.length);
-				case 1 -> l.hair = Math.floorMod(l.hair + dir, Hero.HAIR.length);
+		if (dir != 0 && at != DONE) {
+			switch (at) {
+				case WEAR -> l.ownSkin = !l.ownSkin;
+				case SKIN -> l.skin = Math.floorMod(l.skin + dir, Hero.SKIN.length);
+				case HAIR -> l.hair = Math.floorMod(l.hair + dir, Hero.HAIR.length);
 				default -> l.cloak = Math.floorMod(l.cloak + dir, Hero.CLOAK.length);
+			}
+			if (at != WEAR) {
+				// picking a colour means wearing the picked colours
+				l.ownSkin = false;
 			}
 			game.audio().play("tick", 0.35f, 1.2f);
 		}
@@ -142,11 +165,11 @@ public final class CreateScene extends Scene {
 			back.run();
 			return;
 		}
-		if ((in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) && row == 3) {
+		if ((in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) && at == DONE) {
 			game.audio().play("select", 0.5f, 1f);
 			next.run();
 		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) {
-			row = 3;
+			row = rows - 1;
 		}
 	}
 
@@ -263,21 +286,28 @@ public final class CreateScene extends Scene {
 		String[] dirs = {"d", "r", "u", "l"};
 		String dir = dirs[(int) (game.time() / 1.4f) % 4];
 		Hero.paint(g, game, l, "walk" + dir + ((int) (game.time() * 6) % 4), x + 196, y + 112, 4, 255, 0);
-		String[] labels = {"Skin", "Hair", "Cloak", "Done"};
-		String[] values = {(l.skin + 1) + " / " + Hero.SKIN.length, Hero.HAIR_NAMES[l.hair % Hero.HAIR_NAMES.length],
-				Hero.CLOAK_NAMES[l.cloak % Hero.CLOAK_NAMES.length], ""};
-		for (int i = 0; i < 4; i++) {
-			int ry = y + 36 + i * 22;
-			boolean sel = row == i;
+		boolean known = game.skinTones() != null;
+		String[] labels = {"Wear", "Skin", "Hair", "Cloak", "Done"};
+		String[] values = {l.ownSkin ? known ? "Your skin" : "Your skin..." : "Chosen", (l.skin + 1) + " / " + Hero.SKIN.length,
+				Hero.HAIR_NAMES[l.hair % Hero.HAIR_NAMES.length], Hero.CLOAK_NAMES[l.cloak % Hero.CLOAK_NAMES.length], ""};
+		int first = firstRow(l);
+		for (int i = first; i <= DONE; i++) {
+			int ry = y + 32 + (i - first) * 19;
+			boolean sel = row == i - first;
 			if (sel) {
 				g.rect(x + 8, ry - 3, 140, 16, 0x40F6B93B);
 				game.ui().cursor(g, x + 11, ry, game.time());
 			}
 			f.shadow(g, labels[i], x + 24, ry, sel ? Colors.GOLD_LIGHT : Colors.TEXT);
 			if (!values[i].isEmpty()) {
-				f.draw(g, "< " + values[i] + " >", x + 66, ry, sel ? Colors.TEXT : Colors.TEXT_DIM);
+				// the picked colours rest while the skin's colours are worn
+				boolean resting = l.ownSkin && i != WEAR;
+				f.draw(g, "< " + values[i] + " >", x + 66, ry, resting ? Colors.TEXT_FAINT : sel ? Colors.TEXT : Colors.TEXT_DIM);
 			}
 		}
-		f.draw(g, "Left and right to change.", x + 12, y + 128, Colors.TEXT_FAINT);
+		f.draw(g, "Left and right to change.", x + 12, y + 126, Colors.TEXT_FAINT);
+		if (l.ownSkin) {
+			f.draw(g, "The colours of your Minecraft skin.", x + 12, y + 137, Colors.TEXT_FAINT);
+		}
 	}
 }

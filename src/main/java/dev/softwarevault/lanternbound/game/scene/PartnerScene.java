@@ -26,7 +26,7 @@ public final class PartnerScene extends Scene {
 		this.save = save;
 		this.menu = new MenuList(game);
 		menu.add("Copy my card", () -> {
-			game.core.platform.setClipboard(PartnerCard.encode(save, game.core.quests));
+			game.core.platform.setClipboard(PartnerCard.encode(save, game.core.quests, game.skinTones()));
 			say("Copied! Send it to your friend however you like.");
 		});
 		menu.add("Use my friend's card", () -> {

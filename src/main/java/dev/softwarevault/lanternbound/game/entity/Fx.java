@@ -175,7 +175,7 @@ public final class Fx {
 		p.follow = hero;
 		p.ox = Actor.dirX(facing) * 11;
 		p.oy = -7 + Actor.dirY(facing) * 9;
-		p.color = Hero.CLOAK[Math.floorMod(hero.data.look.cloak, Hero.CLOAK.length)] == 0 ? Canvas.WHITE : 0xF0FFFFFF;
+		p.color = 0xF0FFFFFF;
 	}
 
 	/** Gold motes that rain onto the hero when echoes are collected. */

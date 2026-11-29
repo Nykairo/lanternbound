@@ -67,7 +67,7 @@ def flatten(layers, look):
     hair = look["hair"]
     if look.get("hairstyle") not in ("bald",):
         out.alpha_composite(tint(layers["hair"].img, hair))
-    body = layers["body"].img.copy()
+    body = H.flat_body(layers)
     bp = body.load()
     legs = look.get("legs", P.WOOD[1])
     for y in range(H.H):
@@ -776,10 +776,21 @@ def hero_portrait_layers():
     hair_l.rect(cx - 10, cy - 4, 2, 8, rgba("c0c0c0"))
     hair_l.rect(cx + 9, cy - 4, 2, 8, rgba("b0b0b0"))
     face_parts(line_l, cx, cy + 1, "neutral", rgba("e0b090"))
-    # scarf in lantern gold, like the sprite
+    # the pupils get their own layer so they can take the colour of the player's eyes
+    eyes_l = Pix(PW, PW)
+    probe = Pix(PW, PW)
+    mark = rgba("ff00ff")
+    face_parts(probe, cx, cy + 1, "neutral", rgba("e0b090"), eye=mark)
+    for y in range(PW):
+        for x in range(PW):
+            if probe.p[x, y][:3] == mark[:3] and probe.p[x, y][3]:
+                line_l.p[x, y] = (0, 0, 0, 0)
+                eyes_l.set(x, y, rgba("ffffff"))
+    # the scarf, like the sprite's, tinted at runtime
+    scarf_l = Pix(PW, PW)
     for x in range(cx - 10, cx + 10):
-        line_l.set(x, 29, P.LANTERN[3])
-        line_l.set(x, 30, P.LANTERN[2])
+        scarf_l.set(x, 29, rgba("ffffff"))
+        scarf_l.set(x, 30, rgba("cfcfcf"))
     union = Pix(PW, PW)
     for l in (cloak_l, skin_l, hair_l):
         union.paste(l, 0, 0)
@@ -790,7 +801,7 @@ def hero_portrait_layers():
         for x in range(PW):
             if up[x, y][:3] == INK[:3] and up[x, y][3]:
                 line_l.set(x, y, INK)
-    return {"skin": skin_l, "hair": hair_l, "cloak": cloak_l, "line": line_l}
+    return {"skin": skin_l, "hair": hair_l, "cloak": cloak_l, "line": line_l, "scarf": scarf_l, "eyes": eyes_l}
 
 
 def hero_extra_frames(sprites):
@@ -805,24 +816,23 @@ def hero_extra_frames(sprites):
         sit.img.paste(crop, (0, 3))
         sit.p = sit.img.load()
         sprites["hero.%s.sit" % layer] = (sit.img, H.ANCHOR[0], H.ANCHOR[1])
-        sleep_img = img.rotate(90, expand=True)
-        if layer == "skin":
-            # eyes closed
-            sp = sleep_img.load()
-            for y in range(sleep_img.size[1]):
-                for x in range(sleep_img.size[0]):
-                    pass
-        sprites["hero.%s.sleep" % layer] = (sleep_img, 12, 10)
-    # closed eyes and a blanket go on the body layer of the sleeping pose
+        sprites["hero.%s.sleep" % layer] = (img.rotate(90, expand=True), 12, 10)
+    # asleep the eyes are shut: the open eyes and their shine become a darker line of skin,
+    # so the line suits whatever skin tone the hero has
     body_img = sprites["hero.body.sleep"][0].copy()
-    bp = body_img.load()
+    eyes_img = sprites["hero.eyes.sleep"][0]
+    skin_img = sprites["hero.skin.sleep"][0].copy()
+    bp, ep, sp = body_img.load(), eyes_img.load(), skin_img.load()
     w, h = body_img.size
     for y in range(h):
         for x in range(w):
             c = bp[x, y]
-            if c[3] and c[:3] in ((255, 255, 255), (0x23, 0x1a, 0x33)):
-                bp[x, y] = (0xb0, 0x7a, 0x60, 255)
+            if ep[x, y][3] or c[3] and c[:3] == (255, 255, 255):
+                bp[x, y] = (0, 0, 0, 0)
+                sp[x, y] = (0xa4, 0xa4, 0xa4, 255)
     sprites["hero.body.sleep"] = (body_img, 12, 10)
+    sprites["hero.skin.sleep"] = (skin_img, 12, 10)
+    sprites["hero.eyes.sleep"] = (Image.new("RGBA", eyes_img.size, (0, 0, 0, 0)), 12, 10)
 
 
 def build(sprites, npcs):

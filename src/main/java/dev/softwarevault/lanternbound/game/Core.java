@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import dev.softwarevault.lanternbound.game.content.QuestTable;
+import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.quest.Quests;
@@ -38,6 +39,11 @@ public final class Core {
 	private final Deque<Notice> notices = new ArrayDeque<>();
 	private Game game;
 	private final AccountData accountData = new AccountData();
+	/** A freshly read skin, handed over by the platform's loader thread. */
+	private volatile ReadSkin readSkin;
+
+	private record ReadSkin(UUID account, String key, int[] tones) {
+	}
 
 	public Core(Platform platform) {
 		this.platform = platform;
@@ -62,6 +68,7 @@ public final class Core {
 		account = now;
 		store = new SaveStore(platform.dataDir(), now, e -> platform.warn("Lanternbound could not save", e));
 		accountData.load(store.folder());
+		readSkinOf(now);
 		active = null;
 		int slot = accountData.activeSlot;
 		if (slot >= 0 && slot < SaveStore.SLOTS) {
@@ -73,6 +80,25 @@ public final class Core {
 		if (game != null) {
 			game.accountChanged();
 		}
+	}
+
+	/**
+	 * The colours of the player's own skin, or null while they are not known. They come from
+	 * the last time the skin was read, so the hero wears them from the very first frame, and
+	 * are read again once per session in case the skin changed.
+	 */
+	public int[] skinTones() {
+		return accountData.skinTones();
+	}
+
+	private void readSkinOf(UUID who) {
+		platform.loadSkin(accountData.skinKey(), (key, image) -> {
+			try {
+				readSkin = new ReadSkin(who, key, SkinTones.of(image));
+			} catch (RuntimeException e) {
+				platform.warn("Lanternbound could not read the skin", e);
+			}
+		});
 	}
 
 	public SaveStore store() {
@@ -124,6 +150,13 @@ public final class Core {
 	/** Called every client tick (20 per second). Keeps this cheap. */
 	public void clientTick() {
 		ensureAccount();
+		ReadSkin read = readSkin;
+		if (read != null) {
+			readSkin = null;
+			if (read.account().equals(account)) {
+				accountData.skin(read.key(), read.tones());
+			}
+		}
 		long now = platform.now();
 		if (dirty && now - lastSave > AUTOSAVE_MS) {
 			saveActive(false);

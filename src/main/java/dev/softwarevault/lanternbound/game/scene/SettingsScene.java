@@ -1,5 +1,8 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.Settings;
@@ -9,6 +12,7 @@ import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.save.SaveGame;
 
 /** Options that are saved per computer, not per save slot. */
 public final class SettingsScene extends Scene {
@@ -21,18 +25,26 @@ public final class SettingsScene extends Scene {
 
 	private String[][] rows() {
 		Settings s = game.settings();
-		return new String[][] {
-				{"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
-				{"Fights", s.autoCombat ? "Auto" : "Manual"},
-				{"Music", s.music ? "On" : "Off"},
-				{"Screen shake", s.screenShake ? "On" : "Off"},
-				{"Quest tracker in Minecraft", s.hud ? "On" : "Off"},
-				{"Tracker corner", s.hudCorner.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')},
-				{"Tracker size", s.hudScale + "x"},
-				{"Echo pop-ups", s.toasts ? "On" : "Off"},
-				{"Chat messages", s.chatNotices ? "On" : "Off"},
-				{"Done", ""}};
+		List<String[]> rows = new ArrayList<>(List.of(
+				new String[] {"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
+				new String[] {"Fights", s.autoCombat ? "Auto" : "Manual"},
+				new String[] {"Music", s.music ? "On" : "Off"},
+				new String[] {"Screen shake", s.screenShake ? "On" : "Off"},
+				new String[] {"Quest tracker in Minecraft", s.hud ? "On" : "Off"},
+				new String[] {"Tracker corner", s.hudCorner.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')},
+				new String[] {"Tracker size", s.hudScale + "x"},
+				new String[] {"Echo pop-ups", s.toasts ? "On" : "Off"},
+				new String[] {"Chat messages", s.chatNotices ? "On" : "Off"}));
+		// this one belongs to the hero being played, so it only shows while there is one
+		SaveGame save = game.save();
+		if (save != null && !save.retired) {
+			rows.add(new String[] {HERO_WEARS, save.hero.look.ownSkin ? "Your skin" : "Chosen colours"});
+		}
+		rows.add(new String[] {"Done", ""});
+		return rows.toArray(new String[0][]);
 	}
+
+	private static final String HERO_WEARS = "Hero wears";
 
 	@Override
 	public void tick(float dt) {
@@ -66,30 +78,35 @@ public final class SettingsScene extends Scene {
 			dir = 1;
 		}
 		if (dir != 0) {
-			change(index, dir);
+			change(rows()[index][0], dir);
 			game.audio().play("select", 0.4f, 1f);
 		}
 	}
 
-	private void change(int row, int dir) {
+	private void change(String row, int dir) {
 		Settings s = game.settings();
 		switch (row) {
-			case 0 -> s.textSpeed = Math.floorMod(s.textSpeed + dir, SPEEDS.length);
-			case 1 -> s.autoCombat = !s.autoCombat;
-			case 2 -> {
+			case "Text speed" -> s.textSpeed = Math.floorMod(s.textSpeed + dir, SPEEDS.length);
+			case "Fights" -> s.autoCombat = !s.autoCombat;
+			case "Music" -> {
 				s.music = !s.music;
 				var w = game.world();
 				game.audio().music(s.music && w != null && w.level() != null ? w.level().map.music : null);
 			}
-			case 3 -> s.screenShake = !s.screenShake;
-			case 4 -> s.hud = !s.hud;
-			case 5 -> {
+			case "Screen shake" -> s.screenShake = !s.screenShake;
+			case "Quest tracker in Minecraft" -> s.hud = !s.hud;
+			case "Tracker corner" -> {
 				Settings.Corner[] all = Settings.Corner.values();
 				s.hudCorner = all[Math.floorMod(s.hudCorner.ordinal() + dir, all.length)];
 			}
-			case 6 -> s.hudScale = Math.floorMod(s.hudScale - 1 + dir, 3) + 1;
-			case 7 -> s.toasts = !s.toasts;
-			case 8 -> s.chatNotices = !s.chatNotices;
+			case "Tracker size" -> s.hudScale = Math.floorMod(s.hudScale - 1 + dir, 3) + 1;
+			case "Echo pop-ups" -> s.toasts = !s.toasts;
+			case "Chat messages" -> s.chatNotices = !s.chatNotices;
+			case HERO_WEARS -> {
+				SaveGame.Look look = game.save().hero.look;
+				look.ownSkin = !look.ownSkin;
+				game.core.markDirty();
+			}
 			default -> {
 			}
 		}

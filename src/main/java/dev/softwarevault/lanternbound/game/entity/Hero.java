@@ -1,6 +1,8 @@
 package dev.softwarevault.lanternbound.game.entity;
 
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
@@ -8,10 +10,12 @@ import dev.softwarevault.lanternbound.game.combat.Damage;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
@@ -617,34 +621,52 @@ public class Hero extends Actor {
 
 	/** Draws the layered hero with its colours; also used by menus and the retirement film. */
 	public void draw(Canvas g, Game game, String frame, float sx, float sy, int alpha, boolean flashing) {
-		SaveGame.Look look = data.look;
-		int a = alpha << 24;
-		int hair = age > 0 ? Mth.lerpColor(HAIR[Math.floorMod(look.hair, HAIR.length)], 0xFFE8E6E2, Math.min(1, age)) : HAIR[Math.floorMod(look.hair, HAIR.length)];
-		drawLayer(g, game, "skin", frame, sx, sy, a | (SKIN[Math.floorMod(look.skin, SKIN.length)] & 0xFFFFFF));
-		drawLayer(g, game, "cloak", frame, sx, sy, a | (CLOAK[Math.floorMod(look.cloak, CLOAK.length)] & 0xFFFFFF));
-		drawLayer(g, game, "hair", frame, sx, sy, a | (hair & 0xFFFFFF));
-		drawLayer(g, game, "body", frame, sx, sy, a | 0xFFFFFF);
+		paint(g, game, data.look, frame, sx, sy, 1, alpha, age);
 		if (flashing) {
-			Sprite f = game.atlas().get("hero.flash." + frame);
+			Sprite f = layers(game, frame)[FLASH];
 			g.sprite(f, sx - f.ox(), sy - f.oy(), 1, 0xD0FFFFFF);
 		}
 	}
 
 	/** Draws any look at any size, for menus and cutscenes. (sx, sy) is the feet position. */
 	public static void paint(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, int scale, int alpha, float age) {
+		Sprite[] layers = layers(game, frame);
+		int[] mine = game.skinTones();
 		int a = alpha << 24;
-		int hairBase = HAIR[Math.floorMod(look.hair, HAIR.length)];
-		int hair = age > 0 ? Mth.lerpColor(hairBase, 0xFFE8E6E2, Math.min(1, age)) : hairBase;
-		String[] layers = {"skin", "cloak", "hair", "body"};
-		int[] tints = {SKIN[Math.floorMod(look.skin, SKIN.length)], CLOAK[Math.floorMod(look.cloak, CLOAK.length)], hair, 0xFFFFFFFF};
-		for (int i = 0; i < layers.length; i++) {
-			Sprite s = game.atlas().get("hero." + layers[i] + "." + frame);
-			g.sprite(s, sx - s.ox() * scale, sy - s.oy() * scale, scale, a | (tints[i] & 0xFFFFFF));
+		for (int part : HeroLook.DRAW_ORDER) {
+			int tint = HeroLook.tone(look, part, mine);
+			if (part == HeroLook.HAIR && age > 0) {
+				tint = Mth.lerpColor(tint, 0xFFE8E6E2, Math.min(1, age));
+			}
+			Sprite s = layers[part];
+			g.sprite(s, sx - s.ox() * scale, sy - s.oy() * scale, scale, a | (tint & 0xFFFFFF));
 		}
+		Sprite body = layers[BODY];
+		g.sprite(body, sx - body.ox() * scale, sy - body.oy() * scale, scale, a | 0xFFFFFF);
 	}
 
-	private static void drawLayer(Canvas g, Game game, String layer, String frame, float sx, float sy, int tint) {
-		Sprite s = game.atlas().get("hero." + layer + "." + frame);
-		g.sprite(s, sx - s.ox(), sy - s.oy(), 1, tint);
+	private static final int BODY = HeroLook.PARTS;
+	private static final int FLASH = HeroLook.PARTS + 1;
+	/** Every layer of a frame, looked up once rather than on every draw. Render thread only. */
+	private static final Map<String, Sprite[]> FRAMES = new HashMap<>();
+	private static Atlas framesFrom;
+
+	private static Sprite[] layers(Game game, String frame) {
+		Atlas atlas = game.atlas();
+		if (atlas != framesFrom) {
+			FRAMES.clear();
+			framesFrom = atlas;
+		}
+		Sprite[] layers = FRAMES.get(frame);
+		if (layers == null) {
+			layers = new Sprite[HeroLook.PARTS + 2];
+			for (int i = 0; i < HeroLook.PARTS; i++) {
+				layers[i] = atlas.get("hero." + HeroLook.LAYER[i] + "." + frame);
+			}
+			layers[BODY] = atlas.get("hero.body." + frame);
+			layers[FLASH] = atlas.get("hero.flash." + frame);
+			FRAMES.put(frame, layers);
+		}
+		return layers;
 	}
 }

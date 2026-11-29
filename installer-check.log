@@ -1,0 +1,19 @@
+installer check 2026-11-29T22:21:24.5054398+00:00
+ok: setup exe exists (Lanternbound-1.0.0-Setup.exe, 10.6 MB)
+ok: setup exit code 0
+ok: exactly one new Lanternbound jar (lanternbound-1.0.0+26.2.jar)
+ok: no separate Fabric API needed, the mod carries what it uses
+ok: Fabric version fabric-loader-0.19.3-26.2 inherits from 26.2
+ok: placeholder version jar
+ok: launcher profile points at fabric-loader-0.19.3-26.2
+ok: launcher profile has its icon
+ok: existing profiles and settings kept
+ok: uninstaller written
+ok: setup exit code 0
+ok: second install leaves one jar
+ok: second install leaves one profile
+ok: uninstaller exit code 0
+ok: uninstall removed the mod
+ok: uninstall removed only our profile
+ok: saved stories untouched
+all good

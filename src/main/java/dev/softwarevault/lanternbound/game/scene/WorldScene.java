@@ -302,6 +302,18 @@ public final class WorldScene extends Scene {
 		return pendingScript != null;
 	}
 
+	/** Seconds left on the little "auto combat on/off" note. */
+	public float autoNote;
+
+	/** Flips between fighting by hand and letting the wanderer fight; remembered for next time. */
+	public void toggleAutoCombat() {
+		var s = game.settings();
+		s.autoCombat = !s.autoCombat;
+		s.save();
+		autoNote = 1.8f;
+		game.audio().play(s.autoCombat ? "select" : "back", 0.5f, s.autoCombat ? 1.15f : 0.95f);
+	}
+
 	/** Fades into an arena. */
 	public void startArena(Arena a) {
 		game.push(new FadeScene(game, () -> enterArena(a)));
@@ -342,12 +354,15 @@ public final class WorldScene extends Scene {
 			markerClock = 0.5f;
 			refreshNpcs();
 		}
+		autoNote -= dt;
 		if (arena != null) {
 			arena.tick(this, dt);
 			if (onTop) {
 				Input in = game.input();
 				if (in.pressed(Button.BACK)) {
 					game.push(new PauseScene(game, this));
+				} else if (in.pressed(Button.AUTO)) {
+					toggleAutoCombat();
 				}
 			}
 			return;
@@ -373,6 +388,8 @@ public final class WorldScene extends Scene {
 		}
 		if (in.pressed(Button.BACK)) {
 			game.push(new PauseScene(game, this));
+		} else if (in.pressed(Button.AUTO)) {
+			toggleAutoCombat();
 		} else if (in.pressed(Button.MENU)) {
 			game.push(new MenuScene(game, this, MenuScene.Tab.HERO));
 		} else if (in.pressed(Button.QUESTS)) {

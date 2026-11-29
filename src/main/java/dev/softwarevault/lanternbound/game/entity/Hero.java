@@ -134,9 +134,32 @@ public class Hero extends Actor {
 
 	// --- control ------------------------------------------------------------------
 
-	/** Reads the keyboard. The co-op partner overrides this with its own head. */
+	private AutoFighter auto;
+
+	/** Whether auto combat is driving this hero right now: switched on, and in a fight. */
+	public boolean autoFighting(Level level) {
+		var world = level.game.world();
+		return level.game.settings().autoCombat && world != null && world.inArena() && world.level() == level;
+	}
+
+	/** Reads the keyboard, or lets auto combat fight. The co-op partner overrides this with its own head. */
 	protected void think(Level level) {
 		Input in = level.game.input();
+		if (autoFighting(level)) {
+			if (auto == null) {
+				auto = new AutoFighter(31L * data.name.hashCode() + level.map.id.hashCode());
+			}
+			auto.think(this, level);
+			// eating and casting by hand still work on top of it
+			if (in.pressed(Button.ITEM)) {
+				wantItem = true;
+			}
+			int skill = in.pressed(Button.SKILL1) ? 0 : in.pressed(Button.SKILL2) ? 1 : in.pressed(Button.SKILL3) ? 2 : in.pressed(Button.SKILL4) ? 3 : -1;
+			if (skill >= 0) {
+				wantSkill = skill;
+			}
+			return;
+		}
 		moveX = in.axisX();
 		moveY = in.axisY();
 		wantAttack = in.pressed(Button.ATTACK);

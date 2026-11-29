@@ -10,7 +10,8 @@ public final class Input {
 		CONFIRM, BACK,
 		ATTACK, DODGE, INTERACT,
 		SKILL1, SKILL2, SKILL3, SKILL4,
-		ITEM, MENU, MAP, QUESTS
+		ITEM, MENU, MAP, QUESTS,
+		AUTO
 	}
 
 	private static final int N = Button.values().length;
@@ -25,7 +26,7 @@ public final class Input {
 	private final boolean[] repeated = new boolean[N];
 
 	private final StringBuilder typedQueue = new StringBuilder();
-	private final String[] names = {"W", "S", "A", "D", "Enter", "Esc", "J", "Space", "E", "1", "2", "3", "4", "Q", "Tab", "M", "L"};
+	private final String[] names = {"W", "S", "A", "D", "Enter", "Esc", "J", "Space", "E", "1", "2", "3", "4", "Q", "Tab", "M", "L", "F"};
 	private String typed = "";
 	private int backspaceQueue;
 	private int backspaces;

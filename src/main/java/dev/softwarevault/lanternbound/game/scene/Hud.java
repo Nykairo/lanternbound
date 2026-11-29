@@ -59,8 +59,51 @@ public final class Hud {
 		}
 		if (!echoes) {
 			skills(g, hero, save, 4, g.height() - 26);
+			if (world.inArena()) {
+				combatMode(g, 4, partner != null ? 68 : 46);
+			}
 		}
 		banner(g, bannerTime, title, sub);
+		autoNote(g);
+	}
+
+	// --- fighting by hand or by itself ---------------------------------------------------
+
+	/** The little plate under the hero's that says who is fighting, and which key flips it. */
+	private void combatMode(Canvas g, int x, int y) {
+		Ui ui = game.ui();
+		Font f = game.font();
+		boolean auto = game.settings().autoCombat;
+		String key = game.input().key(Button.AUTO);
+		String label = auto ? "Auto fight" : "Manual";
+		int kw = ui.keycapWidth(key);
+		int w = kw + f.width(label) + 14;
+		ui.panel(g, x, y, w, 15, Ui.Style.DARK);
+		ui.keycap(g, x + 5, y + 3, key);
+		int color = Colors.TEXT_DIM;
+		if (auto) {
+			// a slow breathing glow, so it is plain the wanderer is acting alone
+			float glow = 0.6f + 0.4f * (float) Math.sin(game.time() * 3.2f);
+			color = Mth.withAlpha(Colors.GOLD_LIGHT, glow);
+		}
+		f.shadow(g, label, x + 5 + kw + 4, y + 4, color);
+	}
+
+	private void autoNote(Canvas g) {
+		if (world.autoNote <= 0) {
+			return;
+		}
+		Font f = game.font();
+		boolean auto = game.settings().autoCombat;
+		String text;
+		if (world.inArena()) {
+			text = auto ? "Auto fight: your wanderer fights on their own" : "Manual: you are fighting";
+		} else {
+			text = auto ? "Fights will play themselves" : "You will fight by hand";
+		}
+		float a = Math.min(1f, world.autoNote / 0.4f);
+		f.outline(g, text, g.width() / 2f - f.width(text) / 2f, 50, Mth.withAlpha(auto ? Colors.GOLD_LIGHT : Colors.TEXT, a),
+				Mth.withAlpha(0xFF120D1C, a));
 	}
 
 	// --- hero ---------------------------------------------------------------------------

@@ -23,6 +23,8 @@ public final class Settings {
 	public boolean screenShake = true;
 	public int textSpeed = 2;
 	public boolean music = true;
+	/** Fights play themselves; manual by default. */
+	public boolean autoCombat = false;
 	public String coopServer = "";
 
 	private transient Path file;
@@ -45,6 +47,7 @@ public final class Settings {
 				s.screenShake = Json.bool(m, "screenShake", true);
 				s.textSpeed = (int) Math.max(0, Math.min(3, Json.num(m, "textSpeed", 2)));
 				s.music = Json.bool(m, "music", true);
+				s.autoCombat = Json.bool(m, "autoCombat", false);
 				s.coopServer = Json.str(m, "coopServer", "");
 			} catch (IOException | RuntimeException e) {
 				// a broken settings file just means defaults
@@ -63,6 +66,7 @@ public final class Settings {
 		m.put("screenShake", screenShake);
 		m.put("textSpeed", textSpeed);
 		m.put("music", music);
+		m.put("autoCombat", autoCombat);
 		m.put("coopServer", coopServer);
 		try {
 			Files.createDirectories(file.getParent());

@@ -127,6 +127,21 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		}
 		shot(ctx, "lanternbound-13-boss");
 
+		// F lets the wanderer fight alone; F again hands the fight back
+		press(ctx, InputConstants.KEY_F, 10);
+		if (!ctx.computeOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			return g.settings().autoCombat && g.world().level().hero.autoFighting(g.world().level());
+		})) {
+			throw new AssertionError("F did not switch on auto combat");
+		}
+		ctx.waitTicks(150);
+		shot(ctx, "lanternbound-14-auto-fight");
+		press(ctx, InputConstants.KEY_F, 10);
+		if (ctx.computeOnClient(mc -> LanternboundClient.core().game().settings().autoCombat)) {
+			throw new AssertionError("F did not switch auto combat off again");
+		}
+
 		// the ending, as the memorial plays it back
 		ctx.runOnClient(mc -> {
 			Game g = LanternboundClient.core().game();
@@ -134,14 +149,14 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		});
 		ctx.waitTicks(200);
 		expect(ctx, "RetireScene");
-		shot(ctx, "lanternbound-14-retirement");
+		shot(ctx, "lanternbound-15-retirement");
 		ctx.waitTicks(700);
-		shot(ctx, "lanternbound-15-retirement-later");
+		shot(ctx, "lanternbound-16-retirement-later");
 		press(ctx, InputConstants.KEY_ESCAPE, 20);
 
 		// back to Minecraft through the pause menu
 		press(ctx, InputConstants.KEY_ESCAPE, 15);
-		shot(ctx, "lanternbound-16-pause");
+		shot(ctx, "lanternbound-17-pause");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.waitTicks(20);
 		System.out.println("[lanternbound-smoke] all stops reached");

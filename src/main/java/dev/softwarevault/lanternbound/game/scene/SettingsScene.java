@@ -23,6 +23,7 @@ public final class SettingsScene extends Scene {
 		Settings s = game.settings();
 		return new String[][] {
 				{"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
+				{"Fights", s.autoCombat ? "Auto" : "Manual"},
 				{"Music", s.music ? "On" : "Off"},
 				{"Screen shake", s.screenShake ? "On" : "Off"},
 				{"Quest tracker in Minecraft", s.hud ? "On" : "Off"},
@@ -74,20 +75,21 @@ public final class SettingsScene extends Scene {
 		Settings s = game.settings();
 		switch (row) {
 			case 0 -> s.textSpeed = Math.floorMod(s.textSpeed + dir, SPEEDS.length);
-			case 1 -> {
+			case 1 -> s.autoCombat = !s.autoCombat;
+			case 2 -> {
 				s.music = !s.music;
 				var w = game.world();
 				game.audio().music(s.music && w != null && w.level() != null ? w.level().map.music : null);
 			}
-			case 2 -> s.screenShake = !s.screenShake;
-			case 3 -> s.hud = !s.hud;
-			case 4 -> {
+			case 3 -> s.screenShake = !s.screenShake;
+			case 4 -> s.hud = !s.hud;
+			case 5 -> {
 				Settings.Corner[] all = Settings.Corner.values();
 				s.hudCorner = all[Math.floorMod(s.hudCorner.ordinal() + dir, all.length)];
 			}
-			case 5 -> s.hudScale = Math.floorMod(s.hudScale - 1 + dir, 3) + 1;
-			case 6 -> s.toasts = !s.toasts;
-			case 7 -> s.chatNotices = !s.chatNotices;
+			case 6 -> s.hudScale = Math.floorMod(s.hudScale - 1 + dir, 3) + 1;
+			case 7 -> s.toasts = !s.toasts;
+			case 8 -> s.chatNotices = !s.chatNotices;
 			default -> {
 			}
 		}

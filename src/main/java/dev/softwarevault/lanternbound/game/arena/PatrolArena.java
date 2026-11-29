@@ -12,6 +12,7 @@ import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Enemy;
 import dev.softwarevault.lanternbound.game.entity.Entity;
 import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.entity.Pickup;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -136,6 +137,12 @@ public final class PatrolArena extends Arena {
 			if (wave >= waves) {
 				won = true;
 				endClock = 0;
+				// whatever is still lying around comes to the winner instead of vanishing
+				for (Entity e : level.entities) {
+					if (e instanceof Pickup p) {
+						p.home();
+					}
+				}
 				level.game.audio().play("victory", 0.8f, 1f);
 				return;
 			}

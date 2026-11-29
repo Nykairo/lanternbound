@@ -26,8 +26,12 @@ Client side only, so it is fine on any server.
 - **Five ranks.** Easy, Medium, Hard, Brutal and Impossible. Impossible really means it.
 - **Patrols.** Once your wanderer has a few levels, go out and fight. Patrols give items
   and a pinch of experience; the real experience comes from SkyBlock quests.
-- **Real-time fights.** Attack, dodge, four skills, a quick item, bosses that telegraph
-  what they are about to do.
+- **Fight by hand or let it fight.** Fights are real time: attack, dodge, four skills, a
+  quick item, bosses that telegraph what they are about to do. Or switch on auto combat
+  and your wanderer fights alone: it walks up, swings, rolls out of red floor, side-steps
+  shots, eats when low, casts what is ready and picks up the loot. Press F in any fight to
+  switch, or set it in Settings (Fights: Manual or Auto). You can still eat and cast by
+  hand while it fights.
 - **Three stories per Minecraft account.** Saves are tied to the account that made them
   and signed, so they cannot be swapped between accounts or edited by hand.
 - **Co-op.** Make a two-hero story with a friend who also has the mod. You swap partner
@@ -71,6 +75,7 @@ Then start the Lanternbound profile, join SkyBlock and press **J**.
 | K, Left Shift or right mouse | dodge roll |
 | 1 to 4 | skills |
 | Q | quick item |
+| F | auto combat on or off |
 | Tab or I | hero and bag |
 | M | world map |
 | L | quests |
@@ -100,11 +105,14 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
   so-so player fight every boss and patrol many times and check the win rates and fight
   lengths stay in a fair band.
 - **Saves.** Tampering, swapping accounts, backups and saving in the background are all tried.
+- **Auto combat.** It fights every boss and a patrol in every region with nobody at the
+  keyboard and has to win at the levels a player would be at; switching it by key, pause
+  menu and settings is checked too, and so is eating by hand while it fights.
 - **Every sound exists.** The playthroughs fail if the game ever asks for a sound or a
   song that has no file.
 - **A real Minecraft client.** CI boots Minecraft 26.2 with the mod under a virtual
   screen, opens Lanternbound with real key presses, walks through the start of a story,
-  a boss fight and the ending, and screenshots every stop.
+  a boss fight (by hand and with auto combat) and the ending, and screenshots every stop.
 - **The Windows setup is run on Windows.** CI installs into a scratch `.minecraft`,
   installs again over it, uninstalls, and checks the files, the launcher profile, the
   other profiles and the saves after each step.

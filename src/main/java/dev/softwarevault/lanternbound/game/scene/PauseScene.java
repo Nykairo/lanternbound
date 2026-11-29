@@ -15,6 +15,11 @@ public final class PauseScene extends Scene {
 	private final WorldScene world;
 	private final MenuList menu;
 
+	/** The menu as it reads right now, top to bottom (for tests). */
+	public java.util.List<String> options() {
+		return menu.entries.stream().map(MenuList.Entry::label).toList();
+	}
+
 	public PauseScene(Game game, WorldScene world) {
 		super(game);
 		this.world = world;
@@ -25,6 +30,10 @@ public final class PauseScene extends Scene {
 		if (!world.inArena()) {
 			menu.add("World map", () -> swap(new MapScene(game, world)));
 		} else {
+			menu.add(game.settings().autoCombat ? "Fight by hand" : "Let it fight on its own", () -> {
+				world.toggleAutoCombat();
+				close();
+			});
 			menu.add("Leave this fight", () -> {
 				close();
 				game.push(new ConfirmScene(game, "Leave this fight? You keep what you picked up.", "Leave", "Stay", () -> world.arena().forfeit(world)));

@@ -12,6 +12,7 @@ public final class Pickup extends Entity {
 	private float vy;
 	private float vz;
 	private float age;
+	private boolean homing;
 
 	public Pickup(String item, int amount, float x, float y, float vx, float vy) {
 		super(x, y);
@@ -22,6 +23,11 @@ public final class Pickup extends Entity {
 		this.vz = 70;
 		this.z = 2;
 		this.radius = 3;
+	}
+
+	/** Comes to the hero from wherever it is, for the end of a fight. */
+	public void home() {
+		homing = true;
 	}
 
 	@Override
@@ -44,9 +50,12 @@ public final class Pickup extends Entity {
 		if (h == null || h.down() || age < 0.35f) {
 			return;
 		}
-		float range = 26 * (1 + h.stats.magnet);
+		float range = homing ? Float.MAX_VALUE : 26 * (1 + h.stats.magnet);
 		float d = distTo(h);
-		if (d < range) {
+		if (homing) {
+			x += (h.x - x) / Math.max(1, d) * Math.min(d / dt, 420) * dt;
+			y += (h.y - y) / Math.max(1, d) * Math.min(d / dt, 420) * dt;
+		} else if (d < range) {
 			float pull = 220 * (1 - d / range) + 60;
 			x += (h.x - x) / Math.max(1, d) * pull * dt;
 			y += (h.y - y) / Math.max(1, d) * pull * dt;

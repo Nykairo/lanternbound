@@ -1,0 +1,2 @@
+mc jar: /home/runner/.gradle/caches/fabric-loom/26.2/minecraft-extracted_server.jar
+sources jar: .gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-merged-043a8b3edf/26.2/minecraft-merged-043a8b3edf-26.2-sources.jar

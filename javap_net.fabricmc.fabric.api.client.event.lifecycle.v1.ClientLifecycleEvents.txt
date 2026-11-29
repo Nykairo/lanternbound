@@ -1,0 +1,5 @@
+Compiled from "ClientLifecycleEvents.java"
+public final class net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents {
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents$ClientStarted> CLIENT_STARTED;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents$ClientStopping> CLIENT_STOPPING;
+}

@@ -1,0 +1,9 @@
+Compiled from "MinecraftProfileTexture.java"
+public class com.mojang.authlib.minecraft.MinecraftProfileTexture {
+  public static final int PROFILE_TEXTURE_COUNT;
+  public com.mojang.authlib.minecraft.MinecraftProfileTexture(java.lang.String, java.util.Map<java.lang.String, java.lang.String>);
+  public java.lang.String getUrl();
+  public java.lang.String getMetadata(java.lang.String);
+  public java.lang.String getHash();
+  public java.lang.String toString();
+}

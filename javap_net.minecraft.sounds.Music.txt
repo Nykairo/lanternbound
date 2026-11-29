@@ -1,0 +1,12 @@
+Compiled from "Music.java"
+public final class net.minecraft.sounds.Music extends java.lang.Record {
+  public static final com.mojang.serialization.Codec<net.minecraft.sounds.Music> CODEC;
+  public net.minecraft.sounds.Music(net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>, int, int, boolean);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound();
+  public int minDelay();
+  public int maxDelay();
+  public boolean replaceCurrentMusic();
+}

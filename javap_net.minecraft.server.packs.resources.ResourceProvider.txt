@@ -1,0 +1,9 @@
+Compiled from "ResourceProvider.java"
+public interface net.minecraft.server.packs.resources.ResourceProvider {
+  public static final net.minecraft.server.packs.resources.ResourceProvider EMPTY;
+  public abstract java.util.Optional<net.minecraft.server.packs.resources.Resource> getResource(net.minecraft.resources.Identifier);
+  public default net.minecraft.server.packs.resources.Resource getResourceOrThrow(net.minecraft.resources.Identifier) throws java.io.FileNotFoundException;
+  public default java.io.InputStream open(net.minecraft.resources.Identifier) throws java.io.IOException;
+  public default java.io.BufferedReader openAsReader(net.minecraft.resources.Identifier) throws java.io.IOException;
+  public static net.minecraft.server.packs.resources.ResourceProvider fromMap(java.util.Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.Resource>);
+}

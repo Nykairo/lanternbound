@@ -1,0 +1,12 @@
+Compiled from "MinecraftProfileTextures.java"
+public final class com.mojang.authlib.minecraft.MinecraftProfileTextures extends java.lang.Record {
+  public static final com.mojang.authlib.minecraft.MinecraftProfileTextures EMPTY;
+  public com.mojang.authlib.minecraft.MinecraftProfileTextures(com.mojang.authlib.minecraft.MinecraftProfileTexture, com.mojang.authlib.minecraft.MinecraftProfileTexture, com.mojang.authlib.minecraft.MinecraftProfileTexture, com.mojang.authlib.SignatureState);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.mojang.authlib.minecraft.MinecraftProfileTexture skin();
+  public com.mojang.authlib.minecraft.MinecraftProfileTexture cape();
+  public com.mojang.authlib.minecraft.MinecraftProfileTexture elytra();
+  public com.mojang.authlib.SignatureState signatureState();
+}

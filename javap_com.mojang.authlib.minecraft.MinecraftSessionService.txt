@@ -1,0 +1,10 @@
+Compiled from "MinecraftSessionService.java"
+public interface com.mojang.authlib.minecraft.MinecraftSessionService {
+  public abstract void joinServer(java.util.UUID, java.lang.String, java.lang.String) throws com.mojang.authlib.exceptions.AuthenticationException;
+  public abstract com.mojang.authlib.yggdrasil.ProfileResult hasJoinedServer(java.lang.String, java.lang.String, java.net.InetAddress) throws com.mojang.authlib.exceptions.AuthenticationUnavailableException;
+  public abstract com.mojang.authlib.properties.Property getPackedTextures(com.mojang.authlib.GameProfile);
+  public abstract com.mojang.authlib.minecraft.MinecraftProfileTextures unpackTextures(com.mojang.authlib.properties.Property);
+  public default com.mojang.authlib.minecraft.MinecraftProfileTextures getTextures(com.mojang.authlib.GameProfile);
+  public abstract com.mojang.authlib.yggdrasil.ProfileResult fetchProfile(java.util.UUID, boolean);
+  public abstract java.lang.String getSecurePropertyValue(com.mojang.authlib.properties.Property) throws com.mojang.authlib.minecraft.InsecurePublicKeyException;
+}

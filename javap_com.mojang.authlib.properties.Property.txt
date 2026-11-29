@@ -1,0 +1,13 @@
+Compiled from "Property.java"
+public final class com.mojang.authlib.properties.Property extends java.lang.Record {
+  public com.mojang.authlib.properties.Property(java.lang.String, java.lang.String);
+  public com.mojang.authlib.properties.Property(java.lang.String, java.lang.String, java.lang.String);
+  public boolean hasSignature();
+  public boolean isSignatureValid(java.security.PublicKey);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String name();
+  public java.lang.String value();
+  public java.lang.String signature();
+}

@@ -1,0 +1,4 @@
+Compiled from "ClientReceiveMessageEvents.java"
+public interface net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$Game {
+  public abstract void onReceiveGameMessage(net.minecraft.network.chat.Component, boolean);
+}

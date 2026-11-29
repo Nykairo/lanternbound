@@ -1,0 +1,11 @@
+Compiled from "InputConstants.java"
+public final class com.mojang.blaze3d.platform.InputConstants$Key {
+  public com.mojang.blaze3d.platform.InputConstants$Type getType();
+  public int getValue();
+  public java.lang.String getName();
+  public net.minecraft.network.chat.Component getDisplayName();
+  public java.util.OptionalInt getNumericKeyValue();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}

@@ -1,0 +1,5 @@
+Compiled from "PropertyMap.java"
+public class com.mojang.authlib.properties.PropertyMap extends com.google.common.collect.ForwardingMultimap<java.lang.String, com.mojang.authlib.properties.Property> {
+  public static final com.mojang.authlib.properties.PropertyMap EMPTY;
+  public com.mojang.authlib.properties.PropertyMap(com.google.common.collect.Multimap<java.lang.String, com.mojang.authlib.properties.Property>);
+}

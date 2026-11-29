@@ -1,0 +1,17 @@
+Compiled from "AbstractSoundInstance.java"
+public abstract class net.minecraft.client.resources.sounds.AbstractSoundInstance implements net.minecraft.client.resources.sounds.SoundInstance {
+  public net.minecraft.resources.Identifier getIdentifier();
+  public net.minecraft.client.sounds.WeighedSoundEvents resolve(net.minecraft.client.sounds.SoundManager);
+  public net.minecraft.client.resources.sounds.Sound getSound();
+  public net.minecraft.sounds.SoundSource getSource();
+  public boolean isLooping();
+  public int getDelay();
+  public float getVolume();
+  public float getPitch();
+  public double getX();
+  public double getY();
+  public double getZ();
+  public net.minecraft.client.resources.sounds.SoundInstance$Attenuation getAttenuation();
+  public boolean isRelative();
+  public java.lang.String toString();
+}

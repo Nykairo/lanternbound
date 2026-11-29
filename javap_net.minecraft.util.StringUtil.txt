@@ -1,0 +1,17 @@
+Compiled from "StringUtil.java"
+public class net.minecraft.util.StringUtil {
+  public net.minecraft.util.StringUtil();
+  public static java.lang.String formatTickDuration(int, float);
+  public static java.lang.String stripColor(java.lang.String);
+  public static boolean isNullOrEmpty(java.lang.String);
+  public static java.lang.String truncateStringIfNecessary(java.lang.String, int, boolean);
+  public static int lineCount(java.lang.String);
+  public static boolean endsWithNewLine(java.lang.String);
+  public static java.lang.String trimChatMessage(java.lang.String);
+  public static boolean isAllowedChatCharacter(int);
+  public static boolean isValidPlayerName(java.lang.String);
+  public static java.lang.String filterText(java.lang.String);
+  public static java.lang.String filterText(java.lang.String, boolean);
+  public static boolean isWhitespace(int);
+  public static boolean isBlank(java.lang.String);
+}

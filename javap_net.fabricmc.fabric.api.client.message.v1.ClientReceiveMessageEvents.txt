@@ -1,0 +1,10 @@
+Compiled from "ClientReceiveMessageEvents.java"
+public final class net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents {
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$AllowChat> ALLOW_CHAT;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$AllowGame> ALLOW_GAME;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$ModifyGame> MODIFY_GAME;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$Chat> CHAT;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$Game> GAME;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$ChatCanceled> CHAT_CANCELED;
+  public static final net.fabricmc.fabric.api.event.Event<net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents$GameCanceled> GAME_CANCELED;
+}

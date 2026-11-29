@@ -1,0 +1,10 @@
+Compiled from "ProfileResult.java"
+public final class com.mojang.authlib.yggdrasil.ProfileResult extends java.lang.Record {
+  public com.mojang.authlib.yggdrasil.ProfileResult(com.mojang.authlib.GameProfile);
+  public com.mojang.authlib.yggdrasil.ProfileResult(com.mojang.authlib.GameProfile, java.util.Set<com.mojang.authlib.yggdrasil.ProfileActionType>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public com.mojang.authlib.GameProfile profile();
+  public java.util.Set<com.mojang.authlib.yggdrasil.ProfileActionType> actions();
+}

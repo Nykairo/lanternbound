@@ -1,0 +1,39 @@
+Compiled from "Scoreboard.java"
+public class net.minecraft.world.scores.Scoreboard {
+  public static final java.lang.String HIDDEN_SCORE_PREFIX;
+  public net.minecraft.world.scores.Scoreboard();
+  public net.minecraft.world.scores.Objective getObjective(java.lang.String);
+  public net.minecraft.world.scores.Objective addObjective(java.lang.String, net.minecraft.world.scores.criteria.ObjectiveCriteria, net.minecraft.network.chat.Component, net.minecraft.world.scores.criteria.ObjectiveCriteria$RenderType, boolean, net.minecraft.network.chat.numbers.NumberFormat);
+  public final void forAllObjectives(net.minecraft.world.scores.criteria.ObjectiveCriteria, net.minecraft.world.scores.ScoreHolder, java.util.function.Consumer<net.minecraft.world.scores.ScoreAccess>);
+  public net.minecraft.world.scores.ScoreAccess getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder, net.minecraft.world.scores.Objective);
+  public net.minecraft.world.scores.ScoreAccess getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder, net.minecraft.world.scores.Objective, boolean);
+  public net.minecraft.world.scores.ReadOnlyScoreInfo getPlayerScoreInfo(net.minecraft.world.scores.ScoreHolder, net.minecraft.world.scores.Objective);
+  public java.util.Collection<net.minecraft.world.scores.PlayerScoreEntry> listPlayerScores(net.minecraft.world.scores.Objective);
+  public java.util.Collection<net.minecraft.world.scores.Objective> getObjectives();
+  public java.util.Collection<java.lang.String> getObjectiveNames();
+  public java.util.Collection<net.minecraft.world.scores.ScoreHolder> getTrackedPlayers();
+  public void resetAllPlayerScores(net.minecraft.world.scores.ScoreHolder);
+  public void resetSinglePlayerScore(net.minecraft.world.scores.ScoreHolder, net.minecraft.world.scores.Objective);
+  public it.unimi.dsi.fastutil.objects.Object2IntMap<net.minecraft.world.scores.Objective> listPlayerScores(net.minecraft.world.scores.ScoreHolder);
+  public void removeObjective(net.minecraft.world.scores.Objective);
+  public void setDisplayObjective(net.minecraft.world.scores.DisplaySlot, net.minecraft.world.scores.Objective);
+  public net.minecraft.world.scores.Objective getDisplayObjective(net.minecraft.world.scores.DisplaySlot);
+  public net.minecraft.world.scores.PlayerTeam getPlayerTeam(java.lang.String);
+  public net.minecraft.world.scores.PlayerTeam addPlayerTeam(java.lang.String);
+  public void removePlayerTeam(net.minecraft.world.scores.PlayerTeam);
+  public boolean addPlayerToTeam(java.lang.String, net.minecraft.world.scores.PlayerTeam);
+  public boolean removePlayerFromTeam(java.lang.String);
+  public void removePlayerFromTeam(java.lang.String, net.minecraft.world.scores.PlayerTeam);
+  public java.util.Collection<java.lang.String> getTeamNames();
+  public java.util.Collection<net.minecraft.world.scores.PlayerTeam> getPlayerTeams();
+  public net.minecraft.world.scores.PlayerTeam getPlayersTeam(java.lang.String);
+  public void onObjectiveAdded(net.minecraft.world.scores.Objective);
+  public void onObjectiveChanged(net.minecraft.world.scores.Objective);
+  public void onObjectiveRemoved(net.minecraft.world.scores.Objective);
+  public void onPlayerRemoved(net.minecraft.world.scores.ScoreHolder);
+  public void onPlayerScoreRemoved(net.minecraft.world.scores.ScoreHolder, net.minecraft.world.scores.Objective);
+  public void onTeamAdded(net.minecraft.world.scores.PlayerTeam);
+  public void onTeamChanged(net.minecraft.world.scores.PlayerTeam);
+  public void onTeamRemoved(net.minecraft.world.scores.PlayerTeam);
+  public void entityRemoved(net.minecraft.world.entity.Entity);
+}

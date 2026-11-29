@@ -1,9 +1,66 @@
 package dev.softwarevault.lanternbound.client;
 
-import net.fabricmc.api.ClientModInitializer;
+import com.mojang.blaze3d.platform.InputConstants;
 
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+import dev.softwarevault.lanternbound.game.Core;
+
+/**
+ * Hooks Lanternbound into the client: one key opens the game, chat and the sidebar feed
+ * the SkyBlock tracker, and a small HUD element shows echoes as they land.
+ */
 public final class LanternboundClient implements ClientModInitializer {
+	private static Core core;
+	private static McAudio audio;
+	private static McPlatform platform;
+	private static SkyblockFeed feed;
+	private static KeyMapping openKey;
+
 	@Override
 	public void onInitializeClient() {
+		platform = new McPlatform();
+		core = new Core(platform);
+		platform.tracker = core.tracker;
+		audio = new McAudio();
+		feed = new SkyblockFeed(core.tracker);
+
+		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lanternbound", "main"));
+		openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.lanternbound.open", InputConstants.KEY_J, category));
+
+		ClientTickEvents.END_CLIENT_TICK.register(LanternboundClient::tick);
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			long now = System.currentTimeMillis();
+			String text = message.getString();
+			if (overlay) {
+				core.tracker.onActionBar(text, now);
+			} else {
+				core.tracker.onChat(text, now);
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> core.tracker.forgetConnection());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> core.shutdown());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("lanternbound", "notices"),
+				new NoticeHud(core, audio));
+	}
+
+	private static void tick(Minecraft mc) {
+		feed.tick(mc, System.currentTimeMillis());
+		core.clientTick();
+		while (openKey.consumeClick()) {
+			if (mc.gui.screen() == null) {
+				mc.gui.setScreen(new GameScreen(core.game(), audio));
+			}
+		}
 	}
 }

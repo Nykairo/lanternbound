@@ -41,7 +41,7 @@ WWWWWWWWWWWWWWWWWWWWbbbbWWWWWWWWWWWWWWWWWWWW
 things
 board 14 16
 patrol 33 9
-sign 24 27 The Ossuary | Here rest the lamplighters of old. Walk quietly. Some still listen.
+sign 24 29 The Ossuary | Here rest the lamplighters of old. Walk quietly. Some still listen.
 chest os_urn 4 29 old_bone 3
 npc ashlo 22 14 down mark:!ch8.rest_given mark:done.st_rest,!ch8.sigil_given mark:done.st_sigil,!boss.warden mark:boss.warden,!ch8.done
 spawn start 22 28
@@ -53,24 +53,24 @@ trigger os_arrive 19 25 25 29 os_arrive if:!ch8.arrived
 prop crypt_gate 22 5
 prop pillar 18 10
 prop pillar 26 10
-prop candles 19 11
-prop candles 25 11
+prop candles 18 11
+prop candles 26 11
 prop pillar 18 14
-prop pillar 26 14
-prop candles 19 15
-prop candles 25 15
+prop pillar 26 13
+prop candles 18 15
+prop candles 26 16
 prop pillar 18 18
 prop pillar 26 18
-prop candles 19 19
-prop candles 25 19
+prop candles 18 19
+prop candles 26 19
 prop pillar 18 22
 prop pillar 26 22
-prop candles 19 23
-prop candles 25 23
+prop candles 18 23
+prop candles 26 23
 prop pillar 18 26
 prop pillar 26 26
-prop candles 19 27
-prop candles 25 27
+prop candles 18 27
+prop candles 26 27
 prop sarcophagus 8 9
 prop sarcophagus 8 14
 prop sarcophagus 8 19
@@ -81,7 +81,7 @@ prop gravestone 38 12
 prop rock_s 18 20
 prop rock_s 37 18
 prop gravestone 35 3
-prop bone_pile 26 10
+prop bone_pile 26 9
 prop gravestone 16 21
 prop pillar_broken 12 3
 prop rock_s 6 21
@@ -91,7 +91,7 @@ prop gravestone 17 17
 prop gravestone 15 12
 prop rock_s 2 7
 prop bone_pile 40 12
-prop gravestone 18 23
+prop gravestone 18 24
 prop rock_s 5 6
 prop bone_pile 9 16
 prop bone_pile 3 5

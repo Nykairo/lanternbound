@@ -47,9 +47,20 @@ public final class MapScene extends Scene {
 		game.audio().play("map", 0.5f, 1f);
 	}
 
-	private int[] origin(Canvas g) {
-		int scale = Math.max(1, Math.min(g.width() / 320, g.height() / 180));
-		return new int[] {(g.width() - 320 * scale) / 2, (g.height() - 180 * scale) / 2, scale};
+	/** The card under the painting that tells you about the place under the cursor. */
+	private static final int CARD_H = 44;
+
+	/**
+	 * Where the painting goes, as {x, y, scale}: as big as whole pixels allow while leaving
+	 * room for its frame and the card underneath.
+	 */
+	static int[] layout(int w, int h) {
+		int scale = Math.max(1, Math.min((w - 12) / 320, (h - 60) / 180));
+		int mw = 320 * scale;
+		int mh = 180 * scale;
+		int x = (w - mw) / 2;
+		int y = Math.max(5, (h - (mh + 6 + 3 + CARD_H)) / 2 + 3);
+		return new int[] {x, y, scale};
 	}
 
 	@Override
@@ -69,9 +80,10 @@ public final class MapScene extends Scene {
 		if (dx != 0 || dy != 0) {
 			step(dx, dy);
 		}
-		int scale = Math.max(1, Math.min(game.viewWidth() / 320, game.viewHeight() / 180));
-		int ox = (game.viewWidth() - 320 * scale) / 2;
-		int oy = (game.viewHeight() - 180 * scale) / 2;
+		int[] o = layout(game.viewWidth(), game.viewHeight());
+		int ox = o[0];
+		int oy = o[1];
+		int scale = o[2];
 		boolean hit = false;
 		for (int i = 0; i < known.size(); i++) {
 			RegionDef r = known.get(i);
@@ -147,9 +159,13 @@ public final class MapScene extends Scene {
 	public void render(Canvas g, float alpha) {
 		SaveGame s = game.save();
 		Font f = game.font();
-		g.rect(0, 0, g.width(), g.height(), 0xFF0B0814);
-		int[] o = origin(g);
+		Ui ui = game.ui();
+		night(g);
+		int[] o = layout(g.width(), g.height());
 		int scale = o[2];
+		int mw = 320 * scale;
+		int mh = 180 * scale;
+		ui.panel(g, o[0] - 3, o[1] - 3, mw + 6, mh + 6, Ui.Style.DARK);
 		Sprite map = game.atlas().get("map.world");
 		g.sprite(map, o[0], o[1], scale, Canvas.WHITE);
 		// fog over places you haven't found yet
@@ -176,7 +192,9 @@ public final class MapScene extends Scene {
 			}
 			if (r.id().equals(world.region().id())) {
 				String frame = "idled" + ((int) (game.time() * 2) % 2);
-				dev.softwarevault.lanternbound.game.entity.Hero.paint(g, game, s.hero.look, frame, px - 7 * scale, py + 2 * scale, scale, 255, 0);
+				// keep the little wanderer's head inside the painting, even on the top islands
+				float feet = Math.max(py + 2 * scale, o[1] + 25 * scale);
+				dev.softwarevault.lanternbound.game.entity.Hero.paint(g, game, s.hero.look, frame, px - 7 * scale, feet, scale, 255, 0);
 			}
 		}
 		if (known.isEmpty()) {
@@ -187,23 +205,69 @@ public final class MapScene extends Scene {
 		float sy = o[1] + sel.mapY() * scale;
 		float pulse = (float) Math.sin(game.time() * 5) * scale;
 		g.frame(sx - 9 * scale - pulse, sy - 9 * scale - pulse, 18 * scale + pulse * 2, 18 * scale + pulse * 2, Colors.GOLD_LIGHT);
+		tag(g, sel, sx, sy, o, scale);
+		card(g, s, sel, o[0] - 3, o[1] + mh + 6, mw + 6);
+	}
 
-		Ui ui = game.ui();
-		int pw = 150;
-		int px = sel.mapX() > 160 ? 6 : g.width() - pw - 6;
-		int py = 6;
-		ui.panel(g, px, py, pw, 70, Ui.Style.DARK);
-		f.shadow(g, sel.name(), px + 8, py + 7, Colors.GOLD_LIGHT);
-		f.draw(g, Hud.clip(f, sel.tagline(), pw - 16), px + 8, py + 18, Colors.TEXT_DIM);
-		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
-		f.draw(g, lvl, px + 8, py + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);
-		if (lit(s, sel)) {
-			f.draw(g, "Lantern relit", px + 8, py + 41, Colors.GOLD);
-		} else if (s.coop != null && s.coop.sharedFlags.contains("lit." + sel.id()) && !s.coop.partnerName.isEmpty()) {
-			f.draw(g, Hud.clip(f, "Dark here. " + s.coop.partnerName + " relit theirs", pw - 16), px + 8, py + 41, Colors.TEAL);
-		} else {
-			f.draw(g, "Lantern dark", px + 8, py + 41, Colors.TEXT_FAINT);
+	/** A dark sky with a few faint stars, so the painting doesn't float in plain black. */
+	private void night(Canvas g) {
+		g.rect(0, 0, g.width(), g.height(), 0xFF0B0814);
+		for (int i = 0; i < 70; i++) {
+			int x = (int) (((Math.sin(i * 91.7) * 43758.5453) % 1 + 1) % 1 * g.width());
+			int y = (int) (((Math.sin(i * 17.3) * 24634.6345) % 1 + 1) % 1 * g.height());
+			float tw = 0.5f + 0.5f * (float) Math.sin(game.time() * (0.7f + i % 4 * 0.3f) + i);
+			g.rect(x, y, 1, 1, Mth.withAlpha(0xFFB8A8E0, 0.15f + tw * 0.3f));
 		}
+	}
+
+	/** The little prompt by the chosen place, like the ones over people in the world. */
+	private void tag(Canvas g, RegionDef sel, float sx, float sy, int[] o, int scale) {
+		Ui ui = game.ui();
+		Font f = game.font();
+		boolean here = sel.id().equals(world.region().id());
+		String key = game.input().key(Button.CONFIRM);
+		int w = here ? f.width("You are here") : ui.hintWidth(key, "Travel");
+		float tx = Mth.clamp(Math.round(sx - w / 2f), o[0] + 3, o[0] + 320 * scale - w - 3);
+		float ty = sy + 12 * scale;
+		if (ty + 12 > o[1] + 180 * scale - 2) {
+			ty = sy - 12 * scale - 11; // no room below, so above
+		}
+		ty = Math.round(ty);
+		g.rect(tx - 3, ty - 2, w + 6, 13, 0xC0120D1C);
+		if (here) {
+			f.shadow(g, "You are here", tx, ty + 1, Colors.GOLD_LIGHT);
+		} else {
+			ui.hint(g, tx, ty, key, "Travel");
+		}
+	}
+
+	private void card(Canvas g, SaveGame s, RegionDef sel, int x, int y, int w) {
+		Ui ui = game.ui();
+		Font f = game.font();
+		ui.panel(g, x, y, w, CARD_H, Ui.Style.DARK);
+		int left = x + 9;
+		int right = x + w - 9;
+
+		String lantern;
+		int lanternColor;
+		if (lit(s, sel)) {
+			lantern = "Lantern relit";
+			lanternColor = Colors.GOLD;
+		} else if (s.coop != null && s.coop.sharedFlags.contains("lit." + sel.id()) && !s.coop.partnerName.isEmpty()) {
+			lantern = s.coop.partnerName + " relit theirs";
+			lanternColor = Colors.TEAL;
+		} else {
+			lantern = "Lantern dark";
+			lanternColor = Colors.TEXT_FAINT;
+		}
+		lantern = Hud.clip(f, lantern, w / 2 - 12);
+		f.draw(g, lantern, right - f.width(lantern), y + 7, lanternColor);
+		f.shadow(g, Hud.clip(f, sel.name(), right - left - f.width(lantern) - 10), left, y + 7, Colors.GOLD_LIGHT);
+
+		f.draw(g, Hud.clip(f, sel.tagline(), right - left), left, y + 18, Colors.TEXT_DIM);
+
+		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
+		f.draw(g, lvl, right - f.width(lvl), y + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);
 		StringBuilder isl = new StringBuilder();
 		for (Island island : sel.islands()) {
 			if (isl.length() > 0) {
@@ -212,10 +276,12 @@ public final class MapScene extends Scene {
 			isl.append(island.label);
 		}
 		if (isl.length() > 0) {
-			f.draw(g, Hud.clip(f, "Echoes of: " + isl, pw - 16), px + 8, py + 53, Colors.TEAL);
+			f.draw(g, Hud.clip(f, "Echoes of: " + isl, right - left - f.width(lvl) - 10), left, y + 30, Colors.TEAL);
 		}
-		String key = game.input().key(Button.CONFIRM);
-		String what = sel.id().equals(world.region().id()) ? "You are here" : "Travel";
-		ui.hint(g, 8, g.height() - 14, key, what);
+	}
+
+	@Override
+	public boolean opaque() {
+		return true; // it paints the whole screen, so the world below needn't be drawn at all
 	}
 }

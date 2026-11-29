@@ -62,9 +62,9 @@ prop fence_h 28 11
 prop fence_h 30 11
 prop fence_h 32 11
 prop fence_post 34 11
-prop lamp 24 13
-prop lamp 32 13
-prop lamp 38 13
+prop lamp 24 14
+prop lamp 32 12
+prop lamp 38 12
 prop tree_birch 15 24
 prop tree_birch 39 21
 prop tree_fruit 14 21
@@ -80,7 +80,7 @@ prop tree_oak 35 6
 prop tree_birch 9 25
 prop tree_birch 21 26
 prop tree_birch 18 25
-prop tree_oak 32 11
+prop tree_oak 31 12
 prop tree_birch 10 4
 prop tree_oak 4 3
 prop tree_fruit 11 23

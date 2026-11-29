@@ -197,6 +197,7 @@ final class GroundCache {
 	}
 
 	void draw(Canvas g, float camX, float camY, float time) {
+		edges(g, camX, camY);
 		int x0 = Math.max(0, (int) Math.floor(camX / T));
 		int y0 = Math.max(0, (int) Math.floor(camY / T));
 		int x1 = Math.min(w - 1, (int) Math.floor((camX + g.width()) / T));
@@ -216,6 +217,32 @@ final class GroundCache {
 					for (Sprite s : o) {
 						g.sprite(s, sx - s.ox(), sy - s.oy(), 1, Canvas.WHITE);
 					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * A map smaller than the screen (an arena on a big monitor) would leave bare void at
+	 * its sides; repeat its outermost tiles there instead, so walls just carry on.
+	 */
+	private void edges(Canvas g, float camX, float camY) {
+		int vx0 = (int) Math.floor(camX / T);
+		int vy0 = (int) Math.floor(camY / T);
+		int vx1 = (int) Math.floor((camX + g.width()) / T);
+		int vy1 = (int) Math.floor((camY + g.height()) / T);
+		if (vx0 >= 0 && vy0 >= 0 && vx1 < w && vy1 < h) {
+			return;
+		}
+		for (int y = vy0; y <= vy1; y++) {
+			for (int x = vx0; x <= vx1; x++) {
+				if (x >= 0 && y >= 0 && x < w && y < h) {
+					continue;
+				}
+				int i = Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x));
+				Sprite b = water[i] != null ? water[i][0] : base[i];
+				if (b != null) {
+					g.sprite(b, x * T - camX - b.ox(), y * T - camY - b.oy(), 1, Canvas.WHITE);
 				}
 			}
 		}

@@ -172,4 +172,9 @@ public final class SmithScene extends Scene {
 			f.centered(g, message, g.width() / 2f, r[1] + r[3] + 4, Mth.withAlpha(Colors.GOLD_LIGHT, Math.min(1, messageTime)));
 		}
 	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
 }

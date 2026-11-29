@@ -20,12 +20,13 @@ import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.scene.WorldScene;
 
 /**
- * The game window. Picks a virtual resolution of at least 320 by 180 that divides the real
- * window into whole pixels, hands the game a canvas, and turns keys into game buttons.
+ * The game window. Picks a virtual resolution of at least 426 by 240 that divides the real
+ * window into whole pixels (so 1920x1080 fullscreen and a 1920 wide window both get 4x),
+ * hands the game a canvas, and turns keys into game buttons.
  */
 final class GameScreen extends Screen {
-	private static final int MIN_W = 320;
-	private static final int MIN_H = 180;
+	private static final int MIN_W = 426;
+	private static final int MIN_H = 240;
 
 	private final Game game;
 	private final McCanvas canvas;
@@ -52,6 +53,8 @@ final class GameScreen extends Screen {
 
 	@Override
 	public void removed() {
+		// Minecraft would let our song play out over the world, so stop it here
+		audio.stopMusic();
 		game.closed();
 		super.removed();
 	}

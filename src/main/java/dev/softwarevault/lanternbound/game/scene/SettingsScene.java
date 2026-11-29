@@ -124,4 +124,9 @@ public final class SettingsScene extends Scene {
 			}
 		}
 	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
 }

@@ -168,4 +168,9 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 			game.font().draw(g, "memory", 6, g.height() - 12, Mth.withAlpha(Colors.TEXT_FAINT, a * Math.max(0, 1 - age / 3)));
 		}
 	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
 }

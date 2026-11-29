@@ -414,8 +414,9 @@ public final class MenuScene extends Scene {
 		String expText = s.hero.level >= HeroStats.MAX_LEVEL ? "max level" : s.hero.exp + " / " + need;
 		f.centered(g, expText, px, py + 39, Colors.TEXT_FAINT);
 
-		int sx = r[0] + r[2] - 112;
+		int sx = r[0] + r[2] - 120;
 		int sy = r[1] + 30;
+		int col = 108;
 		String[][] stats = {
 				{"Health", hero.hp + " / " + st.maxHp},
 				{"Attack", "" + st.atk},
@@ -425,15 +426,20 @@ public final class MenuScene extends Scene {
 				{"Spark", Math.round(hero.spark) + " / " + st.maxSpark}};
 		for (int i = 0; i < stats.length; i++) {
 			f.draw(g, stats[i][0], sx, sy + i * 12, Colors.TEXT_DIM);
-			f.draw(g, stats[i][1], sx + 100 - f.width(stats[i][1]), sy + i * 12, Colors.TEXT);
+			f.draw(g, stats[i][1], sx + col - f.width(stats[i][1]), sy + i * 12, Colors.TEXT);
 		}
 		int ky = sy + stats.length * 12 + 8;
 		f.draw(g, "Skills", sx, ky, Colors.GOLD);
+		Button[] keys = {Button.SKILL1, Button.SKILL2, Button.SKILL3, Button.SKILL4};
 		for (int i = 0; i < 4; i++) {
 			boolean known = HeroStats.hasSkill(s.hero.level, i);
-			String text = known ? Hero.SKILL_NAMES[i] : "Lv " + HeroStats.skillLevel(i);
-			f.draw(g, text, sx + 12, ky + 11 + i * 11, known ? Colors.TEXT : Colors.TEXT_FAINT);
-			f.draw(g, game.input().key(new Button[] {Button.SKILL1, Button.SKILL2, Button.SKILL3, Button.SKILL4}[i]), sx, ky + 11 + i * 11, Colors.TEXT_FAINT);
+			int ry = ky + 11 + i * 11;
+			f.draw(g, game.input().key(keys[i]), sx, ry, Colors.TEXT_FAINT);
+			f.draw(g, Hero.SKILL_NAMES[i], sx + 12, ry, known ? Colors.TEXT : Colors.TEXT_FAINT);
+			if (!known) {
+				String opens = "Lv " + HeroStats.skillLevel(i);
+				f.draw(g, opens, sx + col - f.width(opens), ry, Colors.GOLD_DARK);
+			}
 		}
 		String id = slotItem(index);
 		if (!id.isEmpty() && Items.exists(id)) {
@@ -666,5 +672,10 @@ public final class MenuScene extends Scene {
 			return "DEF " + d.def();
 		}
 		return "";
+	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
 	}
 }

@@ -20,6 +20,7 @@ public final class Ui {
 	}
 
 	public void panel(Canvas g, float x, float y, float w, float h, Style style) {
+		LayoutProbe.panel(x, y, w, h);
 		int bg;
 		int edge;
 		int light;
@@ -89,6 +90,7 @@ public final class Ui {
 
 	public void keycap(Canvas g, float x, float y, String label) {
 		int w = Math.max(9, font.width(label) + 5);
+		LayoutProbe.panel(x, y, w, 9);
 		g.rect(x, y + 1, w, 9, 0xFF120D1C);
 		g.rect(x, y, w, 9, 0xFFCFC8DC);
 		g.rect(x + 1, y + 1, w - 2, 7, 0xFFF4EEDC);

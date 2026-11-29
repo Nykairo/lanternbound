@@ -66,6 +66,7 @@ public final class Font {
 	}
 
 	public void draw(Canvas g, String text, float x, float y, int argb) {
+		LayoutProbe.text(this, text, x, y, 1, argb);
 		float cx = x;
 		for (int i = 0; i < text.length(); i++) {
 			char c = text.charAt(i);
@@ -102,6 +103,7 @@ public final class Font {
 
 	/** Big text drawn at a whole-number scale with an outline, for titles. */
 	public void big(Canvas g, String text, float x, float y, int scale, int argb, int outline) {
+		LayoutProbe.text(this, text, x, y, scale, argb);
 		for (int pass = 0; pass < 2; pass++) {
 			float cx = x;
 			for (int i = 0; i < text.length(); i++) {
@@ -202,6 +204,9 @@ public final class Font {
 	 * Integer.MAX_VALUE for all). {@code time} drives wave and shake.
 	 */
 	public void rich(Canvas g, String text, float x, float y, int baseColor, int reveal, float time, boolean shadow) {
+		if (LayoutProbe.listener != null) {
+			LayoutProbe.text(this, text.replaceAll("\\{[^}]*\\}", ""), x, y, 1, baseColor);
+		}
 		float cx = x;
 		int color = baseColor;
 		String effect = "";
@@ -270,7 +275,8 @@ public final class Font {
 			for (int w = 0; w < words.length; w++) {
 				String word = words[w];
 				int ww = width(word);
-				int space = line.length() == 0 ? 0 : advance(' ');
+				// joining two words costs the space plus the one pixel gap width() leaves off the end
+				int space = line.length() == 0 ? 0 : advance(' ') + 1;
 				if (lineWidth + space + ww > maxWidth && line.length() > 0) {
 					String finished = line.toString();
 					if (!openTag.isEmpty()) {

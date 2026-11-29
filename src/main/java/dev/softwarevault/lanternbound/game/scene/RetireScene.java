@@ -173,6 +173,11 @@ public final class RetireScene extends Scene {
 		int scale = Math.max(1, Math.min(g.width() / W, g.height() / H));
 		// everything is drawn on a 320x180 stage, then scaled up as a whole
 		Stage s = new Stage(g, (g.width() - W * scale) / 2, (g.height() - H * scale) / 2, scale);
+		if (g.width() >= W * scale + 8 && g.height() >= H * scale + 8) {
+			// a thin frame, like an old picture on a wall, when the window leaves room for one
+			g.rect(s.ox - 2, s.oy - 2, W * scale + 4, H * scale + 4, 0xFF2A2140);
+			g.rect(s.ox - 1, s.oy - 1, W * scale + 2, H * scale + 2, 0xFF120D1C);
+		}
 		int sc = scene();
 		float lt = local();
 		switch (sc) {

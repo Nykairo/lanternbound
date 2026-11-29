@@ -637,6 +637,8 @@ def main():
     maps = []
     for b in builders:
         m = b()
+        for line in m.tidy():
+            print(f"{m.id}: {line}")
         problems = m.check()
         for p in problems:
             print(f"{m.id}: {p}")

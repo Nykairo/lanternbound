@@ -12,6 +12,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 
 import dev.softwarevault.lanternbound.game.audio.Audio;
 
@@ -72,6 +73,16 @@ final class McAudio implements Audio {
 		track = id;
 		SoundEvent e = event("music." + id);
 		music = e == null ? SILENCE : new Music(Holder.direct(e), 0, 10, true);
+	}
+
+	/** Stops any of our songs still playing; called when the player goes back to Minecraft. */
+	void stopMusic() {
+		var sounds = Minecraft.getInstance().getSoundManager();
+		for (String id : events.keySet()) {
+			if (id.startsWith("music.")) {
+				sounds.stop(Identifier.fromNamespaceAndPath("lanternbound", id), SoundSource.MUSIC);
+			}
+		}
 	}
 
 	/** What the game screen should report as its background music. */

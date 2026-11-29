@@ -38,7 +38,7 @@ HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
 patrol 33 21
-sign 36 5 Frostbell | Only awake in winter. Please knock loudly.
+sign 36 6 Frostbell | Only awake in winter. Please knock loudly.
 chest fb_gift 5 26 frost_crystal 3
 npc tinsel 21 12 down mark:!side.frost_given mark:boss.winterjaw,!side.frost_done
 spawn start 38 4
@@ -71,7 +71,7 @@ prop tree_snow 38 26
 prop tree_snow 24 16
 prop ice_spike 27 10
 prop ice_spike 9 20
-prop rock_s 25 18
+prop rock_s 24 18
 prop rock_s 20 20
 prop rock_s 5 17
 prop rock_s 26 7

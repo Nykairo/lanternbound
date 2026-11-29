@@ -86,8 +86,25 @@ public final class PatrolMenuScene extends Scene {
 		Font f = game.font();
 		SaveGame s = game.save();
 		g.rect(0, 0, g.width(), g.height(), 0x88080612);
-		int w = 250;
-		int h = 150;
+		int w = 260;
+		int inner = w - 20;
+		// measure everything first so the box fits its words at any window size
+		List<String> blurb = f.wrap(BLURBS[menu.index], inner);
+		StringBuilder foes = new StringBuilder();
+		for (int i = 0; i < region.foes().size(); i++) {
+			foes.append(i > 0 ? ", " : "Foes: ").append(Enemies.get(region.foes().get(i)).name());
+		}
+		List<String> foeLines = foes.isEmpty() ? List.of() : f.wrap(foes.toString(), inner);
+		long day = game.day();
+		int done = s.world.patrolDay == day ? s.world.patrolsToday : 0;
+		int full = Math.max(0, PatrolArena.FULL_PATROLS - done);
+		String today = full > 0 ? full + " more patrol" + (full == 1 ? "" : "s") + " today at full experience"
+				: "Experience is lower until tomorrow (loot isn't)";
+		List<String> todayLines = f.wrap(today, inner);
+		List<String> worth = f.wrap("A patrol gives about " + PatrolArena.baseExp(s.hero.level, menu.index)
+				+ " exp. Quests give far more.", inner);
+		int h = 24 + menu.height() + 4 + blurb.size() * 10 + (foeLines.isEmpty() ? 0 : 2 + foeLines.size() * 10)
+				+ 8 + (todayLines.size() + worth.size()) * 11 + 6;
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - h) / 2;
 		ui.panel(g, x, y, w, h, Ui.Style.NORMAL);
@@ -97,26 +114,30 @@ public final class PatrolMenuScene extends Scene {
 		menu.w = w - 12;
 		menu.render(g);
 		int ty = y + 24 + menu.height() + 4;
-		List<String> lines = f.wrap(BLURBS[menu.index], w - 20);
-		for (String l : lines) {
+		for (String l : blurb) {
 			f.draw(g, l, x + 10, ty, Colors.TEXT_DIM);
 			ty += 10;
 		}
-		StringBuilder foes = new StringBuilder("Foes: ");
-		for (int i = 0; i < region.foes().size(); i++) {
-			foes.append(i > 0 ? ", " : "").append(Enemies.get(region.foes().get(i)).name());
+		if (!foeLines.isEmpty()) {
+			ty += 2;
+			for (String l : foeLines) {
+				f.draw(g, l, x + 10, ty, Colors.TEXT_FAINT);
+				ty += 10;
+			}
 		}
-		for (String l : f.wrap(foes.toString(), w - 20)) {
-			f.draw(g, l, x + 10, ty + 2, Colors.TEXT_FAINT);
-			ty += 10;
+		ty += 8;
+		for (String l : todayLines) {
+			f.draw(g, l, x + 10, ty, full > 0 ? Colors.GREEN_LIGHT : Colors.ORANGE);
+			ty += 11;
 		}
-		long day = game.day();
-		int done = s.world.patrolDay == day ? s.world.patrolsToday : 0;
-		int full = Math.max(0, PatrolArena.FULL_PATROLS - done);
-		String today = full > 0 ? full + " more patrol" + (full == 1 ? "" : "s") + " today at full experience"
-				: "Experience is lower until tomorrow (loot isn't)";
-		f.draw(g, today, x + 10, y + h - 24, full > 0 ? Colors.GREEN_LIGHT : Colors.ORANGE);
-		f.draw(g, "Each patrol gives about " + PatrolArena.baseExp(s.hero.level, menu.index) + " exp. Quests give far more.",
-				x + 10, y + h - 13, Colors.TEXT_FAINT);
+		for (String l : worth) {
+			f.draw(g, l, x + 10, ty, Colors.TEXT_FAINT);
+			ty += 11;
+		}
+	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
 	}
 }

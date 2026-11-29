@@ -43,7 +43,7 @@ HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
 board 24 13
 patrol 40 25
-sign 43 26 Haybarrow | It has been the second week of spring for a very long time.
+sign 43 25 Haybarrow | It has been the second week of spring for a very long time.
 chest hb_barrel 4 12 straw_twine 3
 npc tuck 14 11 down mark:!ch2.seasons_given mark:done.st_seasons,!ch2.burlap_given mark:done.st_burlap,!boss.thresher mark:boss.thresher,!ch2.done
 npc burlap 12 18 down mark:done.st_seasons,!ch2.burlap_given
@@ -150,7 +150,7 @@ prop tree_fruit 37 31
 prop bush 15 2
 prop tree_oak 35 28
 prop tree_fruit 34 13
-prop tree_oak 21 28
+prop tree_oak 20 28
 prop tree_fruit 26 19
 prop tree_oak 33 2
 prop flowers_a 35 27

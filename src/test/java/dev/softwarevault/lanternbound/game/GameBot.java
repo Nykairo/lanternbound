@@ -58,7 +58,7 @@ final class GameBot {
 	final TestPlatform platform;
 	Core core;
 	Game game;
-	final NullCanvas canvas = new NullCanvas(384, 216);
+	NullCanvas canvas = new NullCanvas(384, 216);
 	final RecordingAudio audio = new RecordingAudio();
 	long ticks;
 	int renderEvery = 2;
@@ -88,6 +88,13 @@ final class GameBot {
 
 	GameBot(TestPlatform platform) {
 		this.platform = platform;
+		boot();
+	}
+
+	/** A bot whose screen is a given size, for the layout tests. */
+	GameBot(TestPlatform platform, int width, int height) {
+		this.platform = platform;
+		this.canvas = new NullCanvas(width, height);
 		boot();
 	}
 

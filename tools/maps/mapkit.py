@@ -38,6 +38,8 @@ class Map:
         self.spawns = {}
         self.rng = random.Random(seed)
         self.reserved = set()
+        self.roads = set()
+        self.loose = set()  # props scattered at random, which tidy() may move freely
 
     # --- ground ---
     def inside(self, x, y):
@@ -82,6 +84,11 @@ class Map:
                     for ox in range(-(width // 2), width - width // 2):
                         if on is None or self.at(x + ox, y + oy) in on:
                             self.set_t(x + ox, y + oy, ch)
+                            # remember what was laid as a way to walk (a river is not one)
+                            if ch in FLOOR:
+                                self.roads.add((x + ox, y + oy))
+                            else:
+                                self.roads.discard((x + ox, y + oy))
 
     def border(self, ch, thick=2, wobble=1):
         for y in range(self.h):
@@ -123,6 +130,7 @@ class Map:
                 continue
             name = self.rng.choice(names)
             self.prop(name, x, y)
+            self.loose.add((name, x, y))
             self.reserve(x, y, 0)
             placed += 1
 
@@ -169,6 +177,169 @@ class Map:
         self.things.append(f"trigger {tid} {x0} {y0} {x1} {y1} {label}" + (f" if:{cond}" if cond else ""))
         self.reserve_rect(x0, y0, x1, y1)
 
+    # --- tidying ---
+    # Props that are part of a line or a set piece and must stay exactly where they were put.
+    STAY = {"fence_h", "fence_v", "fence_post", "mine_cart", "rail_h", "rail_v"}
+    # Hand-placed props that still belong beside a road rather than on it.
+    ROADSIDE = {"lamp", "lamp_hang", "lantern_ground", "crate", "barrel", "candles", "brazier", "bench", "banner",
+                "haybale", "pumpkin", "gravestone", "grave_cross", "pillar", "pillar_broken", "rock_s", "rock_l",
+                "stump", "log", "support_beam", "bone_pile", "end_pillar", "still_statue", "statue", "clock_shard"}
+
+    @staticmethod
+    def box(name, tx, ty):
+        """The solid footprint of a prop in pixels as (x0, y0, x1, y1), or None for flat ones."""
+        b = SOLID.get(name)
+        if not b:
+            return None
+        sx, sy, sw, sh = b
+        ax = tx * 16 + 8
+        ay = ty * 16 + 15
+        return ax + sx, ay + sy, ax + sx + sw - 1, ay + sy + sh - 1
+
+    @staticmethod
+    def overlap(a, b, pad=0):
+        return (min(a[2], b[2]) - max(a[0], b[0]) + 1 > -pad) and (min(a[3], b[3]) - max(a[1], b[1]) + 1 > -pad)
+
+    def road_tiles(self):
+        road = {t for t in self.roads if self.inside(*t) and self.g[t[1]][t[0]] in FLOOR}
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.g[y][x] == "k":
+                    road.add((x, y))
+        return road
+
+    def _covers(self, box, tiles, need=48):
+        """True if the box covers at least need square pixels of any of the tiles."""
+        for yy in range(box[1] // 16, box[3] // 16 + 1):
+            for xx in range(box[0] // 16, box[2] // 16 + 1):
+                if (xx, yy) not in tiles:
+                    continue
+                cx0, cy0 = max(box[0], xx * 16), max(box[1], yy * 16)
+                cx1, cy1 = min(box[2], xx * 16 + 15), min(box[3], yy * 16 + 15)
+                if (cx1 - cx0 + 1) * (cy1 - cy0 + 1) >= need:
+                    return True
+        return False
+
+    def _thing_tiles(self):
+        spots = set()
+        for t in self.things:
+            p = t.split()
+            if p[0] in ("npc", "chest"):
+                spots.add((int(p[2]), int(p[3])))
+            elif p[0] in ("sign", "board", "patrol"):
+                spots.add((int(p[1]), int(p[2])))
+            elif p[0] == "spawn":
+                spots.add((int(p[2]), int(p[3])))
+            elif p[0] in ("exit", "trigger"):
+                x0, y0, x1, y1 = (int(v) for v in (p[1:5] if p[0] == "exit" else p[2:6]))
+                if p[0] == "exit":
+                    for yy in range(y0 - 1, y1 + 2):
+                        for xx in range(x0 - 1, x1 + 2):
+                            spots.add((xx, yy))
+        return spots
+
+    def tidy(self):
+        """Moves small props off roads and out of each other, to the nearest sensible spot.
+
+        Lamps, crates, signs and the like end up beside the road instead of in the middle of
+        it. Returns what was moved, for the build log.
+        """
+        road = self.road_tiles()
+        spots = self._thing_tiles()
+        log = []
+        placed = []  # boxes of props already settled
+        movable = [self._movable(p) for p in self.props]
+        order = sorted(range(len(self.props)), key=lambda i: (movable[i], i))
+        baseline = len(self.check())
+        for i in order:
+            name, x, y = self.props[i]
+            b = self.box(name, x, y)
+            if not movable[i]:
+                if b:
+                    placed.append(b)
+                continue
+            if b is None or self._fits(name, x, y, road, spots, placed):
+                if b:
+                    placed.append(b)
+                continue
+            # try the closest spots first, but never one that walls something off
+            for spot in self._candidates(name, x, y, road, spots, placed):
+                self.props[i] = (name, spot[0], spot[1])
+                if len(self.check()) <= baseline:
+                    placed.append(self.box(name, *spot))
+                    log.append(f"moved {name} from {x},{y} to {spot[0]},{spot[1]}")
+                    break
+            else:
+                self.props[i] = None
+                log.append(f"dropped {name} at {x},{y}: nowhere sensible nearby")
+        self.props = [p for p in self.props if p is not None]
+        # signs belong beside the road too
+        for k, t in enumerate(self.things):
+            p = t.split(" ", 3)
+            if p[0] != "sign":
+                continue
+            x, y = int(p[1]), int(p[2])
+            if (x, y) not in road:
+                continue
+            spot = self._sign_spot(x, y, road, spots, placed)
+            if spot:
+                self.things[k] = f"sign {spot[0]} {spot[1]} {p[3]}"
+                spots.discard((x, y))
+                spots.add(spot)
+                log.append(f"moved sign from {x},{y} to {spot[0]},{spot[1]}")
+        return log
+
+    def _movable(self, prop):
+        name = prop[0]
+        b = SOLID.get(name)
+        if not b or name in self.STAY:
+            return False
+        return prop in self.loose or name in self.ROADSIDE
+
+    def _fits(self, name, x, y, road, spots, placed):
+        if not self.inside(x, y) or self.g[y][x] not in FLOOR or (x, y) in road or (x, y) in spots:
+            return False
+        b = self.box(name, x, y)
+        solid_ground = {(xx, yy) for yy in range(b[1] // 16, b[3] // 16 + 1) for xx in range(b[0] // 16, b[2] // 16 + 1)
+                        if not self.inside(xx, yy) or self.g[yy][xx] not in FLOOR}
+        if self._covers(b, road) or self._covers(b, solid_ground, 24) or self._covers(b, spots, 24):
+            return False
+        return not any(self.overlap(b, o, 2) for o in placed)
+
+    def _candidates(self, name, x, y, road, spots, placed):
+        """Free spots within four tiles, best first: close by, and beside a road if there is one."""
+        found = []
+        for yy in range(y - 4, y + 5):
+            for xx in range(x - 4, x + 5):
+                if (xx, yy) == (x, y) or not self._fits(name, xx, yy, road, spots, placed):
+                    continue
+                beside = any((xx + dx, yy + dy) in road for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                found.append(((xx - x) ** 2 + (yy - y) ** 2 - (3 if beside else 0), (xx, yy)))
+        found.sort()
+        return [spot for _, spot in found]
+
+    def _sign_spot(self, x, y, road, spots, placed):
+        best = None
+        for r in range(1, 4):
+            for yy in range(y - r, y + r + 1):
+                for xx in range(x - r, x + r + 1):
+                    if max(abs(xx - x), abs(yy - y)) != r or not self.inside(xx, yy):
+                        continue
+                    if self.g[yy][xx] not in FLOOR or (xx, yy) in road or (xx, yy) in spots:
+                        continue
+                    tile = (xx * 16, yy * 16, xx * 16 + 15, yy * 16 + 15)
+                    if any(self.overlap(tile, o) for o in placed):
+                        continue
+                    beside = any((xx + dx, yy + dy) in road for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    if not beside:
+                        continue
+                    score = (xx - x) ** 2 + (yy - y) ** 2
+                    if best is None or score < best[0]:
+                        best = (score, (xx, yy))
+            if best is not None:
+                return best[1]
+        return None
+
     # --- checks ---
     def blocked_tiles(self):
         blocked = set()
@@ -176,7 +347,10 @@ class Map:
             for x in range(self.w):
                 if self.g[y][x] not in FLOOR:
                     blocked.add((x, y))
-        for name, tx, ty in self.props:
+        for prop in self.props:
+            if prop is None:
+                continue
+            name, tx, ty = prop
             box = SOLID.get(name)
             if not box:
                 continue

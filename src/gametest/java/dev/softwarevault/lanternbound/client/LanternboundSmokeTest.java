@@ -5,6 +5,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.Music;
+import net.minecraft.sounds.SoundEvent;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
@@ -51,6 +55,68 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		ctx.takeScreenshot(name);
 	}
 
+	/**
+	 * The same stop again in a 1920x1080 window, the size most players have in fullscreen.
+	 * The game has to pick 480x270 there, and the screenshot shows whether everything fits.
+	 */
+	private static void shotFullHd(ClientGameTestContext ctx, String name) {
+		ctx.getInput().resizeWindow(1920, 1080);
+		ctx.waitTicks(4);
+		String view = ctx.computeOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			return g.viewWidth() + "x" + g.viewHeight();
+		});
+		if (!view.equals("480x270")) {
+			throw new AssertionError("a 1920x1080 window should show the game at 480x270, not " + view);
+		}
+		shot(ctx, name);
+		ctx.getInput().resizeWindow(854, 480);
+		ctx.waitTicks(4);
+	}
+
+	/** Every song the mod ships, read from its sounds.json. */
+	private static java.util.List<String> tracks() {
+		try (var in = LanternboundSmokeTest.class.getResourceAsStream("/assets/lanternbound/sounds.json")) {
+			String json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+			java.util.List<String> out = new java.util.ArrayList<>();
+			var m = java.util.regex.Pattern.compile("\"music\\.([a-z_]+)\"\\s*:").matcher(json);
+			while (m.find()) {
+				out.add(m.group(1));
+			}
+			if (out.isEmpty()) {
+				throw new AssertionError("no songs found in sounds.json");
+			}
+			return out;
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
+	/** Asks Minecraft whether one of Lanternbound's songs is still its current music. */
+	private static boolean ourMusicPlaying(ClientGameTestContext ctx) {
+		java.util.List<String> tracks = tracks();
+		return ctx.computeOnClient(mc -> {
+			Object manager = mc.getMusicManager();
+			try {
+				java.lang.reflect.Method check = manager.getClass().getMethod("isPlayingMusic", Music.class);
+				for (String track : tracks) {
+					Music m = new Music(Holder.direct(SoundEvent.createVariableRangeEvent(
+							Identifier.fromNamespaceAndPath("lanternbound", "music." + track))), 0, 0, false);
+					if ((boolean) check.invoke(manager, m)) {
+						System.out.println("[lanternbound-smoke] still playing: " + track);
+						return true;
+					}
+				}
+				return false;
+			} catch (NoSuchMethodException e) {
+				System.out.println("[lanternbound-smoke] can't ask the music manager in this version, skipping");
+				return false;
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(TitleScreen.class);
@@ -87,6 +153,7 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 			throw new AssertionError("the story should start in Hearthstead");
 		}
 		shot(ctx, "lanternbound-07-hearthstead");
+		shotFullHd(ctx, "lanternbound-07b-hearthstead-1080p");
 
 		// walk a little, then the bag and the map
 		ctx.getInput().holdKeyFor(InputConstants.KEY_D, 40);
@@ -96,6 +163,7 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		press(ctx, InputConstants.KEY_TAB, 15);
 		expect(ctx, "MenuScene");
 		shot(ctx, "lanternbound-09-bag");
+		shotFullHd(ctx, "lanternbound-09b-bag-1080p");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
 		press(ctx, InputConstants.KEY_L, 15);
 		shot(ctx, "lanternbound-10-quests");
@@ -103,6 +171,7 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		press(ctx, InputConstants.KEY_M, 15);
 		expect(ctx, "MapScene");
 		shot(ctx, "lanternbound-11-map");
+		shotFullHd(ctx, "lanternbound-11b-map-1080p");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
 
 		// SkyBlock does its part: the first echo rains down
@@ -159,6 +228,10 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		shot(ctx, "lanternbound-17-pause");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.waitTicks(20);
+		// the songs belong to the game window and have to stop with it
+		if (ourMusicPlaying(ctx)) {
+			throw new AssertionError("Lanternbound music kept playing after going back to Minecraft");
+		}
 		System.out.println("[lanternbound-smoke] all stops reached");
 	}
 }

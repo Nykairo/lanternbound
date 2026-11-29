@@ -242,4 +242,9 @@ public final class EchoRainScene extends Scene {
 			ui.hint(g, px + pw - ui.hintWidth(key, "Continue") - 6, py + ph + 4, key, "Continue");
 		}
 	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
 }

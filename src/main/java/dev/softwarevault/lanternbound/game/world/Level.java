@@ -13,6 +13,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Npc;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.util.Rng;
 
@@ -449,6 +450,15 @@ public final class Level {
 	}
 
 	public void render(Canvas g, float alpha) {
+		LayoutProbe.world = true;
+		try {
+			renderLevel(g, alpha);
+		} finally {
+			LayoutProbe.world = false;
+		}
+	}
+
+	private void renderLevel(Canvas g, float alpha) {
 		viewW = g.width();
 		viewH = g.height();
 		float cx = Math.round(camera.viewX(alpha) * 4) / 4f;

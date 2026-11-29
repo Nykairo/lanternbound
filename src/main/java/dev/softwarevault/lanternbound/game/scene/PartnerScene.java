@@ -1,5 +1,7 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.util.List;
+
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.coop.PartnerCard;
@@ -74,8 +76,10 @@ public final class PartnerScene extends Scene {
 	public void render(Canvas g, float alpha) {
 		Ui ui = game.ui();
 		Font f = game.font();
-		int w = 250;
-		int h = 130;
+		int w = 280;
+		List<String> about = f.wrap("Swap cards whenever you like. Each card carries the hero and their progress on shared quests.", w - 20);
+		int body = Math.max(menu.height(), 86);
+		int h = 24 + body + 6 + about.size() * 11 + 6;
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - h) / 2;
 		g.rect(0, 0, g.width(), g.height(), 0x88000000);
@@ -83,19 +87,35 @@ public final class PartnerScene extends Scene {
 		f.shadow(g, "Partner card", x + 10, y + 8, Colors.GOLD_LIGHT);
 		SaveGame.Coop c = save.coop;
 		if (c != null && !c.partnerName.isEmpty()) {
-			Hero.paint(g, game, c.partner.look, "idled" + ((int) (game.time() * 2) % 2), x + w - 30, y + 60, 2, 255, 0);
-			f.draw(g, c.partnerName + ", Lv " + c.partner.level, x + w - 30 - f.width(c.partnerName + ", Lv " + c.partner.level) / 2f, y + 66, Colors.TEXT);
+			// the partner stands on the right, with who they are under their feet
+			int cx = x + w - 58;
+			int colW = 104;
+			Hero.paint(g, game, c.partner.look, "idled" + ((int) (game.time() * 2) % 2), cx, y + 62, 2, 255, 0);
+			String who = Hud.clip(f, c.partnerName + ", Lv " + c.partner.level, colW);
+			f.draw(g, who, cx - f.width(who) / 2f, y + 68, Colors.TEXT);
 			String kind = c.code.equals("card") ? "from a friend's card" : "your own companion";
-			f.draw(g, kind, x + w - 30 - f.width(kind) / 2f, y + 77, Colors.TEXT_FAINT);
+			int ky = y + 79;
+			for (String line : f.wrap(kind, colW)) {
+				f.draw(g, line, cx - f.width(line) / 2f, ky, Colors.TEXT_FAINT);
+				ky += 10;
+			}
 		}
 		menu.x = x + 6;
 		menu.y = y + 24;
 		menu.w = 150;
 		menu.render(g);
-		f.draw(g, "Swap cards whenever you like. Each card carries", x + 10, y + h - 34, Colors.TEXT_DIM);
-		f.draw(g, "the hero and their progress on shared quests.", x + 10, y + h - 23, Colors.TEXT_DIM);
+		int ty = y + 24 + body + 6;
+		for (String line : about) {
+			f.draw(g, line, x + 10, ty, Colors.TEXT_DIM);
+			ty += 11;
+		}
 		if (noteTime > 0) {
 			f.centered(g, note, g.width() / 2f, y + h + 6, Mth.withAlpha(Colors.GOLD_LIGHT, Math.min(1, noteTime)));
 		}
+	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
 	}
 }

@@ -40,29 +40,25 @@ public final class Hud {
 			return;
 		}
 		Hero hero = level.hero;
-		if (onTop && !world.inArena()) {
-			prompt(g, level, alpha);
-		}
-		boolean echoes = game.top() instanceof EchoRainScene; // it brings its own banner and level bar
-		if (!echoes) {
-			heroPlate(g, hero, save, 4, 4);
-		}
+		heroPlate(g, hero, save, 4, 4);
 		Companion partner = world.partner();
-		if (partner != null && !echoes) {
+		if (partner != null) {
 			partnerPlate(g, partner, 4, 46);
 		}
 		if (!world.inArena()) {
 			tracker(g, save, g.width() - 4);
-			if (onTop) {
-				hints(g);
-			}
 		}
-		if (!echoes) {
-			skills(g, hero, save, 4, g.height() - 26);
-			if (world.inArena()) {
-				combatMode(g, 4, partner != null ? 68 : 46);
-			}
+		if (world.inArena()) {
+			combatMode(g, 4, partner != null ? 68 : 46);
 		}
+		if (!onTop) {
+			return; // a dialog box or a popup owns the middle and the bottom of the screen
+		}
+		if (!world.inArena()) {
+			prompt(g, level, alpha);
+			hints(g);
+		}
+		skills(g, hero, save, 4, g.height() - 26);
 		banner(g, bannerTime, title, sub);
 		autoNote(g);
 	}
@@ -228,9 +224,10 @@ public final class Hud {
 			g.rect(sx, y, 20, 20, 0xFF120D1C);
 			g.rect(sx + 1, y + 1, 18, 18, known ? 0xFF2E2347 : 0xFF1A1426);
 			if (!known) {
-				ui.icon(g, "lock", sx + 6, y + 5);
+				// the lock, and under it the level that opens it
+				ui.icon(g, "lock", sx + 6, y + 2);
 				String need = "" + HeroStats.skillLevel(i);
-				f.draw(g, need, sx + 10 - f.width(need) / 2f, y + 21, Colors.TEXT_FAINT);
+				f.draw(g, need, sx + 10 - f.width(need) / 2f, y + 12, Colors.TEXT_FAINT);
 				continue;
 			}
 			g.sprite(game.atlas().get("skill." + i), sx + 2, y + 2, 1, hero.spark >= Hero.SKILL_COST[i] ? Canvas.WHITE : 0xFF7A7090);

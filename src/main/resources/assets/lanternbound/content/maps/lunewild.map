@@ -40,7 +40,7 @@ HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
 patrol 30 22
-sign 38 6 Lunewild | The moon here is louder than it looks.
+sign 39 6 Lunewild | The moon here is louder than it looks.
 chest lw_log 5 28 moon_silk 3
 npc ysolde 22 18 left mark:!side.moon_given mark:boss.moonhart,!side.moon_done
 spawn start 40 4

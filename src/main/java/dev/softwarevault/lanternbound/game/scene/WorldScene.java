@@ -568,9 +568,13 @@ public final class WorldScene extends Scene {
 			return;
 		}
 		level.render(g, alpha);
-		if (arena != null) {
-			arena.renderHud(this, g, alpha);
+		Scene top = game.top();
+		boolean onTop = top == this;
+		if (onTop || !top.coversHud()) {
+			if (arena != null) {
+				arena.renderHud(this, g, alpha);
+			}
+			hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, onTop);
 		}
-		hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, game.top() == this);
 	}
 }

@@ -94,20 +94,35 @@ public final class PauseScene extends Scene {
 		menu.w = w - 12;
 		menu.render(g);
 
+		// the card beside it grows with the longest line, up to the edge of the screen
 		int ix = g.width() / 2 + 4;
+		String[] lines = {s.hero.name, "Level " + s.hero.level, Chapters.name(s.world.chapter), game.world().region().name(),
+				"Played " + playTime(s.playSeconds), s.hero.glimmers + " glimmers"};
+		int[] colors = {Colors.TEXT, Colors.GOLD_LIGHT, Colors.TEXT_DIM, Colors.TEXT_DIM, Colors.TEXT_FAINT, Colors.GOLD};
 		int iw = 150;
+		for (String l : lines) {
+			iw = Math.max(iw, f.width(l) + 20);
+		}
+		iw = Math.min(iw, g.width() - ix - 4);
 		ui.panel(g, ix, y, iw, 82, Ui.Style.DARK);
-		f.shadow(g, s.hero.name, ix + 10, y + 8, Colors.TEXT);
-		f.draw(g, "Level " + s.hero.level, ix + 10, y + 20, Colors.GOLD_LIGHT);
-		f.draw(g, Chapters.name(s.world.chapter), ix + 10, y + 32, Colors.TEXT_DIM);
-		f.draw(g, game.world().region().name(), ix + 10, y + 44, Colors.TEXT_DIM);
-		f.draw(g, "Played " + playTime(s.playSeconds), ix + 10, y + 56, Colors.TEXT_FAINT);
-		f.draw(g, s.hero.glimmers + " glimmers", ix + 10, y + 68, Colors.GOLD);
+		for (int i = 0; i < lines.length; i++) {
+			String l = Hud.clip(f, lines[i], iw - 20);
+			if (i == 0) {
+				f.shadow(g, l, ix + 10, y + 8, colors[i]);
+			} else {
+				f.draw(g, l, ix + 10, y + 8 + i * 12, colors[i]);
+			}
+		}
 	}
 
 	static String playTime(long seconds) {
 		long h = seconds / 3600;
 		long m = seconds / 60 % 60;
 		return h > 0 ? h + "h " + m + "m" : m + "m";
+	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
 	}
 }

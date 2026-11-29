@@ -35,6 +35,11 @@ public abstract class Scene {
 		return false;
 	}
 
+	/** If true, the world's HUD steps aside while this is on top (big menus, cutscenes). */
+	public boolean coversHud() {
+		return false;
+	}
+
 	/** Letters typed while this is on top go to a text field instead of acting as keys. */
 	public boolean wantsText() {
 		return false;

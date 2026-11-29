@@ -49,7 +49,7 @@ public final class ChoiceScene extends Scene {
 		int h = menu.height() + 26;
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - h) / 2;
-		g.rect(0, 0, g.width(), g.height(), 0x66000000);
+		g.rect(0, 0, g.width(), g.height(), 0x88000000);
 		game.ui().panel(g, x, y, w, h, Ui.Style.NORMAL);
 		game.font().shadow(g, title, x + 10, y + 7, Colors.GOLD_LIGHT);
 		menu.x = x + 6;

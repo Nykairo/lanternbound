@@ -73,7 +73,9 @@ public final class MemorialScene extends Scene {
 			f.centered(g, l, cx, y, Colors.TEXT);
 			y += 10;
 		}
-		String lvl = "Level " + save.hero.level + "  .  " + save.stats.get("quests") + " echoes  .  " + PauseScene.playTime(save.playSeconds);
+		long echoes = save.stats.get("quests");
+		String lvl = "Level " + save.hero.level + "  \u2022  " + echoes + (echoes == 1 ? " echo" : " echoes") + "  \u2022  "
+				+ PauseScene.playTime(save.playSeconds);
 		f.centered(g, lvl, cx, y + 2, Colors.TEXT_DIM);
 		float glow = 0.6f + 0.4f * (float) Math.sin(game.time() * 1.5f);
 		g.rect(cx - 1, sy - stone.h() * 2 - 8, 2, 2, Mth.withAlpha(0xFFFFE07A, glow));

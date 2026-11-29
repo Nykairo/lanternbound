@@ -16,6 +16,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Pickup;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
@@ -131,6 +132,11 @@ public final class Game {
 			s.exit();
 		}
 		toAdd.remove(s);
+	}
+
+	/** Whether a scene is still on the stack (it may have closed itself). */
+	public boolean showing(Scene s) {
+		return scenes.contains(s);
 	}
 
 	public Scene top() {
@@ -276,6 +282,7 @@ public final class Game {
 			first--;
 		}
 		for (int i = Math.max(0, first); i < scenes.size(); i++) {
+			LayoutProbe.layer = i;
 			scenes.get(i).render(g, alpha);
 		}
 	}

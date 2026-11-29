@@ -230,4 +230,9 @@ public final class BoardScene extends Scene {
 		long secs = Math.max(0, tomorrow.atStartOfDay(zone).toEpochSecond() - now.getEpochSecond());
 		return secs / 3600 + "h " + secs / 60 % 60 + "m";
 	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
 }

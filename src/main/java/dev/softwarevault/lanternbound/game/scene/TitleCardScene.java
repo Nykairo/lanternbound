@@ -61,4 +61,9 @@ public final class TitleCardScene extends Scene {
 		float s = Math.min(1, Math.max(0, (age - 0.9f) / 0.8f));
 		f.centered(g, sub, cx, cy + 8, Mth.withAlpha(Colors.TEXT, a * s));
 	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
 }

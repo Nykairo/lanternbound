@@ -647,8 +647,8 @@ public final class MenuScene extends Scene {
 		y += 16;
 		String[] tips = {
 				"Quests count what happens in SkyBlock: skill exp, kills, catches,",
-				"commissions, dungeon runs, visitors and more. Targets scale with",
-				"your skill level, so they stay fair at every stage of the game.",
+				"places you visit, commissions, dungeon runs and more. Targets",
+				"scale with your skill level, so they stay fair at every stage.",
 				"\"?\" means the mod hasn't seen that skill gain exp yet."};
 		for (String tip : tips) {
 			f.draw(g, tip, x, y, Colors.TEXT_FAINT);

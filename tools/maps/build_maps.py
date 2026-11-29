@@ -228,7 +228,7 @@ def whisperwood():
     for (x, y) in [(37, 4), (43, 5), (39, 9), (42, 8)]:
         m.prop("tree_dead", x, y)
     m.reserve_rect(36, 3, 44, 10)
-    m.board(16, 24)
+    m.board(14, 24)
     m.patrol(26, 28)
     m.reserve_rect(23, 26, 29, 29)
     m.sign(40, 27, "Whisperwood | Speak softly. The trees are trying to remember.")
@@ -301,8 +301,8 @@ def silkthorn():
     m.sign(24, 4, "Silkthorn Hollow | Please do not touch the threads. They are listening.")
     m.chest("sk_cocoon", 38, 27, "spider_silk", 3)
     m.npc("nix", 15, 14, "down", "mark:!ch4.threads_given", "mark:done.st_threads,!ch4.matron_given")
-    m.npc("vey", 23, 29, "up", "if:!boss.vey", "mark:done.st_matron,!boss.vey")
-    m.npc("vey", 23, 28, "down", "if:boss.vey", "mark:boss.vey,!ch4.done")
+    m.npc("vey", 23, 28, "up", "if:!boss.vey", "mark:done.st_matron,!boss.vey")
+    m.npc("vey", 23, 27, "down", "if:boss.vey", "mark:boss.vey,!ch4.done")
     m.spawn("start", 21, 4)
     m.spawn("from_lanternvale", 21, 4)
     m.exit(20, 0, 22, 0, "lanternvale", "from_silkthorn")
@@ -398,7 +398,9 @@ def mirefen():
     m.path([(24, 20), (36, 22), (46, 22)], "_", 2, on="um.")
     m.reserve_rect(14, 1, 34, 12)
     m.prop("house_inn", 13, 19)
-    m.reserve_rect(8, 15, 18, 20)
+    # a little deck over the channel, so the inn door opens onto planks and not the mire
+    m.rect(11, 20, 16, 21, "p")
+    m.reserve_rect(8, 15, 18, 21)
     for (x, y) in [(33, 27), (40, 12), (6, 9)]:
         m.prop("stilt_house", x, y)
         m.reserve_rect(x - 3, y - 2, x + 3, y + 1)

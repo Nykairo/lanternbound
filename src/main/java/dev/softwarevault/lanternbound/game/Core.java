@@ -34,6 +34,7 @@ public final class Core {
 	private SaveGame active;
 	private boolean dirty;
 	private long lastSave;
+	private long lastAccountSave;
 	private final Deque<Notice> notices = new ArrayDeque<>();
 	private Game game;
 	private final AccountData accountData = new AccountData();
@@ -53,6 +54,9 @@ public final class Core {
 		}
 		if (store != null) {
 			saveActive(true);
+			if (accountData.changed()) {
+				accountData.save(store.folder());
+			}
 			store.close();
 		}
 		account = now;
@@ -60,7 +64,7 @@ public final class Core {
 		accountData.load(store.folder());
 		active = null;
 		int slot = accountData.activeSlot;
-		if (slot >= 1 && slot <= SaveStore.SLOTS) {
+		if (slot >= 0 && slot < SaveStore.SLOTS) {
 			SaveStore.Loaded l = store.load(slot);
 			if (l.save() != null && !l.save().retired) {
 				active = l.save();
@@ -90,8 +94,9 @@ public final class Core {
 			saveActive(true);
 		}
 		active = save;
-		accountData.activeSlot = save == null ? 0 : save.slot;
+		accountData.activeSlot = save == null ? -1 : save.slot;
 		accountData.save(store.folder());
+		lastAccountSave = platform.now();
 	}
 
 	public void markDirty() {
@@ -123,11 +128,18 @@ public final class Core {
 		if (dirty && now - lastSave > AUTOSAVE_MS) {
 			saveActive(false);
 		}
+		if (accountData.changed() && store != null && now - lastAccountSave > AUTOSAVE_MS) {
+			accountData.save(store.folder());
+			lastAccountSave = now;
+		}
 	}
 
 	public void shutdown() {
 		saveActive(true);
 		if (store != null) {
+			if (accountData.changed()) {
+				accountData.save(store.folder());
+			}
 			store.close();
 		}
 	}
@@ -145,7 +157,12 @@ public final class Core {
 		} else {
 			save.stats.add("sb." + e.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT), 1);
 		}
-		List<QuestState> finished = save.quests.onEvent(e, quests, now);
+		reward(save, save.quests.onEvent(e, quests, now));
+		markDirty();
+	}
+
+	/** Queues the echoes for quests that just finished; the game window rains them down later. */
+	private void reward(SaveGame save, List<QuestState> finished) {
 		for (QuestState q : finished) {
 			QuestDef def = quests.get(q.id);
 			if (def == null) {
@@ -161,7 +178,18 @@ public final class Core {
 			save.pending.add(r);
 			notice(new Notice("Echo gathered!", def.title, def.rank.color, def.rank.ordinal() >= 3 ? "quest_done_big" : "quest_done"));
 		}
-		markDirty();
+	}
+
+	/** Looks again at every quest of a save, e.g. after a partner's progress came in from their card. */
+	public void recheck(SaveGame save) {
+		if (save == null || save.retired) {
+			return;
+		}
+		List<QuestState> finished = save.quests.recheck(quests, platform.now());
+		if (!finished.isEmpty()) {
+			reward(save, finished);
+			markDirty();
+		}
 	}
 
 	/** Lets tests and the debug command feed events directly. */

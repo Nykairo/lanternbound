@@ -35,6 +35,7 @@ public final class PartnerScene extends Scene {
 				return;
 			}
 			PartnerCard.apply(card, save);
+			game.core.recheck(save);
 			persist();
 			say(card.name() + " joins you. Their co-op progress is counted now.");
 		});

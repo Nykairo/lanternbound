@@ -41,7 +41,7 @@ mmmHHHHHHHHHHHHHHHHHH~~HHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHH~HHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHH~HHHHHHHHHHHHHHHHHHHHH
 things
-board 16 24
+board 14 24
 patrol 26 28
 sign 40 27 Whisperwood | Speak softly. The trees are trying to remember.
 chest ww_stump 6 8 bark_chip 4
@@ -87,9 +87,6 @@ prop tree_big 12 8
 prop tree_big 3 24
 prop tree_pine 20 15
 prop tree_pine 11 6
-prop tree_pine 13 26
-prop tree_oak 34 13
-prop tree_oak 10 11
 prop tree_big 36 13
 prop tree_big 4 17
 prop tree_mossy 14 15
@@ -103,8 +100,9 @@ prop tree_big 34 6
 prop tree_pine 8 13
 prop tree_oak 22 3
 prop tree_mossy 15 8
-prop mushroom_big 22 22
-prop log 29 15
+prop tree_mossy 22 22
+prop tree_oak 34 14
+prop tree_oak 29 15
 prop mushroom_glow 4 5
 prop stump 21 24
 prop rock_mossy 32 30
@@ -112,6 +110,8 @@ prop mushroom_glow 34 11
 prop mushroom_glow 27 17
 prop rock_mossy 6 3
 prop log 42 14
+prop mushroom_big 10 12
+prop rock_mossy 14 13
 prop stump 14 28
 prop log 16 3
 prop fern 18 14

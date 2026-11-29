@@ -73,7 +73,7 @@ public final class TitleScene extends Scene {
 		}
 		for (int i = 0; i < n; i++) {
 			int[] r = entryRect(i);
-			if (in.mouseIn(r[0], r[1], r[2], r[3]) && index != i) {
+			if (in.hover(r[0], r[1], r[2], r[3]) && index != i) {
 				index = i;
 			}
 		}

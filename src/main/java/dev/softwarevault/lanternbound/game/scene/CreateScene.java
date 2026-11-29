@@ -184,7 +184,13 @@ public final class CreateScene extends Scene {
 				return;
 			}
 			if (card != null) {
+				// joining a friend: take their co-op id outright
+				String own = save.coop.coopId;
+				save.coop.coopId = "";
 				PartnerCard.apply(card, save);
+				if (save.coop.coopId.isEmpty()) {
+					save.coop.coopId = own;
+				}
 			} else {
 				PartnerCard.localPartner(save, partnerName.toString(), partnerLook);
 			}

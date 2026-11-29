@@ -28,6 +28,11 @@ public final class ConfirmScene extends Scene {
 		this.onYes = onYes;
 	}
 
+	/** 0 is yes, 1 is no; it starts on no so a stray key press never deletes anything. */
+	public int choice() {
+		return choice;
+	}
+
 	@Override
 	public void tick(float dt) {
 		super.tick(dt);
@@ -38,7 +43,7 @@ public final class ConfirmScene extends Scene {
 		}
 		int[] r = rect();
 		for (int i = 0; i < 2; i++) {
-			if (in.mouseIn(buttonX(r, i), r[1] + r[3] - 22, 80, 15)) {
+			if (in.hover(buttonX(r, i), r[1] + r[3] - 22, 80, 15)) {
 				choice = i;
 			}
 		}

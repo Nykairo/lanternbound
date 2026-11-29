@@ -211,6 +211,9 @@ public final class SaveStore {
 
 	/** Deletes a slot and its backups. */
 	public void delete(int slot) {
+		if (slot >= 0 && slot < lastBackup.length) {
+			lastBackup[slot] = 0;
+		}
 		io.execute(() -> {
 			try {
 				Files.deleteIfExists(file(slot));

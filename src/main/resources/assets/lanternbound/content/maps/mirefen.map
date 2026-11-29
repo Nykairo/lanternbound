@@ -26,8 +26,8 @@ HHmu.muuuu~~~mmuuuummmu__umuuuum.muu~~~uuuuuuuHH
 HHmu.uuuuu~~~uuuumuuuuu__mumuuumumm~~~muu.uuuuHH
 HHmuuuuuuuu~~~uuuum.mum__.umumumuu~~~mu..ummmuHH
 HHuuuummuum~~~uummuuuuu_____uuumu~~~mmuum.m.uHHH
-HHuu.uuuuuuu~~~u.uumu___________pp~ummmmmuuumuHH
-HHuumuuuuuuu~~~~~~~_____uu_____ppp_____________u
+HHuu.uuuuuuppppppuumu___________pp~ummmmmuuumuHH
+HHuumuuuuuupppppp~~_____uu_____ppp_____________u
 HHum.uu.uuumu~~~~ppppp~~~~~uum~~p______________u
 HHuumuuumuuu..uu_pppp~~~~~~~~~~~u.uuuu.mmuu.uuuu
 HHHmuuuu.uumuu_____uuuuuu~~~~~~uuuuuuuuuuuummuuu
@@ -68,7 +68,7 @@ prop rock_mossy 7 31
 prop rock_mossy 31 18
 prop rock_mossy 30 16
 prop mangrove 11 30
-prop mangrove 8 22
+prop tree_willow 12 12
 prop mangrove 38 26
 prop tree_willow 5 12
 prop rock_mossy 27 25
@@ -80,7 +80,7 @@ prop tree_willow 6 15
 prop mangrove 22 26
 prop mangrove 25 30
 prop tree_willow 14 27
-prop mangrove 11 22
+prop tree_willow 6 19
 prop rock_mossy 44 5
 prop rock_mossy 43 8
 prop tree_willow 38 3

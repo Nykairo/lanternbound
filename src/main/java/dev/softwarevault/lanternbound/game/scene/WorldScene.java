@@ -297,6 +297,11 @@ public final class WorldScene extends Scene {
 		return partner;
 	}
 
+	/** True while a story label is queued to run after a fade. */
+	public boolean scriptQueued() {
+		return pendingScript != null;
+	}
+
 	/** Fades into an arena. */
 	public void startArena(Arena a) {
 		game.push(new FadeScene(game, () -> enterArena(a)));
@@ -478,6 +483,7 @@ public final class WorldScene extends Scene {
 				String target = e.target();
 				if (!game.save().world.unlocked.contains(target) && !story.flag("unlock." + target)) {
 					exitCooldown = 1.5f;
+					stepBack(hero, e);
 					runScript("locked_" + target);
 					return;
 				}
@@ -486,6 +492,29 @@ public final class WorldScene extends Scene {
 				return;
 			}
 		}
+	}
+
+	/** Nudges the hero back off a closed exit, so the "not yet" scene doesn't play again and again. */
+	private void stepBack(Hero hero, MapData.Thing e) {
+		float dx = 0;
+		float dy = 0;
+		if (e.x() <= 0) {
+			dx = 1;
+		} else if (e.x2() >= level.tw - 1) {
+			dx = -1;
+		} else if (e.y() <= 0) {
+			dy = 1;
+		} else if (e.y2() >= level.th - 1) {
+			dy = -1;
+		} else {
+			dx = -Actor.dirX(hero.facing);
+			dy = -Actor.dirY(hero.facing);
+		}
+		for (int i = 0; i < 10; i++) {
+			level.move(hero, dx * 2, dy * 2, false);
+		}
+		hero.prevX = hero.x;
+		hero.prevY = hero.y;
 	}
 
 	private void checkTriggers(Hero hero) {

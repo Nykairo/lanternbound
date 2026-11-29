@@ -144,8 +144,10 @@ public final class PartnerCard {
 		c.partner.charm2 = card.charm2();
 		c.partner.hp = -1;
 		c.partner.spark = -1;
-		if (c.coopId.isEmpty() && !card.coopId().isEmpty()) {
+		// both saves settle on the same id (the smaller one), so they share one notice board
+		if (!card.coopId().isEmpty() && (c.coopId.isEmpty() || card.coopId().compareTo(c.coopId) < 0)) {
 			c.coopId = card.coopId();
+			save.quests.boards.remove(dev.softwarevault.lanternbound.game.quest.QuestLog.COOP_BOARD);
 		}
 		c.code = "card";
 		c.sharedFlags.clear();

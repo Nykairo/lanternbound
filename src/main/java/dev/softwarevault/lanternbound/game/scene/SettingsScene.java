@@ -46,13 +46,15 @@ public final class SettingsScene extends Scene {
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
 		int[] r = rect();
+		boolean hit = false;
 		for (int i = 0; i < n; i++) {
-			if (in.mouseIn(r[0] + 6, r[1] + 24 + i * 14, r[2] - 12, 14)) {
+			if (in.hover(r[0] + 6, r[1] + 24 + i * 14, r[2] - 12, 14)) {
 				index = i;
+				hit = true;
 			}
 		}
 		int dir = in.repeat(Button.LEFT) ? -1 : in.repeat(Button.RIGHT) ? 1 : 0;
-		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked();
+		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit;
 		if (in.pressed(Button.BACK) || confirm && index == n - 1) {
 			game.settings().save();
 			game.audio().play("back", 0.4f, 1f);

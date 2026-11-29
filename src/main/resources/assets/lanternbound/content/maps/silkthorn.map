@@ -44,8 +44,8 @@ patrol 34 18
 sign 24 4 Silkthorn Hollow | Please do not touch the threads. They are listening.
 chest sk_cocoon 38 27 spider_silk 3
 npc nix 15 14 down mark:!ch4.threads_given mark:done.st_threads,!ch4.matron_given
-npc vey 23 29 up if:!boss.vey mark:done.st_matron,!boss.vey
-npc vey 23 28 down if:boss.vey mark:boss.vey,!ch4.done
+npc vey 23 28 up if:!boss.vey mark:done.st_matron,!boss.vey
+npc vey 23 27 down if:boss.vey mark:boss.vey,!ch4.done
 spawn start 21 4
 spawn from_lanternvale 21 4
 exit 20 0 22 0 lanternvale from_silkthorn

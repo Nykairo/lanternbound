@@ -40,15 +40,13 @@ public final class StoryHost implements ScriptRunner.Host {
 		return game.save();
 	}
 
+	/**
+	 * A story flag on this save. A co-op partner's flags never count here: each save plays
+	 * its own story, and borrowing a friend's beaten boss would skip the scene after it.
+	 */
 	public boolean flag(String name) {
 		SaveGame s = save();
-		if (s == null) {
-			return false;
-		}
-		if (s.world.flags.contains(name)) {
-			return true;
-		}
-		return s.coop != null && s.coop.sharedFlags.contains(name);
+		return s != null && s.world.flags.contains(name);
 	}
 
 	/** "a,!b,c" style lists: every entry must hold. */
@@ -285,7 +283,7 @@ public final class StoryHost implements ScriptRunner.Host {
 			}
 			case "board" -> {
 				runner.stop();
-				game.push(new BoardScene(game, world, world.region().id()));
+				game.push(new BoardScene(game, world, a.length > 0 ? a[0] : world.region().id()));
 				return false;
 			}
 			case "patrol" -> {

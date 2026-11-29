@@ -79,13 +79,15 @@ public final class ShopScene extends Scene {
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
 		int[] r = rect();
+		boolean hit = false;
 		for (int i = 0; i < Math.min(items.size(), rows()); i++) {
-			if (in.mouseIn(r[0] + 8, r[1] + 40 + i * 13, 170, 13)) {
+			if (in.hover(r[0] + 8, r[1] + 40 + i * 13, 170, 13)) {
 				index = top(items.size()) + i;
+				hit = true;
 			}
 		}
 		index = Math.min(index, items.size() - 1);
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
 			trade(items.get(index));
 		}
 	}

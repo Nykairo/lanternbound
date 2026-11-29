@@ -45,6 +45,27 @@ public final class DialogScene extends Scene {
 		this.runner = runner;
 	}
 
+	/** The choices on screen right now, or an empty list. Used by tests and accessibility tools. */
+	public List<String> options() {
+		if (line == null || !lastPage() || reveal < pageLength) {
+			return List.of();
+		}
+		List<String> out = new java.util.ArrayList<>();
+		for (Script.Option o : line.options()) {
+			out.add(o.text());
+		}
+		return out;
+	}
+
+	public int choice() {
+		return choice;
+	}
+
+	/** The line in the box, or null while a cutscene command is running. */
+	public Script.Say line() {
+		return line;
+	}
+
 	@Override
 	public boolean pausesBelow() {
 		// the world keeps animating (and cutscene walks keep walking) under the box
@@ -227,7 +248,7 @@ public final class DialogScene extends Scene {
 		Input in = game.input();
 		int[] r = optionsRect(count);
 		for (int i = 0; i < count; i++) {
-			if (in.mouseIn(r[0], r[1] + 4 + i * 12, r[2], 12)) {
+			if (in.hover(r[0], r[1] + 4 + i * 12, r[2], 12)) {
 				return i;
 			}
 		}

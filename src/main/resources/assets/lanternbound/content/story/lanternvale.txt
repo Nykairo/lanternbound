@@ -147,8 +147,14 @@ brin: The roster's open. Patrol whenever you like. A rested lamplighter is a liv
 === brin_coop
 brin: The roster's open. And you've got a partner! Good. Two blades are better than one.
 brin: If one of you goes down, the other can help them up. Stand close and hold steady. Don't leave anyone on the ground.
+* Any work for the two of us? -> brin_coop_board
 * Any tips? -> brin_tips
 * Thanks, Captain. -> end_talk
+
+=== brin_coop_board
+brin: Work for two. I keep a separate list for partners, the same list for both of you, so you can split it however you like.
+brin: Whatever either of you does up in the sky counts. Swap your partner cards now and then so I can add it all up.
+! board coop
 
 === brin_tips
 brin: Patrols get you materials. Materials get you gear. Gear keeps you breathing. Quests make you strong.

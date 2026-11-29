@@ -231,7 +231,7 @@ public final class Boss extends Enemy {
 			i = (i + 1 + level.rng.nextInt(moves.size() - 1)) % moves.size();
 		}
 		// don't pile up minions
-		if (moves.get(i).kind() == Move.Kind.SUMMON && minions(level) >= 6 && moves.size() > 1) {
+		if (moves.get(i).kind() == Move.Kind.SUMMON && minions(level) >= 4 && moves.size() > 1) {
 			i = (i + 1) % moves.size();
 		}
 		lastMove = i;
@@ -249,8 +249,9 @@ public final class Boss extends Enemy {
 				m.line = true;
 				m.x = x;
 				m.y = y;
-				m.x2 = x + (float) Math.cos(ang) * 90;
-				m.y2 = y + (float) Math.sin(ang) * 90;
+				// the same squashed circle the beams use, so the warning points where they'll be
+				m.x2 = x + (float) Math.cos(ang) * 92;
+				m.y2 = y + (float) Math.sin(ang) * 92 * 0.75f;
 				m.max = windup();
 				m.mult = 0;
 				marks.add(m);
@@ -404,7 +405,7 @@ public final class Boss extends Enemy {
 						for (int k = 1; k <= 7; k++) {
 							float bx = x + (float) Math.cos(ang) * (8 + k * 12);
 							float by = y + (float) Math.sin(ang) * (8 + k * 12) * 0.75f;
-							level.add(Projectile.beam(move.sprite(), bx, by, attack(), lvl, 0.11f));
+							level.add(Projectile.beam(move.sprite(), bx, by, Math.max(1, Math.round(attack() * shotScale())), lvl, 0.11f));
 						}
 					}
 				}
@@ -481,10 +482,25 @@ public final class Boss extends Enemy {
 		fade = 1;
 	}
 
+	/**
+	 * How hard one bullet hits next to a slam or a charge. The thick patterns (spirals,
+	 * sweeps) put out far more of them, so each one stings less.
+	 */
+	private float shotScale() {
+		if (move == null) {
+			return 0.9f;
+		}
+		return switch (move.kind()) {
+			case SPIRAL, SWEEP -> 0.72f;
+			default -> 0.9f;
+		};
+	}
+
 	private void shoot(Level level, double ang, float speed, String sprite) {
 		float vx = (float) Math.cos(ang) * speed;
 		float vy = (float) Math.sin(ang) * speed * 0.8f;
-		level.add(Projectile.bossShot(sprite, x + vx * 0.08f, y + vy * 0.08f, 10, vx, vy, attack(), lvl, 5f));
+		int power = Math.max(1, Math.round(attack() * shotScale()));
+		level.add(Projectile.bossShot(sprite, x + vx * 0.08f, y + vy * 0.08f, 10, vx, vy, power, lvl, 5f));
 	}
 
 	private void shootRing(Level level, int count, int gap, float speed, String sprite) {
@@ -509,6 +525,78 @@ public final class Boss extends Enemy {
 		m.ring = ring;
 		m.sprite = sprite;
 		marks.add(m);
+	}
+
+	/**
+	 * The centre and radius {x, y, r} of a floor warning about to land on (px, py), or null.
+	 * The partner's head uses it to step out of the red before it goes off.
+	 */
+	public float[] dangerAt(float px, float py, float pad) {
+		for (Mark m : marks) {
+			if (m.line) {
+				// a sweep about to start: the closest point on the beam's line
+				float lx = m.x2 - m.x;
+				float ly = m.y2 - m.y;
+				float len2 = lx * lx + ly * ly;
+				float t = len2 <= 0 ? 0 : Math.max(0, Math.min(1, ((px - m.x) * lx + (py - m.y) * ly) / len2));
+				float cx = m.x + lx * t;
+				float cy = m.y + ly * t;
+				if (Math.hypot(px - cx, py - cy) < 7 + pad) {
+					return new float[] {cx, cy, 7};
+				}
+				continue;
+			}
+			if (m.mult <= 0) {
+				continue;
+			}
+			float dx = px - m.x;
+			float dy = (py - m.y) / 0.72f;
+			float r = m.r + pad;
+			if (dx * dx + dy * dy < r * r) {
+				return new float[] {m.x, m.y, m.r};
+			}
+		}
+		return null;
+	}
+
+	/** How many floor warnings are out right now (for tests and the debug overlay). */
+	public int warnings() {
+		return marks.size();
+	}
+
+	/** Winding up any move. Lunges, slams and charges all start with this tell. */
+	@Override
+	public boolean telegraphing() {
+		return state == State.WINDUP;
+	}
+
+	/**
+	 * While a charge is being aimed or is under way: which way to step to get off its line
+	 * from (px, py), as {dx, dy}. Null when no charge is coming that way.
+	 */
+	public float[] chargeDodge(float px, float py, float pad) {
+		boolean aiming = state == State.WINDUP && move != null && move.kind() == Move.Kind.CHARGE;
+		boolean going = state == State.ACT && move != null && move.kind() == Move.Kind.CHARGE && dashLeft > 0;
+		if (!aiming && !going) {
+			return null;
+		}
+		float rx = px - x;
+		float ry = py - y;
+		float along = rx * dashX + ry * dashY;
+		if (along < -radius || along > 240) {
+			return null;
+		}
+		float side = rx * -dashY + ry * dashX;
+		if (Math.abs(side) > radius + pad) {
+			return null;
+		}
+		float sign = side >= 0 ? 1 : -1;
+		return new float[] {-dashY * sign, dashX * sign};
+	}
+
+	/** True while beams are turning around the boss; standing well back is the safe answer. */
+	public boolean sweeping() {
+		return state == State.ACT && move != null && move.kind() == Move.Kind.SWEEP;
 	}
 
 	private void tickMarks(Level level, float dt) {
@@ -560,7 +648,8 @@ public final class Boss extends Enemy {
 				if (charging && dashHit) {
 					continue;
 				}
-				hit(level, h, charging ? move.mult() : 0.8f, charging ? 220 : 140);
+				// brushing past a boss stings; being run over by a charge hurts
+				hit(level, h, charging ? move.mult() : 0.5f, charging ? 220 : 140);
 				contactClock = 0.5f;
 				dashHit |= charging;
 			}
@@ -625,7 +714,7 @@ public final class Boss extends Enemy {
 				float dy = m.y2 - m.y;
 				for (int i = 1; i <= 9; i++) {
 					float f = i / 9f;
-					g.sprite(dot, Math.round(x + ox + dx * f) - 2, Math.round(y + oy + dy * f * 0.75f) - 2, 1, 0xC0FF6050);
+					g.sprite(dot, Math.round(m.x + ox + dx * f) - 2, Math.round(m.y + oy + dy * f) - 2, 1, 0xC0FF6050);
 				}
 				continue;
 			}

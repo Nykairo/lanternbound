@@ -1,5 +1,6 @@
 package dev.softwarevault.lanternbound.game.entity;
 
+import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.world.Level;
@@ -38,6 +39,8 @@ public final class Companion extends Hero {
 
 	@Override
 	protected void think(Level level) {
+		here = level;
+		pathClock -= Game.TICK;
 		moveX = 0;
 		moveY = 0;
 		wantAttack = false;
@@ -70,6 +73,38 @@ public final class Companion extends Hero {
 			}
 		}
 
+		// red on the floor: walk out of it, or roll if it's about to land
+		for (Entity e : level.entities) {
+			if (e instanceof Boss b && !b.dead() && b.sweeping() && distTo(b) < 100) {
+				moveX = x - b.x;
+				moveY = y - b.y;
+				return;
+			}
+			if (e instanceof Boss b && !b.dead()) {
+				float[] off = b.chargeDodge(x, y, radius + 6);
+				if (off != null) {
+					moveX = off[0];
+					moveY = off[1];
+					wantRoll = rollCooldown <= 0 && distTo(b) < 50 && level.rng.chance(0.3);
+					return;
+				}
+			}
+			if (e instanceof Boss b && !b.dead()) {
+				float[] m = b.dangerAt(x, y, radius + 2);
+				if (m != null) {
+					float ax = x - m[0];
+					float ay = y - m[1];
+					if (Math.abs(ax) + Math.abs(ay) < 0.5f) {
+						ax = dirY(facing);
+						ay = -dirX(facing);
+					}
+					moveX = ax;
+					moveY = ay;
+					wantRoll = rollCooldown <= 0 && level.rng.chance(0.08);
+					return;
+				}
+			}
+		}
 		// get out of the way first
 		Entity danger = threat != null ? threat : bullet;
 		if (danger != null && rollCooldown <= 0 && level.rng.chance(0.18)) {
@@ -118,10 +153,25 @@ public final class Companion extends Hero {
 		}
 	}
 
+	private Level here;
+	private float pathClock;
+	private float[] pathDir;
+
 	private void approach(float tx, float ty, float near) {
 		float dx = tx - x;
 		float dy = ty - y;
-		if (dx * dx + dy * dy > near * near) {
+		if (dx * dx + dy * dy <= near * near) {
+			return;
+		}
+		// look for a way around things now and then; it's cheap, but not free
+		if (here != null && (pathDir == null || pathClock <= 0)) {
+			pathDir = here.wayTo(x, y, tx, ty, radius);
+			pathClock = 0.25f;
+		}
+		if (pathDir != null) {
+			moveX = pathDir[0];
+			moveY = pathDir[1];
+		} else {
 			moveX = dx;
 			moveY = dy;
 		}

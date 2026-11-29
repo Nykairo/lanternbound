@@ -40,8 +40,9 @@ public final class BossArena extends Arena {
 		return def == null ? "Boss" : def.name();
 	}
 
+	/** Bosses that "match your strength" sit one level above the hero, never below level 5. */
 	public static int levelFor(BossDef def, int heroLevel) {
-		return def.level() <= 0 ? Math.max(12, heroLevel + 1) : def.level();
+		return def.level() <= 0 ? Math.max(5, heroLevel + 1) : def.level();
 	}
 
 	@Override
@@ -61,7 +62,8 @@ public final class BossArena extends Arena {
 				28, 20, def.floor(), def.wall(), region.arenaProps(), water, seed);
 		level = new Level(game, map, region, seed);
 		int[] s = map.spawn("start");
-		Hero hero = new Hero(save.hero, s[0] * Level.T + Level.T / 2f, s[1] * Level.T + Level.T - 2);
+		float[] start = level.nearestFree(s[0] * Level.T + Level.T / 2f, s[1] * Level.T + Level.T - 2, 6);
+		Hero hero = new Hero(save.hero, start[0], start[1]);
 		hero.facing = Hero.UP;
 		hero.healFull();
 		level.hero = hero;
@@ -122,8 +124,11 @@ public final class BossArena extends Arena {
 		boolean first = !save.world.flags.contains("boss." + bossId);
 		save.world.flags.add("boss." + bossId);
 		save.stats.add("bosses", 1);
-		long exp = first ? def.exp() : Math.max(1, def.exp() / 10);
-		long glimmers = first ? def.glimmers() : def.glimmers() / 5;
+		// a boss that grows with you pays for the level it was fought at
+		long full = def.level() <= 0 ? Bosses.expFor(boss.lvl) : def.exp();
+		long purse = def.level() <= 0 ? Math.max(150, boss.lvl * 25L) : def.glimmers();
+		long exp = first ? full : Math.max(1, full / 10);
+		long glimmers = first ? purse : purse / 5;
 		game.giveItem("glimmers", (int) glimmers);
 		Map<String, Integer> loot = new LinkedHashMap<>(world.loot());
 		loot.merge("glimmers", (int) glimmers, Integer::sum);

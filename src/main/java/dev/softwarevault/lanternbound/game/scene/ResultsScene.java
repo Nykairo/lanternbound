@@ -49,6 +49,11 @@ public final class ResultsScene extends Scene {
 		shownLevel = startLevel + startFrac;
 	}
 
+	/** True for a win, false for "knocked out". */
+	public boolean good() {
+		return good;
+	}
+
 	private static float frac(int level, long exp) {
 		return level >= HeroStats.MAX_LEVEL ? 1f : exp / (float) HeroStats.expToNext(level);
 	}

@@ -268,6 +268,90 @@ public final class Level {
 		return true;
 	}
 
+	/** Could something of radius r walk straight from one point to the other? */
+	public boolean clearPath(float x0, float y0, float x1, float y1, float r) {
+		float d = (float) Math.hypot(x1 - x0, y1 - y0);
+		int n = (int) (d / 4) + 1;
+		for (int i = 1; i <= n; i++) {
+			float t = i / (float) n;
+			if (blocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, false)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private int[] pathDist;
+	private final java.util.ArrayDeque<Integer> pathQueue = new java.util.ArrayDeque<>();
+
+	/**
+	 * Which way to walk from (fx, fy) to get to (tx, ty) around walls, lava and big props,
+	 * as an unnormalised {dx, dy}. Straight at it when the way is clear. Used by the co-op
+	 * partner so it doesn't get stuck behind a rock.
+	 */
+	public float[] wayTo(float fx, float fy, float tx, float ty, float r) {
+		if (clearPath(fx, fy, tx, ty, r)) {
+			return new float[] {tx - fx, ty - fy};
+		}
+		int sx = Math.max(0, Math.min(tw - 1, (int) (fx / T)));
+		int sy = Math.max(0, Math.min(th - 1, (int) (fy / T)));
+		int gx = Math.max(0, Math.min(tw - 1, (int) (tx / T)));
+		int gy = Math.max(0, Math.min(th - 1, (int) (ty / T)));
+		if (pathDist == null || pathDist.length != tw * th) {
+			pathDist = new int[tw * th];
+		}
+		java.util.Arrays.fill(pathDist, -1);
+		pathQueue.clear();
+		int goal = gy * tw + gx;
+		pathDist[goal] = 0;
+		pathQueue.add(goal);
+		int start = sy * tw + sx;
+		int[] dx = {1, -1, 0, 0};
+		int[] dy = {0, 0, 1, -1};
+		while (!pathQueue.isEmpty() && pathDist[start] < 0) {
+			int c = pathQueue.poll();
+			int cx = c % tw;
+			int cy = c / tw;
+			for (int k = 0; k < 4; k++) {
+				int nx = cx + dx[k];
+				int ny = cy + dy[k];
+				if (nx < 0 || ny < 0 || nx >= tw || ny >= th) {
+					continue;
+				}
+				int n = ny * tw + nx;
+				if (pathDist[n] >= 0) {
+					continue;
+				}
+				if (n != start && blocked(nx * T + T / 2f, ny * T + T / 2f, Math.min(r, 6), false)) {
+					continue;
+				}
+				pathDist[n] = pathDist[c] + 1;
+				pathQueue.add(n);
+			}
+		}
+		if (pathDist[start] < 0) {
+			return new float[] {tx - fx, ty - fy};
+		}
+		int best = -1;
+		int bestD = pathDist[start];
+		for (int k = 0; k < 4; k++) {
+			int nx = sx + dx[k];
+			int ny = sy + dy[k];
+			if (nx < 0 || ny < 0 || nx >= tw || ny >= th) {
+				continue;
+			}
+			int n = ny * tw + nx;
+			if (pathDist[n] >= 0 && pathDist[n] < bestD) {
+				bestD = pathDist[n];
+				best = n;
+			}
+		}
+		if (best < 0) {
+			return new float[] {tx - fx, ty - fy};
+		}
+		return new float[] {(best % tw) * T + T / 2f - fx, (best / tw) * T + T / 2f - fy};
+	}
+
 	// --- queries ------------------------------------------------------------------
 
 	public List<Enemy> enemies() {

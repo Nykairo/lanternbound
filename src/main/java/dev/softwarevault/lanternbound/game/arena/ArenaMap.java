@@ -56,6 +56,16 @@ final class ArenaMap {
 				}
 			}
 		}
+		// one row up from the rim, and kept clear, so nobody starts a fight inside a wall
+		int sx = Math.round(cx);
+		int sy = h - 5;
+		for (int y = sy - 1; y <= sy + 1; y++) {
+			for (int x = sx - 1; x <= sx + 1; x++) {
+				if (y >= 0 && y < h && x >= 0 && x < w) {
+					grid[y][x] = floor;
+				}
+			}
+		}
 		List<String> lines = new ArrayList<>();
 		lines.add("name " + name);
 		lines.add("set " + set);
@@ -68,7 +78,7 @@ final class ArenaMap {
 			lines.add(new String(row));
 		}
 		lines.add("things");
-		lines.add("spawn start " + Math.round(cx) + " " + (h - 4));
+		lines.add("spawn start " + sx + " " + sy);
 		lines.add("spawn boss " + Math.round(cx) + " " + Math.round(cy - 1));
 		int placed = 0;
 		for (int tries = 0; tries < 200 && placed < 14 && !props.isEmpty(); tries++) {

@@ -72,13 +72,15 @@ public final class MapScene extends Scene {
 		int scale = Math.max(1, Math.min(game.viewWidth() / 320, game.viewHeight() / 180));
 		int ox = (game.viewWidth() - 320 * scale) / 2;
 		int oy = (game.viewHeight() - 180 * scale) / 2;
+		boolean hit = false;
 		for (int i = 0; i < known.size(); i++) {
 			RegionDef r = known.get(i);
-			if (in.mouseIn(ox + (r.mapX() - 8) * scale, oy + (r.mapY() - 8) * scale, 16 * scale, 16 * scale)) {
+			if (in.hover(ox + (r.mapX() - 8) * scale, oy + (r.mapY() - 8) * scale, 16 * scale, 16 * scale)) {
 				index = i;
+				hit = true;
 			}
 		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
 			RegionDef target = known.get(index);
 			if (target.id().equals(world.region().id())) {
 				close();
@@ -195,7 +197,13 @@ public final class MapScene extends Scene {
 		f.draw(g, Hud.clip(f, sel.tagline(), pw - 16), px + 8, py + 18, Colors.TEXT_DIM);
 		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
 		f.draw(g, lvl, px + 8, py + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);
-		f.draw(g, lit(s, sel) ? "Lantern relit" : "Lantern dark", px + 8, py + 41, lit(s, sel) ? Colors.GOLD : Colors.TEXT_FAINT);
+		if (lit(s, sel)) {
+			f.draw(g, "Lantern relit", px + 8, py + 41, Colors.GOLD);
+		} else if (s.coop != null && s.coop.sharedFlags.contains("lit." + sel.id()) && !s.coop.partnerName.isEmpty()) {
+			f.draw(g, Hud.clip(f, "Dark here. " + s.coop.partnerName + " relit theirs", pw - 16), px + 8, py + 41, Colors.TEAL);
+		} else {
+			f.draw(g, "Lantern dark", px + 8, py + 41, Colors.TEXT_FAINT);
+		}
 		StringBuilder isl = new StringBuilder();
 		for (Island island : sel.islands()) {
 			if (isl.length() > 0) {

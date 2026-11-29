@@ -120,7 +120,7 @@ public final class MenuScene extends Scene {
 			}
 			int top = r[1] + 30;
 			for (int i = 0; i < visibleRows(); i++) {
-				if (in.mouseIn(r[0] + 10, top + i * 13, listWidth(), 13) && scroll + i < count) {
+				if (in.hover(r[0] + 10, top + i * 13, listWidth(), 13) && scroll + i < count) {
 					index = scroll + i;
 				}
 			}
@@ -242,12 +242,14 @@ public final class MenuScene extends Scene {
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
 		int[] pr = pickerRect();
+		boolean hit = false;
 		for (int i = 0; i < Math.min(picker.size(), 10); i++) {
-			if (in.mouseIn(pr[0] + 4, pr[1] + 18 + i * 13, pr[2] - 8, 13)) {
+			if (in.hover(pr[0] + 4, pr[1] + 18 + i * 13, pr[2] - 8, 13)) {
 				pickerIndex = i;
+				hit = true;
 			}
 		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
 			equip(pickerSlot, picker.get(pickerIndex));
 			picker = null;
 		}

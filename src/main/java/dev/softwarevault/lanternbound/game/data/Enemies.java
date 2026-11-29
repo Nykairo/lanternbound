@@ -52,8 +52,8 @@ public final class Enemies {
 		// Whisperwood
 		foe("barkbeetle", "Barkbeetle", Ai.SHAMBLER, 1.4f, 0.9f, 30, "bark_chip");
 		shooter("sporecap", "Sporecap", 0.8f, 0.9f, 26, "p_spore", 80, "bark_chip");
-		foe("thornfox", "Thornfox", Ai.CHARGER, 1.0f, 1.1f, 48, "bark_chip");
-		elite("mossback", "Mossback", Ai.TANK, 3.6f, 1.4f, 26, 11, "", "bark_chip");
+		foe("thornfox", "Thornfox", Ai.CHARGER, 1.0f, 1.0f, 48, "bark_chip");
+		elite("mossback", "Mossback", Ai.TANK, 3.4f, 1.25f, 26, 11, "", "bark_chip");
 
 		// Lunewild
 		foe("moonmoth", "Moonmoth", Ai.FLYER, 0.8f, 0.9f, 60, "moon_silk");
@@ -102,10 +102,10 @@ public final class Enemies {
 		elite("rimewalker", "Rimewalker", Ai.CHARGER, 4.0f, 1.5f, 52, 11, "", "star_glass");
 
 		// The Seam
-		add("mirror_imp", "Mirror Imp", Ai.BLINKER, 1.0f, 1.2f, 0.8f, 50, 5, false, "", 0, "seam_thread", 0.35f, false, 0);
+		add("mirror_imp", "Mirror Imp", Ai.BLINKER, 1.0f, 1.1f, 0.8f, 50, 5, false, "", 0, "seam_thread", 0.35f, false, 0);
 		shooter("tick", "Tick", 0.9f, 1.1f, 40, "p_time", 100, "seam_thread");
-		foe("echo_knight", "Echo Knight", Ai.SHAMBLER, 1.6f, 1.3f, 40, "seam_thread");
-		elite("paradox", "Paradox", Ai.SUMMONER, 4.0f, 1.4f, 34, 10, "p_time", "seam_thread");
+		foe("echo_knight", "Echo Knight", Ai.SHAMBLER, 1.4f, 1.15f, 40, "seam_thread");
+		elite("paradox", "Paradox", Ai.SUMMONER, 3.6f, 1.3f, 34, 10, "p_time", "seam_thread");
 
 		// Frostbell
 		foe("snowling", "Snowling", Ai.HOPPER, 0.9f, 0.9f, 60, "frost_crystal");

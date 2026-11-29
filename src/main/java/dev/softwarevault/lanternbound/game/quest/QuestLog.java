@@ -16,6 +16,8 @@ import dev.softwarevault.lanternbound.game.util.Rng;
 public final class QuestLog {
 	public static final int MAX_SLOTS = 5;
 	private static final int BOARD_SIZE = 4;
+	/** The board id for co-op notices; both partners roll the same ones from their shared id. */
+	public static final String COOP_BOARD = "coop";
 
 	public final List<QuestState> active = new ArrayList<>();
 	public final Map<String, Integer> completed = new LinkedHashMap<>();
@@ -186,7 +188,8 @@ public final class QuestLog {
 
 	private List<String> roll(String region, long day, long seed, Quests quests, Set<String> flags) {
 		List<QuestDef> pool = new ArrayList<>();
-		for (QuestDef d : quests.boardQuests(region)) {
+		List<QuestDef> source = region.equals(COOP_BOARD) ? quests.coopQuests() : quests.boardQuests(region);
+		for (QuestDef d : source) {
 			if ((d.requires.isEmpty() || flags.contains(d.requires)) && !isActive(d.id)) {
 				pool.add(d);
 			}
@@ -195,7 +198,8 @@ public final class QuestLog {
 		List<String> picked = new ArrayList<>();
 		int[] weights = {34, 32, 20, 9, 5};
 		boolean easyOrMedium = false;
-		for (int tries = 0; tries < 60 && picked.size() < BOARD_SIZE && !pool.isEmpty(); tries++) {
+		int size = region.equals(COOP_BOARD) ? 3 : BOARD_SIZE;
+		for (int tries = 0; tries < 60 && picked.size() < size && !pool.isEmpty(); tries++) {
 			int total = 0;
 			for (QuestDef d : pool) {
 				total += weights[d.rank.ordinal()];
@@ -210,7 +214,7 @@ public final class QuestLog {
 				}
 			}
 			// leave the last spot for something approachable if the roll was all hard ones
-			if (picked.size() == BOARD_SIZE - 1 && !easyOrMedium && choice.rank.ordinal() > 1) {
+			if (picked.size() == size - 1 && !easyOrMedium && choice.rank.ordinal() > 1) {
 				QuestDef gentle = null;
 				for (QuestDef d : pool) {
 					if (d.rank.ordinal() <= 1) {

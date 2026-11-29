@@ -32,6 +32,9 @@ public final class Input {
 
 	private float mouseX = -1;
 	private float mouseY = -1;
+	private float seenX = -1;
+	private float seenY = -1;
+	private boolean mouseMoved;
 	private boolean clickQueued;
 	private boolean clicked;
 	private int scrollQueued;
@@ -106,6 +109,9 @@ public final class Input {
 		backspaceQueue = 0;
 		clicked = clickQueued;
 		clickQueued = false;
+		mouseMoved = mouseX != seenX || mouseY != seenY;
+		seenX = mouseX;
+		seenY = mouseY;
 		scroll = scrollQueued;
 		scrollQueued = 0;
 	}
@@ -167,6 +173,14 @@ public final class Input {
 
 	public boolean mouseIn(float x, float y, float w, float h) {
 		return mouseX >= x && mouseY >= y && mouseX < x + w && mouseY < y + h;
+	}
+
+	/**
+	 * The mouse is over this box and was moved or clicked this tick. Menus use this to
+	 * follow the pointer, so a cursor left resting on a row doesn't fight the keyboard.
+	 */
+	public boolean hover(float x, float y, float w, float h) {
+		return (mouseMoved || clicked) && mouseIn(x, y, w, h);
 	}
 
 	/** -1, 0 or 1 on each axis from the held direction buttons. */

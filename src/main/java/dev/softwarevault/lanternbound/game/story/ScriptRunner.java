@@ -18,6 +18,9 @@ public final class ScriptRunner {
 		String expand(String text);
 	}
 
+	/** Told about every label a runner enters. Tests use it to see which parts of the story were played. */
+	public static volatile java.util.function.Consumer<String> watcher;
+
 	private final Script script;
 	private final Host host;
 	private List<Script.Line> lines;
@@ -58,6 +61,10 @@ public final class ScriptRunner {
 		label = target;
 		lines = l;
 		index = 0;
+		java.util.function.Consumer<String> w = watcher;
+		if (w != null) {
+			w.accept(target);
+		}
 	}
 
 	/** Called by the host when an async command is done. */

@@ -17,6 +17,7 @@ import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.QuestLog;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
@@ -38,7 +39,12 @@ public final class BoardScene extends Scene {
 	@Override
 	public void enter() {
 		SaveGame s = game.save();
-		offers = s.quests.offers(region, game.day(), s.seed, game.core.quests, s.world.flags);
+		long seed = s.seed;
+		if (partners() && !s.coop.coopId.isEmpty()) {
+			// the shared id, so both friends find the same three notices today
+			seed = s.coop.coopId.hashCode();
+		}
+		offers = s.quests.offers(region, game.day(), seed, game.core.quests, s.world.flags);
 		game.audio().play("board", 0.5f, 1f);
 	}
 
@@ -66,16 +72,31 @@ public final class BoardScene extends Scene {
 			index = (index + 1) % n;
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
+		boolean hit = false;
 		for (int i = 0; i < n; i++) {
 			int[] c = card(i);
-			if (in.mouseIn(c[0], c[1], c[2], c[3])) {
+			if (in.hover(c[0], c[1], c[2], c[3])) {
 				index = i;
+				hit = true;
 			}
 		}
 		index = Math.min(index, n - 1);
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
 			accept(offers.get(index));
 		}
+	}
+
+	private boolean partners() {
+		return region.equals(QuestLog.COOP_BOARD) && game.save().coop != null;
+	}
+
+	/** Today's notices still on the board. */
+	public List<String> offers() {
+		return offers == null ? List.of() : List.copyOf(offers);
+	}
+
+	public int index() {
+		return index;
 	}
 
 	private void accept(String id) {
@@ -131,7 +152,7 @@ public final class BoardScene extends Scene {
 			int sy = by + (int) (Math.abs(Math.sin(i * 78.233) * 12543.123) % bh);
 			g.rect(sx, sy, 1, 1, 0xFF8A5C3A);
 		}
-		String title = Regions.get(region).name() + " notice board";
+		String title = region.equals(QuestLog.COOP_BOARD) ? "Notices for two" : Regions.get(region).name() + " notice board";
 		f.outline(g, title, bx + 8, by + 6, Colors.GOLD_LIGHT, 0xFF3A2416);
 		String reset = "New notices in " + untilTomorrow();
 		f.draw(g, reset, bx + bw - 8 - f.width(reset), by + 7, 0xFFF0E2C4);
@@ -146,6 +167,18 @@ public final class BoardScene extends Scene {
 			}
 		}
 		SaveGame s = game.save();
+		if (region.equals(QuestLog.COOP_BOARD) && s.coop != null && offers.size() < 4) {
+			// the empty fourth spot explains how partner notices work
+			String tip = s.coop.code.equals("card") ? "Swap partner cards now and then. Whatever either of you does adds up."
+					: "Best with a friend. Once you use their partner card, both of you count toward these.";
+			int[] c = card(3);
+			List<String> lines = f.wrap(tip, c[2] - 14);
+			int ty = c[1] + c[3] / 2 - lines.size() * 5;
+			for (String l : lines) {
+				f.centered(g, l, c[0] + c[2] / 2f, ty, 0xFFF0E2C4);
+				ty += 10;
+			}
+		}
 		String slots = "Quest log " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
 		f.outline(g, slots, bx + 8, by + bh - 13, 0xFFF0E2C4, 0xFF3A2416);
 		String key = game.input().key(Button.CONFIRM);

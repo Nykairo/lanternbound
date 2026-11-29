@@ -217,9 +217,13 @@ class Map:
                     x, y = int(p[2]), int(p[3])
                 else:
                     x, y = int(p[1]), int(p[2])
-                near = [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1, 2)]
+                # the hero talks face to face, so a straight neighbour has to be reachable,
+                # and the thing itself can't be standing inside a wall
+                if self.g[y][x] not in FLOOR:
+                    problems.append(f"{kind} {p[1] if kind in ('npc', 'chest') else ''} at {x},{y} stands in a wall")
+                near = [(x, y + 1), (x, y - 1), (x - 1, y), (x + 1, y)]
                 if not any(n in seen for n in near):
-                    problems.append(f"{kind} at {x},{y} unreachable")
+                    problems.append(f"{kind} {p[1] if kind in ('npc', 'chest') else ''} at {x},{y} can't be reached face to face")
             elif kind == "spawn":
                 x, y = int(p[2]), int(p[3])
                 if (x, y) not in seen:

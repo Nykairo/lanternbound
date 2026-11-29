@@ -15,13 +15,14 @@ import dev.softwarevault.lanternbound.game.util.Json;
  * on each profile (so quests can be sized before Hypixel shows the level again).
  */
 final class AccountData {
-	int activeSlot;
+	/** The slot SkyBlock progress counts toward, or -1 for none. */
+	int activeSlot = -1;
 	private final Map<String, Map<String, Object>> levels = new LinkedHashMap<>();
 	private boolean changed;
 
 	@SuppressWarnings("unchecked")
 	void load(Path folder) {
-		activeSlot = 0;
+		activeSlot = -1;
 		levels.clear();
 		Path f = folder.resolve("account.json");
 		if (!Files.exists(f)) {
@@ -29,14 +30,14 @@ final class AccountData {
 		}
 		try {
 			Map<String, Object> m = Json.parseObject(Files.readString(f, StandardCharsets.UTF_8));
-			activeSlot = (int) Json.num(m, "activeSlot", 0);
+			activeSlot = (int) Json.num(m, "activeSlot", -1);
 			for (Map.Entry<String, Object> e : Json.obj(m, "skillLevels").entrySet()) {
 				if (e.getValue() instanceof Map) {
 					levels.put(e.getKey(), new LinkedHashMap<>((Map<String, Object>) e.getValue()));
 				}
 			}
 		} catch (IOException | RuntimeException e) {
-			activeSlot = 0;
+			activeSlot = -1;
 		}
 	}
 

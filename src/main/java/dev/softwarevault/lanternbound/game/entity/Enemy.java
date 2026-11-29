@@ -73,8 +73,9 @@ public class Enemy extends Actor {
 		return false;
 	}
 
+	/** A boss's helpers hit a little softer than the same foe met on a patrol. */
 	public int attack() {
-		return atk;
+		return minion ? Math.max(1, Math.round(atk * 0.8f)) : atk;
 	}
 
 	/** Heavy foes barely budge when hit. */
@@ -187,7 +188,7 @@ public class Enemy extends Actor {
 	}
 
 	void hit(Level level, Hero t, float mult, float knock) {
-		Damage.Hit hit = Damage.roll(atk, mult, t.defense(), lvl, 0, level.rng);
+		Damage.Hit hit = Damage.roll(attack(), mult, t.defense(), lvl, 0, level.rng);
 		float dx = t.x - x;
 		float dy = t.y - y;
 		float d = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
@@ -410,7 +411,7 @@ public class Enemy extends Actor {
 			double spread = (i - (shots - 1) / 2.0) * 0.28;
 			double a = Math.atan2(dy, dx) + spread;
 			level.add(Projectile.enemyShot(this, def.projectile().isEmpty() ? "p_orb" : def.projectile(), ox, oy,
-					(float) Math.cos(a) * speed, (float) Math.sin(a) * speed, atk));
+					(float) Math.cos(a) * speed, (float) Math.sin(a) * speed, attack()));
 		}
 		level.game.audio().play("shoot", 0.35f, level.rng.range(0.9f, 1.15f));
 	}

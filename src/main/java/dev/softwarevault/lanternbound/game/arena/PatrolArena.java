@@ -53,8 +53,9 @@ public final class PatrolArena extends Arena {
 
 	/** The level foes have on this tier for a hero of the given level. */
 	public static int foeLevel(RegionDef region, int tier, int heroLevel) {
+		// a plain patrol sits just under the suggested level; the harder ones climb from there
 		int base = region.level() <= 0 ? Math.max(3, heroLevel) : region.level();
-		return Math.min(HeroStats.MAX_LEVEL + 5, base + tier * 3);
+		return Math.max(1, Math.min(HeroStats.MAX_LEVEL + 5, base - 1 + tier * 3));
 	}
 
 	/** Experience for finishing a patrol, before the daily falloff. */
@@ -76,7 +77,8 @@ public final class PatrolArena extends Arena {
 				30, 20, region.arenaFloor(), region.arenaWall(), region.arenaProps(), (char) 0, seed);
 		level = new Level(game, map, region, seed);
 		int[] s = map.spawn("start");
-		Hero hero = new Hero(save.hero, s[0] * Level.T + Level.T / 2f, s[1] * Level.T + Level.T - 2);
+		float[] start = level.nearestFree(s[0] * Level.T + Level.T / 2f, s[1] * Level.T + Level.T - 2, 6);
+		Hero hero = new Hero(save.hero, start[0], start[1]);
 		hero.facing = Hero.UP;
 		Hero old = world.level().hero;
 		hero.hp = old.hp;
@@ -111,7 +113,25 @@ public final class PatrolArena extends Arena {
 			level.game.audio().play("defeat", 0.8f, 1f);
 			return;
 		}
-		if (waveLive && level.livingEnemies() == 0) {
+		// the second half of a wave comes in once the first is thinned out, or after a while
+		if (waveLive && backup > 0) {
+			backupClock -= dt;
+			if (backupClock <= 0 || level.livingEnemies() <= 1) {
+				for (int i = 0; i < backup; i++) {
+					String id = region.foes().get(level.rng.nextInt(region.foes().size()));
+					spawn(Enemies.get(id), foeLevel + level.rng.nextInt(2));
+				}
+				backup = 0;
+				level.game.audio().play("summon", 0.4f, 1.1f);
+			}
+		}
+		if (waveLive) {
+			waveTime += dt;
+			if (waveTime > 75 && waveTime - dt <= 75) {
+				callStragglers();
+			}
+		}
+		if (waveLive && backup == 0 && level.livingEnemies() == 0) {
 			waveLive = false;
 			if (wave >= waves) {
 				won = true;
@@ -129,14 +149,35 @@ public final class PatrolArena extends Arena {
 		}
 	}
 
+	private int backup;
+	private float backupClock;
+	private float waveTime;
+
+	/** Anything that got knocked somewhere the hero can't follow comes back out. */
+	private void callStragglers() {
+		for (Enemy e : level.enemies()) {
+			if (!e.dead() && !e.def.flying() && !canReach(e.x, e.y)) {
+				float[] p = level.nearestFree(level.pw / 2f, level.ph / 2f, e.radius);
+				level.fx.poof(e.x, e.y - 4, 0xFFB8A8D8);
+				e.x = e.prevX = p[0];
+				e.y = e.prevY = p[1];
+				level.fx.poof(e.x, e.y - 4, 0xFFB8A8D8);
+			}
+		}
+	}
+
 	private void spawnWave(WorldScene world) {
 		wave++;
 		waveLive = true;
-		int count = 3 + wave * 2 + tier;
+		waveTime = 0;
+		int count = 2 + wave + tier;
 		if (world.partner() != null) {
 			count += 2;
 		}
-		for (int i = 0; i < count; i++) {
+		// half now, half a little later, so a wave is a fight and not a pile-on
+		backup = count / 2;
+		backupClock = 6f;
+		for (int i = 0; i < count - backup; i++) {
 			String id = region.foes().get(level.rng.nextInt(region.foes().size()));
 			spawn(Enemies.get(id), foeLevel + level.rng.nextInt(2));
 		}
@@ -150,12 +191,48 @@ public final class PatrolArena extends Arena {
 		level.game.audio().play("wave", 0.6f, 1f);
 	}
 
+	/** Tiles the hero can walk to, so nothing ever spawns in a pocket behind the scenery. */
+	private boolean[] reachable;
+
+	private boolean[] reachable() {
+		if (reachable == null) {
+			reachable = new boolean[level.tw * level.th];
+			java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+			int start = (int) (level.hero.y / Level.T) * level.tw + (int) (level.hero.x / Level.T);
+			reachable[start] = true;
+			todo.add(start);
+			while (!todo.isEmpty()) {
+				int c = todo.poll();
+				int cx = c % level.tw;
+				int cy = c / level.tw;
+				int[][] next = {{cx + 1, cy}, {cx - 1, cy}, {cx, cy + 1}, {cx, cy - 1}};
+				for (int[] n : next) {
+					if (n[0] < 0 || n[1] < 0 || n[0] >= level.tw || n[1] >= level.th) {
+						continue;
+					}
+					int i = n[1] * level.tw + n[0];
+					if (!reachable[i] && !level.blocked(n[0] * Level.T + Level.T / 2f, n[1] * Level.T + Level.T / 2f, 6, false)) {
+						reachable[i] = true;
+						todo.add(i);
+					}
+				}
+			}
+		}
+		return reachable;
+	}
+
+	private boolean canReach(float x, float y) {
+		int tx = (int) (x / Level.T);
+		int ty = (int) (y / Level.T);
+		return tx >= 0 && ty >= 0 && tx < level.tw && ty < level.th && reachable()[ty * level.tw + tx];
+	}
+
 	private void spawn(EnemyDef def, int lvl) {
 		Hero hero = level.hero;
-		for (int tries = 0; tries < 30; tries++) {
+		for (int tries = 0; tries < 40; tries++) {
 			float x = level.rng.range(Level.T * 3f, level.pw - Level.T * 3f);
 			float y = level.rng.range(Level.T * 3f, level.ph - Level.T * 3f);
-			if (Math.hypot(x - hero.x, y - hero.y) < 80 || level.blocked(x, y, def.radius(), def.flying())) {
+			if (Math.hypot(x - hero.x, y - hero.y) < 80 || level.blocked(x, y, def.radius(), def.flying()) || !canReach(x, y)) {
 				continue;
 			}
 			Enemy e = new Enemy(def, lvl, x, y);

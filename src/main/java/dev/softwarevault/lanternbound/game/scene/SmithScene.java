@@ -66,12 +66,14 @@ public final class SmithScene extends Scene {
 		}
 		int[] r = rect();
 		int first = first();
+		boolean hit = false;
 		for (int i = 0; i < rows(); i++) {
-			if (in.mouseIn(r[0] + 8, r[1] + 26 + i * 13, 170, 13) && first + i < recipes.size()) {
+			if (in.hover(r[0] + 8, r[1] + 26 + i * 13, 170, 13) && first + i < recipes.size()) {
 				index = first + i;
+				hit = true;
 			}
 		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
 			Items.Recipe rec = recipes.get(index);
 			if (!canMake(rec)) {
 				say("You're missing something.");

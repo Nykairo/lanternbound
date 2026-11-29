@@ -35,7 +35,7 @@ public final class DefeatScene extends Scene {
 		int x = game.viewWidth() / 2 - 60;
 		int y = game.viewHeight() / 2 + 8;
 		for (int i = 0; i < 2; i++) {
-			if (in.mouseIn(x, y + i * 20, 120, 16)) {
+			if (in.hover(x, y + i * 20, 120, 16)) {
 				choice = i;
 			}
 		}

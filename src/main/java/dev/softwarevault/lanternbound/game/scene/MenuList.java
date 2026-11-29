@@ -51,7 +51,7 @@ final class MenuList {
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
 		for (int i = 0; i < entries.size(); i++) {
-			if (in.mouseIn(x, y + i * rowH, w, rowH) && index != i) {
+			if (in.hover(x, y + i * rowH, w, rowH) && index != i) {
 				index = i;
 				game.audio().play("tick", 0.25f, 1.1f);
 			}

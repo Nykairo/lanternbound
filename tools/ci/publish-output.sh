@@ -14,7 +14,9 @@ cp -r build/playtest "$work/" 2>/dev/null || true
 cp client.log "$work/" 2>/dev/null || true
 # screenshots from the client smoke test, wherever loom put them
 mkdir -p "$work/screenshots"
-find . -path ./node_modules -prune -o -name 'lanternbound-*.png' -print 2>/dev/null | while read -r f; do cp "$f" "$work/screenshots/"; done
+# (the gametest api may prefix a counter, so match anywhere in the name)
+find . -path ./.gradle -prune -o -name '*lanternbound-*.png' -print 2>/dev/null | while read -r f; do cp "$f" "$work/screenshots/"; done
+find . -path ./.gradle -prune -o -type d -name screenshots -print 2>/dev/null > "$work/screenshot-dirs.txt"
 find . -path '*/logs/latest.log' -newer build.gradle 2>/dev/null | head -1 | while read -r f; do cp "$f" "$work/client-latest.log"; done
 echo "$outcome client:${CLIENT_OUTCOME:-skipped} $(git rev-parse --short HEAD)" > "$work/STATUS"
 

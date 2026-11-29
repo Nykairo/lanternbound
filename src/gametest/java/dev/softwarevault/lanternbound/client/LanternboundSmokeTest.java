@@ -30,11 +30,25 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		ctx.waitTicks(wait);
 	}
 
-	/** Presses Enter until the given scene is on top, or gives up after a while. */
+	/** Presses Enter until the given scene is on top; fails the run if it never shows up. */
 	private static void enterUntil(ClientGameTestContext ctx, String scene, int tries) {
 		for (int i = 0; i < tries && !top(ctx).equals(scene); i++) {
 			press(ctx, InputConstants.KEY_RETURN, 3);
 		}
+		expect(ctx, scene);
+	}
+
+	private static void expect(ClientGameTestContext ctx, String scene) {
+		String now = top(ctx);
+		if (!now.equals(scene)) {
+			throw new AssertionError("expected " + scene + " on top but found " + now);
+		}
+	}
+
+	/** Screenshot plus a log line, so the CI log tells the story even without the pictures. */
+	private static void shot(ClientGameTestContext ctx, String name) {
+		System.out.println("[lanternbound-smoke] " + name + " on " + top(ctx));
+		ctx.takeScreenshot(name);
 	}
 
 	@Override
@@ -42,53 +56,59 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		ctx.waitForScreen(TitleScreen.class);
 		ctx.setScreen(LanternboundClient::newScreen);
 		ctx.waitTicks(40);
-		ctx.takeScreenshot("lanternbound-01-title");
+		expect(ctx, "TitleScene");
+		shot(ctx, "lanternbound-01-title");
 
 		// a new story in the first slot, alone
 		press(ctx, InputConstants.KEY_RETURN, 10);
-		ctx.takeScreenshot("lanternbound-02-new-story");
+		shot(ctx, "lanternbound-02-new-story");
 		press(ctx, InputConstants.KEY_RETURN, 10);
 		ctx.getInput().typeChars("Wren");
 		ctx.waitTicks(5);
-		ctx.takeScreenshot("lanternbound-03-name");
+		shot(ctx, "lanternbound-03-name");
 		press(ctx, InputConstants.KEY_RETURN, 5);
 		press(ctx, InputConstants.KEY_RIGHT, 3);
 		press(ctx, InputConstants.KEY_DOWN, 3);
 		press(ctx, InputConstants.KEY_RIGHT, 3);
 		press(ctx, InputConstants.KEY_DOWN, 3);
 		press(ctx, InputConstants.KEY_LEFT, 3);
-		ctx.takeScreenshot("lanternbound-04-look");
+		shot(ctx, "lanternbound-04-look");
 		press(ctx, InputConstants.KEY_DOWN, 3);
 		press(ctx, InputConstants.KEY_RETURN, 30);
-		ctx.takeScreenshot("lanternbound-05-prologue");
+		shot(ctx, "lanternbound-05-prologue");
 
 		// through the prologue: the title card, Odile, Pip
 		enterUntil(ctx, "TitleCardScene", 60);
 		ctx.waitTicks(50);
-		ctx.takeScreenshot("lanternbound-06-chapter-card");
+		shot(ctx, "lanternbound-06-chapter-card");
 		enterUntil(ctx, "WorldScene", 400);
 		ctx.waitTicks(30);
-		ctx.takeScreenshot("lanternbound-07-hearthstead");
+		if (!ctx.computeOnClient(mc -> "hearthstead".equals(LanternboundClient.core().game().world().region().id()))) {
+			throw new AssertionError("the story should start in Hearthstead");
+		}
+		shot(ctx, "lanternbound-07-hearthstead");
 
 		// walk a little, then the bag and the map
 		ctx.getInput().holdKeyFor(InputConstants.KEY_D, 40);
 		ctx.getInput().holdKeyFor(InputConstants.KEY_S, 20);
 		ctx.waitTicks(10);
-		ctx.takeScreenshot("lanternbound-08-walking");
+		shot(ctx, "lanternbound-08-walking");
 		press(ctx, InputConstants.KEY_TAB, 15);
-		ctx.takeScreenshot("lanternbound-09-bag");
+		expect(ctx, "MenuScene");
+		shot(ctx, "lanternbound-09-bag");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
 		press(ctx, InputConstants.KEY_L, 15);
-		ctx.takeScreenshot("lanternbound-10-quests");
+		shot(ctx, "lanternbound-10-quests");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
 		press(ctx, InputConstants.KEY_M, 15);
-		ctx.takeScreenshot("lanternbound-11-map");
+		expect(ctx, "MapScene");
+		shot(ctx, "lanternbound-11-map");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
 
 		// SkyBlock does its part: the first echo rains down
 		ctx.runOnClient(mc -> LanternboundClient.core().inject(new SbEvent.SkillXp(Island.HUB, Skill.FARMING, 400, 40, 12)));
 		ctx.waitTicks(60);
-		ctx.takeScreenshot("lanternbound-12-echo-rain");
+		shot(ctx, "lanternbound-12-echo-rain");
 		enterUntil(ctx, "WorldScene", 40);
 
 		// a boss fight, straight in
@@ -102,7 +122,10 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		for (int i = 0; i < 8; i++) {
 			press(ctx, InputConstants.KEY_J, 6);
 		}
-		ctx.takeScreenshot("lanternbound-13-boss");
+		if (!ctx.computeOnClient(mc -> LanternboundClient.core().game().world().inArena())) {
+			throw new AssertionError("the boss arena did not open");
+		}
+		shot(ctx, "lanternbound-13-boss");
 
 		// the ending, as the memorial plays it back
 		ctx.runOnClient(mc -> {
@@ -110,15 +133,17 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 			g.push(new RetireScene(g, g.save(), true));
 		});
 		ctx.waitTicks(200);
-		ctx.takeScreenshot("lanternbound-14-retirement");
+		expect(ctx, "RetireScene");
+		shot(ctx, "lanternbound-14-retirement");
 		ctx.waitTicks(700);
-		ctx.takeScreenshot("lanternbound-15-retirement-later");
+		shot(ctx, "lanternbound-15-retirement-later");
 		press(ctx, InputConstants.KEY_ESCAPE, 20);
 
 		// back to Minecraft through the pause menu
 		press(ctx, InputConstants.KEY_ESCAPE, 15);
-		ctx.takeScreenshot("lanternbound-16-pause");
+		shot(ctx, "lanternbound-16-pause");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.waitTicks(20);
+		System.out.println("[lanternbound-smoke] all stops reached");
 	}
 }

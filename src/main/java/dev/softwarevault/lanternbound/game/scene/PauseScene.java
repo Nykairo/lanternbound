@@ -25,7 +25,7 @@ public final class PauseScene extends Scene {
 		if (!world.inArena()) {
 			menu.add("World map", () -> swap(new MapScene(game, world)));
 		} else {
-			menu.add("Give up the " + world.arena().title().toLowerCase(java.util.Locale.ROOT), () -> {
+			menu.add("Leave this fight", () -> {
 				close();
 				game.push(new ConfirmScene(game, "Leave this fight? You keep what you picked up.", "Leave", "Stay", () -> world.arena().forfeit(world)));
 			});

@@ -3,10 +3,18 @@ package dev.softwarevault.lanternbound.game;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 
@@ -280,5 +288,33 @@ class PlaythroughTest {
 		}
 		System.out.println("    sounds: " + bot.audio.sounds.keySet());
 		System.out.println("    music: " + bot.audio.songs.keySet());
+		checkSoundsExist(bot);
+	}
+
+	/** Every sound and song a run asked for must be in sounds.json; voice barks are optional. */
+	static void checkSoundsExist(GameBot bot) {
+		Set<String> known = new HashSet<>();
+		try (InputStream in = PlaythroughTest.class.getResourceAsStream("/assets/lanternbound/sounds.json")) {
+			assertTrue(in != null, "sounds.json is missing");
+			String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+			Matcher m = Pattern.compile("\"([a-z0-9_.]+)\"\\s*:\\s*\\{").matcher(text);
+			while (m.find()) {
+				known.add(m.group(1));
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		Set<String> missing = new TreeSet<>();
+		for (String id : bot.audio.sounds.keySet()) {
+			if (!known.contains(id) && !id.startsWith("bark_")) {
+				missing.add(id);
+			}
+		}
+		for (String song : bot.audio.songs.keySet()) {
+			if (!known.contains("music." + song)) {
+				missing.add("music." + song);
+			}
+		}
+		assertTrue(missing.isEmpty(), "no sound file for " + missing);
 	}
 }

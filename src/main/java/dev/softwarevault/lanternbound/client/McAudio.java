@@ -44,6 +44,11 @@ final class McAudio implements Audio {
 	}
 
 	@Override
+	public boolean has(String id) {
+		return event(id) != null;
+	}
+
+	@Override
 	public void play(String id, float volume, float pitch) {
 		SoundEvent e = event(id);
 		if (e == null) {

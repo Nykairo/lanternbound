@@ -437,7 +437,7 @@ public final class MenuScene extends Scene {
 		}
 		String id = slotItem(index);
 		if (!id.isEmpty() && Items.exists(id)) {
-			describe(g, Items.get(id), r[0] + 10, r[1] + r[3] - 30, 260);
+			describe(g, Items.get(id), r[0] + 10, r[1] + r[3] - 38, 260);
 		}
 	}
 

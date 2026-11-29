@@ -1,0 +1,664 @@
+{
+ "anvil": {
+  "sounds": [
+   "lanternbound:sfx/anvil"
+  ]
+ },
+ "back": {
+  "sounds": [
+   "lanternbound:sfx/back"
+  ]
+ },
+ "begin": {
+  "sounds": [
+   "lanternbound:sfx/begin"
+  ]
+ },
+ "bell_toll": {
+  "sounds": [
+   "lanternbound:sfx/bell_toll"
+  ]
+ },
+ "blink": {
+  "sounds": [
+   "lanternbound:sfx/blink"
+  ]
+ },
+ "blip_bright": {
+  "sounds": [
+   "lanternbound:sfx/blip_bright"
+  ]
+ },
+ "blip_firm": {
+  "sounds": [
+   "lanternbound:sfx/blip_firm"
+  ]
+ },
+ "blip_hero": {
+  "sounds": [
+   "lanternbound:sfx/blip_hero"
+  ]
+ },
+ "blip_low": {
+  "sounds": [
+   "lanternbound:sfx/blip_low"
+  ]
+ },
+ "blip_round": {
+  "sounds": [
+   "lanternbound:sfx/blip_round"
+  ]
+ },
+ "blip_soft": {
+  "sounds": [
+   "lanternbound:sfx/blip_soft"
+  ]
+ },
+ "blip_tiny": {
+  "sounds": [
+   "lanternbound:sfx/blip_tiny"
+  ]
+ },
+ "board": {
+  "sounds": [
+   "lanternbound:sfx/board"
+  ]
+ },
+ "bolt": {
+  "sounds": [
+   "lanternbound:sfx/bolt"
+  ]
+ },
+ "boss_die": {
+  "sounds": [
+   "lanternbound:sfx/boss_die"
+  ]
+ },
+ "boss_hit_final": {
+  "sounds": [
+   "lanternbound:sfx/boss_hit_final"
+  ]
+ },
+ "boss_intro": {
+  "sounds": [
+   "lanternbound:sfx/boss_intro"
+  ]
+ },
+ "boss_roar": {
+  "sounds": [
+   "lanternbound:sfx/boss_roar"
+  ]
+ },
+ "boss_shot": {
+  "sounds": [
+   "lanternbound:sfx/boss_shot"
+  ]
+ },
+ "boss_wind": {
+  "sounds": [
+   "lanternbound:sfx/boss_wind"
+  ]
+ },
+ "buy": {
+  "sounds": [
+   "lanternbound:sfx/buy"
+  ]
+ },
+ "chapter": {
+  "sounds": [
+   "lanternbound:sfx/chapter"
+  ]
+ },
+ "charge": {
+  "sounds": [
+   "lanternbound:sfx/charge"
+  ]
+ },
+ "chest": {
+  "sounds": [
+   "lanternbound:sfx/chest"
+  ]
+ },
+ "coin": {
+  "sounds": [
+   "lanternbound:sfx/coin"
+  ]
+ },
+ "crate": {
+  "sounds": [
+   "lanternbound:sfx/crate"
+  ]
+ },
+ "dawn": {
+  "sounds": [
+   "lanternbound:sfx/dawn"
+  ]
+ },
+ "defeat": {
+  "sounds": [
+   "lanternbound:sfx/defeat"
+  ]
+ },
+ "delete": {
+  "sounds": [
+   "lanternbound:sfx/delete"
+  ]
+ },
+ "deny": {
+  "sounds": [
+   "lanternbound:sfx/deny"
+  ]
+ },
+ "die": {
+  "sounds": [
+   "lanternbound:sfx/die"
+  ]
+ },
+ "die_big": {
+  "sounds": [
+   "lanternbound:sfx/die_big"
+  ]
+ },
+ "dive": {
+  "sounds": [
+   "lanternbound:sfx/dive"
+  ]
+ },
+ "down": {
+  "sounds": [
+   "lanternbound:sfx/down"
+  ]
+ },
+ "drink": {
+  "sounds": [
+   "lanternbound:sfx/drink"
+  ]
+ },
+ "echo_land": {
+  "sounds": [
+   "lanternbound:sfx/echo_land"
+  ]
+ },
+ "echo_land_big": {
+  "sounds": [
+   "lanternbound:sfx/echo_land_big"
+  ]
+ },
+ "echo_rain": {
+  "sounds": [
+   "lanternbound:sfx/echo_rain"
+  ]
+ },
+ "emote": {
+  "sounds": [
+   "lanternbound:sfx/emote"
+  ]
+ },
+ "equip": {
+  "sounds": [
+   "lanternbound:sfx/equip"
+  ]
+ },
+ "flare": {
+  "sounds": [
+   "lanternbound:sfx/flare"
+  ]
+ },
+ "forge": {
+  "sounds": [
+   "lanternbound:sfx/forge"
+  ]
+ },
+ "forge_wake": {
+  "sounds": [
+   "lanternbound:sfx/forge_wake"
+  ]
+ },
+ "hammer": {
+  "sounds": [
+   "lanternbound:sfx/hammer"
+  ]
+ },
+ "heal": {
+  "sounds": [
+   "lanternbound:sfx/heal"
+  ]
+ },
+ "hit": {
+  "sounds": [
+   "lanternbound:sfx/hit"
+  ]
+ },
+ "hit_crit": {
+  "sounds": [
+   "lanternbound:sfx/hit_crit"
+  ]
+ },
+ "hollow_roar": {
+  "sounds": [
+   "lanternbound:sfx/hollow_roar"
+  ]
+ },
+ "hop": {
+  "sounds": [
+   "lanternbound:sfx/hop"
+  ]
+ },
+ "hurt": {
+  "sounds": [
+   "lanternbound:sfx/hurt"
+  ]
+ },
+ "lantern_fall": {
+  "sounds": [
+   "lanternbound:sfx/lantern_fall"
+  ]
+ },
+ "leap": {
+  "sounds": [
+   "lanternbound:sfx/leap"
+  ]
+ },
+ "level_up": {
+  "sounds": [
+   "lanternbound:sfx/level_up"
+  ]
+ },
+ "lunge": {
+  "sounds": [
+   "lanternbound:sfx/lunge"
+  ]
+ },
+ "map": {
+  "sounds": [
+   "lanternbound:sfx/map"
+  ]
+ },
+ "menu_open": {
+  "sounds": [
+   "lanternbound:sfx/menu_open"
+  ]
+ },
+ "music.boss": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss",
+    "stream": true
+   }
+  ]
+ },
+ "music.boss_final": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_final",
+    "stream": true
+   }
+  ]
+ },
+ "music.cinder": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/cinder",
+    "stream": true
+   }
+  ]
+ },
+ "music.crystal": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/crystal",
+    "stream": true
+   }
+  ]
+ },
+ "music.ending": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/ending",
+    "stream": true
+   }
+  ]
+ },
+ "music.fields": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/fields",
+    "stream": true
+   }
+  ]
+ },
+ "music.forest": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/forest",
+    "stream": true
+   }
+  ]
+ },
+ "music.frost": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/frost",
+    "stream": true
+   }
+  ]
+ },
+ "music.home": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/home",
+    "stream": true
+   }
+  ]
+ },
+ "music.lune": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/lune",
+    "stream": true
+   }
+  ]
+ },
+ "music.mines": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mines",
+    "stream": true
+   }
+  ]
+ },
+ "music.mire": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mire",
+    "stream": true
+   }
+  ]
+ },
+ "music.ossuary": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/ossuary",
+    "stream": true
+   }
+  ]
+ },
+ "music.seam": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/seam",
+    "stream": true
+   }
+  ]
+ },
+ "music.silk": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/silk",
+    "stream": true
+   }
+  ]
+ },
+ "music.starfall": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/starfall",
+    "stream": true
+   }
+  ]
+ },
+ "music.still": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/still",
+    "stream": true
+   }
+  ]
+ },
+ "music.title": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/title",
+    "stream": true
+   }
+  ]
+ },
+ "music.town": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/town",
+    "stream": true
+   }
+  ]
+ },
+ "page": {
+  "sounds": [
+   "lanternbound:sfx/page"
+  ]
+ },
+ "patrol_start": {
+  "sounds": [
+   "lanternbound:sfx/patrol_start"
+  ]
+ },
+ "pause": {
+  "sounds": [
+   "lanternbound:sfx/pause"
+  ]
+ },
+ "pickup": {
+  "sounds": [
+   "lanternbound:sfx/pickup"
+  ]
+ },
+ "prism_hum": {
+  "sounds": [
+   "lanternbound:sfx/prism_hum"
+  ]
+ },
+ "qorrath_roar": {
+  "sounds": [
+   "lanternbound:sfx/qorrath_roar"
+  ]
+ },
+ "quest_done": {
+  "sounds": [
+   "lanternbound:sfx/quest_done"
+  ]
+ },
+ "quest_done_big": {
+  "sounds": [
+   "lanternbound:sfx/quest_done_big"
+  ]
+ },
+ "quest_new": {
+  "sounds": [
+   "lanternbound:sfx/quest_new"
+  ]
+ },
+ "relight": {
+  "sounds": [
+   "lanternbound:sfx/relight"
+  ]
+ },
+ "rest": {
+  "sounds": [
+   "lanternbound:sfx/rest"
+  ]
+ },
+ "revive": {
+  "sounds": [
+   "lanternbound:sfx/revive"
+  ]
+ },
+ "roll": {
+  "sounds": [
+   "lanternbound:sfx/roll"
+  ]
+ },
+ "select": {
+  "sounds": [
+   "lanternbound:sfx/select"
+  ]
+ },
+ "seraph_cry": {
+  "sounds": [
+   "lanternbound:sfx/seraph_cry"
+  ]
+ },
+ "shoot": {
+  "sounds": [
+   "lanternbound:sfx/shoot"
+  ]
+ },
+ "shop_bell": {
+  "sounds": [
+   "lanternbound:sfx/shop_bell"
+  ]
+ },
+ "slam": {
+  "sounds": [
+   "lanternbound:sfx/slam"
+  ]
+ },
+ "stag_call": {
+  "sounds": [
+   "lanternbound:sfx/stag_call"
+  ]
+ },
+ "step_grass": {
+  "sounds": [
+   "lanternbound:sfx/step_grass"
+  ]
+ },
+ "step_sand": {
+  "sounds": [
+   "lanternbound:sfx/step_sand"
+  ]
+ },
+ "step_snow": {
+  "sounds": [
+   "lanternbound:sfx/step_snow"
+  ]
+ },
+ "step_stone": {
+  "sounds": [
+   "lanternbound:sfx/step_stone"
+  ]
+ },
+ "step_wood": {
+  "sounds": [
+   "lanternbound:sfx/step_wood"
+  ]
+ },
+ "summon": {
+  "sounds": [
+   "lanternbound:sfx/summon"
+  ]
+ },
+ "sunset": {
+  "sounds": [
+   "lanternbound:sfx/sunset"
+  ]
+ },
+ "swing": {
+  "sounds": [
+   "lanternbound:sfx/swing"
+  ]
+ },
+ "swing_heavy": {
+  "sounds": [
+   "lanternbound:sfx/swing_heavy"
+  ]
+ },
+ "tab": {
+  "sounds": [
+   "lanternbound:sfx/tab"
+  ]
+ },
+ "talk_next": {
+  "sounds": [
+   "lanternbound:sfx/talk_next"
+  ]
+ },
+ "talk_open": {
+  "sounds": [
+   "lanternbound:sfx/talk_open"
+  ]
+ },
+ "thresher_wake": {
+  "sounds": [
+   "lanternbound:sfx/thresher_wake"
+  ]
+ },
+ "thud": {
+  "sounds": [
+   "lanternbound:sfx/thud"
+  ]
+ },
+ "tick": {
+  "sounds": [
+   "lanternbound:sfx/tick"
+  ]
+ },
+ "travel": {
+  "sounds": [
+   "lanternbound:sfx/travel"
+  ]
+ },
+ "type": {
+  "sounds": [
+   "lanternbound:sfx/type"
+  ]
+ },
+ "unlock": {
+  "sounds": [
+   "lanternbound:sfx/unlock"
+  ]
+ },
+ "unwound_tick": {
+  "sounds": [
+   "lanternbound:sfx/unwound_tick"
+  ]
+ },
+ "use_item": {
+  "sounds": [
+   "lanternbound:sfx/use_item"
+  ]
+ },
+ "vey_hiss": {
+  "sounds": [
+   "lanternbound:sfx/vey_hiss"
+  ]
+ },
+ "victory": {
+  "sounds": [
+   "lanternbound:sfx/victory"
+  ]
+ },
+ "vigil_rise": {
+  "sounds": [
+   "lanternbound:sfx/vigil_rise"
+  ]
+ },
+ "vision": {
+  "sounds": [
+   "lanternbound:sfx/vision"
+  ]
+ },
+ "warden_wake": {
+  "sounds": [
+   "lanternbound:sfx/warden_wake"
+  ]
+ },
+ "wave": {
+  "sounds": [
+   "lanternbound:sfx/wave"
+  ]
+ },
+ "wolf_howl": {
+  "sounds": [
+   "lanternbound:sfx/wolf_howl"
+  ]
+ }
+}

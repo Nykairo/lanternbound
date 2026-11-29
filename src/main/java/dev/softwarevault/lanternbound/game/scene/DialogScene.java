@@ -130,7 +130,11 @@ public final class DialogScene extends Scene {
 			default -> 1;
 		};
 		n = Math.min(n, def.barks());
-		game.audio().play("bark_" + def.id() + "_" + n, 0.95f, 1f);
+		String id = "bark_" + def.id() + "_" + n;
+		if (!game.audio().has(id)) {
+			return; // no recording for this one: the letters keep their blips
+		}
+		game.audio().play(id, 0.95f, 1f);
 		muteBlips = 1.1f;
 	}
 

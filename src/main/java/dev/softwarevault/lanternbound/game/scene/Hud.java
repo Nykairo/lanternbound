@@ -43,14 +43,18 @@ public final class Hud {
 		if (onTop && !world.inArena()) {
 			prompt(g, level, alpha);
 		}
-		heroPlate(g, hero, save, 4, 4);
+		if (!(game.top() instanceof EchoRainScene)) {
+			heroPlate(g, hero, save, 4, 4); // the echo banner takes the top of the screen
+		}
 		Companion partner = world.partner();
 		if (partner != null) {
 			partnerPlate(g, partner, 4, 46);
 		}
 		if (!world.inArena()) {
 			tracker(g, save, g.width() - 4);
-			hints(g);
+			if (onTop) {
+				hints(g);
+			}
 		}
 		skills(g, hero, save, 4, g.height() - 26);
 		banner(g, bannerTime, title, sub);

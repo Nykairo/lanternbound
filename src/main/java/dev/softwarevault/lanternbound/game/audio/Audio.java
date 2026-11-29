@@ -18,6 +18,11 @@ public interface Audio {
 		play(id, 1f, 1f);
 	}
 
+	/** Whether a sound file exists for this id; optional sounds (voice barks) check first. */
+	default boolean has(String id) {
+		return true;
+	}
+
 	/** Starts a looping music track, or stops music when track is null. */
 	void music(String track);
 }

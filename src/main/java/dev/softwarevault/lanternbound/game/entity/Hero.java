@@ -635,7 +635,11 @@ public class Hero extends Actor {
 		int a = alpha << 24;
 		for (int part : HeroLook.DRAW_ORDER) {
 			int tint = HeroLook.tone(look, part, mine);
-			if (part == HeroLook.HAIR && age > 0) {
+			if (tint >>> 24 == 0) {
+				// a part this look does not have, like a beard
+				continue;
+			}
+			if ((part == HeroLook.HAIR || part == HeroLook.BEARD) && age > 0) {
 				tint = Mth.lerpColor(tint, 0xFFE8E6E2, Math.min(1, age));
 			}
 			Sprite s = layers[part];

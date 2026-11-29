@@ -17,7 +17,7 @@ ANCHOR = (8, 22)
 # grey levels for tinted layers
 G_HI, G_MID, G_LO = rgba("ffffff"), rgba("cfcfcf"), rgba("9a9a9a")
 
-LAYERS = ("body", "skin", "hair", "cloak", "legs", "boots", "scarf", "eyes")
+LAYERS = ("body", "skin", "hair", "cloak", "legs", "boots", "scarf", "eyes", "beard")
 # these used to be one untinted layer; a pixel belongs to exactly one of them
 BODY_GROUP = ("body", "legs", "boots", "scarf", "eyes")
 
@@ -29,6 +29,7 @@ LAYER_OF = {
     "b": "boots", "B": "boots",
     "f": "scarf", "F": "scarf",
     "e": "eyes",
+    "d": "beard", "D": "beard",
 }
 
 # what the newer tinted parts are multiplied with when the look has no colour of its own for them
@@ -55,6 +56,7 @@ COLORS = {
     "b": G_HI, "B": rgba("a8a8a8"),
     "f": G_HI, "F": rgba("d6d6d6"),
     "e": G_HI,
+    "d": G_HI, "D": G_MID,
     "x": rgba("c7cbe0"), "X": rgba("8a8fae"),   # sword steel
     "j": P.WOOD[2],                              # sword hilt / cane
 }
@@ -105,6 +107,40 @@ HEAD_LEFT = [
     ".oseeSsssskHko..",
     ".osrsssssskko...",
     "..oommssssoo....",
+]
+
+# A beard for skins that have one: it lies over the skin of the jaw and chin and leaves the
+# mouth showing. Only the faces that look at you get one.
+BEARD_DOWN = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    ".....DdddD......",
+    ".....dd..dd.....",
+]
+
+BEARD_LEFT = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "....dddddD......",
+    "......dddD......",
 ]
 
 BODY_DOWN = [
@@ -201,12 +237,14 @@ def flat_body(layers):
     return out
 
 
-def compose(head, body, legs, bob=0, head_dx=0, extra=None):
+def compose(head, body, legs, bob=0, head_dx=0, extra=None, beard=None):
     out = {name: Pix(W, H) for name in LAYERS}
     # legs first, body over the hips, head on top
     _merge(out, _draw(legs, oy=19))
     _merge(out, _draw(body, oy=12 + bob))
     _merge(out, _draw(head, oy=bob, ox=head_dx))
+    if beard:
+        out["beard"].paste(_draw(beard, oy=bob, ox=head_dx)["beard"], 0, 0)
     if extra:
         for rows, ox, oy in extra:
             _merge(out, _draw(rows, oy=oy, ox=ox))
@@ -236,36 +274,36 @@ def frames():
     """Returns {name: (layers dict, ox, oy)} for every hero frame."""
     out = {}
     dirs = {
-        "d": (HEAD_DOWN, BODY_DOWN, LEGS_DOWN),
-        "u": (HEAD_UP, BODY_UP, LEGS_UP),
-        "l": (HEAD_LEFT, BODY_LEFT, LEGS_LEFT),
+        "d": (HEAD_DOWN, BODY_DOWN, LEGS_DOWN, BEARD_DOWN),
+        "u": (HEAD_UP, BODY_UP, LEGS_UP, None),
+        "l": (HEAD_LEFT, BODY_LEFT, LEGS_LEFT, BEARD_LEFT),
     }
-    for d, (head, body, legs) in dirs.items():
+    for d, (head, body, legs, beard) in dirs.items():
         # idle: a gentle two-frame breath
-        out["idle%s0" % d] = compose(head, body, legs["stand"], bob=0)
-        out["idle%s1" % d] = compose(head, body, legs["stand"], bob=1)
+        out["idle%s0" % d] = compose(head, body, legs["stand"], bob=0, beard=beard)
+        out["idle%s1" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
         for i, phase in enumerate(WALK_CYCLE):
             bob = 1 if phase == "stand" else 0
-            out["walk%s%d" % (d, i)] = compose(head, body, legs[phase], bob=bob)
+            out["walk%s%d" % (d, i)] = compose(head, body, legs[phase], bob=bob, beard=beard)
         # attack: wind-up, strike, follow-through
         if d == "d":
             extra = [([(SWORD_DOWN)], 0, 0)]
-            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1)
-            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_DOWN, 11, 17)])
-            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_DOWN, 10, 18)])
+            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
+            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_DOWN, 11, 17)], beard=beard)
+            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_DOWN, 10, 18)], beard=beard)
         elif d == "u":
-            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1)
-            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_UP, 2, 9)])
-            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_UP, 3, 10)])
+            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
+            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_UP, 2, 9)], beard=beard)
+            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_UP, 3, 10)], beard=beard)
         else:
-            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1)
-            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_SIDE, -3, 16)])
-            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_SIDE, -2, 17)])
+            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
+            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_SIDE, -3, 16)], beard=beard)
+            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_SIDE, -2, 17)], beard=beard)
         # hurt: knocked back a pixel with squinted eyes handled by the flash
-        out["hurt%s0" % d] = compose(head, body, legs["stand"], bob=1, head_dx=1 if d != "l" else -1)
+        out["hurt%s0" % d] = compose(head, body, legs["stand"], bob=1, head_dx=1 if d != "l" else -1, beard=beard)
         # roll: squashed, legs tucked
-        out["roll%s0" % d] = compose(head, body, legs["stepA"], bob=2)
-        out["roll%s1" % d] = compose(head, body, legs["stepB"], bob=3)
+        out["roll%s0" % d] = compose(head, body, legs["stepA"], bob=2, beard=beard)
+        out["roll%s1" % d] = compose(head, body, legs["stepB"], bob=3, beard=beard)
     # mirror left into right
     for name in list(out):
         if name[-2] == "l":

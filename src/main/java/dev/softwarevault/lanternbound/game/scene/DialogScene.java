@@ -381,10 +381,13 @@ public final class DialogScene extends Scene {
 		int bob = reveal < pageLength && (int) (game.time() * 8) % 2 == 0 ? 1 : 0;
 		int[] mine = game.skinTones();
 		for (int part : PORTRAIT_PARTS) {
-			g.sprite(game.atlas().get("portrait.hero." + HeroLook.LAYER[part]), x, y + bob, 1, HeroLook.tone(look, part, mine));
+			int tint = HeroLook.tone(look, part, mine);
+			if (tint >>> 24 != 0) {
+				g.sprite(game.atlas().get("portrait.hero." + HeroLook.LAYER[part]), x, y + bob, 1, tint);
+			}
 		}
 		g.sprite(game.atlas().get("portrait.hero.line"), x, y + bob, 1, Canvas.WHITE);
 	}
 
-	private static final int[] PORTRAIT_PARTS = {HeroLook.CLOAK, HeroLook.SKIN, HeroLook.HAIR, HeroLook.SCARF, HeroLook.EYES};
+	private static final int[] PORTRAIT_PARTS = {HeroLook.CLOAK, HeroLook.SKIN, HeroLook.HAIR, HeroLook.SCARF, HeroLook.EYES, HeroLook.BEARD};
 }

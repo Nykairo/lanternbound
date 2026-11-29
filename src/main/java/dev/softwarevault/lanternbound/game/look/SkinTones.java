@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Reads a Minecraft skin the way a person would describe it: the skin tone of the face, the hair
- * on top of the head, the shirt, the trousers, the shoes, the eyes and one accent colour. The
- * hero keeps its own shape and simply wears these colours.
+ * Reads a Minecraft skin the way a person would describe it: the skin tone, the hair on top of
+ * the head, the shirt, the trousers, the shoes, the eyes, a beard if there is one and one accent
+ * colour. The hero keeps its own shape and simply wears these colours.
  */
 public final class SkinTones {
 	/** Goes up whenever the reading changes, so colours worked out by an older version are read again. */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 
 	/** Colours closer than this count as the same material, shaded differently. See {@link #apart}. */
 	private static final float SAME = 0.075f;
@@ -39,9 +39,6 @@ public final class SkinTones {
 	}
 
 	private int[] read() {
-		float[] face = pick(tally(t -> {
-			add(t, HEAD_FRONT, 2, 8, 1);
-		}), null);
 		float[] hair = pick(tally(t -> {
 			add(t, HEAD_TOP, 0, 8, 2);
 			add(t, HEAD_FRONT, 0, 1, 1);
@@ -49,6 +46,7 @@ public final class SkinTones {
 			add(t, HEAD_RIGHT, 0, 3, 0.5f);
 			add(t, HEAD_LEFT, 0, 3, 0.5f);
 		}), null);
+		float[] face = skinTone(hair);
 		Tally shirt = tally(t -> {
 			add(t, BODY_FRONT, 0, 9, 2);
 			add(t, BODY_BACK, 0, 9, 1);
@@ -80,6 +78,7 @@ public final class SkinTones {
 			boots = Oklab.withLightness(legs, legs[0] * 0.74f);
 		}
 		float[] eyes = eyes(face, hair);
+		float[] beard = beard(face, hair);
 		float[] scarf = accent(face, hair, cloak, legs, boots);
 
 		int[] out = new int[HeroLook.PARTS];
@@ -90,7 +89,75 @@ public final class SkinTones {
 		out[HeroLook.BOOTS] = Oklab.argb(clamp(boots, 0.25f, 0.92f));
 		out[HeroLook.SCARF] = scarf != null ? Oklab.argb(clamp(scarf, 0.32f, 0.96f)) : plainScarf(cloak, legs, hair);
 		out[HeroLook.EYES] = Oklab.argb(eyes);
+		out[HeroLook.BEARD] = beard == null ? 0 : Oklab.argb(clamp(beard, 0.24f, 0.96f));
 		return out;
+	}
+
+	// --- the skin and the beard -------------------------------------------------------------
+
+	/**
+	 * The colour of the skin: the face colour that is also on the hands, and is not hair
+	 * hanging into the face (or a beard, often the hair's colour too). A hat brim, glasses and
+	 * a beard can cover more of a face than skin does, so the plain majority is not enough;
+	 * and a bald head is the skin's colour, so being on the hands counts for most.
+	 */
+	private float[] skinTone(float[] hair) {
+		Tally face = tally(t -> add(t, HEAD_FRONT, 1, 8, 1));
+		Tally hands = tally(t -> {
+			add(t, armRight(), 8, 12, 1);
+			add(t, armLeft(), 8, 12, 1);
+		});
+		Cluster best = null;
+		float bestScore = 0;
+		for (Cluster c : face.clusters()) {
+			float[] lit = c.lit();
+			float score = c.weight;
+			if (hair != null && !differs(lit, hair)) {
+				score *= 0.5f;
+			}
+			score *= 0.35f + 0.65f * Math.min(1, hands.weightNear(lit) / 4);
+			if (score > bestScore) {
+				best = c;
+				bestScore = score;
+			}
+		}
+		return best == null ? null : best.lit();
+	}
+
+	/**
+	 * A beard, or null: one colour over a good part of the jaw, on both sides and over more
+	 * than one row, so a mouth or a blush does not count; and either the hair's colour or
+	 * clearly darker or lighter than the skin, so lips do not either. The outermost columns
+	 * are left out, as long hair often frames the face there.
+	 */
+	private float[] beard(float[] face, float[] hair) {
+		Tally all = new Tally();
+		Tally left = new Tally();
+		Tally right = new Tally();
+		Tally[] rows = {new Tally(), new Tally(), new Tally()};
+		for (int row = 5; row <= 7; row++) {
+			for (int col = 1; col <= 6; col++) {
+				int c = visible(HEAD_FRONT, col, row);
+				if (differs(Oklab.of(c), face)) {
+					all.add(c, 1);
+					(col < 4 ? left : right).add(c, 1);
+					rows[row - 5].add(c, 1);
+				}
+			}
+		}
+		List<Cluster> found = all.clusters();
+		if (found.isEmpty()) {
+			return null;
+		}
+		Cluster c = found.get(0);
+		float[] lit = c.lit();
+		int rowsWithIt = 0;
+		for (Tally r : rows) {
+			rowsWithIt += r.weightNear(c.seed) > 0 ? 1 : 0;
+		}
+		boolean shape = c.weight >= 4 && rowsWithIt >= 2 && left.weightNear(c.seed) >= 2 && right.weightNear(c.seed) >= 2;
+		boolean colour = hair != null && !differs(lit, hair) || Math.abs(lit[0] - face[0]) >= 0.15f;
+		return shape && colour ? lit : null;
 	}
 
 	// --- the eyes and the accent ----------------------------------------------------------
@@ -333,6 +400,16 @@ public final class SkinTones {
 
 		void add(int argb, float weight) {
 			weights.merge(argb & 0xFFFFFF, weight, Float::sum);
+		}
+
+		float weightNear(float[] lab) {
+			float sum = 0;
+			for (Map.Entry<Integer, Float> e : weights.entrySet()) {
+				if (apart(Oklab.of(e.getKey()), lab) < SAME) {
+					sum += e.getValue();
+				}
+			}
+			return sum;
 		}
 
 		/**

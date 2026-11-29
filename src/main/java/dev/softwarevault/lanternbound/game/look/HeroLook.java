@@ -17,15 +17,20 @@ public final class HeroLook {
 	public static final int BOOTS = 4;
 	public static final int SCARF = 5;
 	public static final int EYES = 6;
-	public static final int PARTS = 7;
+	/** Fully transparent when there is none. */
+	public static final int BEARD = 7;
+	public static final int PARTS = 8;
 
 	/** Sprite layer of each part. */
-	public static final String[] LAYER = {"skin", "hair", "cloak", "legs", "boots", "scarf", "eyes"};
-	/** The order the layers go down in; "body" (outline, belt, lantern, sword) comes last. */
-	public static final int[] DRAW_ORDER = {SKIN, CLOAK, HAIR, LEGS, BOOTS, SCARF, EYES};
+	public static final String[] LAYER = {"skin", "hair", "cloak", "legs", "boots", "scarf", "eyes", "beard"};
+	/** The order the layers go down in; "body" (outline, mouth, belt, lantern, sword) comes last. */
+	public static final int[] DRAW_ORDER = {SKIN, CLOAK, HAIR, BEARD, LEGS, BOOTS, SCARF, EYES};
 
-	/** What the parts a palette look cannot pick are painted with: navy trousers, brown boots, a lantern-gold scarf. */
-	static final int[] DEFAULT = {0xFFF2C9A5, 0xFF8A4F2D, 0xFF3B7FBF, 0xFF2E3152, 0xFF5D3527, 0xFFF6B93B, 0xFF231A33};
+	/**
+	 * What the parts a palette look cannot pick are painted with: navy trousers, brown boots,
+	 * a lantern-gold scarf, no beard.
+	 */
+	static final int[] DEFAULT = {0xFFF2C9A5, 0xFF8A4F2D, 0xFF3B7FBF, 0xFF2E3152, 0xFF5D3527, 0xFFF6B93B, 0xFF231A33, 0};
 
 	private HeroLook() {
 	}
@@ -56,33 +61,39 @@ public final class HeroLook {
 		return out;
 	}
 
-	/** "f2c9a5 8a4f2d ..." for save files and partner cards. */
+	/** "f2c9a5 8a4f2d ... -" for save files and partner cards; "-" is a part that is not there. */
 	public static String write(int[] tones) {
 		StringBuilder sb = new StringBuilder();
 		for (int t : tones) {
 			if (sb.length() > 0) {
 				sb.append(' ');
 			}
-			sb.append(String.format(Locale.ROOT, "%06x", t & 0xFFFFFF));
+			sb.append(t >>> 24 == 0 ? "-" : String.format(Locale.ROOT, "%06x", t & 0xFFFFFF));
 		}
 		return sb.toString();
 	}
 
-	/** The reverse of {@link #write}; null for anything that is not exactly seven colours. */
+	/**
+	 * The reverse of {@link #write}; null for anything else. Seven colours (written before
+	 * beards counted) read as no beard.
+	 */
 	public static int[] read(String text) {
 		if (text == null || text.isBlank()) {
 			return null;
 		}
 		String[] parts = text.trim().split("\\s+");
-		if (parts.length != PARTS) {
+		if (parts.length != PARTS && parts.length != PARTS - 1) {
 			return null;
 		}
 		int[] out = new int[PARTS];
-		for (int i = 0; i < PARTS; i++) {
-			if (!parts[i].matches("[0-9a-fA-F]{6}")) {
+		for (int i = 0; i < parts.length; i++) {
+			if (parts[i].equals("-")) {
+				out[i] = 0;
+			} else if (parts[i].matches("[0-9a-fA-F]{6}")) {
+				out[i] = 0xFF000000 | Integer.parseInt(parts[i], 16);
+			} else {
 				return null;
 			}
-			out[i] = 0xFF000000 | Integer.parseInt(parts[i], 16);
 		}
 		return out;
 	}

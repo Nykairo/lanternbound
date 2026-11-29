@@ -68,7 +68,7 @@ def check(sprites):
         need += ["fx.%s.0" % proj, "fx.%s.1" % proj]
     for layer in hero.LAYERS:
         need += ["hero.%s.sit" % layer, "hero.%s.sleep" % layer]
-    need += ["portrait.hero.%s" % l for l in ("skin", "hair", "cloak", "line", "scarf", "eyes")]
+    need += ["portrait.hero.%s" % l for l in ("skin", "hair", "cloak", "line", "scarf", "eyes", "beard")]
     need += ["skill.%d" % i for i in range(4)]
     need += ["ui.icon." + n for n in ("heart", "spark", "lock", "empty", "glimmer", "mended", "rank0", "rank1", "rank2", "rank3", "rank4")]
     need += ["ui.emote." + n for n in ("excl", "question", "heart", "music", "sweat", "dots", "anger", "spark")]

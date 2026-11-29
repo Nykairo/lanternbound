@@ -786,6 +786,19 @@ def hero_portrait_layers():
             if probe.p[x, y][:3] == mark[:3] and probe.p[x, y][3]:
                 line_l.p[x, y] = (0, 0, 0, 0)
                 eyes_l.set(x, y, rgba("ffffff"))
+    # a beard for skins that have one: the jaw below the mouth line, up the cheeks a little,
+    # leaving the mouth (on the line layer) showing
+    beard_l = Pix(PW, PW)
+    for y in range(23, 31):
+        for x in range(PW):
+            dx = (x + 0.5 - cx) / 9.5
+            dy = (y + 0.5 - cy - 1) / 11
+            if dx * dx + dy * dy > 1:
+                continue
+            side = abs(x + 0.5 - cx)
+            if y >= 26 or side >= 7 - (y - 23):
+                shade = "ffffff" if y < 29 else "cfcfcf"
+                beard_l.set(x, y, rgba(shade))
     # the scarf, like the sprite's, tinted at runtime
     scarf_l = Pix(PW, PW)
     for x in range(cx - 10, cx + 10):
@@ -801,7 +814,8 @@ def hero_portrait_layers():
         for x in range(PW):
             if up[x, y][:3] == INK[:3] and up[x, y][3]:
                 line_l.set(x, y, INK)
-    return {"skin": skin_l, "hair": hair_l, "cloak": cloak_l, "line": line_l, "scarf": scarf_l, "eyes": eyes_l}
+    return {"skin": skin_l, "hair": hair_l, "cloak": cloak_l, "line": line_l, "scarf": scarf_l, "eyes": eyes_l,
+            "beard": beard_l}
 
 
 def hero_extra_frames(sprites):

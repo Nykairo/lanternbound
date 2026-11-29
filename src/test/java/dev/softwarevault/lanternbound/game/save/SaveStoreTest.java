@@ -67,7 +67,7 @@ class SaveStoreTest {
 		assertTrue(!SaveGame.fromJson(m).hero.look.ownSkin, "a hero who retired long ago keeps the colours they were remembered in");
 
 		back.hero.look.ownSkin = false;
-		back.hero.look.tones = new int[] {0xFF111111, 0xFF222222, 0xFF333333, 0xFF444444, 0xFF555555, 0xFF666666, 0xFF777777};
+		back.hero.look.tones = new int[] {0xFF111111, 0xFF222222, 0xFF333333, 0xFF444444, 0xFF555555, 0xFF666666, 0xFF777777, 0};
 		SaveGame again = SaveGame.fromJson(back.toJson());
 		assertTrue(!again.hero.look.ownSkin);
 		assertEquals(java.util.Arrays.toString(back.hero.look.tones), java.util.Arrays.toString(again.hero.look.tones), "kept colours survive");

@@ -41,8 +41,8 @@ Client side only, so it is fine on any server.
   switch, or set it in Settings (Fights: Manual or Auto). You can still eat and cast by
   hand while it fights.
 - **Your wanderer wears your skin.** The little hero keeps its own pixel-art shape but takes
-  its colours from your Minecraft skin: skin tone, hair, eyes, shirt, trousers, shoes and,
-  if your outfit has one, an accent colour for the scarf. The mod reads the skin the same
+  its colours from your Minecraft skin: skin tone, hair, eyes, shirt, trousers, shoes, a
+  beard if your skin has one and, if your outfit has one, an accent colour for the scarf. The mod reads the skin the same
   way Minecraft does (from the profile Minecraft already fetched, or the default skin of
   an account without one), only downloads it again when it changed, and remembers the
   colours so the hero is dressed from the first frame. Rather pick colours yourself? Choose

@@ -45,9 +45,59 @@ class SkinTonesTest {
 		near(PLAIN.shoes(), t[HeroLook.BOOTS], "shoes");
 		near(PLAIN.eyes(), t[HeroLook.EYES], "eyes");
 		assertEquals(GOLD, t[HeroLook.SCARF], "nothing else in the outfit, so the scarf stays lantern gold");
-		for (int c : t) {
-			assertEquals(0xFF, c >>> 24, "every colour is opaque");
+		assertEquals(0, t[HeroLook.BEARD], "a mouth is not a beard");
+		for (int i = 0; i < HeroLook.BEARD; i++) {
+			assertEquals(0xFF, t[i] >>> 24, "every colour is opaque");
 		}
+	}
+
+	/** A beard around the mouth and up the jaw, the way skins usually draw one. */
+	private static SkinPainter bearded(Outfit o, int beard) {
+		SkinPainter p = SkinPainter.person(o, false, false, 1);
+		p.facePixel(1, 6, beard).facePixel(2, 6, beard).facePixel(5, 6, beard).facePixel(6, 6, beard);
+		p.facePixel(2, 7, beard).facePixel(3, 7, beard).facePixel(4, 7, beard).facePixel(5, 7, beard);
+		return p;
+	}
+
+	@Test
+	void aBeardIsFound() {
+		int beard = 0xFF4E2617;
+		int[] t = read(bearded(PLAIN, beard));
+		near(beard, t[HeroLook.BEARD], "beard");
+		near(PLAIN.skin(), t[HeroLook.SKIN], "the skin around it");
+	}
+
+	@Test
+	void lipsAndAFringeFramingTheFaceAreNotABeard() {
+		SkinPainter p = SkinPainter.person(PLAIN, false, false, 1);
+		int lips = 0xFFE8968A;
+		p.facePixel(3, 6, lips).facePixel(4, 6, lips).facePixel(3, 7, lips).facePixel(4, 7, lips).facePixel(2, 6, lips).facePixel(5, 6, lips);
+		assertEquals(0, read(p)[HeroLook.BEARD], "pink lips");
+		SkinPainter q = SkinPainter.person(PLAIN, false, false, 1);
+		for (int row = 1; row < 8; row++) {
+			q.facePixel(0, row, PLAIN.hair()).facePixel(7, row, PLAIN.hair());
+		}
+		assertEquals(0, read(q)[HeroLook.BEARD], "long hair down the sides of the face");
+	}
+
+	@Test
+	void aBaldHeadWithABigBeardKeepsItsSkin() {
+		Outfit bald = new Outfit(0xFFE8B49F, 0xFFE8B49F, 0xFF1A1A1A, 0xFF74462F, 0xFF909090, 0xFF222222);
+		SkinPainter p = bearded(bald, 0xFF1F1F1F);
+		p.face(5, 8, 0xFF1F1F1F).facePixel(3, 6, 0xFF8B3A3A).facePixel(4, 6, 0xFF8B3A3A);
+		int[] t = read(p);
+		near(bald.skin(), t[HeroLook.SKIN], "skin");
+		near(bald.hair(), t[HeroLook.HAIR], "a bald head is the skin's colour");
+		near(0xFF1F1F1F, t[HeroLook.BEARD], "beard");
+	}
+
+	@Test
+	void aCapAndShadesDoNotBecomeTheSkin() {
+		int cap = 0xFF24252C;
+		SkinPainter p = SkinPainter.person(new Outfit(cap, 0xFFCC8E69, 0xFF24140E, 0xFF262629, 0xFF3B3B3A, 0xFFE4E4DE), false, false, 1);
+		p.face(1, 4, cap);
+		p.facePixel(1, 4, 0xFF121216).facePixel(2, 4, 0xFF121216).facePixel(5, 4, 0xFF121216).facePixel(6, 4, 0xFF121216);
+		near(0xFFCC8E69, read(p)[HeroLook.SKIN], "skin under a deep cap and sunglasses");
 	}
 
 	@Test
@@ -161,11 +211,11 @@ class SkinTonesTest {
 	}
 
 	@Test
-	void anEmptySkinStillGivesSevenColours() {
+	void anEmptySkinStillGivesEveryColour() {
 		int[] t = SkinTones.of(new SkinImage(64, 64, new int[64 * 64], false));
 		assertEquals(HeroLook.PARTS, t.length);
-		for (int c : t) {
-			assertEquals(0xFF, c >>> 24);
+		for (int i = 0; i < HeroLook.BEARD; i++) {
+			assertEquals(0xFF, t[i] >>> 24);
 		}
 	}
 
@@ -186,11 +236,17 @@ class SkinTonesTest {
 	@Test
 	void coloursSurviveBeingWrittenDown() {
 		int[] t = read(SkinPainter.person(PLAIN, false, false, 1));
+		assertTrue(HeroLook.write(t).endsWith(" -"), "no beard is written as a dash: " + HeroLook.write(t));
 		assertArrayEquals(t, HeroLook.read(HeroLook.write(t)));
+		int[] bearded = read(bearded(PLAIN, 0xFF4E2617));
+		assertArrayEquals(bearded, HeroLook.read(HeroLook.write(bearded)));
+		int[] seven = HeroLook.read("f2c9a5 8a4f2d 3b7fbf 2e3152 5d3527 f6b93b 231a33");
+		assertEquals(HeroLook.PARTS, seven.length);
+		assertEquals(0, seven[HeroLook.BEARD], "seven colours, from before beards, read as no beard");
 		assertNull(HeroLook.read(""));
 		assertNull(HeroLook.read("ffffff ffffff"), "too few");
-		assertNull(HeroLook.read("ffffff ffffff ffffff ffffff ffffff ffffff zzzzzz"), "not colours");
-		assertNull(HeroLook.read("ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff"), "too many");
+		assertNull(HeroLook.read("ffffff ffffff ffffff ffffff ffffff ffffff zzzzzz -"), "not colours");
+		assertNull(HeroLook.read("ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff ffffff"), "too many");
 	}
 
 	@Test
@@ -209,5 +265,6 @@ class SkinTonesTest {
 		look.tones = null;
 		assertEquals(Hero.HAIR[look.hair], HeroLook.tone(look, HeroLook.HAIR, mine), "picked colours");
 		assertEquals(HeroLook.DEFAULT[HeroLook.SCARF], HeroLook.tone(look, HeroLook.SCARF, mine), "lantern-gold scarf");
+		assertEquals(0, HeroLook.tone(look, HeroLook.BEARD, mine), "and no beard");
 	}
 }

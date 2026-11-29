@@ -193,7 +193,7 @@ def v_organ(f, dur, vel):
         if f * k < RATE * 0.42:
             x += g * np.sin(2 * np.pi * f * k * t)
     e = adsr(total, a=0.03, d=0.05, s=0.95, r=0.15)
-    return x * e * vel * 0.3
+    return x * e * vel * 0.4
 
 
 def v_pad(f, dur, vel):
@@ -235,13 +235,13 @@ def v_sawbass(f, dur, vel):
     total = dur + 0.06
     e = adsr(total, a=0.004, d=0.18, s=0.6, r=0.06)
     x = saw(f, total) + 0.5 * sine(f, total)
-    return drive(sweep_filter(x, e, 180.0, 1500.0) * 0.6, 1.5) * e * vel
+    return drive(sweep_filter(x, e, 180.0, 1500.0) * 0.6, 1.5) * e * vel * 0.75
 
 
 def v_sub(f, dur, vel):
     total = dur + 0.3
     e = adsr(total, a=0.08, d=0.2, s=0.9, r=0.3)
-    return sine(f, total) * e * vel
+    return sine(f, total) * e * vel * 0.7
 
 
 VOICES = {

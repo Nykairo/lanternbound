@@ -54,12 +54,21 @@ public final class LanternboundClient implements ClientModInitializer {
 				new NoticeHud(core, audio));
 	}
 
+	/** A fresh game window, also used by the in-game smoke test. */
+	static GameScreen newScreen() {
+		return new GameScreen(core.game(), audio);
+	}
+
+	static Core core() {
+		return core;
+	}
+
 	private static void tick(Minecraft mc) {
 		feed.tick(mc, System.currentTimeMillis());
 		core.clientTick();
 		while (openKey.consumeClick()) {
 			if (mc.gui.screen() == null) {
-				mc.gui.setScreen(new GameScreen(core.game(), audio));
+				mc.gui.setScreen(newScreen());
 			}
 		}
 	}

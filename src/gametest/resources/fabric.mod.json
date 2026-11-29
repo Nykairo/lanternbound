@@ -1,0 +1,13 @@
+{
+	"schemaVersion": 1,
+	"id": "lanternbound-gametest",
+	"version": "1.0.0",
+	"name": "Lanternbound smoke test",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": ["dev.softwarevault.lanternbound.client.LanternboundSmokeTest"]
+	},
+	"depends": {
+		"lanternbound": "*"
+	}
+}

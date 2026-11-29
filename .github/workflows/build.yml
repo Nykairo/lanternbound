@@ -37,6 +37,17 @@ jobs:
         run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
         continue-on-error: true
 
+      - name: Play it in a real client
+        id: client
+        if: ${{ steps.gradle.outcome == 'success' }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb libgl1-mesa-dri mesa-utils > /dev/null
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --no-daemon --stacktrace 2>&1 | tee client.log
+          test "${PIPESTATUS[0]}" -eq 0
+        continue-on-error: true
+        timeout-minutes: 20
+
       - name: Export decompiled sources
         if: ${{ inputs.export_sources }}
         env:
@@ -47,4 +58,5 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLIENT_OUTCOME: ${{ steps.client.outcome }}
         run: bash tools/ci/publish-output.sh "${{ steps.gradle.outcome }}"

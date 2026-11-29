@@ -11,7 +11,12 @@ cp -r build/test-results "$work/reports/" 2>/dev/null || true
 cp build.log "$work/" 2>/dev/null || true
 cp -r run/screenshots "$work/" 2>/dev/null || true
 cp -r build/playtest "$work/" 2>/dev/null || true
-echo "$outcome $(git rev-parse --short HEAD)" > "$work/STATUS"
+cp client.log "$work/" 2>/dev/null || true
+# screenshots from the client smoke test, wherever loom put them
+mkdir -p "$work/screenshots"
+find . -path ./node_modules -prune -o -name 'lanternbound-*.png' -print 2>/dev/null | while read -r f; do cp "$f" "$work/screenshots/"; done
+find . -path '*/logs/latest.log' -newer build.gradle 2>/dev/null | head -1 | while read -r f; do cp "$f" "$work/client-latest.log"; done
+echo "$outcome client:${CLIENT_OUTCOME:-skipped} $(git rev-parse --short HEAD)" > "$work/STATUS"
 
 cd "$work"
 git init -q -b ci-output

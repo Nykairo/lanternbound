@@ -9,6 +9,7 @@ import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -111,6 +112,7 @@ public final class BoardScene extends Scene {
 			return;
 		}
 		s.quests.accept(def, game.core::skillLevel, game.now());
+		game.core.locateNow();
 		offers.remove(id);
 		game.core.markDirty();
 		game.audio().play("quest_new", 0.6f, 1f);
@@ -125,7 +127,7 @@ public final class BoardScene extends Scene {
 
 	private int[] card(int i) {
 		int w = 140;
-		int h = 78;
+		int h = CARD_H;
 		int gap = 8;
 		int cols = 2;
 		int totalW = cols * w + gap;
@@ -140,7 +142,7 @@ public final class BoardScene extends Scene {
 		Font f = game.font();
 		g.rect(0, 0, g.width(), g.height(), 0x99080612);
 		int bw = 310;
-		int bh = 2 * 78 + 8 + 44;
+		int bh = 2 * CARD_H + 8 + 44;
 		int bx = (g.width() - bw) / 2;
 		int by = card(0)[1] - 26;
 		// cork board in a wooden frame
@@ -179,16 +181,60 @@ public final class BoardScene extends Scene {
 				ty += 10;
 			}
 		}
-		String slots = "Quest log " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
-		f.outline(g, slots, bx + 8, by + bh - 13, 0xFFF0E2C4, 0xFF3A2416);
-		String key = game.input().key(Button.CONFIRM);
-		ui.hint(g, bx + bw - ui.hintWidth(key, "Take request") - 8, by + bh - 14, key, "Take request");
 		if (messageTime > 0) {
+			// a reply to what you just did takes over the bottom row for a moment, inside the
+			// frame, so it is never cut off by a short window
 			float a = Math.min(1, messageTime);
-			int mw = f.width(message) + 16;
-			g.rect(g.width() / 2f - mw / 2f, by + bh + 6, mw, 13, Mth.withAlpha(0xFF120D1C, a * 0.9f));
-			f.centered(g, message, g.width() / 2f, by + bh + 8, Mth.withAlpha(Colors.GOLD_LIGHT, a));
+			String m = Hud.clip(f, message, bw - 16);
+			int mw = f.width(m) + 12;
+			g.rect(bx + bw / 2f - mw / 2f, by + bh - 16, mw, 13, Mth.withAlpha(0xFF2A1A10, a * 0.95f));
+			f.centered(g, m, bx + bw / 2f, by + bh - 13, Mth.withAlpha(Colors.GOLD_LIGHT, a));
+		} else {
+			String slots = "Quest log " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
+			f.outline(g, slots, bx + 8, by + bh - 13, 0xFFF0E2C4, 0xFF3A2416);
+			String key = game.input().key(Button.CONFIRM);
+			ui.hint(g, bx + bw - ui.hintWidth(key, "Take request") - 8, by + bh - 14, key, "Take request");
 		}
+	}
+
+	private static final int CARD_H = 84;
+
+	/**
+	 * What a notice asks for, as lines that fit the card: one goal plainly, several as a short
+	 * list, choices joined with "or". Cut with "..." if it runs long; the quest log has it all.
+	 */
+	private List<String> goalLines(QuestDef def, int width, int maxLines) {
+		Font f = game.font();
+		List<String> out = new java.util.ArrayList<>();
+		boolean list = def.goals.size() > 1 && !def.anyOf;
+		for (int i = 0; i < def.goals.size(); i++) {
+			Goal goal = def.goals.get(i);
+			double target = goal.target(goal.levelFor(game.core::skillLevel));
+			String text = goal.describe(target);
+			if (def.anyOf && i > 0) {
+				text = "or: " + text;
+			}
+			List<String> lines = f.wrap(text, width - (list ? 7 : 0));
+			for (int k = 0; k < lines.size(); k++) {
+				out.add((list ? (k == 0 ? "\u2022 " : "  ") : "") + lines.get(k));
+			}
+		}
+		if (out.size() <= maxLines) {
+			return out;
+		}
+		// too long to wrap: one clipped line per goal, so every part of the job is on the card
+		List<String> brief = new java.util.ArrayList<>();
+		int shown = def.goals.size() <= maxLines ? def.goals.size() : maxLines - 1;
+		for (int i = 0; i < shown; i++) {
+			Goal goal = def.goals.get(i);
+			String text = goal.brief(goal.target(goal.levelFor(game.core::skillLevel)));
+			String lead = def.anyOf ? (i > 0 ? "or: " : "") : list ? "\u2022 " : "";
+			brief.add(Hud.clip(f, lead + text, width));
+		}
+		if (shown < def.goals.size()) {
+			brief.add((list ? "\u2022 " : "") + "and " + (def.goals.size() - shown) + " more");
+		}
+		return brief;
 	}
 
 	private void drawCard(Canvas g, QuestDef def, int[] c, boolean selected) {
@@ -203,24 +249,38 @@ public final class BoardScene extends Scene {
 		if (selected) {
 			g.frame(x - 1, y - 1, c[2] + 2, c[3] + 2, Colors.GOLD);
 		}
-		f.draw(g, def.rank.starString(), x + 5, y + 5, Mth.lerpColor(def.rank.color, 0xFF000000, 0.25f));
+		// rows: stars and rank, title, giver, up to four lines of goals (three with a material
+		// reward under them), then exp and glimmers along the bottom
+		f.draw(g, def.rank.starString(), x + 5, y + 4, Mth.lerpColor(def.rank.color, 0xFF000000, 0.25f));
 		String rank = def.rank.label;
-		f.draw(g, rank, x + c[2] - 5 - f.width(rank), y + 5, Mth.lerpColor(def.rank.color, 0xFF000000, 0.3f));
-		f.draw(g, Hud.clip(f, def.title, c[2] - 10), x + 5, y + 16, 0xFF3A2618);
+		f.draw(g, rank, x + c[2] - 5 - f.width(rank), y + 4, Mth.lerpColor(def.rank.color, 0xFF000000, 0.3f));
+		f.draw(g, Hud.clip(f, def.title, c[2] - 10), x + 5, y + 14, 0xFF3A2618);
 		String giver = def.giver.isEmpty() ? "" : "from " + (Npcs.exists(def.giver) ? Npcs.get(def.giver).name() : def.giver);
-		f.draw(g, giver, x + 5, y + 26, 0xFF8A6A50);
-		int ly = y + 38;
-		for (int i = 0; i < def.goals.size() && i < 2; i++) {
-			Goal goal = def.goals.get(i);
-			double target = goal.target(goal.levelFor(game.core::skillLevel));
-			List<String> lines = f.wrap((def.anyOf && i > 0 ? "or: " : "") + goal.describe(target), c[2] - 10);
-			for (int k = 0; k < Math.min(2, lines.size()); k++) {
-				f.draw(g, lines.get(k), x + 5, ly, 0xFF4A3424);
-				ly += 9;
-			}
+		f.draw(g, giver, x + 5, y + 24, 0xFF8A6A50);
+		int ly = y + 35;
+		String spoils = spoils(def);
+		for (String line : goalLines(def, c[2] - 10, spoils.isEmpty() ? 4 : 3)) {
+			f.draw(g, line, x + 5, ly, 0xFF4A3424);
+			ly += 9;
+		}
+		if (!spoils.isEmpty()) {
+			f.draw(g, Hud.clip(f, spoils, c[2] - 10), x + 5, y + 63, 0xFF2E7A5A);
 		}
 		String reward = "+" + def.exp + " exp  +" + def.glimmers + " glimmers";
-		f.draw(g, reward, x + 5, y + c[3] - 11, 0xFF8C5A10);
+		f.draw(g, reward, x + 5, y + 74, 0xFF8C5A10);
+	}
+
+	/** "+2 Ore Chunk, +1 Echo Crate", or nothing for notices that pay only exp and glimmers. */
+	static String spoils(QuestDef def) {
+		StringBuilder sb = new StringBuilder();
+		for (var e : def.items.entrySet()) {
+			if (sb.length() > 0) {
+				sb.append(", ");
+			}
+			String name = Items.exists(e.getKey()) ? Items.get(e.getKey()).name() : e.getKey();
+			sb.append(e.getValue() == 1 ? "+" + name : "+" + e.getValue() + " " + name);
+		}
+		return sb.toString();
 	}
 
 	private String untilTomorrow() {

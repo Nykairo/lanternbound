@@ -2,8 +2,10 @@ package dev.softwarevault.lanternbound.game.quest;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.util.Json;
 
@@ -18,6 +20,8 @@ public final class QuestState {
 	public long doneAt;
 	/** Co-op only: the partner's progress per goal, as last synced. */
 	public double[] partner;
+	/** Places already found for exploring goals, as "goal index:place". */
+	public final Set<String> seen = new LinkedHashSet<>();
 
 	public QuestState() {
 	}
@@ -55,6 +59,11 @@ public final class QuestState {
 		return false;
 	}
 
+	/** Remembers a place found for goal {@code goal}; false if it was found before. */
+	public boolean discover(int goal, String place) {
+		return seen.add(goal + ":" + place);
+	}
+
 	public Map<String, Object> toJson() {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("id", id);
@@ -67,6 +76,9 @@ public final class QuestState {
 		}
 		m.put("done", done);
 		m.put("doneAt", doneAt);
+		if (!seen.isEmpty()) {
+			m.put("seen", new ArrayList<Object>(seen));
+		}
 		return m;
 	}
 
@@ -86,6 +98,9 @@ public final class QuestState {
 		}
 		q.done = Json.bool(m, "done", false);
 		q.doneAt = Json.num(m, "doneAt", 0);
+		for (Object o : Json.arr(m, "seen")) {
+			q.seen.add(String.valueOf(o));
+		}
 		return q;
 	}
 

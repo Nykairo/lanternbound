@@ -23,6 +23,7 @@ import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.quest.QuestLog;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
 import dev.softwarevault.lanternbound.game.scene.ChoiceScene;
@@ -124,6 +125,15 @@ class UiTourTest {
 			lv.snapCamera();
 		}
 
+		/** Pins exactly these notices on a region's board for today. */
+		void pin(String region, String... ids) {
+			QuestLog.Board b = new QuestLog.Board();
+			b.day = bot.game.day();
+			b.offers.addAll(List.of(ids));
+			b.rolled.addAll(List.of(ids));
+			bot.save().quests.boards.put(region, b);
+		}
+
 		void waitFor(BooleanSupplier done, int maxTicks) {
 			for (int i = 0; i < maxTicks && !done.getAsBoolean(); i++) {
 				bot.tick();
@@ -211,6 +221,25 @@ class UiTourTest {
 				}
 			}
 			show(new MapScene(g, bot.world()), "41-map-all", 30);
+
+			// notices with several parts, choices and material rewards, then the quest log
+			pin("lanternvale", "lv_market", "lv_wizard", "lv_longnight", "lv_graveshift");
+			show(new BoardScene(g, bot.world(), "lanternvale"), "42-board-errands", 30);
+			pin("stillcourt", "sc_shine", "sc_steady", "sc_lanterns", "sc_small");
+			show(new BoardScene(g, bot.world(), "stillcourt"), "43-board-endgame", 30);
+			for (String id : List.of("lv_market", "sc_steady", "sc_shine")) {
+				save.quests.accept(g.core.quests.get(id), sk -> -1, g.now());
+			}
+			MenuScene log = new MenuScene(g, bot.world(), MenuScene.Tab.QUESTS);
+			g.push(log);
+			bot.ticks(10);
+			for (int i = 0; i < 9 && !log.selectedQuest().equals("sc_shine"); i++) {
+				bot.press(Button.DOWN);
+			}
+			bot.ticks(5);
+			snap("44-log-several-goals");
+			g.pop(log);
+			bot.ticks(2);
 
 			g.settings().autoCombat = true;
 			bot.world().startArena(new PatrolArena("lanternvale", 0));

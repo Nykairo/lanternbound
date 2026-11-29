@@ -21,9 +21,15 @@ Client side only, so it is fine on any server.
 - **Quests that read SkyBlock.** Notices and people ask for things that make sense where
   you are: skill XP, slayer bosses, dungeon runs and grades, commissions, Garden visitors,
   sea creatures, trophy fish, rare drops, dragons, Kuudra, pests, Diana's burrows or just
-  a trip to a certain island. The mod reads the sidebar, the tab list and chat to see you
-  do them. Nothing is sent anywhere.
+  a trip to a certain island. Many are tied to a place inside an island (forty kills in
+  the Graveyard, logs from the Dark Thicket, mithril from the veins of the Dwarven Mines),
+  some send you exploring (find ten places in the Rift), some are errands with several
+  parts, and some let you pick how to do them. About 250 notices over fifteen boards,
+  which change every day and rarely repeat. The mod reads the sidebar, the tab list and
+  chat to see you do them. Nothing is sent anywhere.
 - **Five ranks.** Easy, Medium, Hard, Brutal and Impossible. Impossible really means it.
+  Targets follow your skill level, so a Medium notice is about an evening's work at any
+  stage, and the harder ones pay out crafting materials and echo crates on top.
 - **Patrols.** Once your wanderer has a few levels, go out and fight. Patrols give items
   and a pinch of experience; the real experience comes from SkyBlock quests.
 - **Fight by hand or let it fight.** Fights are real time: attack, dodge, four skills, a

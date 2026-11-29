@@ -154,7 +154,7 @@ public final class Core {
 		long now = platform.now();
 		if (e instanceof SbEvent.SkillXp xp) {
 			save.stats.add("sb.xp." + xp.skill().name().toLowerCase(java.util.Locale.ROOT), Math.round(xp.amount()));
-		} else {
+		} else if (!(e instanceof SbEvent.AreaEnter)) {
 			save.stats.add("sb." + e.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT), 1);
 		}
 		reward(save, save.quests.onEvent(e, quests, now));
@@ -189,6 +189,22 @@ public final class Core {
 		if (!finished.isEmpty()) {
 			reward(save, finished);
 			markDirty();
+		}
+	}
+
+	/**
+	 * Tells freshly taken quests where the player already stands in SkyBlock, so "set foot
+	 * in the Wizard Tower" counts even if they are standing in it.
+	 */
+	public void locateNow() {
+		if (!tracker.onSkyblock()) {
+			return;
+		}
+		if (tracker.island() != dev.softwarevault.lanternbound.game.skyblock.Island.UNKNOWN) {
+			onEvent(new SbEvent.IslandEnter(tracker.island()));
+		}
+		if (!tracker.area().isEmpty()) {
+			onEvent(new SbEvent.AreaEnter(tracker.island(), tracker.area()));
 		}
 	}
 

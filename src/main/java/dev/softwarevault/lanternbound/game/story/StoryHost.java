@@ -164,6 +164,7 @@ public final class StoryHost implements ScriptRunner.Host {
 				QuestDef def = game.core.quests.get(a[0]);
 				if (def != null && !s.quests.isActive(def.id) && !flag("done." + def.id)) {
 					s.quests.accept(def, game.core::skillLevel, game.now());
+					game.core.locateNow();
 					game.audio().play("quest_new", 0.6f, 1f);
 					world.banner("New story quest", def.title);
 				}

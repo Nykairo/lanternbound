@@ -7,8 +7,14 @@ package dev.softwarevault.lanternbound.game.skyblock;
 public sealed interface SbEvent {
 	Island island();
 
-	/** XP gained in a skill. {@code count} is how many separate gains it covers (kills, catches, blocks). */
-	record SkillXp(Island island, Skill skill, double amount, int count, int level) implements SbEvent {
+	/**
+	 * XP gained in a skill. {@code count} is how many separate gains it covers (kills, catches,
+	 * blocks); {@code area} is the zone the sidebar showed at the time, like "Graveyard".
+	 */
+	record SkillXp(Island island, Skill skill, double amount, int count, int level, String area) implements SbEvent {
+		public SkillXp(Island island, Skill skill, double amount, int count, int level) {
+			this(island, skill, amount, count, level, "");
+		}
 	}
 
 	record SkillLevelUp(Island island, Skill skill, int level) implements SbEvent {
@@ -60,6 +66,10 @@ public sealed interface SbEvent {
 	}
 
 	record IslandEnter(Island island) implements SbEvent {
+	}
+
+	/** Walked into a named zone of an island, like "Dark Thicket" in the Park. */
+	record AreaEnter(Island island, String area) implements SbEvent {
 	}
 
 	enum Rarity {

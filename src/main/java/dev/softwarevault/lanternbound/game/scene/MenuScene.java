@@ -520,6 +520,12 @@ public final class MenuScene extends Scene {
 		}
 	}
 
+	/** The id of the quest picked on the quests tab, or "" (used by the layout tests). */
+	public String selectedQuest() {
+		List<QuestState> active = save().quests.active;
+		return tab != Tab.QUESTS || active.isEmpty() ? "" : active.get(Math.min(index, active.size() - 1)).id;
+	}
+
 	private void renderQuests(Canvas g, int[] r) {
 		Font f = game.font();
 		SaveGame s = save();
@@ -572,31 +578,40 @@ public final class MenuScene extends Scene {
 			ly += 10;
 		}
 		ly += 4;
+		// several goals get one line each so they all fit; a single goal may wrap
+		boolean compact = def.goals.size() > 2;
 		for (int i = 0; i < def.goals.size(); i++) {
 			Goal goal = def.goals.get(i);
 			double target = q.target[i];
-			String desc = target <= 0 ? goal.describe(0) : goal.describe(target);
+			String desc = compact ? goal.brief(target < 0 ? -1 : target) : goal.describe(target < 0 ? -1 : target);
 			if (def.anyOf && i > 0) {
 				f.draw(g, "or", x, ly, Colors.TEXT_FAINT);
 				ly += 9;
 			}
-			for (String l : f.wrap(desc, w - 4)) {
+			List<String> lines = compact ? List.of(Hud.clip(f, desc, w - 4)) : f.wrap(desc, w - 4);
+			for (String l : lines) {
 				f.draw(g, l, x + 4, ly, Colors.TEXT);
 				ly += 10;
 			}
 			if (target > 0) {
-				float frac = (float) Math.min(1, q.progress[i] / target);
-				game.ui().bar(g, x + 4, ly + 1, w - 60, 3, frac, def.rank.color, 0xFF1A1426);
-				String p = Mth.compact((long) q.progress[i]) + "/" + Mth.compact((long) target);
-				f.draw(g, p, x + w - f.width(p), ly - 2, Colors.TEXT_DIM);
-				ly += 9;
+				// the bar and its numbers share a row of their own under the goal
+				float frac = (float) Math.min(1, q.total(i) / target);
+				game.ui().bar(g, x + 4, ly + 2, w - 60, 3, frac, def.rank.color, 0xFF1A1426);
+				String p = Mth.compact((long) q.total(i)) + "/" + Mth.compact((long) target);
+				f.draw(g, p, x + w - f.width(p), ly, Colors.TEXT_DIM);
+				ly += 10;
 			} else {
 				f.draw(g, "Target set on your next SkyBlock visit", x + 4, ly, Colors.TEXT_FAINT);
 				ly += 10;
 			}
 		}
 		String reward = "+" + def.exp + " exp  +" + def.glimmers + " glimmers";
-		f.draw(g, reward, x, Math.max(ly + 4, y + 110), Colors.GOLD);
+		int ry = Math.max(ly + 4, y + 110);
+		f.draw(g, reward, x, ry, Colors.GOLD);
+		String spoils = BoardScene.spoils(def);
+		if (!spoils.isEmpty()) {
+			f.draw(g, Hud.clip(f, spoils, w), x, ry + 10, Colors.GREEN_LIGHT);
+		}
 	}
 
 	private void renderSkyblock(Canvas g, int[] r) {

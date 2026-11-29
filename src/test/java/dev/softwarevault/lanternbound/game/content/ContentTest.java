@@ -24,8 +24,10 @@ import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.data.Shops;
+import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.Quests;
+import dev.softwarevault.lanternbound.game.skyblock.Zones;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.world.MapData;
 
@@ -174,6 +176,19 @@ class ContentTest {
 			check(!q.title.contains("\u2014") && !q.text.contains("\u2014"), q.id + ": dash in text");
 			for (var e : q.items.entrySet()) {
 				check(Items.exists(e.getKey()), q.id + ": unknown reward item " + e.getKey());
+			}
+			check(q.goals.size() <= 4, q.id + ": more goals than a notice can show");
+			for (Goal g : q.goals) {
+				// a misspelt zone would make a quest impossible, so every name must be one we know
+				for (String zone : g.areas) {
+					check(Zones.known(zone), q.id + ": unknown zone " + zone);
+				}
+				if (g.kind == Goal.Kind.EXPLORE && !g.islands.isEmpty()) {
+					int places = Zones.of(g.islands.iterator().next()).size();
+					check(g.amount <= places * 0.85, q.id + ": asks for " + (int) g.amount + " of only " + places + " places");
+				}
+				check(!g.describe(g.target(Goal.FALLBACK_LEVEL)).contains("null"), q.id + ": goal text has a hole in it");
+				check(!g.describe(-1).contains("null"), q.id + ": goal text has a hole in it");
 			}
 			if (q.type == QuestDef.Type.STORY) {
 				boolean given = false;

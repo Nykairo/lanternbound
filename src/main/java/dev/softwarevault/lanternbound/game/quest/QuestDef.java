@@ -49,6 +49,20 @@ public final class QuestDef {
 		this.requires = b.requires;
 	}
 
+	/**
+	 * What sort of job this is, ignoring how much of it: "Farming XP anywhere", "kills in the
+	 * Graveyard", "Revenant Horrors". Boards use it so two notices side by side don't ask
+	 * for the same thing in different amounts.
+	 */
+	public String sort() {
+		StringBuilder sb = new StringBuilder();
+		for (Goal g : goals) {
+			sb.append(g.kind).append(':').append(g.skill).append(':').append(g.filter).append(':')
+					.append(g.islands).append(':').append(g.areas).append(anyOf ? '|' : '&');
+		}
+		return sb.toString();
+	}
+
 	public static Builder board(String id, String region, Rank rank, String title) {
 		return new Builder(id, Type.BOARD, region, rank, title);
 	}

@@ -42,6 +42,7 @@ import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.Zones;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
@@ -977,9 +978,12 @@ final class GameBot {
 		List<SbEvent> out = new ArrayList<>();
 		int n = (int) Math.max(1, Math.min(60, Math.ceil(need)));
 		Skill skill = g.skill == null ? Skill.FARMING : g.skill;
+		// zone goals happen in their zone, on that zone's island
+		String zone = g.areas.isEmpty() ? "" : Zones.proper(g.areas.iterator().next());
+		Island here = zone.isEmpty() ? islandFor(g, Island.HUB) : Zones.islandOf(zone);
 		switch (g.kind) {
-			case SKILL_XP -> out.add(new SbEvent.SkillXp(islandFor(g, Island.HUB), skill, Math.ceil(need) + 1, 1, 20));
-			case SKILL_HITS -> out.add(new SbEvent.SkillXp(islandFor(g, Island.HUB), skill, 8, n, 20));
+			case SKILL_XP -> out.add(new SbEvent.SkillXp(here, skill, Math.ceil(need) + 1, 1, 20, zone));
+			case SKILL_HITS -> out.add(new SbEvent.SkillXp(here, skill, 8, n, 20, zone));
 			case LEVEL_UP -> {
 				for (int i = 0; i < n; i++) {
 					out.add(new SbEvent.SkillLevelUp(Island.HUB, skill, 21 + i));
@@ -1079,6 +1083,22 @@ final class GameBot {
 				}
 			}
 			case VISIT -> out.add(new SbEvent.IslandEnter(g.islands.iterator().next()));
+			case AREA -> out.add(new SbEvent.AreaEnter(here, zone));
+			case EXPLORE -> {
+				// walk everywhere; the quest counts each place once
+				if (g.islands.isEmpty()) {
+					for (Island island : Island.values()) {
+						if (island != Island.UNKNOWN) {
+							out.add(new SbEvent.IslandEnter(island));
+						}
+					}
+				} else {
+					Island island = g.islands.iterator().next();
+					for (String z : Zones.of(island)) {
+						out.add(new SbEvent.AreaEnter(island, Zones.proper(z)));
+					}
+				}
+			}
 		}
 		return out;
 	}

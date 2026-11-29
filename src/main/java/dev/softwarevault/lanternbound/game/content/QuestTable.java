@@ -1,12 +1,15 @@
 package dev.softwarevault.lanternbound.game.content;
 
+import static dev.softwarevault.lanternbound.game.quest.Goal.area;
 import static dev.softwarevault.lanternbound.game.quest.Goal.burrows;
 import static dev.softwarevault.lanternbound.game.quest.Goal.commission;
 import static dev.softwarevault.lanternbound.game.quest.Goal.dragon;
 import static dev.softwarevault.lanternbound.game.quest.Goal.dungeon;
 import static dev.softwarevault.lanternbound.game.quest.Goal.dungeonRank;
+import static dev.softwarevault.lanternbound.game.quest.Goal.explore;
 import static dev.softwarevault.lanternbound.game.quest.Goal.goldenGoblin;
 import static dev.softwarevault.lanternbound.game.quest.Goal.hits;
+import static dev.softwarevault.lanternbound.game.quest.Goal.hitsIn;
 import static dev.softwarevault.lanternbound.game.quest.Goal.kuudra;
 import static dev.softwarevault.lanternbound.game.quest.Goal.levelUp;
 import static dev.softwarevault.lanternbound.game.quest.Goal.pests;
@@ -18,6 +21,7 @@ import static dev.softwarevault.lanternbound.game.quest.Goal.soul;
 import static dev.softwarevault.lanternbound.game.quest.Goal.trophy;
 import static dev.softwarevault.lanternbound.game.quest.Goal.visit;
 import static dev.softwarevault.lanternbound.game.quest.Goal.visitor;
+import static dev.softwarevault.lanternbound.game.quest.Goal.wander;
 import static dev.softwarevault.lanternbound.game.quest.Goal.xp;
 import static dev.softwarevault.lanternbound.game.quest.Goal.xpFixed;
 import static dev.softwarevault.lanternbound.game.quest.Rank.BRUTAL;
@@ -55,6 +59,8 @@ import static dev.softwarevault.lanternbound.game.skyblock.Skill.FORAGING;
 import static dev.softwarevault.lanternbound.game.skyblock.Skill.HUNTING;
 import static dev.softwarevault.lanternbound.game.skyblock.Skill.MINING;
 import static dev.softwarevault.lanternbound.game.skyblock.Skill.TAMING;
+
+import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
@@ -107,12 +113,51 @@ public final class QuestTable {
 		return done;
 	}
 
+	/** Each region's own crafting material, paid out on top for the harder notices. */
+	private static final Map<String, String> MATERIAL = Map.ofEntries(
+			Map.entry("hearthstead", "honey_bread"), Map.entry("lanternvale", "wisp_dust"), Map.entry("haybarrow", "straw_twine"),
+			Map.entry("whisperwood", "bark_chip"), Map.entry("lunewild", "moon_silk"), Map.entry("silkthorn", "spider_silk"),
+			Map.entry("anvilheart", "ore_chunk"), Map.entry("prismdeep", "prism_shard"), Map.entry("mirefen", "mire_scale"),
+			Map.entry("cinder", "ember_core"), Map.entry("ossuary", "old_bone"), Map.entry("starfall", "star_glass"),
+			Map.entry("seam", "seam_thread"), Map.entry("frostbell", "frost_crystal"));
+
+	/**
+	 * Hard notices and up also pay in the region's material, so a long job feeds the smithy
+	 * too. Brutal and Impossible ones add echo crates on top.
+	 */
+	private static QuestDef.Builder spoils(QuestDef.Builder b, String region, Rank rank) {
+		int tier = rank.ordinal() - HARD.ordinal();
+		if (tier < 0) {
+			return b;
+		}
+		String material = MATERIAL.get(region);
+		if (material != null) {
+			b.item(material, 2 + tier * 2);
+		}
+		int crates = material == null ? tier + 1 : tier;
+		if (crates > 0) {
+			b.item("echo_crate", crates);
+		}
+		return b;
+	}
+
 	private static void board(String region, Rank rank, String id, String title, String giver, String text, Goal goal) {
-		q.add(QuestDef.board(id, region, rank, title).giver(giver).text(text).goal(goal).build());
+		q.add(spoils(QuestDef.board(id, region, rank, title).giver(giver).text(text).goal(goal), region, rank).build());
 	}
 
 	private static void boardAny(String region, Rank rank, String id, String title, String giver, String text, Goal... goals) {
-		q.add(QuestDef.board(id, region, rank, title).giver(giver).text(text).either(goals).build());
+		q.add(spoils(QuestDef.board(id, region, rank, title).giver(giver).text(text).either(goals), region, rank).build());
+	}
+
+	/** An errand with several parts, all of them needed. Pays a little more than a one-part job. */
+	private static void boardAll(String region, Rank rank, String id, String title, String giver, String text, Goal... goals) {
+		QuestDef.Builder b = QuestDef.board(id, region, rank, title).giver(giver).text(text);
+		for (Goal g : goals) {
+			b.goal(g);
+		}
+		float more = 1 + 0.15f * (goals.length - 1);
+		b.exp(Math.round(rank.exp * more)).glimmers(Math.round(rank.glimmers * more));
+		q.add(spoils(b, region, rank).build());
 	}
 
 	private static void story(String id, String region, Rank rank, String title, String giver, String text, Goal... options) {
@@ -123,6 +168,14 @@ public final class QuestTable {
 	private static void coop(String id, Rank rank, String title, String text, Goal goal) {
 		q.add(QuestDef.coop(id, "lanternvale", rank, title).giver("brin").text(text).goal(goal)
 				.exp(Math.round(rank.exp * 1.4f)).build());
+	}
+
+	private static void coopAll(String id, Rank rank, String title, String text, Goal... goals) {
+		QuestDef.Builder b = QuestDef.coop(id, "lanternvale", rank, title).giver("brin").text(text);
+		for (Goal g : goals) {
+			b.goal(g);
+		}
+		q.add(b.exp(Math.round(rank.exp * (1.4f + 0.15f * (goals.length - 1)))).build());
 	}
 
 	// --- the main story ---------------------------------------------------------------
@@ -224,6 +277,21 @@ public final class QuestTable {
 				"Carpentry echoes make good walls. Odile has plans. Large ones.", xp(CARPENTRY, 0.3, 5000));
 		board(r, BRUTAL, "hs_everything", "A Little of Everything", "odile",
 				"Gain a skill level, any skill. Odile says the whole meadow will feel it.", levelUp(null, 1));
+
+		boardAll(r, EASY, "hs_chores", "Morning Chores", "odile",
+				"Water the crops, split the kindling. Odile does it every morning on your island, and swears it helps.",
+				hits(FARMING, 60, PRIVATE_ISLAND), hits(FORAGING, 30, PRIVATE_ISLAND));
+		board(r, EASY, "hs_stroll", "A Stroll Through Town", "pip",
+				"Pip wants a list of every place in the big town up in the sky. Six is a good start.", explore(HUB, 6));
+		boardAll(r, EASY, "hs_errands", "Odile's Errands", "odile",
+				"Does the sky-town have a bank, a library and somewhere that sells flowers? Odile would like to know. Go and look.",
+				area("Bank"), area("Library"), area("Flower House"));
+		boardAll(r, MEDIUM, "hs_pantry", "Stocking the Pantry", "odile",
+				"Bread for the winter and fish for Fridays. Odile has a list and the list has a list.",
+				hits(FARMING, 400), hits(FISHING, 20));
+		boardAll(r, HARD, "hs_homestead", "The Homestead", "odile",
+				"A field, a woodpile and a cellar, each with its own echo. Odile has drawn the plans twice.",
+				xp(FARMING, 0.08, 3000), xp(FORAGING, 0.08, 3000), xp(MINING, 0.08, 3000));
 	}
 
 	private static void lanternvale() {
@@ -258,6 +326,37 @@ public final class QuestTable {
 				"Twenty-five Revenant Horrors at tier V. Rook says no one's ever done it. Rook might be right.", slayer("zombie", 5, 25));
 		board(r, IMPOSSIBLE, "lv_insane", "The Mayor's Impossible Medal", "bramble",
 				"Bramble had a medal made for an INSANE drop. It has been in a drawer for eleven years.", rareDrop(4, 1));
+
+		board(r, EASY, "lv_graveshift", "Graveyard Shift", "rook",
+				"Rook can't do the late shift any more. Forty restless ones in the Graveyard and you can call it a night.",
+				hitsIn(COMBAT, 40, "Graveyard", "Tavern"));
+		board(r, EASY, "lv_coalmine", "Down the Coal Mine", "townsfolk_a",
+				"The lamps want coal and the Coal Mine has it. Bring back the echo of a hundred and fifty blocks.",
+				hitsIn(MINING, 150, "Coal Mine"));
+		board(r, EASY, "lv_tour", "Lost in Town", "quill",
+				"Quill is drawing a map of the sky-town and has run out of legs. Walk eight of its districts for her.",
+				explore(HUB, 8));
+		board(r, MEDIUM, "lv_ruins", "Wolves at the Ruins", "brin",
+				"Something howls in the old ruins every night. Brin would like it to howl somewhere further away.",
+				hitsIn(COMBAT, 80, "Ruins"));
+		board(r, MEDIUM, "lv_timber", "Timber for the Town", "townsfolk_c",
+				"The town needs new beams. The forest past the gate has plenty of wood, and plenty of opinions about it.",
+				hitsIn(FORAGING, 300, "Forest", "Foraging Camp"));
+		boardAll(r, MEDIUM, "lv_wizard", "The Wizard's Errand", "quill",
+				"Quill wants a word with the wizard in the tower. Bring the echo of a visit, and of some enchanting while you're there.",
+				area("Wizard Tower"), xp(ENCHANTING, 0.05, 1500));
+		board(r, MEDIUM, "lv_harvestday", "Harvest Day", "townsfolk_b",
+				"The town farm up there grows wheat like it's paid to. Bring in six hundred stalks.",
+				hitsIn(FARMING, 600, "Farm", "Farmhouse"));
+		board(r, HARD, "lv_crypt", "The Crypt Keeper", "rook",
+				"Rook swears the old crypt goes deeper than anyone has walked. Thin out whatever lives down there.",
+				hitsIn(COMBAT, 350, "Graveyard", "Crypts", "Tavern"));
+		boardAll(r, HARD, "lv_market", "Market Day", "bramble",
+				"Bramble promised the whole market fresh goods by Sunday. Bramble promises a lot of things.",
+				hitsIn(FARMING, 800, "Farm", "Farmhouse"), hitsIn(MINING, 400, "Coal Mine"), hitsIn(FORAGING, 300, "Forest", "Foraging Camp"));
+		board(r, BRUTAL, "lv_longnight", "The Long Night Watch", "brin",
+				"Brin wants the watch to remember one night where nothing got past. Two and a half thousand of the restless, on the Hub.",
+				hits(COMBAT, 2500, HUB));
 	}
 
 	private static void haybarrow() {
@@ -286,6 +385,26 @@ public final class QuestTable {
 				"Five Farming levels. Tuck's great-grandfather did it, supposedly, with a spoon.", levelUp(FARMING, 5));
 		board(r, IMPOSSIBLE, "hb_mythic", "The Mythic Guest", "fenn",
 				"Accept the offers of five legendary or better visitors. Fenn hasn't slept since hearing about them.", visitor(4, 5));
+
+		board(r, EASY, "hb_barnchores", "Barn Chores", "tuck",
+				"The barn up there has the same chores as ours, only bigger. Two hundred crops should do it.",
+				hitsIn(FARMING, 200, "The Barn", "Windmill"));
+		board(r, EASY, "hb_mushrooms", "Mushroom Pickers", "fenn",
+				"Fenn has a soup in mind. It needs mushrooms from the desert up there, and some faith.",
+				hitsIn(FARMING, 150, "Mushroom Desert", "Mushroom Gorge", "Overgrown Mushroom Cave", "Glowing Mushroom Cave",
+						"Desert Settlement", "Oasis"));
+		board(r, MEDIUM, "hb_desert", "Desert Ramble", "fenn",
+				"Fenn heard the desert up there has an oasis, an observatory and a man named Jake. Go and see for yourself.",
+				explore(FARMING_ISLANDS, 7));
+		boardAny(r, MEDIUM, "hb_drill", "Scarecrow Drill", "burlap",
+				"Squash a dozen pests or charm four visitors. Burlap doesn't mind which, as long as somebody's impressed.",
+				pests(12), visitor(0, 4));
+		boardAll(r, MEDIUM, "hb_trapper", "Trapper's Trail", "fenn",
+				"Fenn wants to meet the trapper who lives in the desert. Say hello, then help with the hunting.",
+				area("Trapper's Den"), hits(COMBAT, 40, FARMING_ISLANDS));
+		boardAll(r, HARD, "hb_festival", "Harvest Festival", "tuck",
+				"The festival needs crops, guests and no pests whatsoever. Tuck has drawn a chart with arrows on it.",
+				xp(FARMING, 0.15, 8000), visitor(0, 4), pests(10));
 	}
 
 	private static void whisperwood() {
@@ -310,6 +429,31 @@ public final class QuestTable {
 				"Ten tier IV Packmasters. Sable will carve your name into a stump.", slayer("wolf", 4, 10));
 		board(r, IMPOSSIBLE, "ww_ancient", "As Old as the Wood", "grandmother",
 				"Five Foraging levels. Grandmother Oak says this took her four hundred years.", levelUp(FORAGING, 5));
+
+		board(r, EASY, "ww_birch", "Birch Bark", "elm",
+				"Elm wants birch bark to write a letter on. The pale woods up in the Park have plenty to spare.",
+				hitsIn(FORAGING, 120, "Birch Park"));
+		board(r, EASY, "ww_spruce", "Into the Spruce", "sable",
+				"Sable says the spruce woods up there smell like home. Bring back the echo of a hundred and twenty logs.",
+				hitsIn(FORAGING, 120, "Spruce Woods"));
+		board(r, MEDIUM, "ww_thicket", "The Dark Thicket", "sable",
+				"The thicket is dark for a reason. Sable won't say what the reason is, only that you should chop quickly.",
+				hitsIn(FORAGING, 300, "Dark Thicket"));
+		board(r, MEDIUM, "ww_savanna", "Savanna Sunset", "elm",
+				"Acacia burns warm and smells like evenings. Elm would like a winter's worth.",
+				hitsIn(FORAGING, 300, "Savanna Woodland"));
+		board(r, MEDIUM, "ww_parkmap", "Every Corner of the Park", "grandmother",
+				"Grandmother Oak has heard of a forest in the sky and wants every corner of it described. Slowly, please.",
+				explore(PARK, 8));
+		boardAll(r, MEDIUM, "ww_melody", "Melody's Song", "grandmother",
+				"Someone plays a harp on a hill in the sky. Grandmother hums along. Go and listen, then chop a little on the way home.",
+				area("Melody's Plateau"), hits(FORAGING, 150, PARK));
+		board(r, HARD, "ww_jungle", "Jungle Canopy", "elm",
+				"The jungle island grows trees taller than the Grandmother. She is not jealous. She is a little jealous.",
+				hitsIn(FORAGING, 900, "Jungle Island"));
+		board(r, HARD, "ww_howling", "Howling at the Moon", "sable",
+				"The Howling Cave is loud tonight. Sable wants it quiet before the moon comes up.",
+				hitsIn(COMBAT, 250, "Howling Cave"));
 	}
 
 	private static void lunewild() {
@@ -328,6 +472,29 @@ public final class QuestTable {
 				"Gain two Hunting levels. The Moonhart will hear about it.", levelUp(HUNTING, 2));
 		board(r, IMPOSSIBLE, "lw_legend", "Moonlit Legend", "ysolde",
 				"Five Hunting levels. Ysolde has a cloak set aside for whoever does it.", levelUp(HUNTING, 5));
+
+		board(r, EASY, "lw_marshwalk", "Marsh Walk", "ysolde",
+				"Ysolde wants to know how the marsh up there is laid out. Five different places will do for a start.",
+				explore(GALATEA, 5));
+		boardAll(r, MEDIUM, "lw_tangleburg", "Tangleburg Errands", "ysolde",
+				"There's a town in the marsh up there. Ysolde wants news from it, and some moonwood on the way back.",
+				area("Tangleburg"), hits(FORAGING, 200, GALATEA));
+		boardAll(r, MEDIUM, "lw_springs", "Canyon Springs", "ysolde",
+				"Warm springs at the bottom of a canyon, Ysolde says, and things to track all around them.",
+				area("Torrhus Springs"), xp(HUNTING, 0.04, 300, TORRHUS, SAFARI, GALATEA));
+		board(r, HARD, "lw_atlas", "The Moonlit Atlas", "ysolde",
+				"Ysolde is making an atlas of the marsh. Fourteen places, each with a name she can pin to the wall.",
+				explore(GALATEA, 14));
+
+		board(r, EASY, "lw_kindling", "Moonwood Kindling", "ysolde",
+				"Moonwood burns blue and quiet. Ysolde wants a hundred and twenty logs of it from the marsh up there.",
+				hits(FORAGING, 120, GALATEA));
+		board(r, MEDIUM, "lw_critters", "Critter Count", "ysolde",
+				"Ysolde keeps a tally of every creature on the Safari. Help her keep it honest.",
+				xp(HUNTING, 0.05, 400, SAFARI));
+		boardAll(r, HARD, "lw_wildpath", "The Wild Path", "ysolde",
+				"Track the wilds for a long while and walk eight places of the marsh while you're at it.",
+				xp(HUNTING, 0.12, 1200), explore(GALATEA, 8));
 	}
 
 	private static void silkthorn() {
@@ -348,6 +515,25 @@ public final class QuestTable {
 				"Ten tier IV Broodfathers. Vey doesn't approve of many things.", slayer("spider", 4, 10));
 		board(r, IMPOSSIBLE, "sk_legend", "Eight Legs, Twenty Five Times", "vey",
 				"Twenty-five tier V Broodfathers. Vey will tell the story to her great-grandchildren.", slayer("spider", 5, 25));
+
+		board(r, EASY, "sk_mound", "Mound Duty", "nix",
+				"Nix calls the mound up there the nursery. Clear fifty of the rude cousins off it.",
+				hitsIn(COMBAT, 50, "Spider Mound"));
+		board(r, EASY, "sk_gravel", "Gravel and Silk", "vey",
+				"Vey lines her nests with gravel. The mines in the den up there have the good kind.",
+				hitsIn(MINING, 120, "Gravel Mines"));
+		board(r, MEDIUM, "sk_burrow", "Arachne's Doorstep", "vey",
+				"The burrow is where the big one sleeps. Make some noise near the door, then make the noise stop.",
+				hitsIn(COMBAT, 150, "Arachne's Burrow", "Arachne's Sanctuary"));
+		boardAll(r, MEDIUM, "sk_grandma", "Visiting Grandma", "nix",
+				"Somebody's grandmother lives among the spiders up there. Nix thinks that's brave. Visit her, and clear the way.",
+				area("Grandma's House"), hits(COMBAT, 80, SPIDERS_DEN));
+		board(r, MEDIUM, "sk_denmap", "Den Cartographer", "nix",
+				"Nix wants a map of the den's tunnels. For safety, Nix says, and also for snacks.",
+				explore(SPIDERS_DEN, 5));
+		boardAll(r, HARD, "sk_sweep", "Brood Sweep", "vey",
+				"Three Broodfathers, tier II or higher, and their brood after them. Vey keeps count with a very long thread.",
+				slayer("spider", 2, 3), hits(COMBAT, 300, SPIDERS_DEN));
 	}
 
 	private static void anvilheart() {
@@ -374,6 +560,32 @@ public final class QuestTable {
 				"Fifty commissions. There's a plaque, and a very small party.", commission(50));
 		board(r, IMPOSSIBLE, "ah_goldrush", "Gold Rush", "gizzle",
 				"Five Golden Goblins. Gizzle's whole family, basically.", goldenGoblin(5));
+
+		board(r, EASY, "ah_powder", "Powder and Lapis", "delva",
+				"The caverns' upper floors still have the good stone. Two hundred blocks and Delva can patch the east wall.",
+				hitsIn(MINING, 200, "Gunpowder Mines", "Lapis Quarry"));
+		board(r, EASY, "ah_slime", "Slimehill", "gizzle",
+				"Gizzle wants slime for a gadget that bounces. Do not ask what bounces.",
+				hitsIn(COMBAT, 50, "Slimehill"));
+		board(r, MEDIUM, "ah_pigmen", "The Pigmen's Den", "gizzle",
+				"The pigmen up there owe Gizzle money. Collect, in the only currency they respect.",
+				hitsIn(COMBAT, 120, "Pigmen's Den"));
+		board(r, MEDIUM, "ah_reserve", "Down the Diamond Stair", "delva",
+				"Deep in the caverns the stone turns to diamond, then to obsidian. Delva wants both, for the crown polish.",
+				hitsIn(MINING, 400, "Diamond Reserve", "Obsidian Sanctuary"));
+		board(r, MEDIUM, "ah_tour", "The King's Grand Tour", "orrin",
+				"Orrin wants to know if the sky-dwarves built their halls better than his. Walk ten of them and report honestly. Gently.",
+				explore(DWARVEN_MINES, 10));
+		board(r, HARD, "ah_mithril", "Mithril Shift", "delva",
+				"The mithril veins up there run green and cold. Delva wants a proper shift out of them.",
+				hitsIn(MINING, 2500, "Royal Mines", "Cliffside Veins", "Rampart's Quarry", "Upper Mines", "Lava Springs", "Far Reserve")
+						.called("in the mithril veins of the Dwarven Mines"));
+		board(r, HARD, "ah_burrows", "Goblin Burrows", "gizzle",
+				"Gizzle's very distant cousins have dug too far. Push them back into the burrows they came from.",
+				hitsIn(COMBAT, 300, "Goblin Burrows"));
+		boardAll(r, HARD, "ah_icewall", "Ice and Iron", "orrin",
+				"Beyond the wall of ice there's a cold the forge could learn from. Look at it, then earn your keep with six commissions.",
+				area("Great Ice Wall"), commission(6, DWARVEN_MINES));
 	}
 
 	private static void prismdeep() {
@@ -392,6 +604,25 @@ public final class QuestTable {
 				"Two CRAZY RARE drops. Lumen promises not to be jealous.", rareDrop(3, 2));
 		board(r, IMPOSSIBLE, "pd_insane", "The Brightest Gem", "lumen",
 				"Three INSANE drops. Lumen will glow so bright the caves turn white.", rareDrop(4, 3));
+
+		board(r, EASY, "pd_jungle", "Into the Jungle", "lumen",
+				"Lumen heard there are vines in the Hollows that glow green. Mine around them for a while.",
+				hitsIn(MINING, 150, "Jungle", "Jungle Temple"));
+		board(r, MEDIUM, "pd_corners", "The Five Corners", "lumen",
+				"The Hollows split into jungle, mithril, goblins, old ruins and fire. Lumen wants to hear about all of them.",
+				explore(CRYSTAL_HOLLOWS, 5));
+		board(r, MEDIUM, "pd_holdout", "Goblin Holdout", "lumen",
+				"The goblins of the Hollows have built themselves a fortress. Lumen finds that rude, and a little impressive.",
+				hitsIn(COMBAT, 150, "Goblin Holdout", "Goblin Queen's Den"));
+		board(r, HARD, "pd_magma", "Magma Fields", "lumen",
+				"The bottom of the Hollows glows like a forge. Mine down there until your boots smoke.",
+				hitsIn(MINING, 1500, "Magma Fields"));
+		boardAll(r, HARD, "pd_nucleus", "Pilgrimage to the Nucleus", "lumen",
+				"At the very heart of the Hollows the crystals sing. Stand in the song, then run five errands for the miners there.",
+				area("Crystal Nucleus"), commission(5, CRYSTAL_HOLLOWS));
+		boardAll(r, BRUTAL, "pd_everygem", "Every Corner of the Mountain", "lumen",
+				"Ten places and fifteen errands. Lumen says this is what a whole light looks like.",
+				explore(CRYSTAL_HOLLOWS, 10), commission(15, CRYSTAL_HOLLOWS));
 	}
 
 	private static void mirefen() {
@@ -418,6 +649,25 @@ public final class QuestTable {
 				"Five Diamond trophy fish. The wall is technically still being built.", trophy(3, 5));
 		board(r, IMPOSSIBLE, "mf_mythic", "The Mythic Deep", "coil",
 				"A mythic sea creature. Coil has never seen one. He'd like to, before he retires.", seaCreature(Rarity.MYTHIC, 1));
+
+		board(r, EASY, "mf_bayoubites", "Bayou Bites", "marigold",
+				"The bayou fish come up muddy and grumpy. Marigold wants twenty-five of them for a stew.",
+				hits(FISHING, 25, BACKWATER_BAYOU));
+		board(r, EASY, "mf_hut", "The Fisherman's Hut", "coil",
+				"Coil has an old friend who fishes off the town pier up there. Catch fifteen beside him and say hello.",
+				hitsIn(FISHING, 15, "Fishing Outpost", "Fisherman's Hut"));
+		board(r, EASY, "mf_atoll", "Coil's Chart", "coil",
+				"Coil is charting the atoll's caves and tunnels for anyone who rows that way. Find three of its places.",
+				explore(LOTUS_ATOLL, 3));
+		boardAll(r, MEDIUM, "mf_twinwaters", "Twin Waters", "marigold",
+				"Marigold says the bayou tastes better than the atoll. Coil disagrees. Settle it with thirty catches from each.",
+				hits(FISHING, 30, BACKWATER_BAYOU), hits(FISHING, 30, LOTUS_ATOLL));
+		board(r, MEDIUM, "mf_uncommon", "Uncommon Company", "coil",
+				"Coil would like to meet something that isn't a squid. Eight uncommon sea creatures or better.",
+				seaCreature(Rarity.UNCOMMON, 8));
+		boardAll(r, HARD, "mf_feast", "Marigold's Feast", "marigold",
+				"A feast for the whole inn: fifty sea creatures, and two trophy fish for the middle of the table.",
+				seaCreature(Rarity.COMMON, 50), trophy(0, 2));
 	}
 
 	private static void cinder() {
@@ -442,6 +692,28 @@ public final class QuestTable {
 				"Eight tier IV Demonlords.", slayer("blaze", 4, 8));
 		board(r, IMPOSSIBLE, "cr_infernal", "Infernal", "brakka",
 				"Ten Infernal Kuudra kills. Brakka would give you his chair. He loves that chair.", kuudra(5, 10));
+
+		board(r, EASY, "cr_desert", "Desert Patrol", "brakka",
+				"The desert up there is full of things that bite. Brakka wants fifty of them to stop biting.",
+				hitsIn(COMBAT, 50, "Burning Desert"));
+		boardAll(r, EASY, "cr_towns", "Two Towns", "sel",
+				"There's a mage town and a barbarian town up there too. Sel wants to know if they argue as much as we do.",
+				area("Scarleton"), area("Dragontail"));
+		board(r, MEDIUM, "cr_volcano", "Volcano Watch", "sel",
+				"The volcano breathes blazes. Sel would like it to breathe fewer of them.",
+				hitsIn(COMBAT, 120, "Blazing Volcano"));
+		board(r, MEDIUM, "cr_stronghold", "Knock at the Stronghold", "brakka",
+				"Brakka's rivals hold a fortress up there. Knock on the door, loudly, a hundred and fifty times.",
+				hitsIn(COMBAT, 150, "Stronghold"));
+		board(r, MEDIUM, "cr_cartographer", "Isle Cartographer", "sel",
+				"Sel is mapping the isle for the archives. Fourteen places, and no, the volcano does not count twice.",
+				explore(CRIMSON_ISLE, 14));
+		board(r, HARD, "cr_tomb", "The Smoldering Tomb", "brakka",
+				"Under the skull and in the tomb, the old fire still walks. Put it to rest, five hundred times over.",
+				hitsIn(COMBAT, 500, "Smoldering Tomb", "Forgotten Skull"));
+		boardAll(r, HARD, "cr_both", "Both Sides", "sel",
+				"One for Brakka, one for Sel: two tier II Demonlords and four trophy fish. Everyone's happy. Briefly.",
+				slayer("blaze", 2, 2), trophy(0, 4));
 	}
 
 	private static void ossuary() {
@@ -462,6 +734,32 @@ public final class QuestTable {
 				"Three S rank runs on floor 7.", dungeonRank("S", 7, 3));
 		board(r, IMPOSSIBLE, "os_splus", "Perfect Rest", "ashlo",
 				"Three S+ runs in Master Mode 7. The old lamplighters would stand up and clap, if they could.", dungeonRank("S+", 14, 3));
+
+		board(r, EASY, "os_door", "The Catacomb Door", "ashlo",
+				"The sky-town has a door that leads down to the catacombs. Find it and stand in front of it a while. Ashlo did, once.",
+				area("Catacombs Entrance"));
+		board(r, EASY, "os_two", "Two Shallow Walks", "ashlo",
+				"Two runs on any numbered floor. Ashlo says the first floors are the friendliest. Ashlo is an optimist.",
+				dungeon(1, false, 2));
+		boardAll(r, MEDIUM, "os_marks", "Practice, Then Polish", "ashlo",
+				"Two runs on floor 2 or deeper, and one of them with an A or better.",
+				dungeon(2, false, 2), dungeonRank("A", 2, 1));
+		board(r, HARD, "os_firstmaster", "First Master's Step", "ashlo",
+				"One Master Mode run, any floor. The old lamplighters will pretend not to be watching.",
+				dungeon(1, true, 1));
+		boardAll(r, HARD, "os_descent", "The Long Descent", "ashlo",
+				"Three runs on floor 5 or deeper, and one of them an S. Ashlo has lit a special candle for it.",
+				dungeon(5, false, 3), dungeonRank("S", 5, 1));
+
+		board(r, EASY, "os_candles", "Little Candles", "ashlo",
+				"Ashlo believes every fairy soul is a candle someone forgot to put out. Find two.",
+				soul(false, 2));
+		board(r, MEDIUM, "os_crypts", "The Upper Crypts", "ashlo",
+				"Under the sky-town's graveyard there are crypts that aren't quite catacombs. Quiet a hundred and fifty of their sleepers.",
+				hitsIn(COMBAT, 150, "Crypts"));
+		board(r, MEDIUM, "os_bones", "Restless Bones", "ashlo",
+				"Two Revenant Horrors, tier II or higher. The Ossuary likes its dead to stay where they're put.",
+				slayer("zombie", 2, 2));
 	}
 
 	private static void starfall() {
@@ -482,6 +780,22 @@ public final class QuestTable {
 				"Eight tier IV Voidgloom Seraphs.", slayer("enderman", 4, 8));
 		board(r, IMPOSSIBLE, "sf_legend", "Rim of Legends", "quenna",
 				"Twenty tier IV Voidgloom Seraphs and nothing less. The stars are watching.", slayer("enderman", 4, 20));
+
+		board(r, EASY, "sf_zealots", "Zealot Duty", "quenna",
+				"The robed ones in the End pray to the wrong stars. Quenna wants sixty fewer of them.",
+				hitsIn(COMBAT, 60, "Zealot Bruiser Hideout", "Dragon's Nest"));
+		board(r, EASY, "sf_rimmap", "Map of the Rim", "quenna",
+				"The End has five corners, Quenna says, though one of them is shy. Find three.",
+				explore(END, 3));
+		board(r, MEDIUM, "sf_sepulture", "Into the Sepulture", "quenna",
+				"Under the End there's a tomb for things that were never quite alive. Quiet it.",
+				hitsIn(COMBAT, 150, "Void Sepulture"));
+		board(r, HARD, "sf_nest", "Nest Watch", "quenna",
+				"Where the dragons land, the zealots gather. Five hundred of them, and the nest is yours to watch.",
+				hitsIn(COMBAT, 500, "Dragon's Nest"));
+		boardAll(r, HARD, "sf_skywatch", "Eyes on the Sky", "quenna",
+				"Two dragon fights, and the End kept tidy in between.",
+				dragon("", 2), hits(COMBAT, 300, END));
 	}
 
 	private static void seam() {
@@ -500,6 +814,29 @@ public final class QuestTable {
 				"Eight tier IV Bloodfiends.", slayer("vampire", 4, 8));
 		board(r, IMPOSSIBLE, "sm_all", "Time, Stitched", "young_odile",
 				"Twenty Enigma Souls. Every loose end of time, tied.", soul(true, 20));
+
+		board(r, EASY, "sm_wander", "Wandering Time", "young_odile",
+				"Three places in the Rift. Odile says if you get lost, you're doing it right.",
+				explore(RIFT, 3));
+		board(r, MEDIUM, "sm_everywhere", "Everywhere at Once", "young_odile",
+				"Ten places in the Rift before your time runs out. Odile timed herself. She won't say how long it took.",
+				explore(RIFT, 10));
+		boardAll(r, MEDIUM, "sm_mirror", "Mirror, Mirror", "young_odile",
+				"There's a place in the Rift where everything is backwards. Visit it, and find one loose end while you're there.",
+				area("Mirrorverse"), soul(true, 1));
+		board(r, HARD, "sm_everycorner", "Every Corner of Time", "young_odile",
+				"Twenty-two places, some of them upside down. Odile will knit you a scarf from the loose ends.",
+				explore(RIFT, 22));
+
+		board(r, EASY, "sm_lagoon", "The Black Lagoon", "young_odile",
+				"Odile dropped a button in a dark lagoon in the Rift, she thinks. Go and look. Don't swim.",
+				area("Black Lagoon"));
+		boardAll(r, EASY, "sm_errand", "Errands Out of Order", "young_odile",
+				"Odile needs something from a farm of dread and something else from a village square. In the Rift, in either order.",
+				area("Dreadfarm"), area("Village Plaza"));
+		boardAll(r, HARD, "sm_fiends", "Fiends and Loose Ends", "young_odile",
+				"Three Bloodfiends of tier II or higher, and three Enigma Souls. Time likes things in threes.",
+				slayer("vampire", 2, 3), soul(true, 3));
 	}
 
 	private static void frostbell() {
@@ -517,6 +854,27 @@ public final class QuestTable {
 				"Gain a skill level, any skill. Tinsel will ring every bell in town.", levelUp(null, 1));
 		board(r, IMPOSSIBLE, "fb_yeti", "The Yeti Bell", "tinsel",
 				"A legendary sea creature. In winter. On purpose.", seaCreature(Rarity.LEGENDARY, 1, WINTER));
+
+		boardAny(r, EASY, "fb_springs", "Hot Springs", "tinsel",
+				"The workshop up there has a hot spring, if you can believe it. Go and sit in it, or fish somewhere warm if winter is far away.",
+				area("Hot Springs"), hits(FISHING, 20));
+		boardAny(r, MEDIUM, "fb_rounds", "Workshop Rounds", "tinsel",
+				"Tinsel wants the whole winter workshop checked: six places. Out of season, a good long fight anywhere will do.",
+				explore(WINTER, 6), hits(COMBAT, 250));
+
+		boardAny(r, EASY, "fb_gifts", "Gift Baskets", "tinsel",
+				"Tinsel fills a basket for every house in town. Clear the snow-things at the workshop, or out of season bring two hundred crops instead.",
+				hits(COMBAT, 40, WINTER), hits(FARMING, 200));
+		boardAny(r, MEDIUM, "fb_glacial", "The Glacial Cave", "tinsel",
+				"There's ice under the workshop that never melts. Mine it, or any stone at all while the workshop is shut.",
+				hitsIn(MINING, 200, "Glacial Cave"), hits(MINING, 400));
+		boardAny(r, MEDIUM, "fb_ponds", "Frozen Ponds", "tinsel",
+				"Fish the frozen ponds of the workshop. When it isn't winter up there, six uncommon sea creatures will warm Tinsel just as well.",
+				hitsIn(FISHING, 25, "Jerry Pond", "Sunken Jerry Pond", "Reflective Pond").called("in the workshop's ponds"),
+				seaCreature(Rarity.UNCOMMON, 6));
+		boardAny(r, HARD, "fb_cold_snap", "Cold Snap", "tinsel",
+				"Hold back the cold at the workshop five hundred times over, or put in a long, hard day of fighting anywhere else.",
+				hits(COMBAT, 500, WINTER), xp(COMBAT, 0.2, 15000));
 	}
 
 	private static void stillcourt() {
@@ -531,6 +889,29 @@ public final class QuestTable {
 				"Gain five skill levels, any skills.", levelUp(null, 5));
 		board(r, IMPOSSIBLE, "sc_ten", "Ten Sunsets", "ama",
 				"Gain ten skill levels. Ama will remember you as long as she remembers anything.", levelUp(null, 10));
+
+		boardAll(r, MEDIUM, "sc_dayspent", "A Day Well Spent", "ama",
+				"Ama remembers days with work in the fields, the mines and the wilds all at once. Give her one more.",
+				xp(FARMING, 0.03, 3000), xp(MINING, 0.03, 3000), xp(COMBAT, 0.03, 3000));
+		board(r, MEDIUM, "sc_tour", "The Grand Tour", "ama",
+				"Set foot on six different islands. Ama wants to hear about the whole sky before the sun goes down.",
+				wander(6));
+		boardAll(r, HARD, "sc_evening", "A Busy Evening", "ama",
+				"Two tier III slayer bosses, two deep dungeon runs and a Kuudra. Ama calls that a busy evening.",
+				slayer("", 3, 2), dungeon(5, false, 2), kuudra(1, 1));
+		boardAll(r, BRUTAL, "sc_shine", "Everything Shines", "ama",
+				"Every kind of light the sky has, gathered for the last sunset. Ama will wait. She's good at waiting.",
+				slayer("", 4, 3), dungeon(6, false, 3), kuudra(3, 2), dragon("", 2));
+
+		board(r, EASY, "sc_small", "Small Lights", "ama",
+				"Set foot on three different islands. Ama only wants to hear that the sky is still out there.",
+				wander(3));
+		boardAny(r, MEDIUM, "sc_steady", "A Steady Hand", "ama",
+				"One fine piece of work, whichever kind you like: an S run, a tier III slayer boss or a Kuudra.",
+				dungeonRank("S", 3, 1), slayer("", 3, 1), kuudra(2, 1));
+		boardAll(r, HARD, "sc_lanterns", "Every Lantern Lit", "ama",
+				"The sunset is made of the light of every lantern. Four skills, each one a long afternoon.",
+				xp(FARMING, 0.1, 10000), xp(FISHING, 0.1, 10000), xp(FORAGING, 0.1, 10000), xp(MINING, 0.1, 10000));
 	}
 
 	// --- co-op ------------------------------------------------------------------------
@@ -560,5 +941,15 @@ public final class QuestTable {
 				"Ten Master Mode runs on floor 5 or higher, counted together.", dungeon(5, true, 10));
 		coop("co_rng", IMPOSSIBLE, "Luck Shared Is Luck Doubled",
 				"Two INSANE drops between the two of you.", rareDrop(4, 2));
+
+		coop("co_warmup", EASY, "First Steps Together",
+				"Between the two of you, a little experience in any skill. Just to get the lanterns swinging.", xpFixed(null, 6000));
+		coopAll("co_picnic", MEDIUM, "Picnic for Two",
+				"One of you farms, one of you fishes, or both do both. Everything goes in the same basket.",
+				hits(FARMING, 1500), hits(FISHING, 60));
+		coop("co_shifts", MEDIUM, "Twin Shifts",
+				"Ten commissions between you. Delva has started a second tally board.", commission(10));
+		coop("co_sweep", HARD, "Slayer Sweep",
+				"Eight slayer bosses of tier II or higher, any family, counted together.", slayer("", 2, 8));
 	}
 }

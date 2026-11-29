@@ -144,7 +144,7 @@ public final class SkyblockTracker {
 			}
 			lastProgress.put(skill, new Progress(key, current, need, now));
 			if (amount > 0) {
-				emit(new SbEvent.SkillXp(island, skill, amount, count, level(skill)));
+				emit(new SbEvent.SkillXp(island, skill, amount, count, level(skill), area));
 			}
 		}
 	}
@@ -273,7 +273,10 @@ public final class SkyblockTracker {
 			}
 			String areaName = areaFromLine(line);
 			if (areaName != null) {
-				area = areaName;
+				if (!areaName.equals(area)) {
+					area = areaName;
+					emit(new SbEvent.AreaEnter(island, area));
+				}
 				continue;
 			}
 			Matcher m = SLAYER_LINE.matcher(line);
@@ -333,6 +336,10 @@ public final class SkyblockTracker {
 				pendingDungeonFloor = "";
 			}
 			emit(new SbEvent.IslandEnter(island));
+			if (!area.isEmpty()) {
+				// the sidebar usually names the new zone before the tab list names the island
+				emit(new SbEvent.AreaEnter(island, area));
+			}
 		}
 	}
 

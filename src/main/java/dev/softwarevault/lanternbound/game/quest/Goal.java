@@ -1,6 +1,8 @@
 package dev.softwarevault.lanternbound.game.quest;
 
+import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.ToIntFunction;
@@ -8,13 +10,18 @@ import java.util.function.ToIntFunction;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.Zones;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /** One thing a quest asks you to do in SkyBlock. Immutable, shared by every save. */
 public final class Goal {
 	public enum Kind {
 		SKILL_XP, SKILL_HITS, LEVEL_UP, SLAYER, DUNGEON, DUNGEON_RANK, COMMISSION, VISITOR, SEA_CREATURE,
-		TROPHY_FISH, RARE_DROP, SOUL, DRAGON, KUUDRA, PEST, GOLDEN_GOBLIN, BURROW, VISIT
+		TROPHY_FISH, RARE_DROP, SOUL, DRAGON, KUUDRA, PEST, GOLDEN_GOBLIN, BURROW, VISIT,
+		/** Walk into one named zone. */
+		AREA,
+		/** Find a number of different zones of an island, or different islands if none is given. */
+		EXPLORE
 	}
 
 	/** Used when a skill level is unknown even after the first XP arrives. */
@@ -23,19 +30,54 @@ public final class Goal {
 	public final Kind kind;
 	public final Skill skill;
 	public final Set<Island> islands;
+	/** Zone keys (see {@link Zones#key}) the goal is tied to; empty means anywhere on its islands. */
+	public final Set<String> areas;
+	/** How the places read in quest text, when listing every zone would be too long. */
+	public final String place;
 	public final String filter;
 	public final int min;
 	public final double amount;
 	public final double scale;
 
 	private Goal(Kind kind, Skill skill, Set<Island> islands, String filter, int min, double amount, double scale) {
+		this(kind, skill, islands, Set.of(), filter, min, amount, scale);
+	}
+
+	private Goal(Kind kind, Skill skill, Set<Island> islands, Set<String> areas, String filter, int min, double amount, double scale) {
+		this(kind, skill, islands, areas, "", filter, min, amount, scale);
+	}
+
+	private Goal(Kind kind, Skill skill, Set<Island> islands, Set<String> areas, String place, String filter, int min, double amount,
+			double scale) {
 		this.kind = kind;
 		this.skill = skill;
 		this.islands = islands;
+		this.areas = areas;
+		this.place = place == null ? "" : place;
 		this.filter = filter == null ? "" : filter;
 		this.min = min;
 		this.amount = amount;
 		this.scale = scale;
+	}
+
+	private static Set<String> zones(String... names) {
+		Set<String> keys = new LinkedHashSet<>();
+		for (String n : names) {
+			keys.add(Zones.key(n));
+		}
+		return Collections.unmodifiableSet(keys);
+	}
+
+	/** The islands the named zones lie on, so island filters and zone filters agree. */
+	private static Set<Island> islandsOf(String... zones) {
+		Set<Island> out = EnumSet.noneOf(Island.class);
+		for (String z : zones) {
+			Island i = Zones.islandOf(z);
+			if (i != Island.UNKNOWN) {
+				out.add(i);
+			}
+		}
+		return out;
 	}
 
 	// --- builders, used by the quest tables ---------------------------------------
@@ -58,9 +100,16 @@ public final class Goal {
 		return new Goal(Kind.SKILL_HITS, skill, set(where), null, 0, count, 0);
 	}
 
+	/**
+	 * Skill levels gained. Only levels from 20 up count: below that a level takes minutes, and
+	 * these quests are meant to be a long pull at any stage.
+	 */
 	public static Goal levelUp(Skill skill, int count) {
-		return new Goal(Kind.LEVEL_UP, skill, set(), null, 0, count, 0);
+		return new Goal(Kind.LEVEL_UP, skill, set(), null, LEVEL_FLOOR, count, 0);
 	}
+
+	/** The lowest skill level a level-up quest counts. */
+	public static final int LEVEL_FLOOR = 20;
 
 	/** family: zombie, spider, wolf, enderman, blaze, vampire or "" for any. */
 	public static Goal slayer(String family, int minTier, int count) {
@@ -131,6 +180,36 @@ public final class Goal {
 		return new Goal(Kind.VISIT, null, set(island), null, 0, 1, 0);
 	}
 
+	/** Counted actions in particular zones, like kills in the Graveyard or logs in the Dark Thicket. */
+	public static Goal hitsIn(Skill skill, int count, String... zones) {
+		return new Goal(Kind.SKILL_HITS, skill, Set.of(), zones(zones), null, 0, count, 0);
+	}
+
+	/** Skill XP earned in particular zones, scaled like {@link #xp}. */
+	public static Goal xpIn(Skill skill, double scale, double floor, String... zones) {
+		return new Goal(Kind.SKILL_XP, skill, Set.of(), zones(zones), null, 0, floor, scale);
+	}
+
+	/** The same goal, with its places described in a few words, like "in the mithril veins". */
+	public Goal called(String place) {
+		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale);
+	}
+
+	/** Set foot in one zone. */
+	public static Goal area(String zone) {
+		return new Goal(Kind.AREA, null, islandsOf(zone), zones(zone), null, 0, 1, 0);
+	}
+
+	/** Find {@code count} different zones of an island. */
+	public static Goal explore(Island island, int count) {
+		return new Goal(Kind.EXPLORE, null, set(island), null, 0, count, 0);
+	}
+
+	/** Set foot on {@code count} different islands. */
+	public static Goal wander(int count) {
+		return new Goal(Kind.EXPLORE, null, set(), null, 0, count, 0);
+	}
+
 	// --- runtime ------------------------------------------------------------------
 
 	/** True if this goal's target depends on the player's skill level. */
@@ -164,14 +243,21 @@ public final class Goal {
 		return islands.isEmpty() || islands.contains(island);
 	}
 
+	private boolean where(Island island, String area) {
+		if (!areas.isEmpty()) {
+			return areas.contains(Zones.key(area));
+		}
+		return where(island);
+	}
+
 	/** How much this event moves the goal forward, 0 if it doesn't apply. */
 	public double progress(SbEvent e) {
 		return switch (kind) {
-			case SKILL_XP -> e instanceof SbEvent.SkillXp x && (skill == null || x.skill() == skill) && where(x.island())
+			case SKILL_XP -> e instanceof SbEvent.SkillXp x && (skill == null || x.skill() == skill) && where(x.island(), x.area())
 					? x.amount() : 0;
-			case SKILL_HITS -> e instanceof SbEvent.SkillXp x && (skill == null || x.skill() == skill) && where(x.island())
+			case SKILL_HITS -> e instanceof SbEvent.SkillXp x && (skill == null || x.skill() == skill) && where(x.island(), x.area())
 					? x.count() : 0;
-			case LEVEL_UP -> e instanceof SbEvent.SkillLevelUp l && (skill == null || l.skill() == skill) ? 1 : 0;
+			case LEVEL_UP -> e instanceof SbEvent.SkillLevelUp l && (skill == null || l.skill() == skill) && l.level() >= min ? 1 : 0;
 			case SLAYER -> e instanceof SbEvent.SlayerKill s && slayerMatches(s) ? 1 : 0;
 			case DUNGEON -> e instanceof SbEvent.DungeonClear d && floorMatches(d.floor()) ? 1 : 0;
 			case DUNGEON_RANK -> e instanceof SbEvent.DungeonScore d && floorMatches(d.floor())
@@ -189,7 +275,32 @@ public final class Goal {
 			case GOLDEN_GOBLIN -> e instanceof SbEvent.GoldenGoblin ? 1 : 0;
 			case BURROW -> e instanceof SbEvent.Burrow ? 1 : 0;
 			case VISIT -> e instanceof SbEvent.IslandEnter v && islands.contains(v.island()) ? 1 : 0;
+			case AREA -> e instanceof SbEvent.AreaEnter a && areas.contains(Zones.key(a.area())) ? 1 : 0;
+			// counted by the quest log, which remembers the places already found
+			case EXPLORE -> 0;
 		};
+	}
+
+	/**
+	 * For exploring goals: what this event found (a zone or an island), so the quest log can
+	 * count each place once. Null if the event doesn't count for this goal.
+	 */
+	public String discovery(SbEvent e) {
+		if (kind != Kind.EXPLORE) {
+			return null;
+		}
+		if (islands.isEmpty()) {
+			return e instanceof SbEvent.IslandEnter v && v.island() != Island.UNKNOWN ? v.island().name() : null;
+		}
+		if (e instanceof SbEvent.AreaEnter a) {
+			String key = Zones.key(a.area());
+			for (Island island : islands) {
+				if (Zones.of(island).contains(key)) {
+					return key;
+				}
+			}
+		}
+		return null;
 	}
 
 	private boolean slayerMatches(SbEvent.SlayerKill s) {
@@ -282,6 +393,9 @@ public final class Goal {
 	// --- text ---------------------------------------------------------------------
 
 	private String whereText() {
+		if (!areas.isEmpty()) {
+			return " " + placeText();
+		}
 		if (islands.isEmpty()) {
 			return "";
 		}
@@ -302,10 +416,63 @@ public final class Goal {
 		return sb.toString();
 	}
 
-	/** Objective text in SkyBlock terms. {@code target} of -1 means it is still calibrating. */
+	/** "in the Graveyard" or "in the Gunpowder Mines or the Lapis Quarry" for zone goals. */
+	private String placeText() {
+		if (!place.isEmpty()) {
+			return place;
+		}
+		// small places inside a listed bigger one go without saying
+		java.util.List<String> named = new java.util.ArrayList<>();
+		for (String key : areas) {
+			String parent = Zones.parent(key);
+			if (parent == null || !areas.contains(parent)) {
+				named.add(key);
+			}
+		}
+		StringBuilder sb = new StringBuilder();
+		int i = 0;
+		for (String key : named) {
+			String w = Zones.where(key);
+			if (i > 0) {
+				sb.append(i == named.size() - 1 ? " or " : ", ");
+				// "in the A or in the B" reads badly: keep only the article for the later ones
+				w = w.startsWith("in ") || w.startsWith("on ") || w.startsWith("at ") ? w.substring(3) : w;
+			}
+			sb.append(w);
+			i++;
+		}
+		return sb.toString();
+	}
+
+	/** Two or three significant figures, like "8%" or "2.5%". */
+	private static String percent(double fraction) {
+		double p = fraction * 100;
+		return (Math.abs(p - Math.round(p)) < 0.05 ? Long.toString(Math.round(p)) : String.format(Locale.ROOT, "%.1f", p)) + "%";
+	}
+
+	/**
+	 * A shorter form for one-line lists, with the skill up front so two level-scaled goals
+	 * don't read the same once the line is cut.
+	 */
+	public String brief(double target) {
+		if (target < 0 && scaled() && kind == Kind.SKILL_XP) {
+			return (skill == null ? "Any skill" : skill.label) + " XP, " + percent(scale) + " of a level" + whereText();
+		}
+		return describe(target);
+	}
+
+	/**
+	 * Objective text in SkyBlock terms. A {@code target} of -1 means the player's level isn't
+	 * known yet; level-scaled goals then say how big a share of a level they ask for.
+	 */
 	public String describe(double target) {
-		String n = target < 0 ? "some" : Mth.group((long) target);
-		long t = (long) Math.max(0, target);
+		if (target < 0 && scaled() && kind == Kind.SKILL_XP) {
+			String share = percent(scale);
+			return skill == null ? "Earn " + share + " of a level in any skill" + whereText()
+					: "Earn " + share + " of your next " + skill.label + " level" + whereText();
+		}
+		String n = target < 0 ? Mth.group((long) amount) : Mth.group((long) target);
+		long t = (long) Math.max(0, target < 0 ? amount : target);
 		String s = t == 1 ? "" : "s";
 		return switch (kind) {
 			case SKILL_XP -> skill == null ? "Gain " + n + " XP in any skill" + whereText()
@@ -318,7 +485,7 @@ public final class Goal {
 				case FISHING -> "Reel in " + n + " catch" + (t == 1 ? "" : "es") + whereText();
 				default -> "Earn " + skill.label + " XP " + n + " time" + s + whereText();
 			};
-			case LEVEL_UP -> "Gain " + n + " " + (skill == null ? "skill" : skill.label) + " level" + s;
+			case LEVEL_UP -> "Gain " + n + " " + (skill == null ? "skill" : skill.label) + " level" + s + (min > 0 ? " (level " + min + "+)" : "");
 			case SLAYER -> "Defeat " + n + " " + slayerName(t != 1) + (min > 1 ? " (Tier " + roman(min) + " or higher)" : "");
 			case DUNGEON -> "Clear " + n + " " + (filter.equals("M") ? "Master Mode " : "") + "dungeon run" + s
 					+ (min > 0 ? " on floor " + min + " or higher" : "");
@@ -338,6 +505,9 @@ public final class Goal {
 			case GOLDEN_GOBLIN -> "Uncover " + n + " Golden Goblin" + s;
 			case BURROW -> "Dig up " + n + " Griffin Burrow" + s + " (Diana's event)";
 			case VISIT -> "Travel to " + (islands.isEmpty() ? "anywhere" : islands.iterator().next().label);
+			case AREA -> "Set foot " + placeText();
+			case EXPLORE -> islands.isEmpty() ? "Set foot on " + n + " different island" + s
+					: "Find " + n + " different place" + s + " " + islands.iterator().next().where();
 		};
 	}
 

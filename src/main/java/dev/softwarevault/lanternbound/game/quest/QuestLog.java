@@ -1,6 +1,7 @@
 package dev.softwarevault.lanternbound.game.quest;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,8 @@ public final class QuestLog {
 	public static final class Board {
 		public long day;
 		public final List<String> offers = new ArrayList<>();
+		/** Everything pinned up that day, including notices taken since. */
+		public final List<String> rolled = new ArrayList<>();
 	}
 
 	// --- queries ------------------------------------------------------------------
@@ -122,6 +125,10 @@ public final class QuestLog {
 			for (int i = 0; i < def.goals.size(); i++) {
 				Goal g = def.goals.get(i);
 				double add = g.progress(e);
+				String found = g.discovery(e);
+				if (found != null && q.discover(i, found)) {
+					add = 1; // a place this quest hasn't counted yet
+				}
 				if (add <= 0) {
 					continue;
 				}
@@ -171,22 +178,35 @@ public final class QuestLog {
 	}
 
 	/**
-	 * Today's offers for a region's board. A new day rolls a fresh set; offers you already
-	 * took are left out. Deterministic for a given save seed, region and day.
+	 * Today's offers for a region's board. A new day rolls a fresh set, and whatever was pinned
+	 * up the last time you looked mostly makes way for something new. Offers you already took
+	 * are left out. The shared co-op board skips that step, since both partners must see the
+	 * same notices, which they do: it depends only on the shared seed and the day.
 	 */
 	public List<String> offers(String region, long day, long seed, Quests quests, Set<String> flags) {
 		Board board = boards.get(region);
 		if (board == null || board.day != day) {
-			board = new Board();
-			board.day = day;
-			board.offers.addAll(roll(region, day, seed, quests, flags));
-			boards.put(region, board);
+			Set<String> before = new HashSet<>();
+			if (board != null && !region.equals(COOP_BOARD)) {
+				before.addAll(board.rolled.isEmpty() ? board.offers : board.rolled);
+			}
+			Board fresh = new Board();
+			fresh.day = day;
+			fresh.rolled.addAll(pick(region, day, seed, quests, flags, before));
+			fresh.offers.addAll(fresh.rolled);
+			boards.put(region, fresh);
+			board = fresh;
 		}
 		board.offers.removeIf(this::isActive);
 		return board.offers;
 	}
 
-	private List<String> roll(String region, long day, long seed, Quests quests, Set<String> flags) {
+	/**
+	 * Draws a board: harder notices are rarer, there is always something approachable, two
+	 * notices of the same sort (two farming jobs, two slayer hunts) are unlikely to hang side
+	 * by side, and whatever hung there yesterday mostly makes way for something new.
+	 */
+	private List<String> pick(String region, long day, long seed, Quests quests, Set<String> flags, Set<String> avoid) {
 		List<QuestDef> pool = new ArrayList<>();
 		List<QuestDef> source = region.equals(COOP_BOARD) ? quests.coopQuests() : quests.boardQuests(region);
 		for (QuestDef d : source) {
@@ -196,37 +216,46 @@ public final class QuestLog {
 		}
 		Rng rng = new Rng(Rng.hash(seed, region, day));
 		List<String> picked = new ArrayList<>();
-		int[] weights = {34, 32, 20, 9, 5};
+		Set<String> sorts = new HashSet<>();
+		int[] weights = {340, 320, 200, 90, 50};
 		boolean easyOrMedium = false;
 		int size = region.equals(COOP_BOARD) ? 3 : BOARD_SIZE;
-		for (int tries = 0; tries < 60 && picked.size() < size && !pool.isEmpty(); tries++) {
+		while (picked.size() < size && !pool.isEmpty()) {
 			int total = 0;
-			for (QuestDef d : pool) {
-				total += weights[d.rank.ordinal()];
+			int[] w = new int[pool.size()];
+			for (int i = 0; i < w.length; i++) {
+				QuestDef d = pool.get(i);
+				int weight = weights[d.rank.ordinal()];
+				if (avoid.contains(d.id)) {
+					weight = Math.max(1, weight / 8);
+				}
+				if (sorts.contains(d.sort())) {
+					weight = Math.max(1, weight / 10);
+				}
+				w[i] = weight;
+				total += weight;
 			}
 			int r = rng.nextInt(Math.max(1, total));
-			QuestDef choice = pool.get(0);
-			for (QuestDef d : pool) {
-				r -= weights[d.rank.ordinal()];
+			int chosen = 0;
+			for (int i = 0; i < w.length; i++) {
+				r -= w[i];
 				if (r < 0) {
-					choice = d;
+					chosen = i;
 					break;
 				}
 			}
+			QuestDef choice = pool.get(chosen);
 			// leave the last spot for something approachable if the roll was all hard ones
 			if (picked.size() == size - 1 && !easyOrMedium && choice.rank.ordinal() > 1) {
-				QuestDef gentle = null;
 				for (QuestDef d : pool) {
 					if (d.rank.ordinal() <= 1) {
-						gentle = d;
+						choice = d;
 						break;
 					}
 				}
-				if (gentle != null) {
-					choice = gentle;
-				}
 			}
 			picked.add(choice.id);
+			sorts.add(choice.sort());
 			pool.remove(choice);
 			easyOrMedium |= choice.rank.ordinal() <= 1;
 		}
@@ -248,6 +277,7 @@ public final class QuestLog {
 			Map<String, Object> bm = new LinkedHashMap<>();
 			bm.put("day", e.getValue().day);
 			bm.put("offers", new ArrayList<Object>(e.getValue().offers));
+			bm.put("rolled", new ArrayList<Object>(e.getValue().rolled));
 			b.put(e.getKey(), bm);
 		}
 		m.put("boards", b);
@@ -276,6 +306,9 @@ public final class QuestLog {
 				board.day = Json.num(bm, "day", 0);
 				for (Object o : Json.arr(bm, "offers")) {
 					board.offers.add(String.valueOf(o));
+				}
+				for (Object o : Json.arr(bm, "rolled")) {
+					board.rolled.add(String.valueOf(o));
 				}
 				log.boards.put(e.getKey(), board);
 			}

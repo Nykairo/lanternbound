@@ -12,15 +12,17 @@ cp build.log "$work/" 2>/dev/null || true
 cp -r run/screenshots "$work/" 2>/dev/null || true
 cp -r build/playtest "$work/" 2>/dev/null || true
 cp client.log "$work/" 2>/dev/null || true
+cp package.log "$work/" 2>/dev/null || true
+cp -r build/package/dist "$work/" 2>/dev/null || true
 # screenshots from the client smoke test, wherever loom put them
 mkdir -p "$work/screenshots"
 # (the gametest api may prefix a counter, so match anywhere in the name)
 find . -path ./.gradle -prune -o -name '*lanternbound-*.png' -print 2>/dev/null | while read -r f; do cp "$f" "$work/screenshots/"; done
 find . -path ./.gradle -prune -o -type d -name screenshots -print 2>/dev/null > "$work/screenshot-dirs.txt"
 find . -path '*/logs/latest.log' -newer build.gradle 2>/dev/null | head -1 | while read -r f; do cp "$f" "$work/client-latest.log"; done
-echo "$outcome client:${CLIENT_OUTCOME:-skipped} $(git rev-parse --short HEAD)" > "$work/STATUS"
+echo "$outcome client:${CLIENT_OUTCOME:-skipped} package:${PACKAGE_OUTCOME:-skipped} $(git rev-parse --short HEAD)" > "$work/STATUS"
 
-cd "$work"
+cd "$work" || exit 1
 git init -q -b ci-output
 git config user.name "lanternbound-ci"
 git config user.email "ci@softwarevault.dev"

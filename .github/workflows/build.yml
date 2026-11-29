@@ -48,6 +48,24 @@ jobs:
         continue-on-error: true
         timeout-minutes: 20
 
+      - name: Package the release
+        id: package
+        if: ${{ steps.gradle.outcome == 'success' }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q nsis zip unzip > /dev/null
+          bash tools/package/package.sh 2>&1 | tee package.log
+          test "${PIPESTATUS[0]}" -eq 0
+        continue-on-error: true
+
+      - name: Keep the release files for the Windows check
+        if: ${{ steps.package.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: build/package/dist
+          retention-days: 7
+
       - name: Export decompiled sources
         if: ${{ inputs.export_sources }}
         env:
@@ -59,4 +77,42 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CLIENT_OUTCOME: ${{ steps.client.outcome }}
+          PACKAGE_OUTCOME: ${{ steps.package.outcome }}
         run: bash tools/ci/publish-output.sh "${{ steps.gradle.outcome }}"
+
+  installer:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+      - name: Install, install again and uninstall on Windows
+        id: check
+        shell: pwsh
+        run: ./tools/package/check-install.ps1
+        continue-on-error: true
+
+      - name: Report to ci-output
+        if: always()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OUTCOME: ${{ steps.check.outcome }}
+        run: |
+          cp installer-check.log "$RUNNER_TEMP/check.log" 2> /dev/null || echo "the check did not run" > "$RUNNER_TEMP/check.log"
+          rm -rf dist installer-check.log
+          git config user.name "lanternbound-ci"
+          git config user.email "ci@softwarevault.dev"
+          git fetch -q origin ci-output
+          git checkout -q -B ci-output origin/ci-output
+          cp "$RUNNER_TEMP/check.log" installer-check.log
+          echo "installer:$OUTCOME" >> STATUS
+          git add installer-check.log STATUS
+          git commit -q -m "Windows installer check: $OUTCOME"
+          git push -q "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-output

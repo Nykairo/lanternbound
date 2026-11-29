@@ -1,0 +1,7 @@
+*.sh text eol=lf
+*.ps1 text eol=crlf
+*.nsi text eol=crlf
+*.ogg binary
+*.png binary
+*.bmp binary
+*.ico binary

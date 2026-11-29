@@ -1,0 +1,14 @@
+Lanternbound ships with one piece of someone else's work:
+
+Fabric API (fabric-api-*.jar)
+  by the FabricMC team, https://github.com/FabricMC/fabric
+  Licensed under the Apache License, Version 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
+
+Fabric Loader itself is not inside this package. The Minecraft Launcher downloads it
+from maven.fabricmc.net the first time you start the Lanternbound profile (it is also
+Apache 2.0, https://github.com/FabricMC/fabric-loader).
+
+Everything else (the code, pixel art, sound effects and music) was made for
+Lanternbound and is covered by its own LICENSE file. The optional voice lines were
+generated with ElevenLabs for this project.

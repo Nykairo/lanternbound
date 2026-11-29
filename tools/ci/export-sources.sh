@@ -9,6 +9,8 @@ src_jar="$(find ~/.gradle .gradle -name '*26.2*sources.jar' -path '*minecraft*' 
 echo "mc jar: $mc_jar" > "$out/INFO"
 echo "sources jar: $src_jar" >> "$out/INFO"
 find ~/.gradle .gradle -name '*.jar' -path '*fabric*' 2>/dev/null | sort > "$out/jars.txt"
+# authlib and friends live outside the fabric folders
+mojang_jars="$(find ~/.gradle -name '*.jar' \( -path '*com.mojang*' -o -path '*com.google.guava*' \) 2>/dev/null | sort | tr '\n' ':')"
 
 classes=(
   net.minecraft.client.gui.GuiGraphicsExtractor
@@ -46,8 +48,29 @@ classes=(
   com.mojang.blaze3d.platform.Window
   net.minecraft.client.gui.Font
   net.minecraft.util.StringUtil
+  com.mojang.blaze3d.platform.NativeImage
+  net.minecraft.client.resources.DefaultPlayerSkin
+  net.minecraft.client.resources.SkinManager
+  net.minecraft.world.entity.player.PlayerSkin
+  net.minecraft.world.entity.player.PlayerModelType
+  net.minecraft.core.ClientAsset
+  net.minecraft.core.ClientAsset\$Texture
+  net.minecraft.core.ClientAsset\$ResourceTexture
+  net.minecraft.core.ClientAsset\$DownloadedTexture
+  net.minecraft.server.Services
+  net.minecraft.server.packs.resources.ResourceManager
+  net.minecraft.server.packs.resources.ResourceProvider
+  net.minecraft.server.packs.resources.Resource
+  net.minecraft.util.Util
+  com.mojang.authlib.GameProfile
+  com.mojang.authlib.properties.Property
+  com.mojang.authlib.properties.PropertyMap
+  com.mojang.authlib.minecraft.MinecraftSessionService
+  com.mojang.authlib.minecraft.MinecraftProfileTexture
+  com.mojang.authlib.minecraft.MinecraftProfileTextures
+  com.mojang.authlib.yggdrasil.ProfileResult
 )
-cp_all="$(cat "$out/jars.txt" | tr '\n' ':')$mc_jar"
+cp_all="$(cat "$out/jars.txt" | tr '\n' ':')$mojang_jars$mc_jar"
 for c in "${classes[@]}"; do
   javap -public -cp "$cp_all" "$c" > "$out/javap_${c//\$/_}.txt" 2>&1
 done
@@ -80,7 +103,13 @@ if [ -n "$src_jar" ]; then
     'net/minecraft/sounds/Music.java' \
     'net/minecraft/sounds/SoundEvent.java' \
     'com/mojang/blaze3d/platform/InputConstants.java' \
-    'net/minecraft/client/User.java' 2>/dev/null || true)
+    'net/minecraft/client/User.java' \
+    'net/minecraft/client/resources/DefaultPlayerSkin.java' \
+    'net/minecraft/client/resources/SkinManager.java' \
+    'net/minecraft/client/renderer/texture/SkinTextureDownloader.java' \
+    'net/minecraft/world/entity/player/PlayerSkin.java' \
+    'net/minecraft/core/ClientAsset.java' \
+    'com/mojang/blaze3d/platform/NativeImage.java' 2>/dev/null || true)
 fi
 
 cd "$out"

@@ -68,8 +68,8 @@ tasks.register("runOnlyThisMod", net.fabricmc.loom.task.prod.ClientProductionRun
 	jvmArgs.add(layout.buildDirectory.file("only-this-mod/self-test.txt").map { "-Dlanternbound.selfTest=" + it.asFile.absolutePath })
 }
 
-// The same next to what a SkyBlock player tends to have already: the newest Fabric API,
-// Sodium and Iris. CI downloads those into build/pack-mods first (Gradle clears the run
+// The same next to what a SkyBlock player tends to have already: a newer Fabric API, Sodium
+// and Iris. CI downloads those into build/pack-mods first (Gradle clears the run
 // folder before a first run, so they cannot wait in its mods folder).
 tasks.register("runWithPack", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	useXVFB = false

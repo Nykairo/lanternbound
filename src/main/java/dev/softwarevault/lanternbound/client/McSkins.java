@@ -98,7 +98,7 @@ final class McSkins {
 		}
 	}
 
-	private static byte[] download(String url, Proxy proxy) throws IOException {
+	static byte[] download(String url, Proxy proxy) throws IOException {
 		URI uri = URI.create(url);
 		// Mojang hands out plain http addresses; the same files are served over https
 		if ("http".equals(uri.getScheme()) && "textures.minecraft.net".equals(uri.getHost())) {

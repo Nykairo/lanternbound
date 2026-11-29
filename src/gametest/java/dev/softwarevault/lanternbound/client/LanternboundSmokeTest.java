@@ -185,7 +185,10 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 					continue;
 				}
 				java.net.Proxy proxy = ctx.computeOnClient(mc -> mc.getProxy());
-				int[] tones = SkinTones.of(McSkins.fetch(texture, proxy));
+				byte[] png = McSkins.download(texture.getUrl(), proxy);
+				// kept next to the screenshots, to compare the hero with the skin it came from
+				java.nio.file.Files.write(java.nio.file.Path.of("lanternbound-07d-source-" + n + ".png"), png);
+				int[] tones = SkinTones.of(McSkins.decode(png, "slim".equals(texture.getMetadata("model"))));
 				System.out.println("[lanternbound-smoke] preview " + n + ": " + HeroLook.write(tones));
 				ctx.runOnClient(mc -> {
 					var look = LanternboundClient.core().game().save().hero.look;

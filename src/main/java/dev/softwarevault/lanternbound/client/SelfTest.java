@@ -11,13 +11,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModDependency;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.TitleScreen;
 
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 
 /**
  * A look at itself for CI, in a game started with -Dlanternbound.selfTest=report.txt and
- * nothing else installed: once the title screen is up it checks that everything the mod needs
+ * nothing else installed: once the first menu is up it checks that everything the mod needs
  * was found, opens the Lanternbound window, waits for the player's skin to be read, closes the
  * window again, writes what it saw to the report and quits. Without the property it never runs.
  */
@@ -45,13 +44,15 @@ final class SelfTest {
 		try {
 			switch (step) {
 				case 0 -> {
-					if (mc.gui.screen() instanceof TitleScreen) {
-						ok("title screen after " + ticks + " ticks");
+					// loading is over and a menu is up: the title screen, or the accessibility
+					// screen a brand new game shows first
+					if (mc.gui.overlay() == null && mc.gui.screen() != null && ticks > 40) {
+						ok("menu up after " + ticks + " ticks: " + mc.gui.screen().getClass().getSimpleName());
 						dependencies();
 						mc.gui.setScreen(LanternboundClient.newScreen());
 						next();
 					} else if (ticks > TITLE_TIMEOUT) {
-						fail("the title screen never showed up");
+						fail("the game never got past loading (" + mc.gui.overlay() + ", " + mc.gui.screen() + ")");
 					}
 				}
 				case 1 -> {

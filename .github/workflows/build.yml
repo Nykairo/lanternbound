@@ -70,7 +70,7 @@ jobs:
         timeout-minutes: 15
 
       # and next to what SkyBlock players tend to have already
-      - name: Run next to Fabric API, Sodium and Iris
+      - name: Run next to a newer Fabric API, Sodium and Iris
         id: pack
         if: ${{ steps.gradle.outcome == 'success' }}
         run: |

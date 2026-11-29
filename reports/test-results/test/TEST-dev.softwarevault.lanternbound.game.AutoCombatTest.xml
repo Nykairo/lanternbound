@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.AutoCombatTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:17:10.129Z" hostname="ip-10-0-140-25" time="3.14">
+  <properties/>
+  <testcase name="theKeyThePauseMenuAndSettingsAllSwitchIt()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="0.164"/>
+  <testcase name="autoCombatClearsPatrolsAndPicksUpTheLoot()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="0.959"/>
+  <testcase name="autoCombatHoldsItsOwnAgainstEveryBoss()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="1.999"/>
+  <system-out><![CDATA[  lanternvale  lv 4 run 0: won in  58s
+  lanternvale  lv 4 run 1: won in  55s
+  haybarrow    lv 7 run 0: won in  44s
+  haybarrow    lv 7 run 1: won in  58s
+  whisperwood  lv11 run 0: won in  73s
+  whisperwood  lv11 run 1: won in  65s
+  lunewild     lv15 run 0: won in  55s
+  lunewild     lv15 run 1: won in  79s
+  silkthorn    lv15 run 0: won in  65s
+  silkthorn    lv15 run 1: won in  80s
+  anvilheart   lv19 run 0: won in  61s
+  anvilheart   lv19 run 1: won in  44s
+  prismdeep    lv24 run 0: won in  59s
+  prismdeep    lv24 run 1: won in  51s
+  mirefen      lv23 run 0: won in  71s
+  mirefen      lv23 run 1: won in  65s
+  cinder       lv27 run 0: won in  75s
+  cinder       lv27 run 1: lost in  41s
+  ossuary      lv31 run 0: won in  57s
+  ossuary      lv31 run 1: won in  63s
+  starfall     lv35 run 0: won in  63s
+  starfall     lv35 run 1: won in  79s
+  seam         lv39 run 0: lost in  70s
+  seam         lv39 run 1: won in  92s
+  frostbell    lv12 run 0: won in  41s
+  frostbell    lv12 run 1: won in  33s
+  sexton        lv 5: 3/3 wins, 100% taken | lv11: won in  34s
+  thresher      lv 8: 3/3 wins, 100% taken | lv14: won in  38s
+  hollowbark    lv12: 2/3 wins,  87% taken | lv18: won in  51s
+  moonhart      lv15: 3/3 wins, 100% taken | lv21: won in  61s
+  vey           lv16: 1/3 wins,  92% taken | lv22: won in  59s
+  cold_forge    lv20: 3/3 wins, 100% taken | lv26: won in  98s
+  drowned_bell  lv24: 3/3 wins, 100% taken | lv30: won in  53s
+  prism_heart   lv25: 3/3 wins, 100% taken | lv31: won in  88s
+  qorrath       lv28: 3/3 wins, 100% taken | lv34: won in 106s
+  warden        lv32: 2/3 wins,  95% taken | lv38: won in 105s
+  seraph        lv36: 3/3 wins, 100% taken | lv42: won in  75s
+  unwound       lv40: 3/3 wins, 100% taken | lv46: won in 141s
+  vigil         lv42: 3/3 wins, 100% taken | lv48: won in 171s
+  winterjaw     lv 7: 2/3 wins,  89% taken | lv13: won in  66s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

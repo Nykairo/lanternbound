@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.BossBalanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:17:13.272Z" hostname="ip-10-0-140-25" time="4.901">
+  <properties/>
+  <testcase name="everyBossIsFairAtItsGate()" classname="dev.softwarevault.lanternbound.game.BossBalanceTest" time="4.901"/>
+  <system-out><![CDATA[  sexton        lv 5:  6/6 wins, 100% of the boss taken,  79s | lv11: 3/3,  36s | floor 1% minion 12% shot 53% touch 34%
+  thresher      lv 8:  6/6 wins, 100% of the boss taken,  78s | lv14: 3/3,  48s | floor 1% minion 14% shot 53% touch 32%
+  hollowbark    lv12:  4/6 wins,  89% of the boss taken,  99s | lv18: 3/3,  70s | floor 4% minion 4% shot 85% touch 8%
+  moonhart      lv15:  3/6 wins,  94% of the boss taken,  83s | lv21: 3/3,  67s | floor 2% minion 7% shot 71% touch 20%
+  vey           lv16:  1/6 wins,  92% of the boss taken, 103s | lv22: 3/3,  87s | floor 0% minion 11% shot 78% touch 10%
+  cold_forge    lv20:  6/6 wins, 100% of the boss taken, 128s | lv26: 3/3, 107s | floor 10% minion 11% other 1% shot 59% touch 20%
+  drowned_bell  lv24:  6/6 wins, 100% of the boss taken, 113s | lv30: 3/3,  75s | floor 1% minion 12% other 1% shot 61% touch 26%
+  prism_heart   lv25:  6/6 wins, 100% of the boss taken, 149s | lv31: 3/3,  92s | floor 3% minion 26% other 1% shot 69% touch 2%
+  qorrath       lv28:  5/6 wins,  98% of the boss taken, 122s | lv34: 3/3, 167s | floor 7% shot 86% touch 7%
+  warden        lv32:  4/6 wins,  97% of the boss taken, 141s | lv38: 3/3, 122s | floor 3% minion 2% shot 82% touch 13%
+  seraph        lv36:  1/6 wins,  90% of the boss taken, 151s | lv42: 3/3, 116s | floor 2% minion 13% shot 73% touch 11%
+  unwound       lv40:  4/6 wins,  98% of the boss taken, 168s | lv46: 3/3, 150s | floor 5% minion 13% shot 59% touch 23%
+  vigil         lv42:  1/6 wins,  86% of the boss taken, 250s | lv48: 3/3, 202s | floor 6% minion 23% shot 52% touch 19%
+  winterjaw     lv 7:  3/6 wins,  93% of the boss taken,  86s | lv13: 2/3,  58s | floor 1% minion 10% shot 73% touch 16%
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

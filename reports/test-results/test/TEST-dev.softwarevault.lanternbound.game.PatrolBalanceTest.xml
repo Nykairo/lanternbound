@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.PatrolBalanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-29T22:17:18.174Z" hostname="ip-10-0-140-25" time="1.248">
+  <properties/>
+  <testcase name="patrolsAreBeatableAtTheSuggestedLevel()" classname="dev.softwarevault.lanternbound.game.PatrolBalanceTest" time="1.248"/>
+  <system-out><![CDATA[  lanternvale  lv 4: 4/4 patrols,  52s,    3 exp | nightwatch at lv10: won 103s
+  haybarrow    lv 7: 3/4 patrols,  46s,    3 exp | nightwatch at lv13: won  87s
+  whisperwood  lv11: 4/4 patrols,  72s,    7 exp | nightwatch at lv17: won 108s
+  lunewild     lv15: 4/4 patrols,  64s,   10 exp | nightwatch at lv21: lost 128s
+  silkthorn    lv15: 4/4 patrols,  73s,   10 exp | nightwatch at lv21: lost 125s
+  anvilheart   lv19: 4/4 patrols,  59s,   13 exp | nightwatch at lv25: lost  66s
+  prismdeep    lv24: 4/4 patrols,  69s,   18 exp | nightwatch at lv30: lost 105s
+  mirefen      lv23: 4/4 patrols,  73s,   17 exp | nightwatch at lv29: won 120s
+  cinder       lv27: 3/4 patrols,  69s,   15 exp | nightwatch at lv33: lost 114s
+  ossuary      lv31: 4/4 patrols,  64s,   25 exp | nightwatch at lv37: won 125s
+  starfall     lv35: 4/4 patrols,  63s,   30 exp | nightwatch at lv41: won 134s
+  seam         lv39: 2/4 patrols, 113s,   17 exp | nightwatch at lv45: lost 128s
+  frostbell    lv12: 4/4 patrols,  45s,    7 exp | nightwatch at lv18: lost  73s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+inside lanternbound-1.0.0+26.2.jar:
+  fabric-api-base 2.0.4+ece063239e
+  fabric-key-mapping-api-v1 2.0.5+e2bdee789e
+  fabric-lifecycle-events-v1 4.1.3+4575b05f9e
+  fabric-message-api-v1 7.0.8+bb2ed3f79e
+  fabric-networking-api-v1 6.3.3+72073ef09e
+  fabric-rendering-v1 25.3.2+515ac5339e
+  fabric-transitive-access-wideners-v1 8.1.4+67c847259e
+everything lanternbound depends on is inside it
+total 42728
+-rw-r--r-- 1 runner runner 11096104 Nov 29 22:20 Lanternbound-1.0.0-Setup.exe
+-rw-r--r-- 1 runner runner 21828997 Nov 29 22:20 Lanternbound-1.0.0.zip
+-rw-r--r-- 1 runner runner 10819714 Nov 29 22:20 lanternbound-1.0.0+26.2.jar

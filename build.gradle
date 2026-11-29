@@ -15,7 +15,8 @@ repositories {
 
 // The few Fabric API modules Lanternbound uses travel inside its jar, so the jar needs
 // nothing but Fabric Loader. When a full Fabric API is installed as well, the loader keeps
-// the newer copy of each module. tools/ci/check-bundled.py makes sure nothing is missing.
+// the newer copy of each module. tools/ci/check-bundled.py makes sure nothing declared is
+// missing; runOnlyThisMod below catches what is needed without being declared.
 def bundledApi = [
 		"fabric-api-base",
 		"fabric-key-mapping-api-v1",
@@ -23,6 +24,8 @@ def bundledApi = [
 		"fabric-message-api-v1",
 		"fabric-networking-api-v1",
 		"fabric-rendering-v1",
+		// rendering-v1 reaches into Minecraft classes that only this module opens up
+		"fabric-transitive-access-wideners-v1",
 ]
 
 dependencies {
@@ -66,9 +69,11 @@ tasks.register("runOnlyThisMod", net.fabricmc.loom.task.prod.ClientProductionRun
 }
 
 // The same next to what a SkyBlock player tends to have already: the newest Fabric API,
-// Sodium and Iris. CI puts those into build/with-pack/mods before running it.
+// Sodium and Iris. CI downloads those into build/pack-mods first (Gradle clears the run
+// folder before a first run, so they cannot wait in its mods folder).
 tasks.register("runWithPack", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	useXVFB = false
+	mods.from(fileTree(layout.buildDirectory.dir("pack-mods")) { include "*.jar" })
 	runDir = layout.buildDirectory.dir("with-pack")
 	jvmArgs.add(layout.buildDirectory.file("with-pack/self-test.txt").map { "-Dlanternbound.selfTest=" + it.asFile.absolutePath })
 }

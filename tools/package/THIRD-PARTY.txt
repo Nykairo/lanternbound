@@ -2,7 +2,7 @@ Lanternbound ships with one piece of someone else's work:
 
 A few Fabric API modules, unchanged, inside the mod jar (META-INF/jars): fabric-api-base,
 fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-message-api-v1,
-fabric-networking-api-v1 and fabric-rendering-v1. They are what lets the mod run with
+fabric-networking-api-v1, fabric-rendering-v1 and fabric-transitive-access-wideners-v1. They are what lets the mod run with
 nothing but Fabric Loader; with a full Fabric API installed, Fabric Loader keeps the newer
 copy of each.
   by the FabricMC team, https://github.com/FabricMC/fabric

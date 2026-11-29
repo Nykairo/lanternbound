@@ -3,6 +3,7 @@ package dev.softwarevault.lanternbound.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.Proxy;
 import java.net.URI;
 import java.util.UUID;
 import java.util.function.BiConsumer;
@@ -32,22 +33,22 @@ final class McSkins {
 	private McSkins() {
 	}
 
-	/** Reads on a short-lived background thread, so nothing waits on the network. */
+	/** Reads on a short-lived background thread, so nothing waits on the network. Call on the client thread. */
 	static void load(String known, BiConsumer<String, SkinImage> done) {
-		Thread thread = new Thread(() -> read(known, done), "Lanternbound skin");
+		Minecraft mc = Minecraft.getInstance();
+		Thread thread = new Thread(() -> read(mc, known, done), "Lanternbound skin");
 		thread.setDaemon(true);
 		thread.start();
 	}
 
-	private static void read(String known, BiConsumer<String, SkinImage> done) {
-		Minecraft mc = Minecraft.getInstance();
+	private static void read(Minecraft mc, String known, BiConsumer<String, SkinImage> done) {
 		try {
 			// waits for the profile Minecraft asked for at startup, which is usually long back
-			MinecraftProfileTexture skin = skinOf(mc.getGameProfile());
+			MinecraftProfileTexture skin = skinOf(mc, mc.getGameProfile());
 			if (skin != null) {
 				String key = skin.getHash();
 				if (!key.equals(known)) {
-					done.accept(key, fetch(skin));
+					done.accept(key, fetch(skin, mc.getProxy()));
 				}
 				return;
 			}
@@ -62,12 +63,12 @@ final class McSkins {
 	}
 
 	/** The skin texture a profile points to, or null for none. */
-	static MinecraftProfileTexture skinOf(GameProfile profile) {
-		return Minecraft.getInstance().services().sessionService().getTextures(profile).skin();
+	static MinecraftProfileTexture skinOf(Minecraft mc, GameProfile profile) {
+		return mc.services().sessionService().getTextures(profile).skin();
 	}
 
-	static SkinImage fetch(MinecraftProfileTexture skin) throws IOException {
-		return decode(download(skin.getUrl()), "slim".equals(skin.getMetadata("model")));
+	static SkinImage fetch(MinecraftProfileTexture skin, Proxy proxy) throws IOException {
+		return decode(download(skin.getUrl(), proxy), "slim".equals(skin.getMetadata("model")));
 	}
 
 	/** Offline accounts and accounts without a skin of their own wear one of Minecraft's default skins. */
@@ -97,7 +98,7 @@ final class McSkins {
 		}
 	}
 
-	private static byte[] download(String url) throws IOException {
+	private static byte[] download(String url, Proxy proxy) throws IOException {
 		URI uri = URI.create(url);
 		// Mojang hands out plain http addresses; the same files are served over https
 		if ("http".equals(uri.getScheme()) && "textures.minecraft.net".equals(uri.getHost())) {
@@ -106,7 +107,7 @@ final class McSkins {
 		if (!"https".equals(uri.getScheme())) {
 			throw new IOException("not a skin address: " + url);
 		}
-		HttpURLConnection c = (HttpURLConnection) uri.toURL().openConnection(Minecraft.getInstance().getProxy());
+		HttpURLConnection c = (HttpURLConnection) uri.toURL().openConnection(proxy);
 		c.setConnectTimeout(TIMEOUT_MS);
 		c.setReadTimeout(TIMEOUT_MS);
 		c.setRequestProperty("User-Agent", "Lanternbound");

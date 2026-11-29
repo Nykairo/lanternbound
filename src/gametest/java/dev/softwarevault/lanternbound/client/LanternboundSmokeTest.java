@@ -176,13 +176,16 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 			n++;
 			try {
 				java.util.UUID id = uuidOf(name.strip());
-				var result = ctx.computeOnClient(mc -> mc.services().sessionService().fetchProfile(id, false));
-				var texture = result == null ? null : McSkins.skinOf(result.profile());
+				var texture = ctx.computeOnClient(mc -> {
+					var result = mc.services().sessionService().fetchProfile(id, false);
+					return result == null ? null : McSkins.skinOf(mc, result.profile());
+				});
 				if (texture == null) {
 					System.out.println("[lanternbound-smoke] preview " + n + ": no skin");
 					continue;
 				}
-				int[] tones = SkinTones.of(McSkins.fetch(texture));
+				java.net.Proxy proxy = ctx.computeOnClient(mc -> mc.getProxy());
+				int[] tones = SkinTones.of(McSkins.fetch(texture, proxy));
 				System.out.println("[lanternbound-smoke] preview " + n + ": " + HeroLook.write(tones));
 				ctx.runOnClient(mc -> {
 					var look = LanternboundClient.core().game().save().hero.look;

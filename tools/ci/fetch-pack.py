@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Downloads the newest Fabric API, Sodium and Iris for this Minecraft version from Modrinth
-into a mods folder, for the run that checks Lanternbound gets along with them.
+into a folder, for the run that checks Lanternbound gets along with them.
 
-    python3 tools/ci/fetch-pack.py build/with-pack/mods
+    python3 tools/ci/fetch-pack.py build/pack-mods
 """
 import json
 import os

@@ -87,9 +87,22 @@ class ContentTest {
 		finish();
 	}
 
+	/** Visions run on their own little host that only knows pictures, sounds and pauses. */
+	private static final Set<String> VISION_COMMANDS = Set.of("image", "sound", "wait", "end");
+
 	private void checkCommand(String where, Script.Cmd cmd) {
 		String[] a = cmd.args();
 		check(COMMANDS.contains(cmd.name()), where + ": unknown command !" + cmd.name());
+		boolean vision = where.startsWith("vision_");
+		if (vision) {
+			check(VISION_COMMANDS.contains(cmd.name()), where + ": !" + cmd.name() + " can't be used inside a vision");
+		} else {
+			check(!cmd.name().equals("image"), where + ": !image only works inside a vision");
+		}
+		if (cmd.name().equals("image")) {
+			check(a.length == 1 && dev.softwarevault.lanternbound.game.gfx.Atlas.load().find("vision." + a[0]) != null,
+					where + ": no picture vision." + (a.length > 0 ? a[0] : "?"));
+		}
 		if (!cmd.target().isEmpty()) {
 			check(script.has(cmd.target()), where + ": !" + cmd.name() + " continues at missing label " + cmd.target());
 		}

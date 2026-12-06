@@ -45,7 +45,7 @@ board 18 23
 patrol 36 19
 sign 5 24 Mirefen | Don't fall asleep near the water. We mean it.
 chest mf_net 42 30 mire_scale 3
-npc marigold 14 21 down mark:!ch6.sound_given
+npc marigold 14 21 down mark:!ch6.sound_given mark:quest.t_nix_1,!nix.pc.marigold
 npc coil 24 13 up mark:done.st_sound,!ch6.chime_given mark:done.st_chime,!boss.drowned_bell
 npc townsfolk_a 29 22 left
 spawn start 3 27

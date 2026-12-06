@@ -18,6 +18,7 @@ import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.story.ScriptRunner;
+import dev.softwarevault.lanternbound.game.story.StoryHost;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /** The talking box: portrait, name, typewriter text with voice blips, and choices. */
@@ -262,7 +263,7 @@ public final class DialogScene extends Scene {
 	// --- drawing --------------------------------------------------------------------
 
 	private boolean hasPortrait(String who) {
-		if (who.equals("hero") || who.equals("partner")) {
+		if (who.equals("hero") || who.equals("partner") || who.equals("shadow")) {
 			return true;
 		}
 		return Npcs.exists(who) && !Npcs.get(who).portrait().isEmpty();
@@ -274,6 +275,8 @@ public final class DialogScene extends Scene {
 			case "~" -> "";
 			case "hero" -> s.hero.name;
 			case "partner" -> s.coop != null ? s.coop.partner.name : "Friend";
+			case "shadow" -> "Your shadow";
+			case "sun" -> StoryHost.sunName(s);
 			default -> Npcs.exists(who) ? Npcs.get(who).name() : who.replace('_', ' ');
 		};
 	}
@@ -363,7 +366,13 @@ public final class DialogScene extends Scene {
 		if (who.equals("hero") || who.equals("partner")) {
 			SaveGame s = game.save();
 			SaveGame.Hero h = who.equals("hero") ? s.hero : s.coop != null ? s.coop.partner : s.hero;
-			drawHeroPortrait(g, h.look, x + 2, y + 2);
+			drawHeroPortrait(g, h.look, x + 2, y + 2, false);
+			return;
+		}
+		if (who.equals("shadow")) {
+			// the one up there: your own face, gone dim, on a darker card
+			g.rect(x, y, 44, 44, 0xFF1C1628);
+			drawHeroPortrait(g, game.save().hero.look, x + 2, y + 2, true);
 			return;
 		}
 		String face = Npcs.get(who).portrait();
@@ -377,16 +386,19 @@ public final class DialogScene extends Scene {
 	}
 
 	/** The hero's face is drawn in tintable layers, so it wears the same colours as the hero. */
-	void drawHeroPortrait(Canvas g, SaveGame.Look look, int x, int y) {
+	void drawHeroPortrait(Canvas g, SaveGame.Look look, int x, int y, boolean shadow) {
 		int bob = reveal < pageLength && (int) (game.time() * 8) % 2 == 0 ? 1 : 0;
 		int[] mine = game.skinTones();
 		for (int part : PORTRAIT_PARTS) {
 			int tint = HeroLook.tone(look, part, mine);
+			if (shadow && tint >>> 24 != 0) {
+				tint = Mth.lerpColor(tint, 0xFF140E20, 0.72f);
+			}
 			if (tint >>> 24 != 0) {
 				g.sprite(game.atlas().get("portrait.hero." + HeroLook.LAYER[part]), x, y + bob, 1, tint);
 			}
 		}
-		g.sprite(game.atlas().get("portrait.hero.line"), x, y + bob, 1, Canvas.WHITE);
+		g.sprite(game.atlas().get("portrait.hero.line"), x, y + bob, 1, shadow ? 0xFF6A5C86 : Canvas.WHITE);
 	}
 
 	private static final int[] PORTRAIT_PARTS = {HeroLook.CLOAK, HeroLook.SKIN, HeroLook.HAIR, HeroLook.SCARF, HeroLook.EYES, HeroLook.BEARD};

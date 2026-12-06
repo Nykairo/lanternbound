@@ -15,7 +15,23 @@ public final class Chapters {
 			"IX. Where Light Leaks",
 			"X. A Tear in Time",
 			"XI. The Last Sunset",
-			"Epilogue: Lanterns Over Hearthstead"};
+			"Interlude: Lanterns Over Hearthstead",
+			"XII. Star by Star",
+			"XIII. Supper at the Long Table",
+			"XIV. The Unfinished Stories",
+			"XV. The Sea of Sleep",
+			"XVI. The Wild Hunt",
+			"XVII. Midnight Market",
+			"XVIII. The Darkest Hour",
+			"XIX. The Night Shift",
+			"XX. The Hour of the Wolf",
+			"XXI. The Coldest Hour",
+			"XXII. The Dawn Chorus",
+			"XXIII. Daybreak",
+			"Epilogue: Morning Over Hearthstead"};
+
+	/** The first chapter of the second act, under the world. */
+	public static final int NIGHT = 13;
 
 	private Chapters() {
 	}

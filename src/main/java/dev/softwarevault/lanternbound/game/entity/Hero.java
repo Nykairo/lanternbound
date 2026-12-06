@@ -649,6 +649,30 @@ public class Hero extends Actor {
 		g.sprite(body, sx - body.ox() * scale, sy - body.oy() * scale, scale, a | 0xFFFFFF);
 	}
 
+	/** The same figure, darkened almost to nothing: the Wolf at Three borrows it. */
+	public static void paintShadow(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, int scale, int alpha) {
+		Sprite[] layers = layers(game, frame);
+		int[] mine = game.skinTones();
+		int a = alpha << 24;
+		for (int part : HeroLook.DRAW_ORDER) {
+			int tint = HeroLook.tone(look, part, mine);
+			if (tint >>> 24 == 0) {
+				continue;
+			}
+			tint = Mth.lerpColor(tint, 0xFF140E20, 0.78f);
+			Sprite s = layers[part];
+			g.sprite(s, sx - s.ox() * scale, sy - s.oy() * scale, scale, a | (tint & 0xFFFFFF));
+		}
+		Sprite body = layers[BODY];
+		g.sprite(body, sx - body.ox() * scale, sy - body.oy() * scale, scale, a | 0x2A2236);
+	}
+
+	/** The white (or red) flash over a hurt figure, at any size. */
+	public static void paintFlash(Canvas g, Game game, String frame, float sx, float sy, int scale, int argb) {
+		Sprite f = layers(game, frame)[FLASH];
+		g.sprite(f, sx - f.ox() * scale, sy - f.oy() * scale, scale, argb);
+	}
+
 	private static final int BODY = HeroLook.PARTS;
 	private static final int FLASH = HeroLook.PARTS + 1;
 	/** Every layer of a frame, looked up once rather than on every draw. Render thread only. */

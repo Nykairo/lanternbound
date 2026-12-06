@@ -115,6 +115,82 @@ public final class Enemies {
 		// The Still Court
 		foe("still_sentinel", "Still Sentinel", Ai.TANK, 2.2f, 1.3f, 28, "");
 		add("stilled_shade", "Stilled Shade", Ai.BLINKER, 1.0f, 1.3f, 0.8f, 48, 5, true, "", 0, "", 0f, false, 0);
+
+		// --- the Night Road ---
+
+		// I. the Gloaming Stair
+		foe("duskmoth", "Dusk Moth", Ai.FLYER, 0.9f, 1.0f, 62, "star_wick");
+		add("wickling", "Wickling", Ai.SWARM, 0.5f, 0.75f, 0.6f, 66, 4, false, "", 0, "star_wick", 0.2f, false, 0xFFFFC45A);
+		add("lampwisp", "Lampwisp", Ai.WISP, 0.8f, 1.05f, 0.5f, 34, 5, true, "", 0, "star_wick", 0.35f, false, 0xFFFFE07A);
+		elite("old_lamppost", "Old Lamppost", Ai.TANK, 4.0f, 1.4f, 24, 11, "", "star_wick");
+
+		// II. the Long Table
+		add("crumbling", "Crumbling", Ai.SWARM, 0.55f, 0.8f, 0.8f, 70, 4, false, "", 0, "silver_spoon", 0.2f, false, 0);
+		foe("jelly_mold", "Jelly Mould", Ai.HOPPER, 1.2f, 1.0f, 58, "silver_spoon");
+		foe("spoonbat", "Spoonbat", Ai.FLYER, 0.8f, 1.05f, 70, "silver_spoon");
+		elite("teapot_tyrant", "Teapot Tyrant", Ai.SHOOTER, 3.8f, 1.35f, 30, 10, "p_tea", "silver_spoon");
+
+		// III. Storybook Vale
+		foe("inkblot", "Inkblot", Ai.HOPPER, 1.0f, 1.05f, 64, "ink_drop");
+		foe("paper_crow", "Paper Crow", Ai.FLYER, 0.75f, 1.0f, 72, "ink_drop");
+		foe("page_soldier", "Page Soldier", Ai.SHAMBLER, 1.4f, 1.1f, 44, "ink_drop");
+		elite("grim_quill", "Grim Quill", Ai.SHOOTER, 3.6f, 1.4f, 34, 10, "p_ink", "ink_drop");
+
+		// IV. the Sea of Sleep
+		foe("sleepwalker", "Sleepwalker", Ai.SHAMBLER, 1.5f, 1.1f, 30, "dream_pearl");
+		add("dream_jelly", "Dream Jelly", Ai.WISP, 0.9f, 1.0f, 0.6f, 36, 6, true, "", 0, "dream_pearl", 0.35f, false, 0xFFE0B8FF);
+		foe("snore_crab", "Snore Crab", Ai.CHARGER, 1.2f, 1.15f, 54, "dream_pearl");
+		elite("insomniac", "The Insomniac", Ai.BLINKER, 3.8f, 1.45f, 50, 10, "", "dream_pearl");
+
+		// V. Owlwatch Wood
+		foe("nightfox", "Nightfox", Ai.CHARGER, 1.1f, 1.15f, 58, "owl_down");
+		foe("owlet", "Owlet", Ai.FLYER, 0.7f, 1.0f, 76, "owl_down");
+		foe("bramble_boar", "Bramble Boar", Ai.CHARGER, 1.6f, 1.2f, 48, "owl_down");
+		elite("gloomhound", "Gloomhound", Ai.CHARGER, 4.2f, 1.45f, 58, 11, "", "owl_down");
+
+		// VI. the Midnight Market
+		add("pickpocket", "Pickpocket", Ai.BLINKER, 0.9f, 1.1f, 0.7f, 60, 5, false, "", 0, "midnight_coin", 0.35f, false, 0);
+		add("lantern_moth", "Lantern Moth", Ai.FLYER, 0.8f, 1.05f, 0.7f, 66, 6, true, "", 0, "midnight_coin", 0.35f, false, 0xFFFFC45A);
+		shooter("masker", "Masker", 1.0f, 1.1f, 40, "p_coin", 130, "midnight_coin");
+		elite("bouncer", "The Bouncer", Ai.TANK, 4.8f, 1.5f, 28, 12, "", "midnight_coin");
+
+		// VII. the Gulf, and the inside of the Gulp
+		add("gloomling", "Gloomling", Ai.SWARM, 0.55f, 0.85f, 0.7f, 68, 4, false, "", 0, "gulp_scale", 0.2f, false, 0);
+		add("nothing", "Nothing", Ai.WISP, 1.0f, 1.15f, 0.4f, 38, 6, true, "", 0, "gulp_scale", 0.35f, false, 0);
+		add("gulf_eel", "Gulf Eel", Ai.SHOOTER, 1.0f, 1.1f, 0.8f, 32, 6, false, "p_bubble", 100, "gulp_scale", 0.35f, false, 0xFF71D5C2);
+		foe("gutworm", "Gutworm", Ai.SHAMBLER, 1.5f, 1.1f, 40, "gulp_scale");
+		foe("acid_blob", "Acid Blob", Ai.HOPPER, 1.1f, 1.15f, 62, "gulp_scale");
+		elite("maw", "The Maw", Ai.TANK, 4.6f, 1.5f, 26, 12, "", "gulp_scale");
+
+		// VIII. the Night Mill
+		add("cogbug", "Cogbug", Ai.SWARM, 0.6f, 0.85f, 1.4f, 64, 4, false, "", 0, "mill_gear", 0.2f, false, 0);
+		shooter("steam_wisp", "Steam Wisp", 0.9f, 1.1f, 36, "p_steam", 110, "mill_gear");
+		add("flour_golem", "Flour Golem", Ai.TANK, 2.2f, 1.25f, 1.4f, 26, 8, false, "", 0, "mill_gear", 0.5f, false, 0);
+		elite("overseer", "The Overseer", Ai.SUMMONER, 4.0f, 1.4f, 34, 10, "p_steam", "mill_gear");
+
+		// IX. the Fretting Fields
+		add("worry", "Worry", Ai.WISP, 0.7f, 1.0f, 0.5f, 44, 5, true, "", 0, "worry_stone", 0.35f, false, 0);
+		add("what_if", "What If", Ai.BLINKER, 1.0f, 1.2f, 0.8f, 52, 5, false, "", 0, "worry_stone", 0.35f, false, 0);
+		foe("dread_crow", "Dread Crow", Ai.FLYER, 0.85f, 1.15f, 74, "worry_stone");
+		elite("doubt", "Doubt", Ai.SUMMONER, 4.2f, 1.45f, 32, 11, "", "worry_stone");
+
+		// X. Rimeglass Mere
+		foe("frostling", "Frostling", Ai.HOPPER, 1.1f, 1.1f, 62, "rime_lace");
+		add("ice_moth", "Ice Moth", Ai.FLYER, 0.85f, 1.1f, 0.7f, 70, 6, true, "", 0, "rime_lace", 0.35f, false, 0xFFB8E4FF);
+		add("glass_crab", "Glass Crab", Ai.CHARGER, 1.4f, 1.2f, 1.6f, 50, 6, false, "", 0, "rime_lace", 0.35f, false, 0);
+		elite("rimeknight", "Rimeknight", Ai.CHARGER, 4.4f, 1.5f, 54, 11, "", "rime_lace");
+
+		// XI. the Choir Cliffs
+		foe("mute_moth", "Mute Moth", Ai.FLYER, 0.85f, 1.1f, 68, "lark_quill");
+		foe("shrike", "Shrike", Ai.CHARGER, 1.0f, 1.25f, 66, "lark_quill");
+		add("stoneface", "Stoneface", Ai.TANK, 2.4f, 1.3f, 1.6f, 24, 8, false, "", 0, "lark_quill", 0.5f, false, 0);
+		elite("silencer", "The Silencer", Ai.BLINKER, 4.2f, 1.5f, 52, 10, "", "lark_quill");
+
+		// XII. Daybreak Rim
+		foe("nightmoth", "Nightmoth", Ai.FLYER, 0.9f, 1.15f, 72, "dawn_dust");
+		foe("dusk_knight", "Dusk Knight", Ai.SHAMBLER, 1.6f, 1.25f, 44, "dawn_dust");
+		add("falling_star", "Falling Star", Ai.SHOOTER, 1.0f, 1.2f, 0.8f, 46, 6, true, "p_star", 140, "dawn_dust", 0.35f, false, 0xFFFFF0A0);
+		elite("eclipse_guard", "Eclipse Guard", Ai.TANK, 5.0f, 1.55f, 30, 12, "", "dawn_dust");
 	}
 
 	private Enemies() {

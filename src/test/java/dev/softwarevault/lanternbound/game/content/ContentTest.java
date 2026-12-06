@@ -36,9 +36,12 @@ class ContentTest {
 	private static final Set<String> COMMANDS = Set.of("flag", "unflag", "chapter", "give", "take", "glimmers", "exp", "quest",
 			"unlock", "slots", "choice", "travel", "boss", "sound", "music", "bark", "wait", "face", "heroface", "emote", "walk",
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
-			"retire", "refresh", "banner", "end", "image");
+			"retire", "refresh", "banner", "end", "image", "deed");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
-			"choice", "coop", "region", "slots");
+			"choice", "coop", "region", "slots", "lamps", "errand");
+	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
+	private static final List<String> ENGINE_DEEDS = List.of("kill:", "kill@", "elite@", "bounty:", "patrol@", "patrol+1@", "patrol+2@",
+			"boss:", "loot:", "lamp@", "lamp:");
 
 	private final Script script = Script.loadAll();
 	private final Quests quests = QuestTable.build();
@@ -75,11 +78,14 @@ class ContentTest {
 					case Script.Cond c -> {
 						check(TESTS.contains(c.test()), where + ": unknown condition " + c.test());
 						check(script.has(c.target()), where + ": condition goes to missing label " + c.target());
-						if (c.test().equals("quest") || c.test().equals("done") || c.test().equals("questdone")) {
+						if (c.test().equals("quest") || c.test().equals("done") || c.test().equals("questdone") || c.test().equals("errand")) {
 							check(quests.get(c.args()[0]) != null, where + ": unknown quest " + c.args()[0]);
 						}
 						if (c.test().equals("item")) {
 							check(Items.exists(c.args()[0]), where + ": unknown item " + c.args()[0]);
+						}
+						if (c.test().equals("lamps")) {
+							check(c.args().length >= 2 && Regions.exists(c.args()[0]), where + ": ?lamps MAP COUNT [KIND]");
 						}
 					}
 					case Script.Cmd cmd -> checkCommand(where, cmd);
@@ -113,9 +119,10 @@ class ContentTest {
 			case "quest" -> {
 				QuestDef d = a.length == 1 ? quests.get(a[0]) : null;
 				check(d != null, where + ": !quest with unknown quest " + String.join(" ", a));
-				check(d == null || d.type == QuestDef.Type.STORY, where + ": !quest should give story quests only");
+				check(d == null || d.type == QuestDef.Type.STORY || d.type == QuestDef.Type.TALE, where + ": !quest should give story quests or tales only");
 			}
 			case "unlock" -> check(a.length == 1 && Regions.exists(a[0]), where + ": !unlock unknown region");
+			case "deed" -> check(a.length >= 1 && questWants(a[0]), where + ": !deed " + (a.length > 0 ? a[0] : "?") + " that no quest is waiting for");
 			case "travel" -> check(a.length >= 1 && Regions.exists(a[0]), where + ": !travel unknown region");
 			case "boss" -> check(a.length == 1 && Bosses.exists(a[0]), where + ": !boss unknown boss");
 			case "shop" -> check(a.length == 1 && Shops.exists(a[0]), where + ": !shop unknown shop");
@@ -159,6 +166,9 @@ class ContentTest {
 						}
 					}
 					case "trigger" -> check(script.has(t.target()), id + ": trigger " + t.id() + " runs missing label " + t.target());
+					case "use" -> check(script.has(t.target()), id + ": " + t.id() + " runs missing label " + t.target());
+					case "lamp" -> check(dev.softwarevault.lanternbound.game.world.Lamps.exists(t.target()), id + ": lamp " + t.id() + " of unknown kind " + t.target());
+					case "propif" -> check(dev.softwarevault.lanternbound.game.world.Props.exists(t.id()), id + ": unknown prop " + t.id());
 					case "chest" -> check(t.target().equals("glimmers") || Items.exists(t.target()), id + ": chest with unknown item " + t.target());
 					default -> {
 					}
@@ -190,18 +200,45 @@ class ContentTest {
 				check(!g.describe(g.target(Goal.FALLBACK_LEVEL)).contains("null"), q.id + ": goal text has a hole in it");
 				check(!g.describe(-1).contains("null"), q.id + ": goal text has a hole in it");
 			}
-			if (q.type == QuestDef.Type.STORY) {
+			for (Goal g : q.goals) {
+				if (g.kind == Goal.Kind.DEED) {
+					String key = g.filter;
+					boolean engine = key.equals("kill") || key.equals("patrol") || key.equals("boss");
+					for (String prefix : ENGINE_DEEDS) {
+						engine |= key.startsWith(prefix);
+					}
+					check(engine || storyDeeds().contains(key), q.id + ": waits for deed " + key + " that nothing ever does");
+					if (key.startsWith("bounty:")) {
+						check(dev.softwarevault.lanternbound.game.data.Bounties.exists(key.substring(7)), q.id + ": unknown bounty " + key);
+					}
+					if (key.startsWith("boss:")) {
+						check(Bosses.exists(key.substring(5)), q.id + ": unknown boss " + key);
+					}
+					if (key.startsWith("loot:")) {
+						check(Items.exists(key.substring(5)), q.id + ": unknown loot " + key);
+					}
+					if (key.startsWith("kill:")) {
+						check(exists(key.substring(5)), q.id + ": unknown foe " + key);
+					}
+					int at = key.indexOf('@');
+					if (at > 0) {
+						check(Regions.exists(key.substring(at + 1)), q.id + ": unknown place in " + key);
+					}
+				}
+			}
+			if (q.type == QuestDef.Type.STORY || q.type == QuestDef.Type.TALE) {
 				boolean given = false;
 				for (List<Script.Line> lines : script.all().values()) {
 					for (Script.Line l : lines) {
 						given |= l instanceof Script.Cmd c && c.name().equals("quest") && c.args()[0].equals(q.id);
 					}
 				}
-				check(given, q.id + ": story quest that nobody hands out");
+				check(given, q.id + ": story quest or tale that nobody hands out");
 			}
 		}
 		for (RegionDef r : Regions.all()) {
-			check(!quests.boardQuests(r.id()).isEmpty(), r.id() + ": no board quests");
+			boolean board = MapData.load(r.id()).things.stream().anyMatch(t -> t.type().equals("board"));
+			check(!board || !quests.boardQuests(r.id()).isEmpty(), r.id() + ": a notice board with no quests on it");
 			for (String foe : r.foes()) {
 				check(exists(foe), r.id() + ": unknown foe " + foe);
 			}
@@ -224,6 +261,34 @@ class ContentTest {
 			}
 		}
 		finish();
+	}
+
+	private Set<String> storyDeeds;
+
+	/** Every key a "! deed" line in the story can report. */
+	private Set<String> storyDeeds() {
+		if (storyDeeds == null) {
+			storyDeeds = new HashSet<>();
+			for (List<Script.Line> lines : script.all().values()) {
+				for (Script.Line l : lines) {
+					if (l instanceof Script.Cmd c && c.name().equals("deed") && c.args().length > 0) {
+						storyDeeds.add(c.args()[0]);
+					}
+				}
+			}
+		}
+		return storyDeeds;
+	}
+
+	private boolean questWants(String key) {
+		for (QuestDef q : quests.all()) {
+			for (Goal g : q.goals) {
+				if (g.kind == Goal.Kind.DEED && key.equals(g.filter)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static boolean exists(String foe) {

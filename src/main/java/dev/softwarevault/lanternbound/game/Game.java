@@ -446,7 +446,7 @@ public final class Game {
 				if (def != null) {
 					s.stats.add("quests." + def.rank.name().toLowerCase(Locale.ROOT), 1);
 					s.stats.add("quests", 1);
-					if (def.type == QuestDef.Type.STORY) {
+					if (def.type == QuestDef.Type.STORY || def.type == QuestDef.Type.TALE) {
 						s.world.flags.add("done." + def.id);
 					}
 				}
@@ -475,6 +475,9 @@ public final class Game {
 		if (e.minion) {
 			return;
 		}
+		String where = level.region == null ? "" : level.region.id();
+		core.deed(1, "kill:" + e.def.id(), "kill@" + where, e.def.elite() ? "elite@" + where : "", "kill",
+				e.bounty.isEmpty() ? "" : "bounty:" + e.bounty);
 		Hero h = level.hero;
 		float fortune = h == null ? 0 : h.stats.fortune;
 		int glimmers = Math.max(1, Math.round((2 + e.lvl * 0.9f) * (e.def.elite() ? 4 : 1) * (1 + fortune)));
@@ -503,6 +506,7 @@ public final class Game {
 			}
 		} else {
 			giveItem(p.item, p.amount);
+			core.deed(p.amount, "loot:" + p.item);
 			ItemDef def = Items.get(p.item);
 			audio.play("pickup", 0.5f, 1f);
 			level.fx.text(p.x, p.y - 14, "+" + (def == null ? p.item : def.name()), 0xFFB4D86B, 1.0f);

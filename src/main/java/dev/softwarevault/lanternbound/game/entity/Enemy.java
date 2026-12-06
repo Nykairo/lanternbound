@@ -19,7 +19,7 @@ public class Enemy extends Actor {
 
 	public final EnemyDef def;
 	public final int lvl;
-	private final int atk;
+	private int atk;
 	private final int def_;
 	Phase phase = Phase.SPAWN;
 	float phaseTime;
@@ -41,6 +41,10 @@ public class Enemy extends Actor {
 	public int wave;
 	/** Boss minions don't drop loot or count toward patrol rewards. */
 	public boolean minion;
+	/** A wanted foe from a bounty poster: its id, the name over its head and the colour it wears. */
+	public String bounty = "";
+	public String title = "";
+	public int tint = 0xFFFFFF;
 
 	public Enemy(EnemyDef def, int level, float x, float y) {
 		super(x, y);
@@ -71,6 +75,11 @@ public class Enemy extends Actor {
 	@Override
 	public boolean friendly() {
 		return false;
+	}
+
+	/** Makes this one hit harder than the rest of its kind, for wanted foes. */
+	public void boost(float mul) {
+		atk = Math.max(1, Math.round(atk * mul));
 	}
 
 	/** A boss's helpers hit a little softer than the same foe met on a patrol. */
@@ -676,7 +685,7 @@ public class Enemy extends Actor {
 		float shakeX = phase == Phase.WINDUP && def.ai() != Ai.FLYER ? (float) Math.sin(phaseTime * 60) : 0;
 		float sx = Math.round(ix + shakeX) - s.ox();
 		float sy = Math.round(iy - z + sink) - s.oy();
-		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
+		g.sprite(s, sx, sy, 1, (alpha << 24) | (tint & 0xFFFFFF));
 		boolean tell = phase == Phase.WINDUP && ((int) (phaseTime * 14) & 1) == 0;
 		if (flash > 0 || tell) {
 			Sprite f = level.game.atlas().get(name + ".flash");
@@ -685,9 +694,15 @@ public class Enemy extends Actor {
 		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
 			level.fx.ember(x + level.rng.range(-4f, 4f), y - 6 - z);
 		}
+		if (!title.isEmpty() && phase != Phase.DYING) {
+			// a wanted foe wears its name, so you know you found the right one
+			var font = level.game.font();
+			float ty = Math.round(iy - z) - s.oy() - 15;
+			font.shadow(g, title, Math.round(ix - font.width(title) / 2f), ty, 0xFFFFE07A);
+		}
 		// small health bar once damaged
-		if (hp < maxHp && phase != Phase.DYING) {
-			int w = def.elite() ? 22 : 14;
+		if ((hp < maxHp || !title.isEmpty()) && phase != Phase.DYING) {
+			int w = def.elite() || !title.isEmpty() ? 22 : 14;
 			float bx = Math.round(ix) - w / 2f;
 			float by = Math.round(iy - z) - s.oy() - 4;
 			g.rect(bx - 1, by - 1, w + 2, 4, 0xC0140E1E);

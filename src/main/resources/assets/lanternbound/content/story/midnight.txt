@@ -1,0 +1,190 @@
+# The Sixth Hour: the Midnight Market, Mister Twelve's auction, and Lot Thirteen.
+
+=== mm_arrive
+! flag h6.arrived
+! title Chapter_XVII Midnight Market
+~: Past the hollow tree, a bridge. A long, wide bridge of a street, hanging over nothing, lined with stalls and lanterns and people in masks.
+~: Everybody is buying something. Everybody is selling something. A moth in a top hat is selling slightly used yesterdays. A goblin is selling a whole hour, wrapped in brown paper.
+~: And over all of it, from a stage in the middle of the bridge, a voice like a grandfather clock: "Lot eleven! One forgotten birthday, barely used! Do I hear a bid?"
+
+=== talk_twelve
+?flag h6.done -> twelve_after
+?done st2_after -> twelve_done
+?flag h6.after_given -> twelve_after_wait
+?flag boss.lot_thirteen -> twelve_after_hours
+?done st2_paddle -> twelve_auction
+?flag h6.met -> twelve_paddle_wait
+-> twelve_meet
+
+=== twelve_meet
+! flag h6.met
+~: The auctioneer is a tall, thin man in a velvet coat, and his face is a clock. A white clock mask, with two hands, both pointing straight up.
+twelve(happy): A lamplighter! And the sun! The actual sun, at my market! Do you know, I've sold sunsets, I've sold sunbeams, I once sold a slightly damaged sunny afternoon. I have never seen the actual thing.
+twelve: Mister Twelve, at your service. The Sixth Hour. Midnight. The hinge of the night, the moment that swings it from one half to the other.
+twelve(sad): Bored out of my mind, frankly. A thousand years. Nothing to swing. I started auctioning things just to pass the time. Then I auctioned the time.
+* We need to get through the Sixth Gate. -> twelve_meet_key
+* What's for sale tonight? -> twelve_meet_key
+
+=== twelve_meet_key
+twelve: Ah. Yes. Well. About the gate. You see, the key to the Sixth Gate is... how to put this... Lot Twelve. In tonight's auction.
+twelve(worried): I put it up as a joke. Nobody had come through in a thousand years! Who was going to bid on it?
+~: Mister Twelve tips his clock-face towards a tall, grey gentleman moth by the stage, who is holding a bidding paddle and smiling politely at nothing.
+twelve: Lord Vesper bid on it. He's bidding on behalf of the Night. And he's bid an hour. A whole hour of night, freshly picked. Nobody's ever offered me an hour.
+twelve: If you want that key, you'll have to bid against him. And to bid at my auction, you need a paddle. Paddles go to people who have bought something worth buying, up there in your world.
+! quest st2_paddle
+
+=== twelve_paddle_wait
+twelve: A paddle, my friend. Win something at an auction up there, or find something rare, or just do something rather marvellous. Then come to the stage.
+twelve(worried): Lord Vesper keeps looking at his pocket watch. That's never a good sign with moths.
+
+=== talk_vesper
+?flag h6.key -> end_talk
+vesper: Good evening. Charming market. Charming sun. Charming of it to come all this way just to be told no.
+vesper: I speak for the Night, lamplighter. She has waited a thousand years for her turn. Surely one key is a small price for that.
+
+=== twelve_auction
+?level 59 -> twelve_auction_go
+twelve: A paddle! Splendid. Only, the lot after this one is... lively. Come back a little sturdier, my friend. I'd hate to lose a bidder.
+~: (A hard fight is close. Reach {gold}level 59{/} first.)
+
+=== twelve_auction_go
+! flag h6.auction
+twelve(happy): A paddle! A real paddle! Oh, I've been waiting all night for this. Places, everyone!
+~: The market goes quiet. Mister Twelve climbs onto the stage and lifts a small, plain iron key with a twelve on its bow.
+twelve: Lot Twelve! The key to the Sixth Gate! Opening bid, from Lord Vesper, on behalf of the Night: one hour of night, freshly picked!
+vesper: One hour. And I'll add a second, for the inconvenience.
+twelve: Two hours! Two! Unheard of! And the lamplighter bids...?
+-> twelve_bids
+
+=== twelve_bids
+?glimmers 3000 -> twelve_bids_rich
+?flag h6.sly -> twelve_bids_sly
+twelve: The bid is with you, lamplighter. What do you offer?
+* A sunrise. The first one in a thousand years. Front row seat. -> twelve_bid_sunrise
+* Everything I've got. -> twelve_bid_all
+
+=== twelve_bids_sly
+twelve: The bid is with you, lamplighter. What do you offer?
+* A sunrise. The first one in a thousand years. Front row seat. -> twelve_bid_sunrise
+* (Catch Sly's eye, over by the stalls.) -> twelve_bid_sly
+
+=== twelve_bids_rich
+?flag h6.sly -> twelve_bids_rich_sly
+twelve: The bid is with you, lamplighter. What do you offer?
+* Three thousand glimmers. -> twelve_bid_gold
+* A sunrise. The first one in a thousand years. Front row seat. -> twelve_bid_sunrise
+* Everything I've got. -> twelve_bid_all
+
+=== twelve_bids_rich_sly
+twelve: The bid is with you, lamplighter. What do you offer?
+* Three thousand glimmers. -> twelve_bid_gold
+* A sunrise. The first one in a thousand years. Front row seat. -> twelve_bid_sunrise
+* (Catch Sly's eye, over by the stalls.) -> twelve_bid_sly
+
+=== twelve_bid_all
+twelve: Everything you've got? My friend, I've had everything. Everybody's offered me everything. Everything is surprisingly dull.
+twelve: Bring me something I've never had.
+-> twelve_bids
+
+=== twelve_bid_gold
+! glimmers -3000
+twelve: Glimmers! Three thousand! How quaint. How shiny. How completely... sold, actually. I'm so bored of hours. Sold, to the lamplighter!
+! choice auction gold
+-> twelve_sold
+
+=== twelve_bid_sunrise
+~: Mister Twelve goes very still. The two hands on his face, both pointing up, give a little tremble.
+twelve: A sunrise. Midnight's never seen a sunrise. I'm the middle of the night. I'm as far from morning as it is possible to be.
+twelve(sad): Do you know, I used to dream about one? A sky going pink? I sold the dream. I was bored.
+twelve(happy): Sold. SOLD! To the lamplighter, for one sunrise, front row! I'll hold you to it, mind. I'll be there.
+! choice auction sunrise
+-> twelve_sold
+
+=== twelve_bid_sly
+~: You look over at the stalls. Sly, the cat, winks, and is suddenly nowhere.
+~: On the stage, Mister Twelve holds up the key with a flourish, and finds he's holding up a herring.
+twelve(surprised): STOLEN! From my own stage! In front of my own face! Which is a clock, and very hard to sneak past!
+twelve(happy): Oh, that's marvellous. That's the best thing to happen at this market in a thousand years. Sold! To the cat!
+~: A moment later something cold drops into your pocket. It's the key. Somewhere behind you, someone purrs.
+! choice auction sly
+-> twelve_sold
+
+=== twelve_sold
+! flag h6.key
+! give midnight_key
+! refresh
+vesper: ...I see. She will not be pleased. She is very rarely pleased. Good evening.
+~: Lord Vesper folds his grey wings, bows exactly as low as manners require, and walks off into the dark.
+! wait 0.6
+~: On the stage behind Mister Twelve, something creaks. Something winds up, click, click, click.
+twelve(worried): Ah. Oh, dear. Oh, no, I forgot about Thirteen.
+~: At the back of the stage stands a music box as tall as a wardrobe, with a little tin knight on top. It's been there so long the dust on it has dust on it. Its key is turning by itself.
+~: "LOT. THIRTEEN," says the tin knight, in a voice like a wind-up toy running down. "NO. BIDS. NO BIDS. NO BIDS IN A THOUSAND YEARS."
+~: "NOBODY. WANTS. ME."
+! sound boss_roar
+! shake 5
+! boss lot_thirteen -> lot_thirteen_after
+
+=== lot_thirteen_after
+! music midnight
+~: The tin knight's song slows down, and slows, and stops on one long last note. The music box sits down on the stage with a clunk, and the knight bows its little head.
+twelve(sad): Poor Thirteen. Nobody ever bid. Not once. I kept putting it up and nobody bid, and I suppose after a thousand years even a music box gets ideas.
+* I'll take it. -> lot_take
+* It deserves a good home. -> lot_take
+
+=== lot_take
+twelve(happy): You'd... oh, you would, wouldn't you. You lamplighters. You can't leave anything in the dark.
+twelve: Then it's yours, gratis. No bid needed. It's the first thing I've ever given away. It feels peculiar. It feels nice.
+! give music_box
+~: The music box plays three soft notes when you pick it up. It's a lot smaller off the stage. Most things are.
+~: (Talk to Mister Twelve.)
+
+=== twelve_after_hours
+! flag h6.after_given
+twelve: Now. The gate. The key will open it, but midnight is a hinge, remember. Before the night can swing over into its second half, the market has to close properly.
+twelve(worried): And nobody's closed it in a thousand years. It's all stuck open. Everything's still on sale. I've got people here who've been haggling over the same spoon since before the sunset stuck.
+twelve: Closing a market takes a proper day's work, the kind that leaves you wanting to put your feet up. Do one of those, up in your world, and I'll ring the closing bell.
+! quest st2_after
+
+=== twelve_after_wait
+twelve: A proper day's work, my friend. Then I ring the bell and everybody goes home. Except me. I live here. I'll go to bed, though. I'll go to bed so hard.
+
+=== twelve_done
+! flag h6.done
+! unlock gulf
+! chapter 19
+! sound relight
+~: Mister Twelve rings a little brass bell. Just once. The whole market stops, puts down what it's holding, and starts packing up, yawning.
+twelve(happy): Midnight! Properly midnight, for the first time in a thousand years! The night's half done, my friend. It's all downhill from here.
+~: The two hands on his clock face, which have pointed straight up all night, tick forward one tiny step. Past twelve.
+twelve(worried): The Seventh Hour's past the gate. The dark part. The darkest part. Nobody comes back from the Gulf with a good story.
+twelve: Mind you, nobody comes back from my market with a sun, either. Front row, lamplighter. I'll be there.
+
+=== twelve_after
+twelve(happy): The market opens again every midnight now. Do come by. I've started selling things that are actually for sale. It's very novel.
+
+=== talk_fizzle
+fizzle(happy): Gizzle's cousin! You've met Gizzle? Everyone's met Gizzle. I'm the one with the shop. Gizzle's the one with the plans.
+! shop midnight
+
+=== talk_sly
+?flag h6.done -> sly_tales
+?flag h6.sly -> sly_again
+! flag h6.sly
+~: A sleek black cat in a red bandana is lounging on a barrel, cleaning one paw, watching the stage out of the corner of her eye.
+sly: You want that key. Don't look so surprised, everyone at this market wants something. You just want it with your whole face.
+sly(happy): Name's Sly. Things go missing around me. Funny, that. If it comes to it at the auction, just look over at me. I'll take care of the rest.
+sly: You'll owe me one, mind. I always collect.
+
+=== sly_again
+sly: Just look over at me when it matters, lamplighter. Look over, and look away. That's all.
+
+=== talk_madame_moth
+?flag h6.done -> moth_tales
+~: A great soft moth in a shawl of grey silk sits in a tent full of candles, shuffling cards with all six hands.
+madame_moth: Sit, sit. A fortune? No charge tonight. The night is young, and so am I. Relatively.
+madame_moth: I see... a long road. I see a gate at the end of it. I see someone waiting there who has waited too long already.
+madame_moth(sad): That one's free because it's not good news. Come back after midnight for the good ones.
+
+=== locked_gulf
+~: The stair at the end of the market goes down into something very dark, past a gate with a big Roman numeral six. The gate is locked. Mister Twelve has the key. Had the key.

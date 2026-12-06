@@ -18,6 +18,7 @@ import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.world.Lamps;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /** Everything drawn over the world: bars, skills, the quest tracker and prompts. */
@@ -291,6 +292,8 @@ public final class Hud {
 				case "chest" -> "Open";
 				case "board" -> "Quest board";
 				case "patrol" -> "Patrols";
+				case "lamp" -> Lamps.kind(s.data().split(" ")[0]).prompt();
+				case "use" -> s.data().split(" ")[1].replace('_', ' ');
 				default -> "Look";
 			};
 		} else {

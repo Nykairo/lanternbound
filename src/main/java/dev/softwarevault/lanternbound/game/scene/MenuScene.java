@@ -172,6 +172,10 @@ public final class MenuScene extends Scene {
 					say("This one is finished. Its echo arrives when you close the menu.");
 					return;
 				}
+				if (def != null && def.told()) {
+					say(def.type == QuestDef.Type.TALE ? "A tale stays with you until it's told." : "The story waits for you. It can't be given up.");
+					return;
+				}
 				String what = def == null ? "this quest" : "\"" + def.title + "\"";
 				game.push(new ConfirmScene(game, "Give up " + what + "? Progress on it is lost.", "Give up", "Keep it", () -> {
 					save().quests.abandon(q.uid);
@@ -546,7 +550,7 @@ public final class MenuScene extends Scene {
 			}
 			String right = q.done ? "done" : Math.round(q.fraction(def) * 100) + "%";
 			row(g, lx, top + i * 13, listWidth(), scroll + i == index, "ui.icon.rank" + def.rank.ordinal(), def.title, right,
-					def.type == QuestDef.Type.STORY ? Colors.GOLD : Colors.TEXT);
+					def.type == QuestDef.Type.STORY ? Colors.GOLD : def.type == QuestDef.Type.TALE ? Colors.TEAL : Colors.TEXT);
 		}
 		if (!active.isEmpty()) {
 			QuestState q = active.get(Math.min(index, active.size() - 1));
@@ -568,7 +572,12 @@ public final class MenuScene extends Scene {
 	private void questDetail(Canvas g, QuestDef def, QuestState q, int x, int y, int w) {
 		Font f = game.font();
 		f.shadow(g, Hud.clip(f, def.title, w), x, y, Colors.GOLD_LIGHT);
-		f.draw(g, def.rank.label + "  " + def.rank.starString(), x, y + 11, def.rank.color);
+		String kind = switch (def.type) {
+			case STORY -> "Story  ";
+			case TALE -> "Tale  ";
+			default -> "";
+		};
+		f.draw(g, kind + def.rank.label + "  " + def.rank.starString(), x, y + 11, def.type == QuestDef.Type.TALE ? Colors.TEAL : def.rank.color);
 		int ly = y + 24;
 		for (String l : f.wrap(def.text, w)) {
 			if (ly > y + 64) {

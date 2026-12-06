@@ -81,6 +81,19 @@ public final class Items {
 		weapon("starsplitter", "Starsplitter", 36, 74, 12, Effect.NONE, 0, 6200, "Cuts so cleanly the light needs a moment to catch up.");
 		weapon("seamblade", "Seamblade", 40, 87, 10, Effect.DODGE, 0.25f, 8200, "Exists slightly ahead of itself. Rolls come back sooner.");
 		weapon("dawnbringer", "Dawnbringer", 43, 104, 14, Effect.BURN, 0.35f, 0, "Every echo you ever sent down, given an edge.");
+		// the Night Road, one blade for every hour
+		weapon("starpole_spear", "Starpole Spear", 47, 118, 10, Effect.REACH, 5, 10200, "Gloam's old lighting pole, given a point. Reaches high stars and far foes.");
+		weapon("carving_knife", "Carving Knife", 50, 128, 16, Effect.NONE, 0, 11600, "Mother Ladle's second-best knife. Bring it back clean.");
+		weapon("quill_rapier", "Quill Rapier", 53, 138, 12, Effect.SWING, 0.16f, 13100, "Writes its own ending into every fight.");
+		weapon("lullaby_blade", "Lullaby Blade", 56, 148, 12, Effect.LIFESTEAL, 0.06f, 14700, "Hums foes to sleep and keeps a little of their warmth.");
+		weapon("hunters_talon", "Hunter's Talon", 59, 158, 18, Effect.NONE, 0, 16400, "Given to those who hunt fairly. The whole wood respects it.");
+		weapon("coin_edge", "Coin-Edge", 62, 168, 12, Effect.FORTUNE, 0.2f, 18200, "Bought at the Midnight Market for a price nobody will repeat.");
+		weapon("gulf_fang", "Gulf Fang", 65, 178, 12, Effect.LIFESTEAL, 0.07f, 20100, "A tooth the Gulp lost. It's still a little hungry.");
+		weapon("millstone_maul", "Millstone Maul", 68, 190, 8, Effect.KNOCKBACK, 0.7f, 22100, "Grinds through anything. The moles say it's overkill.");
+		weapon("worrybreaker", "Worrybreaker", 71, 200, 12, Effect.DODGE, 0.3f, 24200, "Cuts a what-if clean in half. Rolls come round sooner.");
+		weapon("rimeglass_edge", "Rimeglass Edge", 74, 210, 20, Effect.NONE, 0, 26400, "Frost-painted. Old Hoar's best brushwork.");
+		weapon("songblade", "Songblade", 77, 222, 14, Effect.COOLDOWN, 0.25f, 28700, "Every swing is a note and every fight is a chorus.");
+		weapon("first_light", "First Light", 80, 240, 18, Effect.BURN, 0.45f, 0, "The first ray of the first morning in a thousand years.");
 
 		armor("traveler_coat", "Traveler's Coat", 1, 1, 0, 0, "Patched in four places. Five, now.");
 		armor("padded_vest", "Padded Vest", 4, 4, 12, 80, "Stuffed with Haybarrow straw. Smells like summer.");
@@ -94,6 +107,18 @@ public final class Items {
 		armor("starcloak", "Starcloak", 36, 51, 176, 5900, "Woven from the dark between stars.");
 		armor("seam_mantle", "Seam Mantle", 40, 60, 210, 7800, "Hemmed with a thread that doesn't quite exist.");
 		armor("dawnmantle", "Dawnmantle", 43, 70, 250, 0, "Warm the way mornings are.");
+		armor("dusk_coat", "Dusk Coat", 47, 78, 280, 9800, "The colour of the sky just after the last lamp is lit.");
+		armor("tablecloth_cloak", "Tablecloth Cloak", 50, 85, 305, 11200, "Ten thousand years of suppers and not one stain. Ladle insists.");
+		armor("folded_plate", "Folded Plate", 53, 92, 330, 12700, "Paper, folded a thousand times. Stronger than steel, in the story.");
+		armor("dreamweave", "Dreamweave", 56, 99, 355, 14200, "Light as sleep. Arrows forget what they were aimed at.");
+		armor("owlfeather_mantle", "Owlfeather Mantle", 59, 106, 380, 15900, "Silent. You can't even hear yourself coming.");
+		armor("velvet_coat", "Velvet Coat", 62, 113, 405, 17600, "Midnight Market tailoring. Hemming it costs a secret.");
+		armor("gulpscale_mail", "Gulpscale Mail", 65, 120, 430, 19500, "Cold to the touch. Nothing gets through. Nothing gets out.");
+		armor("mill_overalls", "Ironcloth Overalls", 68, 127, 455, 21400, "Union-made, with a pocket for biscuits.");
+		armor("steadfast_coat", "Steadfast Coat", 71, 134, 480, 23500, "Worn by someone who decided not to worry about it.");
+		armor("frostlace_mail", "Frostlace Mail", 74, 141, 505, 25600, "Lace of ice, patterned like a window in January.");
+		armor("chorister_robe", "Chorister's Robe", 77, 148, 530, 27800, "Sings faintly when you stand still. Nobody minds.");
+		armor("dawnplate", "Dawnplate", 80, 160, 580, 0, "The colour of the sky at five in the morning.");
 
 		charm("lantern_charm", "Lantern Charm", 0, 0, 0, 0, 0, 20, Effect.NONE, 0, 150, "Odile's spare lantern, small enough to wear. Max Spark +20.");
 		charm("clover_charm", "Four-Leaf Clover", 0, 0, 0, 6, 0, 0, Effect.NONE, 0, 260, "Critical chance +6%.");
@@ -107,6 +132,32 @@ public final class Items {
 		charm("fortune_coin", "Fortune Coin", 0, 0, 0, 0, 0, 0, Effect.FORTUNE, 0.25f, 1200, "Patrols pay 25% more glimmers.");
 		charm("echo_bell", "Echo Bell", 0, 0, 0, 0, 0, 10, Effect.COOLDOWN, 0.2f, 1600, "Skills recover 20% faster.");
 		charm("vigil_ember", "Vigil's Ember", 8, 8, 60, 8, 5, 30, Effect.NONE, 0, 0, "What he left behind. It doesn't feel cold anymore.");
+		charm("star_compass", "Star Compass", 0, 0, 0, 12, 6, 0, Effect.NONE, 0, 2400, "Points at the brightest thing nearby. Crit +12%, speed +6%.");
+		charm("lull_shell", "Lull Shell", 0, 0, 60, 0, 0, 0, Effect.REGEN, 3f, 2600, "You can hear the Sea of Sleep in it. Mends you between blows.");
+		charm("hourglass_charm", "Pocket Hourglass", 0, 0, 0, 0, 0, 20, Effect.COOLDOWN, 0.25f, 3000, "Tock's spare. Skills come round a quarter faster.");
+		// keepsakes from the people you helped, in the order you're likely to meet them
+		charm("lucky_hat", "Pell's Lucky Hat", 0, 0, 0, 8, 0, 0, Effect.FORTUNE, 0.15f, 0, "Never bitten anyone. Crit +8%, patrols pay 15% more.");
+		charm("burlap_button", "Burlap's Button", 0, 0, 30, 0, 0, 0, Effect.KNOCKBACK, 0.6f, 0, "It was there when he loomed. Foes get pushed back.");
+		charm("nix_scarf", "Nix's Scarf", 0, 0, 0, 0, 10, 0, Effect.DODGE, 0.2f, 0, "Hollow silk, light as a postcard. Speed +10%, quicker rolls.");
+		charm("goblin_purse", "Goblin Purse", 0, 0, 0, 0, 0, 0, Effect.FORTUNE, 0.35f, 0, "Always a bit more in it than you put in. Patrols pay 35% more.");
+		charm("ash_seal", "Accord Seal", 8, 8, 0, 0, 0, 0, Effect.BURN, 0.12f, 0, "Half Archive, half clan. Attack and Defense +8, hits burn.");
+		charm("rook_lantern", "Rook's Lantern", 0, 0, 0, 0, 0, 40, Effect.COOLDOWN, 0.1f, 0, "Brass, with a dent like a thumb. Max Spark +40.");
+		charm("candle_ring", "Lamplighters' Ring", 0, 0, 60, 0, 0, 0, Effect.REGEN, 2.5f, 0, "Passed hand to hand. Max HP +60, slowly mends you.");
+		charm("mote_star", "Mote's Point", 0, 0, 0, 10, 0, 30, Effect.NONE, 0, 0, "It blinks twice when you look at it. Crit +10%, Spark +30.");
+		charm("crumb_shield", "Sir Crumb's Shield", 0, 24, 80, 0, 0, 0, Effect.NONE, 0, 0, "A bottle cap, polished to a shine. Defense +24, Max HP +80.");
+		charm("moon_slipper", "Moon Slipper", 0, 0, 0, 0, 12, 0, Effect.NONE, 0, 0, "One silver slipper of the Moon's. Speed +12%.");
+		charm("nan_book", "Nan's New Story", 0, 0, 0, 0, 0, 40, Effect.COOLDOWN, 0.25f, 0, "You're in it. Skills come round a quarter faster.");
+		charm("dreamcatcher", "Dreamcatcher", 0, 0, 100, 0, 0, 0, Effect.REGEN, 4f, 0, "Nell's own. Keeps the bad ones out. Max HP +100.");
+		charm("talon_feather", "Talon's Feather", 0, 0, 0, 8, 14, 0, Effect.NONE, 0, 0, "Grey as ash. Speed +14%, crit +8%.");
+		charm("sly_lockpick", "Sly's Lockpick", 0, 0, 0, 6, 0, 0, Effect.FORTUNE, 0.4f, 0, "Opens anything except Sly. Patrols pay 40% more.");
+		charm("moth_card", "The Lantern Card", 0, 0, 0, 18, 0, 0, Effect.NONE, 0, 0, "It always comes up the same. Crit +18%.");
+		charm("gulpling", "The Gulpling", 0, 0, 0, 0, 0, 0, Effect.MAGNET, 4f, 0, "Asleep in your lantern. Eats the loot you'd miss and spits most of it back.");
+		charm("tock_watch", "Tock's Watch", 0, 0, 0, 0, 10, 0, Effect.COOLDOWN, 0.15f, 0, "Runs a little fast. Speed +10%.");
+		charm("hard_hat", "Union Hard Hat", 0, 30, 120, 0, 0, 0, Effect.NONE, 0, 0, "Honorary member. Defense +30, Max HP +120.");
+		charm("worry_jar", "The Empty Jar", 0, 0, 0, 0, 0, 0, Effect.DODGE, 0.35f, 0, "Nothing in it anymore. Rolls come round much sooner.");
+		charm("hoar_brush", "Hoar's Brush", 20, 0, 0, 10, 0, 0, Effect.NONE, 0, 0, "Paints frost on whatever it touches. Attack +20, crit +10%.");
+		charm("dawn_whistle", "Dawn Whistle", 0, 0, 0, 0, 0, 30, Effect.COOLDOWN, 0.3f, 0, "Plays the first note of the chorus. Skills come round faster.");
+		charm("sun_locket", "Sun Locket", 16, 16, 160, 8, 8, 60, Effect.REGEN, 3f, 0, "A little of every spark you brought home. Sun in your pocket.");
 
 		consumable("honey_bread", "Honey Bread", Effect.HEAL, 0.35f, 0, 30, "Restores 35% HP. Still warm from Hearthstead.");
 		consumable("hearty_stew", "Hearty Stew", Effect.HEAL, 0.7f, 0, 95, "Restores 70% HP. Mostly potatoes, mostly love.");
@@ -115,6 +166,12 @@ public final class Items {
 		consumable("iron_draught", "Iron Draught", Effect.DEF_UP, 0.4f, 60, 90, "Defense +40% for 60 seconds.");
 		consumable("swiftleaf", "Swiftleaf", Effect.SPEED_UP, 0.25f, 45, 70, "Move speed +25% for 45 seconds.");
 		consumable("phoenix_feather", "Phoenix Feather", Effect.REVIVE, 0.5f, 0, 450, "If you fall, get back up with half your HP. Used up.");
+		consumable("dawn_bread", "Dawn Bread", Effect.HEAL, 1f, 0, 240, "Restores all HP. Kneaded while the light was still pink.");
+		consumable("star_tea", "Star Tea", Effect.SPARK, 120f, 0, 130, "Restores 120 Spark. Tastes faintly of evening.");
+		consumable("night_draught", "Night Draught", Effect.ATK_UP, 0.35f, 75, 170, "Attack +35% for 75 seconds.");
+		consumable("moonmilk", "Moonmilk", Effect.DEF_UP, 0.55f, 75, 170, "Defense +55% for 75 seconds.");
+		consumable("ladle_pie", "Ladle's Pie", Effect.HEAL, 1f, 0, 0, "Restores all HP. From the first page of the new book.");
+		consumable("dawn_feather", "Dawn Feather", Effect.REVIVE, 1f, 0, 1100, "If you fall, get back up with all your HP. Used up.");
 		ALL.put("echo_crate", new ItemDef("echo_crate", "Echo Crate", Type.CRATE, 1, 0, 0, 0, 0, 0, 0, Effect.OPEN, 0, 0, 0, "A box of condensed echoes. Open it from your bag."));
 
 		material("wisp_dust", "Wisp Dust", 6, "Glitters, then forgets to. Found on Hush Hill.");
@@ -130,6 +187,18 @@ public final class Items {
 		material("star_glass", "Star Glass", 40, "Fallen starlight, gone solid.");
 		material("seam_thread", "Seam Thread", 48, "Pulled from a place that isn't there.");
 		material("frost_crystal", "Frost Crystal", 20, "Never melts, even in your pocket.");
+		material("star_wick", "Star Wick", 54, "Trimmed from a lamppost star. Still a little lit.");
+		material("silver_spoon", "Silver Spoon", 58, "From the Long Table. There are four thousand. Nobody will notice.");
+		material("ink_drop", "Ink Drop", 62, "Storybook ink. Write on anything and it believes you.");
+		material("dream_pearl", "Dream Pearl", 66, "Somebody's dream, gone hard and round. Don't look too closely.");
+		material("owl_down", "Owl Down", 70, "Softer than quiet. The hunters shed it on purpose.");
+		material("midnight_coin", "Midnight Coin", 74, "Spends at the Market and nowhere else. Worth it there.");
+		material("gulp_scale", "Gulp Scale", 78, "Cold all the way through. Good for armour, bad for pockets.");
+		material("mill_gear", "Mill Gear", 82, "A tooth off the Dawnmaker. It still wants to turn.");
+		material("worry_stone", "Worry Stone", 86, "Smooth from being turned over and over. Weighs less than it did.");
+		material("rime_lace", "Rime Lace", 90, "Frost patterns, lifted off a window whole.");
+		material("lark_quill", "Lark Quill", 94, "Hums when it's held. Always in tune.");
+		material("dawn_dust", "Dawn Dust", 98, "The pink bit at the edge of morning, swept up.");
 
 		key("memory_seed", "Memory Seed", "Grandmother Oak's gift. It shows you something when you close your eyes.");
 		key("matron_thread", "Matron's Thread", "A single red thread from Matron Vey. It points somewhere.");
@@ -140,6 +209,10 @@ public final class Items {
 		key("vigil_journal", "Vigil's Journal", "Pages of a lamplighter's handwriting, getting smaller.");
 		key("rim_shard", "Rim Shard", "A piece of the edge of the world.");
 		key("seam_needle", "Seam Needle", "It can stitch a way into the Still Court.");
+		key("night_rope", "Long Rope", "From Odile's shed. Long enough to reach the Night Road.");
+		key("star_pole", "Star Pole", "Gloam's spare lighting pole. It knows which posts want lighting.");
+		key("midnight_key", "Lot Twelve's Key", "Won at auction. It opens something that has been waiting a thousand years.");
+		key("music_box", "The Music Box", "Lot Thirteen. Its little tin knight bows whenever you open it.");
 
 		recipe("copper_blade", 60, "wisp_dust", 3);
 		recipe("padded_vest", 50, "wisp_dust", 2, "straw_twine", 2);
@@ -162,6 +235,32 @@ public final class Items {
 		recipe("ember_stone", 400, "ember_core", 3);
 		recipe("moss_amulet", 300, "bark_chip", 4, "mire_scale", 1);
 		recipe("echo_bell", 800, "seam_thread", 2, "star_glass", 2);
+		// the Night Road
+		recipe("starpole_spear", 6400, "star_wick", 8, "seam_thread", 4);
+		recipe("dusk_coat", 6100, "star_wick", 9, "frost_crystal", 4);
+		recipe("carving_knife", 7300, "silver_spoon", 8, "star_wick", 4);
+		recipe("tablecloth_cloak", 7000, "silver_spoon", 9, "star_wick", 4);
+		recipe("quill_rapier", 8200, "ink_drop", 8, "silver_spoon", 4);
+		recipe("folded_plate", 7900, "ink_drop", 9, "silver_spoon", 4);
+		recipe("lullaby_blade", 9200, "dream_pearl", 8, "ink_drop", 4);
+		recipe("dreamweave", 8900, "dream_pearl", 9, "ink_drop", 4);
+		recipe("hunters_talon", 10300, "owl_down", 8, "dream_pearl", 4);
+		recipe("owlfeather_mantle", 10000, "owl_down", 9, "dream_pearl", 4);
+		recipe("coin_edge", 11400, "midnight_coin", 8, "owl_down", 4);
+		recipe("velvet_coat", 11000, "midnight_coin", 9, "owl_down", 4);
+		recipe("gulf_fang", 12600, "gulp_scale", 8, "midnight_coin", 4);
+		recipe("gulpscale_mail", 12200, "gulp_scale", 9, "midnight_coin", 4);
+		recipe("millstone_maul", 13800, "mill_gear", 8, "gulp_scale", 4);
+		recipe("mill_overalls", 13400, "mill_gear", 9, "gulp_scale", 4);
+		recipe("worrybreaker", 15100, "worry_stone", 8, "mill_gear", 4);
+		recipe("steadfast_coat", 14700, "worry_stone", 9, "mill_gear", 4);
+		recipe("rimeglass_edge", 16500, "rime_lace", 8, "worry_stone", 4);
+		recipe("frostlace_mail", 16000, "rime_lace", 9, "worry_stone", 4);
+		recipe("songblade", 18000, "lark_quill", 8, "rime_lace", 4);
+		recipe("chorister_robe", 17500, "lark_quill", 9, "rime_lace", 4);
+		recipe("star_compass", 1500, "star_wick", 3, "owl_down", 2);
+		recipe("lull_shell", 1800, "dream_pearl", 4, "silver_spoon", 2);
+		recipe("hourglass_charm", 2100, "gulp_scale", 3, "mill_gear", 3);
 	}
 
 	private Items() {

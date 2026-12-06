@@ -28,7 +28,7 @@ public record BossDef(
 	/** One attack. Fields mean slightly different things per kind; see the factories. */
 	public record Move(Kind kind, int count, float speed, float spread, float radius, float time, float mult, String sprite, String extra) {
 		public enum Kind {
-			RING, SPIRAL, FAN, SLAM, RAIN, CHARGE, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, WAVE
+			RING, SPIRAL, FAN, SLAM, RAIN, CHARGE, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, WAVE, CURTAIN, DARK
 		}
 
 		/** count bullets in a circle */
@@ -87,6 +87,16 @@ public record BossDef(
 		/** a big circle around the boss itself: get out */
 		public static Move nova(float radius) {
 			return new Move(Kind.NOVA, 0, 0, 0, radius, 1.1f, 2.2f, "", "");
+		}
+
+		/** a wall of bullets flying at the heroes side by side, with a gap somewhere to slip through */
+		public static Move curtain(int count, int gap, float speed, String sprite) {
+			return new Move(Kind.CURTAIN, count, speed, gap, 0, 0, 1f, sprite, "");
+		}
+
+		/** the lights go out for a few seconds; only the hero's lantern and glowing things show */
+		public static Move dark(float seconds) {
+			return new Move(Kind.DARK, 0, 0, 0, 0, seconds, 0, "", "");
 		}
 	}
 }

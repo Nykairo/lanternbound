@@ -8,6 +8,7 @@
 ~: Anvilheart should ring with hammers. It doesn't. The great forge at the heart of the kingdom is dark and silent.
 
 === talk_delva
+?errand t_nix_1 nix.pc.delva -> delva_postcard
 ?flag ending -> delva_end
 ?flag ch5.done -> delva_idle
 ?flag ch5.ore_given -> delva_ore_wait
@@ -116,6 +117,9 @@ orrin(happy): Every morning I stand here and listen to the forge. I used to do i
 orrin(happy): Lamplighter! Come, have an ale. A small ale. A medium ale. We are celebrating for a month. It's tradition. I just made it a tradition.
 
 === talk_gizzle
+?flag tale.gizzle_done -> gizzle_plan_after
+?flag tale.gizzle -> talk_gizzle_scheming
+?flag ch5.done -> talk_gizzle_schemes
 gizzle(happy): Customer! A real customer! Gizzle's Gadgets, finest gadgets under the mountain. Only gadgets under the mountain, actually.
 * Show me your gadgets. -> gizzle_shop
 * What's a goblin doing here? -> gizzle_why

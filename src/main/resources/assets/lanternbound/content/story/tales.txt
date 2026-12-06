@@ -1,0 +1,398 @@
+# Tales of the sky: the people of the isles, and the things they'd like a hand with.
+
+# --- Pell's Big Bet (Lanternvale) ---
+
+=== talk_pell_bets
+pell(happy): Welcome to Pell's Provisions! Bread, lamp oil, gossip. And bets, now. I've branched out.
+* Let me see your goods. -> pell_shop
+* A bet? Go on, then. -> pell_tales
+* What's new? -> pell_news
+* Just looking. -> end_talk
+
+=== talk_pell_betting
+pell(worried): Ah. My favourite gambler. My only gambler. How's our little wager going?
+* Let me see your goods. -> pell_shop
+* About our bet. -> pell_tales
+* What's new? -> pell_news
+* Just looking. -> end_talk
+
+=== pell_tales
+?done t_pell_3 -> pell_bet_end
+?quest t_pell_3 -> pell_bet_wait3
+?done t_pell_2 -> pell_bet_3
+?quest t_pell_2 -> pell_bet_wait2
+?done t_pell_1 -> pell_bet_2
+?quest t_pell_1 -> pell_bet_wait1
+-> pell_bet_1
+
+=== pell_bet_1
+! flag tale.pell
+pell(happy): A bet? You've come to the right shop. I've got bets the way other shops have mice.
+pell: Here's one. A hundred glimmers says you can't do a proper day's work up in your world before the lamps go out. Farming, mining, fishing, your pick. I've seen your shadow. It naps.
+! quest t_pell_1
+
+=== pell_bet_wait1
+pell: A proper day's work, lamplighter. Before the lamps go out. They never go out anymore, you made sure of that, which is very unfair on my bet.
+
+=== pell_bet_2
+! flag tale.pell2
+pell(surprised): You did it? You actually did it? I've never lost a bet in my life! I've never won one either, but that's not the point!
+pell: Double or nothing. Hold the town on patrol, twice, and win a fight up in your world. Bet you can't do both before supper.
+! quest t_pell_2
+
+=== pell_bet_wait2
+pell: Two patrols round town and a good fight up there. Double or nothing. I'm sweating. I'm a man who sweats when he gambles. It's a problem.
+
+=== pell_bet_3
+! flag tale.pell3
+pell(worried): Right. Right. So. Funny story. I may have bet a little more than I had. With the Mayor.
+pell: And I may have lost. And what I lost may have been the Mayor's own hat, which I didn't have, because it's the Mayor's.
+pell(sad): And then the Mayor's hat may have... got up. And walked off. On its own. It's been seen on patrol nights, sitting on a bellghoul like a crown, terrorising people.
+pell: Get it back and I'll pay you everything I owe you. And then some. In bread.
+! quest t_pell_3
+
+=== pell_bet_wait3
+pell: The Mayor's Hat, lamplighter. On patrol nights, on top of a bellghoul. You can't miss it. It's purple. It has a feather. It has opinions.
+
+=== pell_bet_end
+! flag tale.pell_done
+pell(happy): The hat! The actual hat! The Mayor will never know! Well, she'll know, she watched the whole thing from her window. But she won't SAY.
+pell: Here. A hat of your own. It's a lucky one. Well, it's luckier than the Mayor's. It's never bitten anyone.
+! give lucky_hat
+
+=== pell_bet_after
+pell: I've given up gambling. I bet myself I could. I'm winning so far.
+* Let me see your goods. -> pell_shop
+* What's new? -> pell_news
+* Just looking. -> end_talk
+
+# --- Rook's Old Lantern (Lanternvale and the Ossuary) ---
+
+=== rook_tales
+?flag tale.rook_done -> rook_lantern_after
+?done t_rook_2 -> rook_lantern_end
+?quest t_rook_2 -> rook_lantern_wait2
+?done t_rook_1 -> rook_lantern_2
+?quest t_rook_1 -> rook_lantern_wait1
+-> rook_lantern_1
+
+=== rook_lantern_1
+! flag tale.rook
+rook: You've been down in the Ossuary. Lamplighters' Rest. I can smell the candle wax on you.
+rook(sad): I left something down there, forty years ago. My lantern. Dropped it on the stairs running out, when the grey came up out of the dark and took the others.
+rook: I've never gone back. Couldn't. My knees, I tell people. It wasn't my knees.
+rook: If you're down there anyway, and it's still on the stairs... I'd like it back. I'd like to hold it, once more. Do a run in the crypts up in your world, too, for luck. Crypts are where I lost my luck.
+! quest t_rook_1
+
+=== rook_lantern_wait1
+rook: On the stairs in the Ossuary, where the light used to be. Brass, with a dent in it shaped like my thumb. You'll know it.
+
+=== rook_ossuary_lantern
+?quest t_rook_1 -> rook_ossuary_take
+~: Half hidden under a step, covered in forty years of wax and dust, there's an old brass lantern. There's a dent in the side of it shaped exactly like a thumb.
+~: Somebody dropped it in a hurry, a long time ago. It doesn't feel like yours to take.
+
+=== rook_ossuary_take
+~: Half hidden under a step, covered in forty years of wax and dust, there's an old brass lantern. There's a dent in the side of it shaped exactly like a thumb.
+~: You wipe the dust off the glass. For a moment, just a moment, you'd swear there's still a little light inside it.
+! sound pickup
+! flag rook.found
+! deed rook:lantern
+! refresh
+
+=== rook_lantern_2
+! flag tale.rook2
+~: Rook holds the old lantern in both hands for a long time. He doesn't say anything. Then he wipes it on his sleeve, slowly, until the brass shows.
+rook: ...Still got the dent.
+rook: Take it to Odile, would you. Tell her Rook says she still owes him a pie. Tell her... tell her it's been forty years and he's sorry he never came round. She'll know.
+rook: And bring her something for the pie, from up there. Something growing. She'll want to make it properly. She's like that.
+! quest t_rook_2
+
+=== rook_lantern_wait2
+rook: Take it to Odile. With something for the pie. And don't let her tell you she's forgotten me. She hasn't. She just pretends.
+
+=== odile_rook
+~: You hand Odile the old brass lantern. She knows it at once. She puts down the teapot without looking where she's putting it.
+odile(sad): Rook's. That's Rook's. He dropped it the night we... the night I turned back at the well, and he went on.
+odile: Forty years. The old fool. He could have walked up the hill any day. Any day at all.
+odile(happy): Well. He'll get his pie. And I'll take it to him myself, and I'll tell him what I think of him, at length.
+! flag rook.odile
+! deed rook:odile
+
+=== rook_lantern_end
+! flag tale.rook_done
+rook(happy): She came. With the pie. She shouted at me for an hour. Best hour I've had in forty years.
+rook: Here. The lantern. I'm too old to carry it, and it's too good to sit on a shelf. You carry it now. Show it the Rim. It never got to see the Rim.
+! give rook_lantern
+
+=== rook_lantern_after
+rook(happy): Odile comes round on Tuesdays now. With pie. I'm getting fat. It's wonderful.
+
+# --- Burlap's First Scare (Haybarrow) ---
+
+=== burlap_tales
+?flag tale.burlap_done -> burlap_scare_after
+?done t_burlap_2 -> burlap_scare_end
+?quest t_burlap_2 -> burlap_scare_wait2
+?done t_burlap_1 -> burlap_scare_2
+?quest t_burlap_1 -> burlap_scare_wait1
+-> burlap_scare_1
+
+=== burlap_scare_1
+! flag tale.burlap
+burlap(happy): Lamplighter! I'm scary now. Officially. Every crow in Haybarrow goes the long way round my field.
+burlap(sad): Every crow except one. King Caw. Biggest crow in the barrow, gold as a sovereign and twice as smug. He sat on my hat this morning and laughed at me. Crows can laugh. I didn't know that.
+burlap: I need to get scarier. Properly scary. Will you show me how it's done? Go up into your world and fight something that comes out at night, something truly frightening, and I'll study the echo. I'll take notes.
+! quest t_burlap_1
+
+=== burlap_scare_wait1
+burlap: Something frightening, up there, after dark. I'm practising while I wait. Boo. ...Boo. Hm. It needs work.
+
+=== burlap_scare_2
+! flag tale.burlap2
+burlap(happy): I studied the echo all night. I've worked it out. You don't shout. You LOOM. Looming is the whole secret.
+burlap: King Caw flies out on patrol nights with the crowbats. Find him on patrol, and I'll stand right behind you, and I will loom.
+! quest t_burlap_2
+
+=== burlap_scare_wait2
+burlap: King Caw, on patrol nights. Gold feathers, big beak, enormous ego. I'll be right behind you. Quite far behind you. Supportively.
+
+=== burlap_scare_end
+! flag tale.burlap_done
+burlap(happy): Did you see him go? DID YOU SEE HIM GO? I loomed, and he went! Well, you hit him a lot first. But then I loomed!
+burlap: The King of the crows, gone. My hat is my own again. I've never been so proud of a hat.
+burlap: Here, I want you to have this. It's my second button from the top. Tuck sewed it on. It was there when I loomed.
+! give burlap_button
+
+=== burlap_scare_after
+burlap(happy): I loomed at a sparrow this morning. It loomed back. We're friends now. Looming is complicated.
+
+# --- Nix Goes Outside (Silkthorn Hollow) ---
+
+=== nix_late
+?flag tale.nix_done -> nix_out_after
+?flag tale.nix -> nix_late_waiting
+?flag ending -> nix_end
+-> nix_idle
+
+=== nix_late_waiting
+nix(happy): Lamplighter! Any post? Any post at all? I've cleared a whole wall.
+* Do you sell anything? -> nix_shop
+* About those postcards. -> nix_tales
+* Bye, Nix. -> end_talk
+
+=== nix_tales
+?done t_nix_1 -> nix_out_end
+?quest t_nix_1 -> nix_out_wait
+! flag tale.nix
+nix(happy): The sky! Since Mother opened the hollow I can see bits of it through the gaps, and it's SO BIG. Bigger than the whole loom. Bigger than Mother.
+nix(worried): I'm not ready to go out in it. Not yet. It's very big and I'm very small and I've only got eight legs.
+nix: But maybe I could see it first? In pictures? If people out there sent me postcards? Marigold at the inn in the Mire, and Tamsin with the bells in Lanternvale, and Delva down the mines. They all sound nice.
+nix: Will you ask them? And go into the spider den up in your world while you're there. For practise. For me.
+! quest t_nix_1
+
+=== nix_out_wait
+nix: Postcards from Marigold, Tamsin and Delva. And something in your sky's spider den. I'm making a wall for the postcards. It's going to be a very good wall.
+
+=== nix_out_end
+! flag tale.nix_done
+nix(happy): Three postcards! The Mire, with all the lilies! The bells in Lanternvale! A mine full of carts, and a sun somebody tried to rub out! I've put them all on my wall. I look at them every night.
+nix: And look. I made you something, out of the best silk I've got. For when you're out there, so a little bit of the hollow goes with you.
+! give nix_scarf
+
+=== nix_out_after
+nix(happy): I went outside yesterday. As far as the bottom of the stairs. It was very big. I'm going again tomorrow. I'm going to get to the top of the stairs.
+* Do you sell anything? -> nix_shop
+* Bye, Nix. -> end_talk
+
+=== marigold_postcard
+marigold(happy): A postcard for a little spider who's never seen the outside? Oh, come here, give me that. I'll do her a picture of the lilies. And the inn. And Coil, sulking. She'll love Coil sulking.
+! flag nix.pc.marigold
+! deed postcard:marigold
+
+=== tamsin_postcard
+tamsin(happy): For Nix? From the hollow? Oh, of course. I'll draw her the bell tower, and put "wish you were here" on it, and mean it.
+! flag nix.pc.tamsin
+! deed postcard:tamsin
+
+=== delva_postcard
+delva: Postcard. For a spider. In a hollow. Right. Fine. Give it here.
+~: Delva draws, with enormous concentration, a mine cart. Then, after a moment, a smiling sun over the top of the mountain, which she covers with her hand when she sees you looking.
+delva: Don't tell anyone I can draw. They'll want murals.
+! flag nix.pc.delva
+! deed postcard:delva
+
+# --- Gizzle's Golden Plan (Anvilheart) ---
+
+=== talk_gizzle_schemes
+gizzle(happy): Customer! A real customer! Gizzle's Gadgets, finest gadgets under the mountain. And schemes. Ask me about schemes.
+* Show me your gadgets. -> gizzle_shop
+* All right. What's the scheme? -> gizzle_tales
+* What's a goblin doing here? -> gizzle_why
+* Bye. -> end_talk
+
+=== talk_gizzle_scheming
+gizzle: Psst. The Plan. How's the Plan going? Don't say it too loud. The dwarves can hear gold.
+* Show me your gadgets. -> gizzle_shop
+* About the Golden Plan. -> gizzle_tales
+* What's a goblin doing here? -> gizzle_why
+* Bye. -> end_talk
+
+=== gizzle_tales
+?done t_gizzle_2 -> gizzle_plan_end
+?quest t_gizzle_2 -> gizzle_plan_wait2
+?done t_gizzle_1 -> gizzle_plan_2
+?quest t_gizzle_1 -> gizzle_plan_wait1
+-> gizzle_plan_1
+
+=== gizzle_plan_1
+! flag tale.gizzle
+gizzle(happy): A scheme? Gizzle ALWAYS has a scheme. This one's golden. Literally!
+gizzle: Remember my uncle? The golden one, up in your sky-world? Well, he's not the only one. There's a whole golden side of the family up there, hiding in the mines. Catch one and they drop gold everywhere, like a pinata with legs.
+gizzle: Bring me the echo of a golden goblin, and some good honest mining besides, and Gizzle's Golden Plan is go!
+! quest t_gizzle_1
+
+=== gizzle_plan_wait1
+gizzle: A golden goblin, up there in the mines! And some digging! Don't tell anyone what it's for. I'll tell you what it's for later. Maybe.
+
+=== gizzle_plan_2
+! flag tale.gizzle2
+gizzle(happy): GOLD! Beautiful gold! Nearly enough! Nearly!
+gizzle: One more push. Commissions in the deep mines, up in your world, and a couple of patrols round the forge here so nobody comes snooping while I count it.
+! quest t_gizzle_2
+
+=== gizzle_plan_wait2
+gizzle: Commissions up there, patrols down here. Nearly enough, lamplighter. Nearly. So nearly.
+
+=== gizzle_plan_end
+! flag tale.gizzle_done
+gizzle(happy): ENOUGH! It's enough! Look at it! Look at all of it!
+* What's it for, Gizzle? -> gizzle_plan_why
+
+=== gizzle_plan_why
+gizzle(sad): ...It's my nan's birthday. She's three hundred and two. She's always wanted to sit on a pile of gold, just once, like in the stories. She used to tell me the stories.
+gizzle(happy): So she's going to! On her birthday! Don't tell her. It's a surprise. She hates surprises. She'll love this one.
+gizzle: Here. Take this. It's her old purse, she gave it me for luck when I left home. It's always got a bit more in it than you put in. Nobody knows how. Goblin thing.
+! give goblin_purse
+
+=== gizzle_plan_after
+gizzle(happy): She sat on it for three hours! Three hours! She said it was very uncomfortable and the best birthday of her life!
+* Show me your gadgets. -> gizzle_shop
+* What's a goblin doing here? -> gizzle_why
+* Bye. -> end_talk
+
+# --- Letters Across the Ash (Cinder Reach) ---
+
+=== sel_late
+?flag tale.letters_done -> sel_letters_after
+?flag tale.letters -> sel_late_letters
+?flag ending -> sel_end
+-> sel_idle
+
+=== sel_late_letters
+sel(worried): Lamplighter. Any... post?
+* What do you sell? -> sel_shop
+* About those letters. -> sel_tales
+* See you, Sel. -> end_talk
+
+=== sel_tales
+?done t_letters_2 -> sel_letters_end
+?quest t_letters_2 -> sel_letters_deliver
+?done t_letters_1 -> sel_letters_wait_reply
+?quest t_letters_1 -> sel_letters_wait1
+-> sel_letters_1
+
+=== sel_letters_1
+! flag tale.letters
+sel(worried): Lamplighter. A... delicate matter. Archive business. Highly confidential. Do you have a moment, and a discreet pocket?
+sel: I have here a letter. For Brakka. It's an official communication from the Archive regarding the joint custody of the flame. Purely procedural.
+sel: Deliver it, would you. By hand. And take the long way, through your sky's fire isle. It's... a good thing to be seen doing. For the Accord.
+! quest t_letters_1
+
+=== sel_letters_wait1
+sel: To Brakka. By hand. Do not read it. It is purely procedural, and also do not read it.
+
+=== brakka_letter
+~: You hand Brakka the letter. She turns it over, sees the Archive's seal, and makes a face like she's swallowed a wasp.
+brakka(angry): A LETTER. From the bookworm. What does she want now? More footnotes?
+~: She opens it. She reads it. She reads it again. Her ears go slowly red, from the bottom up.
+brakka: ...Hm. Hm. Hmmm. Wait there. Don't move. I'm writing back.
+! flag letters.brakka
+! deed letter:brakka
+
+=== sel_letters_wait_reply
+! flag tale.letters2
+sel(worried): Did she... did she read it? What did she do? Did she laugh? She used to laugh at my handwriting, when we were...
+sel: Never mind. Did she write back?
+~: You hand Sel the letter Brakka gave you. It's sealed with a big smear of soot shaped like a thumb.
+sel(surprised): She did. She wrote back. She hasn't written to me since we were nine.
+sel: I'll need to reply, of course. Formally. And you'll need to take it. And while you're doing that, perhaps something in your sky's fire isle again. It's... good for the Accord.
+! quest t_letters_2
+
+=== sel_letters_deliver
+sel: To Brakka, please. And... wait for her to read it. Tell me what her face does.
+
+=== brakka_letter_2
+~: Brakka reads Sel's second letter with her back to you. Then she sits down on the steps of her hall, very suddenly, as if her legs have stopped working.
+brakka(sad): Nine years old. We were nine. She lived over the forge and I lived over the stables, and we wrote each other letters every day, and put them in the crack in the wall.
+brakka: Then our people decided to hate each other, and we did what we were told. Fifty years.
+brakka(happy): Tell the bookworm... tell Sel yes. Tell her the crack in the wall is still there. Tell her I checked.
+! flag letters.brakka2
+! deed letter:sel
+
+=== sel_letters_end
+! flag tale.letters_done
+sel(happy): The crack in the wall. She remembered. She CHECKED.
+sel: The Archive and the clans have agreed on a new protocol, lamplighter. Joint letters. Daily. Through the wall. It will be very procedural.
+sel: Here. The Accord seal. One half Archive, one half clan. You carried both halves. It's only right you wear them both.
+! give ash_seal
+
+=== sel_letters_after
+sel(happy): She writes terribly. Her spelling is a crime. I correct it in red ink and send it back. It's the best part of my day.
+* What do you sell? -> sel_shop
+* See you, Sel. -> end_talk
+
+# --- Ashlo's Candles (the Ossuary) ---
+
+=== ashlo_late
+?flag tale.ashlo_done -> ashlo_candles_after
+?flag tale.ashlo -> ashlo_late_candles
+?flag ending -> ashlo_end
+-> ashlo_idle
+
+=== ashlo_late_candles
+ashlo: The candles, lamplighter. Six of them, by the six tombs. I'll be here. I'm always here.
+* What do you sell? -> ashlo_shop
+* About the candles. -> ashlo_tales
+* Rest well, Ashlo. -> end_talk
+
+=== ashlo_tales
+?done t_ashlo_1 -> ashlo_candles_end
+?quest t_ashlo_1 -> ashlo_candles_wait
+! flag tale.ashlo
+ashlo: Lamplighter. A small thing, and a quiet one. The rest is restful now, thanks to you. But the candles for the lamplighters who went before you have never been lit.
+ashlo(sad): There are six of them, one by each of the old tombs. One for each who fell when the grey came up. I never had the heart. And I never had the fire.
+ashlo: Light them for me? And go down into your sky's crypts while you're up there, in their honour. Lamplighters always went down first. It's only right we remember that.
+! quest t_ashlo_1
+
+=== ashlo_candles_wait
+ashlo: Six candles, in the halls of the Rest. And a crypt run, up in your world, in their honour. Take your time. They're not going anywhere.
+
+=== lit_ossuary_candle
+?lamps ossuary 6 candle -> ossuary_candles_all
+~: The candle catches. In its light you can just make out a name, carved into the wall above it.
+
+=== ossuary_candles_all
+~: The sixth candle catches, and for a moment all six burn together, and the whole hall smells of warm wax and old lanterns, the way a lamplighter's coat smells.
+~: Somewhere, very far off, someone laughs. It sounds like a lot of someones.
+
+=== ashlo_candles_end
+! flag tale.ashlo_done
+ashlo(happy): I heard them. Did you hear them? Laughing. All six. I've not heard that sound in this hall since I was a boy.
+ashlo: Here. This was theirs, passed hand to hand, the ring of the lamplighters. It belongs on a lamplighter's hand. It belongs on yours.
+! give candle_ring
+
+=== ashlo_candles_after
+ashlo: The candles have not gone out since you lit them. I do not trim them. I do not need to. I think someone else is.
+* What do you sell? -> ashlo_shop
+* Rest well, Ashlo. -> end_talk

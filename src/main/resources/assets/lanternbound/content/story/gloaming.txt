@@ -1,0 +1,230 @@
+# The First Hour: the Gloaming Stair, Gloam, and finding the sun.
+
+=== gl_arrive
+! flag h1.arrived
+! title Chapter_XII Star by Star
+~: The rope runs out on a step of old grey stone. Below it there's another step, and another, a whole stair of floating stone going down and down into the dark.
+~: Lamp posts stand along the way, tall and thin and empty. Every one of them has a little iron cage at the top, waiting for a star.
+~: Somewhere below, someone is muttering. "Up. No. Up is the other way. Pole goes... pointy end... oh, bother."
+
+=== talk_gloam
+?errand t_fret_2 fret.gloam -> gloam_fret
+?flag h1.done -> gloam_after
+?flag boss.old_hinge -> gloam_hinge_won
+?done st2_hinge -> gloam_go_knock
+?flag h1.hinge_given -> gloam_hinge_wait
+?flag h1.sun_named -> gloam_hinge
+?flag h1.posts_told -> gloam_posts_wait
+?done st2_stars -> gloam_posts
+?flag h1.met -> gloam_stars_wait
+-> gloam_meet
+
+=== gloam_meet
+! flag h1.met
+gloam(surprised): Oh! Oh, hello. A person. A real person, on my stair. I'd stand up straighter if I knew which way straight was anymore.
+gloam: I'm Gloam. The First Hour. The one who lights the stars at the start of the night, so everyone else can find their way.
+gloam(sad): Or I was. A thousand years without a night, and I've forgotten how. I keep poking at the posts and nothing happens. I think the pole's on backwards.
+* You're a lamplighter? -> gloam_meet_lamps
+* Have you seen a little spark go by? -> gloam_meet_pip
+
+=== gloam_meet_lamps
+gloam(happy): A lamplighter of stars! The very first one! Well, the first one every night. Same thing, really, if you squint.
+gloam: And you're a lamplighter too, I can tell. You've got the lantern, and the look. The look of somebody who'd rather fix a thing than complain about it.
+-> gloam_meet_sun
+
+=== gloam_meet_pip
+gloam: A spark! Yes! Very fast, very loud, went past my ear saying "pip". Went straight down to the bottom of the stair.
+-> gloam_meet_sun
+
+=== gloam_meet_sun
+gloam(worried): That's where the sun is. Down at the bottom. Curled up on the last step, cold and dim, and it won't wake up for me no matter what I do.
+gloam: It came down at the end of the evening, all wobbly, like it had forgotten how stairs work. Then it lay down and stopped.
+gloam: The sun can't walk the Night Road in the dark. It needs stars to see by. That's my job, and I can't do my job.
+gloam: Up there, lamplighters light lanterns with echoes, don't they? Well, a star is just a very small lantern a very long way off. Bring me an echo and I'll show you which end of the pole goes up.
+! quest st2_stars
+~: (Go and see the sun at the bottom of the stair, too. It might like the company.)
+
+=== gloam_stars_wait
+gloam: An echo, lamplighter. Any good, honest echo of a day's work. A star isn't fussy. Stars are the least fussy things there are.
+gloam(happy): Have you been down to see the sun yet? Go and say hello. It's very polite. It hums.
+
+=== gl_find_sun
+! flag h1.found
+~: At the bottom of the stair, on the very last step, something round and golden is curled up like a sleeping dog.
+~: It's about the size of a sheep. It's glowing, but only barely, the way the last coal in a fire glows when everyone has gone to bed.
+! face pip hero
+pip(happy): Pip! Pip pip!
+~: Pip is pressed up against its side, as close as a spark can get, and it's purring. You didn't know sparks could purr.
+* Is that... the sun? -> gl_find_sun_is
+* Hello? -> gl_find_sun_hello
+
+=== gl_find_sun_is
+~: It is. You can tell the way you can tell the sea is the sea. It's smaller than you thought. Everything is smaller than you think, up close, once it's tired.
+-> gl_find_sun_end
+
+=== gl_find_sun_hello
+~: The round thing shifts in its sleep. A very small, very warm hum comes out of it, and then nothing.
+-> gl_find_sun_end
+
+=== gl_find_sun_end
+~: It's cold. Not like ice is cold, but like a hand is cold when someone has been holding it too tight for too long.
+~: (Gloam needs an echo before the star posts will take a light.)
+
+=== gloam_posts
+! flag h1.posts_told
+gloam(happy): That's it! That's the stuff! Look at the pole, it's humming!
+~: Gloam holds out his long iron pole, and a pale gold light runs down it like water.
+gloam: There are six posts on the way down. Light them all and the stair will remember it's a stair. And the sun will see the way.
+gloam: Go on. Touch the pole to the cage and think about something bright. That's all there is to it. That's all there ever was.
+! give star_pole
+
+=== gloam_posts_wait
+gloam: Six posts, lamplighter. Light them all. I'll be here, cheering. Quietly. It's still night, after all.
+
+=== dim_gloaming_star
+~: An empty iron cage on a thin post. It's cold. (Gloam needs an echo of your work before the posts will take a light.)
+
+=== lit_gloaming_star
+?lamps gloaming 6 star -> gl_all_stars
+?lamps gloaming 5 star -> gl_star_5
+?lamps gloaming 3 star -> gl_star_3
+~: The cage fills up with light, soft and silver-gold. A star. You made a star.
+
+=== gl_star_3
+~: Another star. Down at the bottom of the stair, something stirs and hums, very quietly.
+
+=== gl_star_5
+~: Five stars. The stair is starting to look like somewhere you'd want to go. One more.
+
+=== gl_all_stars
+~: The sixth star catches. All along the stair, the posts glow together, and for a moment the whole Gloaming hums like a struck bell.
+! sound relight
+! shake 2
+~: At the bottom of the stair, the sun opens its eyes.
+! flag h1.stars
+-> gl_wake
+
+=== gl_wake
+! flag h1.found
+~: You run, and the stair runs with you, star after star after star.
+! travel gloaming sunstep -> gl_wake_go
+
+=== gl_wake_go
+! face sun hero
+! emote sun spark
+~: The round golden thing uncurls. It has a face, it turns out: two sleepy eyes and a small, surprised mouth.
+~: It looks up at the stars on the stair, one after another, counting. Then it looks at you, and hums a question.
+pip(happy): Pip! Pip pip pip!
+~: Pip spins around the two of you, beside itself. You get the feeling Pip is introducing you.
+~: Gloam comes clattering down the stair, pole first, all knees and elbows.
+gloam(happy): It's awake! You woke it! Oh, look at it. Look at its little face.
+gloam: It doesn't have a name, you know. Nobody ever names the sun. It's always just there, like the floor. I think it'd like one. Go on.
+* Sunny. -> gl_name_sunny
+* Sol. -> gl_name_sol
+* Biscuit. -> gl_name_biscuit
+
+=== gl_name_sunny
+! choice sun Sunny
+-> gl_named
+
+=== gl_name_sol
+! choice sun Sol
+-> gl_named
+
+=== gl_name_biscuit
+! choice sun Biscuit
+gloam(surprised): Biscuit! For the sun! Oh, that's wonderful. That's ridiculous. It loves it, look.
+-> gl_named
+
+=== gl_named
+~: {sun} hums, very pleased, and rolls over once on the step, like a dog that's been told it's good.
+! flag h1.sun_named
+! flag sun.with
+! refresh
+~: Pip tucks itself into the warm spot on the sun's back. {sun} rises off the step and floats, a little unsteadily, to your side.
+gloam: It'll follow you now. It knows who woke it. And it can't walk the Road alone, not after a thousand years of standing still.
+gloam(worried): There's a problem, mind you. There's always a problem. Talk to me when you're ready to hear it.
+
+=== gloam_hinge
+! flag h1.hinge_given
+gloam: The problem is the gate. At the bottom of the stair, where the First Hour ends and the Second begins, there's a gate.
+gloam(worried): His name's Old Hinge. He used to swing open every night at the stroke of eight, regular as anything. Nobody's been through in a thousand years.
+gloam: He's rusted solid. And between you and me, I think he's gone a bit funny. He's started talking to himself. Gates shouldn't talk to themselves. Gates shouldn't talk.
+gloam: Rust wants warmth and hard work, the kind you do up there with picks and anvils. Bring me an echo like that and I'll give his hinges a good going-over.
+! quest st2_hinge
+
+=== gloam_hinge_wait
+gloam: Rust wants warmth and hard work. Picks and anvils, lamplighter. Or anything that makes you sweat, really. Hinges aren't fussy either. Only the gate is fussy.
+
+=== gloam_go_knock
+gloam: Right. His hinges are as oiled as I can get them. Go down and knock. Politely. Gates remember rudeness for centuries.
+gloam(worried): If he says anything about a password... just smile.
+
+=== gl_gate
+?level 45 -> gl_gate_go
+~: The Old Hinge creaks on its post as you come near, and every key inside it jangles. It sounds bigger than it looks. It looks very big.
+~: (A hard fight is close. Reach {gold}level 45{/} first.)
+! unflag trig.gl_gate
+
+=== gl_gate_go
+~: The gate at the bottom of the stair is twice your height, black iron, with a big Roman one at the top. As you get close, the numeral blinks.
+! shake 3
+! sound boss_roar
+~: "WHO." The voice comes out of the iron like a door opening in a cellar. "KNOCKS."
+* It's {hero}. And the sun. -> gl_gate_who
+* Excuse me, could you open, please? -> gl_gate_please
+
+=== gl_gate_who
+~: "THE SUN." A long creak, like someone thinking very slowly. "THE SUN DOES NOT COME THIS WAY. THE SUN HAS NOT COME THIS WAY IN A THOUSAND YEARS. PASSWORD."
+-> gl_gate_password
+
+=== gl_gate_please
+~: "POLITE," says the gate, approvingly. "VERY POLITE. NOBODY HAS BEEN POLITE TO ME IN A THOUSAND YEARS. PASSWORD."
+-> gl_gate_password
+
+=== gl_gate_password
+~: The gate waits. Somewhere inside the iron, a few hundred keys hold their breath.
+* "Open sesame"? -> gl_gate_wrong
+* "Good evening"? -> gl_gate_wrong
+* I don't know the password. -> gl_gate_honest
+
+=== gl_gate_wrong
+~: "WRONG." The bars of the gate twist. Keys begin to jangle from somewhere inside the iron, hundreds of them. "WRONG, WRONG, WRONG."
+-> gl_gate_fight
+
+=== gl_gate_honest
+~: There's a long pause. "NEITHER," says the gate, in a much smaller voice, "DO I." Then, louder, all at once: "BUT A GATE MUST BE A GATE."
+-> gl_gate_fight
+
+=== gl_gate_fight
+! sound boss_roar
+! shake 5
+! boss old_hinge -> old_hinge_after
+
+=== old_hinge_after
+! music gloaming
+~: Old Hinge sags on his hinges. The keys stop jangling. Very slowly, with a noise like a giant clearing his throat, the gate swings open.
+~: "THE PASSWORD," he says, sounding sheepish, "WAS 'GOOD EVENING'. I REMEMBER NOW. A THOUSAND YEARS WITHOUT A VISITOR MAKES A GATE FUNNY IN THE HINGES."
+~: (Talk to Gloam.)
+
+=== gloam_hinge_won
+! flag h1.done
+! unlock longtable
+! chapter 14
+! sound relight
+gloam(happy): He's open! Listen to him, he's humming. He hasn't hummed since... well. Since before the hum was invented, probably.
+gloam: And now, if you'll excuse me. I have a job to do. A real one.
+~: Gloam lifts his pole straight up, pointy end first. A single star leaps from the tip and climbs and climbs until it's just one more light in the dark sky above the stair.
+~: Then another. Then a dozen. The night above the Gloaming fills up with stars, the first new ones in a thousand years.
+gloam(happy): The first star of the first night. You'd think I'd have said something grander. All I can think of is "there".
+gloam: The Second Hour is through the gate. Supper time. Tell Mother Ladle I said hello. Tell her I'm sorry I never came. Tell her I'll come tonight.
+
+=== gloam_after
+gloam(happy): Every star where it should be. Look at them. I could look at them all night. I suppose I will.
+gloam: Mote's been asking for you, up on the top terrace. The little one who fell. I'd help, but I'm needed here. Stars don't light themselves.
+
+=== locked_longtable
+~: Old Hinge stands shut across the stair, black iron with a big Roman numeral one. Something inside him rumbles in its sleep.
+
+=== locked_gloaming
+~: The well rope disappears down into the dark. Not yet. Odile is still talking.

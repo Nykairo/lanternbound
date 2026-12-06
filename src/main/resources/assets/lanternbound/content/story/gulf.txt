@@ -1,0 +1,148 @@
+# The Seventh Hour: the Gulf, the Gulp, and everything it swallowed.
+
+=== gf_arrive
+! flag h7.arrived
+! title Chapter_XVIII The Darkest Hour
+~: Past the market stair there's nothing. Not dark, the way a room is dark, but nothing, the way the space between stars is nothing. A path of flat stones crosses it, one after another, and you can see about three of them at a time.
+~: Pip comes out of your lantern without being asked and floats ahead, glowing as hard as it can. It isn't very hard. The dark eats light here.
+~: Somewhere off the path, something big is breathing. In. Out. In.
+~: {sun} is pressed so close to you it's practically wearing you.
+
+=== talk_pip_gulf
+pip(worried): Pip.
+~: Pip is trying very hard to be brave. It keeps glowing a little brighter every time the breathing gets louder, like whistling in the dark.
+
+=== gf_maw
+~: In the middle of the Gulf the stones widen into a little island. You're halfway across it when the breathing stops.
+! sound boss_roar
+! shake 8
+~: The dark in front of you opens. It's a mouth. It's a mouth as wide as the Long Table, with no face around it at all, just teeth like grey stones and a throat that goes down forever.
+~: It doesn't bite. It just breathes in.
+! flag sun.away
+! flag h7.swallowed
+! refresh
+sun(surprised): {hero}! {hero}, help!
+~: {sun} goes past you like a coin down a drain. The mouth closes. The dark is darker than it has ever been.
+pip(angry): PIP!
+~: Pip doesn't stop to think. Pip dives after it, straight into the closing teeth.
+* Jump in after them. -> gf_jump
+* Jump in after them, and scream a bit. -> gf_jump
+
+=== gf_jump
+~: You jump.
+! travel belly start
+
+=== bl_arrive
+! flag h7.in
+~: It's warm in here. Warm and wet and red-dark, like the inside of your eyelids on a summer day. And it's big. It's very, very big.
+~: Everything the Gulp ever swallowed is in here. You can see a ship, lying on its side. Old lanterns, dozens of them, all out. Somebody's umbrella. A whole stretch of fence.
+~: There's a light ahead. A small warm one, the colour of a candle. And a voice, reading out loud to itself.
+
+=== talk_hollis
+?flag boss.gulp -> hollis_out
+?flag h7.hollis -> hollis_again
+! flag h7.hollis
+~: An old man in a lamplighter's coat, gone green at the elbows, is sitting on a crate with a book on his knee. A tiny flame burns in the lantern at his feet.
+hollis(surprised): Oh! A visitor! A visitor who isn't a fish!
+hollis: Hollis. Lamplighter, retired. Involuntarily. Came down the Night Road forty years ago looking for whatever was putting the lanterns out, and this happened. I've been in here ever since.
+hollis(happy): I've read this book four thousand and twelve times. It's about a duck. I know how it ends. The duck is fine.
+* Forty years! How are you alive? -> hollis_how
+* Did you know Odile? -> hollis_odile
+
+=== hollis_how
+hollis: The Gulp swallows the dark, not the light. Light gives it a tummy ache. So I keep this little spark going, and it keeps me going. It's not much of a fire. It's enough.
+-> hollis_odile
+
+=== hollis_odile
+hollis(surprised): Odile? Little Odile, with the kettle? You... you know her? She's alive?
+hollis(sad): We set out together, you know. Me and her and Rook. She turned back at the well. I always hoped she'd turned back. I was right to hope.
+hollis: The sun went down here a while ago. I felt it go past. And a little spark with it, very cross. Tock will know where they've gone. Tock knows everything in here.
+~: He points with his book at a teacup the size of a cottage, lying on its side over by the ribs.
+
+=== hollis_again
+hollis: Tock's in the teacup. Mind the stomach. It's not dangerous, but it's very disappointing to step in.
+
+=== hollis_out
+hollis(happy): Air! Real air! It smells of nothing! It's wonderful! I'm going home, lamplighter. I'm going to find a kettle with Odile behind it and I'm going to drink everything in it.
+
+=== talk_tock_belly
+?flag h7.tock_in -> tock_belly_again
+! flag h7.tock_in
+~: Inside the fallen teacup, there is a mouse, sitting at a very small desk, winding a pocket watch as big as himself.
+tock(surprised): A key! No. Not a key. A person. Hello, person. I'm Tock. I'm the Seventh Hour. I'm late. I've been late for a thousand years.
+tock(sad): The Gulp got big, you see, when the night went away. It got so hungry for dark that it swallowed the darkest thing it could find, and the darkest thing in the night is one o'clock in the morning. And that's me.
+tock: So I've been in here. Ticking. Nobody hears me tick in here. Nobody ever strikes one.
+* Have you seen the sun? And a spark? -> tock_belly_sun
+
+=== tock_belly_sun
+tock: Went past an hour ago. I mean, a minute ago. Time is very strange in a tummy. They went down to the heart. Everything warm ends up at the heart. The Gulp is cold, you see, all the way through. It wants warm.
+tock(worried): If you're going down there, I should tell you, it'll fight. It doesn't know it's being rude. It only knows it's hungry. Be quick.
+~: (The Gulp's heart is at the far end of the belly.)
+
+=== tock_belly_again
+tock: The heart, at the far end. Follow the warm. Mind the ribs.
+
+=== bl_heart
+?level 61 -> bl_heart_go
+~: The heart of the Gulp beats once, so loud the floor jumps. You back away. Not yet. Not like this.
+~: (A hard fight is close. Reach {gold}level 61{/} first.)
+! unflag trig.bl_heart
+
+=== bl_heart_go
+~: At the far end of the belly, the walls pulse. In the middle of them, held in the heart of the Gulp like a stone in a peach, is {sun}, dim and frightened, with a tiny furious spark stuck to its side.
+pip(angry): PIP! PIP PIP PIP!
+~: The heart beats once, so loud the floor jumps. Then the whole belly turns towards you, and growls.
+! sound boss_roar
+! shake 7
+! boss gulp -> gulp_after
+
+=== gulp_after
+~: The heart gives a great shudder. Then a hiccup. Then a bigger hiccup, and the whole belly heaves, and everything is going up, and up, and out.
+! travel gulf from_belly -> gulp_out
+
+=== gulp_out
+! unflag sun.away
+! refresh
+~: You land on the stones of the Gulf with a slap, in a heap of old lanterns, an umbrella and a very surprised old lamplighter.
+~: {sun} lands on top of you. Pip lands on top of {sun}. Everyone is fine. Everyone is extremely sticky.
+~: And the Gulp? The Gulp is shrinking. Smaller and smaller, until the great dark mouth is just a little black blob on the stones, about the size of a cat, with two tiny eyes and a big sad mouth.
+sun(sad): It was only cold. It was cold all the way through, and it wanted something warm.
+~: The little blob shivers. {sun} drifts down, very carefully, and lets it lean against its side. The blob stops shivering, and starts, very quietly, to purr.
+! flag hollis.home
+~: Behind you, a mouse with a pocket watch is climbing out of an upside-down teacup, blinking. (Talk to Tock.)
+
+=== talk_tock_gulf
+?errand t_fret_2 fret.tock -> tock_fret
+?flag h7.done -> tock_tales
+?done st2_strike -> tock_done
+?flag h7.tock -> tock_strike_wait
+! flag h7.tock
+tock(happy): Out! I'm out! I can see stars! Well, I can see the stars Gloam lit, which are the only ones, but still!
+tock: Thank you, lamplighter. Thank you, sun. Thank you, small cross spark. Thank you, Gulp, for spitting.
+tock: Now, I've got a job to do, and I'm a thousand years behind. One o'clock has to strike, or the night stays stuck in the middle forever.
+tock(worried): Only, a clock won't strike on its own. It needs winding. And a thousand years of winding is a lot of winding. Do something long and patient up in your world, and give me the echo for my watch.
+! quest st2_strike
+
+=== tock_strike_wait
+tock: Something long and patient, lamplighter. Winding is mostly patience. And then a little bit of winding.
+
+=== tock_done
+! flag h7.done
+! unlock nightmill
+! chapter 20
+tock(happy): That's it! That's a thousand years of winding! Stand back, everybody. Cover your ears. This one's been saved up.
+! sound boss_roar
+! shake 3
+~: Tock lifts his watch over his head. It strikes ONE, so loud and so deep that the whole Gulf rings like a bell. Out in the dark, the stones of the path glow faintly, all the way across.
+tock: One o'clock! The darkest hour's over! It doesn't get darker than this. It only gets lighter, from here.
+tock: The Eighth Hour's down the path. The Night Mill, where they make the morning. They'll have gone on strike. They always go on strike.
+
+=== tock_after
+tock: Tick. Tock. I like saying it out loud. Nobody heard it for a thousand years.
+
+=== talk_gulpling
+?flag h7.done -> gulpling_tales
+~: The little black blob looks up at you with two tiny eyes, and opens its mouth very wide, hopefully. Then it closes it again, politely.
+
+=== locked_nightmill
+~: The path ends at a gate with a big Roman numeral seven, and beyond it the sound of machinery that isn't moving. It's locked.

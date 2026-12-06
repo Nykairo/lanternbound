@@ -56,6 +56,10 @@ odile: Walk with {key:up}{key:left}{key:down}{key:right}, talk with {key:interac
 odile: Oh, and there's a notice board by the well. I pin chores to it. Chores make echoes too. Hint, hint.
 
 === talk_odile
+?errand t_rook_2 rook.odile -> odile_rook
+?errand t_recipe_2 recipe.odile -> odile_recipe
+?errand t_sparks_2 spark.kettle -> odile_spark
+?flag night -> odile_night_talk
 ?flag ending -> odile_ending
 ?flag ch10.done -> odile_seam
 ?done st_first_echo -> odile_echo
@@ -135,14 +139,13 @@ odile: Here. This was mine. It was his before that. It remembers how to cut thro
 odile: Tell him... tell him the kettle's still on. He'll know what it means.
 
 === odile_ending
-?flag epi.home -> odile_retire_offer
+?flag epi.home -> night_begins
 odile(happy): {hero}! You did it. You actually did it! Look at the sky. Look at it!
 ~: All across the dark, lanterns are burning. Hundreds of them. Some are so far away they look like stars.
 odile(sad): And Vigil? ...Ah. With Ama, then. Good. That's good. That's where he always wanted to be.
-odile: You know, I've been thinking. A lamplighter's work is never really finished. But a lamplighter can rest.
-odile: Whenever you're ready to put the lantern down for good, come and tell me. There's no hurry. None at all.
+odile(happy): Sit down. Sit. I'll put the kettle on, and we'll watch them burn for a bit. We've earned a bit.
 ! flag epi.home
-~: (You can keep playing as long as you like. When you want to see how {hero}'s story ends, talk to Odile.)
+-> night_begins
 
 === odile_retire_offer
 odile: Back again? The kettle is on. It's always on.

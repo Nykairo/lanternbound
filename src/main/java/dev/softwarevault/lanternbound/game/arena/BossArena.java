@@ -124,6 +124,7 @@ public final class BossArena extends Arena {
 		boolean first = !save.world.flags.contains("boss." + bossId);
 		save.world.flags.add("boss." + bossId);
 		save.stats.add("bosses", 1);
+		game.core.deed(1, "boss:" + bossId, "boss");
 		// a boss that grows with you pays for the level it was fought at
 		long full = def.level() <= 0 ? Bosses.expFor(boss.lvl) : def.exp();
 		long purse = def.level() <= 0 ? Math.max(150, boss.lvl * 25L) : def.glimmers();

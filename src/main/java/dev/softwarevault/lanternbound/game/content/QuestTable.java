@@ -62,6 +62,7 @@ import static dev.softwarevault.lanternbound.game.skyblock.Skill.TAMING;
 
 import java.util.Map;
 
+import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.Quests;
@@ -108,6 +109,8 @@ public final class QuestTable {
 		frostbell();
 		stillcourt();
 		coop();
+		OddJobs.build();
+		NightQuests.build();
 		Quests done = q;
 		q = null;
 		return done;
@@ -119,7 +122,12 @@ public final class QuestTable {
 			Map.entry("whisperwood", "bark_chip"), Map.entry("lunewild", "moon_silk"), Map.entry("silkthorn", "spider_silk"),
 			Map.entry("anvilheart", "ore_chunk"), Map.entry("prismdeep", "prism_shard"), Map.entry("mirefen", "mire_scale"),
 			Map.entry("cinder", "ember_core"), Map.entry("ossuary", "old_bone"), Map.entry("starfall", "star_glass"),
-			Map.entry("seam", "seam_thread"), Map.entry("frostbell", "frost_crystal"));
+			Map.entry("seam", "seam_thread"), Map.entry("frostbell", "frost_crystal"),
+			Map.entry("gloaming", "star_wick"), Map.entry("longtable", "silver_spoon"), Map.entry("storybook", "ink_drop"),
+			Map.entry("dreamsea", "dream_pearl"), Map.entry("owlwood", "owl_down"), Map.entry("midnight", "midnight_coin"),
+			Map.entry("gulf", "gulp_scale"), Map.entry("belly", "gulp_scale"), Map.entry("nightmill", "mill_gear"),
+			Map.entry("wolfhour", "worry_stone"), Map.entry("rimeglass", "rime_lace"), Map.entry("choir", "lark_quill"),
+			Map.entry("daybreak", "dawn_dust"));
 
 	/**
 	 * Hard notices and up also pay in the region's material, so a long job feeds the smithy
@@ -141,28 +149,83 @@ public final class QuestTable {
 		return b;
 	}
 
+	/**
+	 * Down on the Night Road the work is heavier and the levels longer, so notices there pay
+	 * more: ten percent for every level the place sits past forty. Up in the isles, nothing changes.
+	 */
+	static float pay(String region) {
+		int level = Regions.get(region).level();
+		return level <= 43 ? 1f : 1f + (level - 40) * 0.1f;
+	}
+
+	/** Jobs done entirely down here already pay in loot and fights, so they give half the experience. */
+	private static float deedShare(Goal... goals) {
+		for (Goal g : goals) {
+			if (g.kind != Goal.Kind.DEED) {
+				return 1f;
+			}
+		}
+		return 0.5f;
+	}
+
+	private static QuestDef finish(QuestDef.Builder b, String region, Rank rank, float more, String id, String giver, String thanks,
+			Goal... goals) {
+		float m = more * pay(region);
+		b.exp(Math.round(rank.exp * m * deedShare(goals))).glimmers(Math.round(rank.glimmers * m));
+		b.thanks(thanks != null ? thanks : Thanks.line(giver, id));
+		return spoils(b, region, rank).build();
+	}
+
 	private static void board(String region, Rank rank, String id, String title, String giver, String text, Goal goal) {
-		q.add(spoils(QuestDef.board(id, region, rank, title).giver(giver).text(text).goal(goal), region, rank).build());
+		notice(region, rank, id, title, giver, text, null, goal);
 	}
 
 	private static void boardAny(String region, Rank rank, String id, String title, String giver, String text, Goal... goals) {
-		q.add(spoils(QuestDef.board(id, region, rank, title).giver(giver).text(text).either(goals), region, rank).build());
+		noticeAny(region, rank, id, title, giver, text, null, goals);
+	}
+
+	private static void boardAll(String region, Rank rank, String id, String title, String giver, String text, Goal... goals) {
+		noticeAll(region, rank, id, title, giver, text, null, goals);
+	}
+
+	/** One job, and what the one who asked says when the echo of it comes down. */
+	static void notice(String region, Rank rank, String id, String title, String giver, String text, String thanks, Goal goal) {
+		q.add(finish(QuestDef.board(id, region, rank, title).giver(giver).text(text).goal(goal), region, rank, 1f, id, giver, thanks, goal));
+	}
+
+	/** Any one of several ways to do the job. */
+	static void noticeAny(String region, Rank rank, String id, String title, String giver, String text, String thanks, Goal... goals) {
+		q.add(finish(QuestDef.board(id, region, rank, title).giver(giver).text(text).either(goals), region, rank, 1f, id, giver, thanks, goals));
 	}
 
 	/** An errand with several parts, all of them needed. Pays a little more than a one-part job. */
-	private static void boardAll(String region, Rank rank, String id, String title, String giver, String text, Goal... goals) {
+	static void noticeAll(String region, Rank rank, String id, String title, String giver, String text, String thanks, Goal... goals) {
 		QuestDef.Builder b = QuestDef.board(id, region, rank, title).giver(giver).text(text);
 		for (Goal g : goals) {
 			b.goal(g);
 		}
-		float more = 1 + 0.15f * (goals.length - 1);
-		b.exp(Math.round(rank.exp * more)).glimmers(Math.round(rank.glimmers * more));
-		q.add(spoils(b, region, rank).build());
+		q.add(finish(b, region, rank, 1 + 0.15f * (goals.length - 1), id, giver, thanks, goals));
 	}
 
-	private static void story(String id, String region, Rank rank, String title, String giver, String text, Goal... options) {
+	/**
+	 * Part of someone's own story. Every part is needed, and what they give you for it comes
+	 * from the story itself, so the quest only pays in experience and glimmers.
+	 */
+	static void tale(String id, String region, Rank rank, String title, String giver, String text, String thanks, Goal... goals) {
+		QuestDef.Builder b = QuestDef.tale(id, region, rank, title).giver(giver).text(text);
+		for (Goal g : goals) {
+			b.goal(g);
+		}
+		float m = (1.2f + 0.15f * (goals.length - 1)) * pay(region);
+		q.add(b.exp(Math.round(rank.exp * m * deedShare(goals))).glimmers(Math.round(rank.glimmers * m)).thanks(thanks).build());
+	}
+
+	static void story(String id, String region, Rank rank, String title, String giver, String text, Goal... options) {
+		// the Night Road's story quests grow a little with the hours, four percent a level past forty
+		int level = Regions.get(region).level();
+		float m = level <= 43 ? 1f : 1f + (level - 40) * 0.04f;
 		q.add(QuestDef.story(id, region, rank, title).giver(giver).text(text).either(options)
-				.exp(Math.round(rank.exp * 1.6f)).glimmers(rank.glimmers * 2).build());
+				.exp(Math.round(rank.exp * 1.6f * m)).glimmers(Math.round(rank.glimmers * 2 * m)).build());
 	}
 
 	private static void coop(String id, Rank rank, String title, String text, Goal goal) {

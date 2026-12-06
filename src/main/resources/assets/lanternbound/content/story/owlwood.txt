@@ -1,0 +1,130 @@
+# The Fifth Hour: Owlwatch Wood, the Wild Hunt, and Lady Talon's trial.
+
+=== ow_arrive
+! flag h5.arrived
+! title Chapter_XVI The Wild Hunt
+~: Lull sets you down on a dark shore under dark trees. The trees have eyes. Big round yellow ones, dozens of them, opening one after another as {sun} floats in under the branches.
+~: Something hoots. Something else answers. The whole wood goes very, very quiet.
+! sound boss_roar
+! shake 5
+~: And then there's wind, and wings, and fur, a rush of grey shapes out of the dark, owls and foxes and things you can't name, and a voice crying "HUNT! HUNT!"
+~: When it's over, the wood is dark again. Properly dark. {sun} is gone.
+! flag sun.away
+! refresh
+pip(angry): PIP!
+~: Pip is out of your lantern and glowing like an angry ember. On the path ahead, there's a trail of little golden crumbs.
+
+=== ow_trail1
+! flag h5.trail1
+~: The crumbs lead deeper in. They're bits of sunlight, flaked off and scattered, already going dim on the moss.
+~: A small fox kit is sitting beside the path, staring at one of them with enormous eyes. When it sees you, it squeaks and dives into a hole.
+pip(angry): Pip pip!
+~: Pip doesn't care about foxes. Pip wants the sun back. This way.
+
+=== ow_trail2
+! flag h5.met
+~: The trail ends in a clearing around a fire. Hunters sit about it, owls on the branches, foxes on the ground, every one of them staring at the middle of the clearing.
+~: There, in a cage woven out of living branches, sits {sun}. It isn't hurt. It looks more puzzled than anything.
+~: On the highest branch, above them all, sits an owl as big as a person, grey as ash, with a face like a carved mask.
+talon: Lamplighter. You walk loud.
+talon: I am Lady Talon. I am the Fifth Hour, the hour of the hunt. This is my wood, and these are my hunters, and that is ours now. We caught it fairly.
+* It's not yours. Give it back. -> ow_talon_back
+* Why did you take it? -> ow_talon_why
+
+=== ow_talon_back
+talon: Everything in the wood belongs to whoever is quick enough. That is the only law the night has ever had.
+-> ow_talon_why
+
+=== ow_talon_why
+talon: We did not take it to eat it. We are hunters, not monsters. We took it to look at it.
+talon(sad): A thousand years without a night. A thousand years with no dark to hunt in, and nothing bright to see when we did. My hunters have forgotten what a light looks like. Look at them.
+~: You look. Every face around the fire is turned towards the sun, eyes wide, the way children look at snow.
+talon: You want it back? Then prove you are one of us. Hunters give to hunters. Go up into your world and hunt, lamplighter, properly, the way it is meant to be done.
+talon: Then come and face me. If you can stand against the Fifth Hour, the light goes with you.
+! quest st2_hunt
+
+=== talk_talon
+?errand t_lark_1 choir.talon -> talon_choir
+?flag h5.done -> talon_tales
+?done st2_due -> talon_done
+?flag h5.due_given -> talon_due_wait
+?flag boss.lady_talon -> talon_due
+?done st2_hunt -> talon_trial
+?flag h5.met -> talon_hunt_wait
+talon: ...
+
+=== talon_hunt_wait
+talon: Hunt, lamplighter. Up there, in your world. Beasts with teeth, and the bigger the better. The wood is watching.
+~: {sun} waves at you from inside the cage. It's trying to look brave. It's mostly managing.
+
+=== talon_trial
+?level 56 -> talon_trial_go
+talon: You smell of the hunt, but not enough of it. Grow a little first. I want a fair fight, and so do my hunters.
+~: (A hard fight is close. Reach {gold}level 56{/} first.)
+
+=== talon_trial_go
+talon: You smell of the hunt. Good. You smell like you have been somewhere and done something.
+talon: Now. The trial. Every hunter in this wood has faced me once. Not one has won.
+talon(happy): I am looking forward to this. Do not disappoint me.
+! sound boss_roar
+! boss lady_talon -> lady_talon_after
+
+=== lady_talon_after
+! music hunt
+~: Lady Talon drops to the ground, wings spread, breathing hard. Around the fire the hunters are silent. Then a fox starts thumping its tail. Then they're all doing it, and the owls are clacking their beaks.
+talon: ...Well. A thousand years, and the first one is a lamplighter. Go on, then. Take it.
+~: She snaps a branch with her beak, and the cage of branches unweaves itself. {sun} floats out, and bumps into you, hard, the way a dog does when you've been away too long.
+! unflag sun.away
+! refresh
+sun(happy): {hero}! You came! I knew you'd come! I told them you'd come, and they didn't believe me, and you came!
+~: (Talk to Lady Talon.)
+
+=== talon_due
+! flag h5.due_given
+talon: We have been watching your sun all night. My hunters will never forget it. Neither will I.
+talon(sad): We missed the light, lamplighter. We did not know how much until it was sitting in our clearing, humming.
+talon: The Fifth Gate is the hollow tree, up at the north end. It opens for those who have paid the hunter's due. A hunter always shares the catch.
+talon: Hunt once more, and hunt something worth the name. Bring the wood its share, and the tree will open.
+! quest st2_due
+
+=== talon_due_wait
+talon: The hunter's due, lamplighter. Something worth the name. The hollow tree is watching, and it is not a patient tree.
+
+=== talon_done
+! flag h5.done
+! unlock midnight
+! chapter 18
+! sound relight
+talon: Paid in full. Listen.
+~: Far off at the north edge of the wood, wood creaks against wood. The great hollow tree is opening, slowly, like a door nobody has used in a very long time.
+talon: The Sixth Hour is past it. Midnight. The market at the middle of the night, where everything is for sale. Keep your hand on your purse.
+talon(happy): And come back, lamplighter. I have a board of wanted beasts as long as my wing, and not a hunter in this wood who can catch half of them.
+
+=== talk_caged_sun
+~: {sun} presses up against the branches of the cage and hums at you, low and puzzled. It doesn't look frightened. It seems to be making friends with the owl on the nearest branch.
+pip(angry): Pip! Pip pip!
+~: (Do Lady Talon's hunt, then face her. If you win, the light goes with you.)
+
+=== talk_burrow
+?flag h5.burrow -> burrow_again
+! flag h5.burrow
+burrow(worried): Is that... is that the sun? Floating by you? Can I touch it? I won't touch it. Can I?
+~: The fox kit edges up to {sun} and puts out one paw, very slowly. {sun} lowers itself an inch so it can reach.
+burrow(happy): It's WARM! Nobody said it'd be warm! Mum! MUM! It's WARM!
+
+=== burrow_again
+burrow(happy): When I grow up I'm going to be a hunter. And a lamplighter. And a sun. I haven't decided which first.
+
+=== talk_rue
+?flag h5.rue -> rue_again
+! flag h5.rue
+~: A tall woman with a crossbow and a coat full of feathers is leaning against a tree, sharpening a bolt.
+rue: Rue. I came down the well looking for a bird, about forty years ago. Never found the bird. Found this lot.
+rue: Best hunting in the world down here. Nothing goes in a straight line. Not even the trees.
+rue(happy): Saw you take on the Lady. Good work. I lost a hat to her. Worth it.
+
+=== rue_again
+rue: Lady Talon keeps a board of wanted beasts. If you're after a real hunt, that's where to look.
+
+=== locked_midnight
+~: The great hollow tree at the north end of the wood is shut tight, bark over bark, with a big Roman numeral five carved into it. It isn't opening for you yet.

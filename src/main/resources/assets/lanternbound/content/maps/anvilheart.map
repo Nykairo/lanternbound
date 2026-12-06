@@ -48,8 +48,8 @@ patrol 31 13
 sign 5 15 Anvilheart | Mind your head. Mind your feet. Mind the King.
 chest ah_cart 45 25 ore_chunk 4
 npc orrin 25 11 down mark:!ch5.cold_given mark:done.st_ore,!boss.cold_forge mark:boss.cold_forge,!ch5.done
-npc delva 13 19 right mark:done.st_cold,!ch5.ore_given
-npc gizzle 36 24 down
+npc delva 13 19 right mark:done.st_cold,!ch5.ore_given mark:quest.t_nix_1,!nix.pc.delva
+npc gizzle 36 24 down mark:ch5.done,!tale.gizzle mark:done.t_gizzle_1,!tale.gizzle2 mark:done.t_gizzle_2,!tale.gizzle_done
 spawn start 3 18
 spawn from_lanternvale 3 18
 spawn from_cinder 46 17

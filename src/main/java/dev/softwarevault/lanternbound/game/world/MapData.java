@@ -45,6 +45,8 @@ public final class MapData {
 	public final List<Placed> props = new ArrayList<>();
 	public final List<Thing> things = new ArrayList<>();
 	public final Map<String, int[]> spawns = new LinkedHashMap<>();
+	/** Other tunes for the place once something has happened: {flags, track}, first match wins. */
+	public final List<String[]> musicRules = new ArrayList<>();
 
 	private static final Map<Character, String> DEFAULT_LEGEND = new HashMap<>();
 
@@ -195,6 +197,10 @@ public final class MapData {
 			case "dark" -> dark = Float.parseFloat(v);
 			case "sky" -> sky = v;
 			case "music" -> music = v;
+			case "music_if" -> {
+				String[] r = v.split("\\s+");
+				musicRules.add(new String[] {r[0], r[1]});
+			}
 			default -> throw new IllegalStateException(id + ": unknown header " + p[0]);
 		}
 	}
@@ -210,6 +216,14 @@ public final class MapData {
 	 * board X Y          (the region's quest notice board)
 	 * patrol X Y         (patrol post)
 	 * trigger ID X1 Y1 X2 Y2 LABEL [if:FLAG,!FLAG]
+	 * use ID X Y LABEL VERB [if:FLAGS]
+	 *                    (something to use, like a well to climb down: runs LABEL; VERB is the
+	 *                    word on the button, with _ for spaces)
+	 * lamp ID X Y KIND [if:FLAGS | need:FLAGS]
+	 *                    (something to light, pop or pull: if hides it until, need shows it but
+	 *                    keeps it cold until)
+	 * propif NAME X Y FLAGS
+	 *                    (a prop that is only there once the story says so, like an open gate)
 	 * prop NAME X Y      (a prop that has no legend letter)
 	 * </pre>
 	 */
@@ -232,6 +246,14 @@ public final class MapData {
 			case "patrol" -> things.add(new Thing("patrol", "", i(p[1]), i(p[2]), 0, 0, "", ""));
 			case "trigger" -> things.add(new Thing("trigger", p[1], i(p[2]), i(p[3]), i(p[4]), i(p[5]), p[6],
 					p.length > 7 && p[7].startsWith("if:") ? p[7].substring(3) : ""));
+			case "lamp" -> things.add(new Thing("lamp", p[1], i(p[2]), i(p[3]), 0, 0, p[4], p.length > 5 ? p[5] : ""));
+			case "use" -> things.add(new Thing("use", p[1], i(p[2]), i(p[3]), 0, 0, p[4], p[5] + (p.length > 6 ? " " + p[6] : "")));
+			case "propif" -> {
+				if (!Props.exists(p[1])) {
+					throw new IllegalStateException(id + ": unknown prop " + p[1]);
+				}
+				things.add(new Thing("propif", p[1], i(p[2]), i(p[3]), 0, 0, "", p[4]));
+			}
 			case "prop" -> {
 				if (!Props.exists(p[1])) {
 					throw new IllegalStateException(id + ": unknown prop " + p[1]);

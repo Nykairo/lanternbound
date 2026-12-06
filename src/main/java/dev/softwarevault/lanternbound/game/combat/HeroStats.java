@@ -6,7 +6,7 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 
 /** Derived numbers for a hero: level curve plus whatever they're wearing. */
 public final class HeroStats {
-	public static final int MAX_LEVEL = 50;
+	public static final int MAX_LEVEL = 80;
 	public static final int PATROL_LEVEL = 3;
 
 	public int level;

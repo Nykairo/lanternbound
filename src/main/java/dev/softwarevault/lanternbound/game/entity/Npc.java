@@ -24,6 +24,13 @@ public final class Npc extends Entity {
 	private float scriptTargetX = Float.NaN;
 	private float scriptTargetY;
 	public float talkLock;
+	/** Someone this one walks beside, like the sun on the Night Road; null for staying put. */
+	public Entity follow;
+	/** Sprite name to draw instead of the usual one, for people who change as the story goes. */
+	public String look = "";
+	/** A light it carries, drawn in dark places: colour and radius, 0 for none. */
+	public int glowColor;
+	public int glowRadius;
 
 	public Npc(Npcs.NpcDef def, float x, float y, int facing) {
 		super(x, y);
@@ -61,6 +68,10 @@ public final class Npc extends Entity {
 		if (talkLock > 0) {
 			talkLock -= dt;
 			walking = false;
+			return;
+		}
+		if (follow != null && Float.isNaN(scriptTargetX)) {
+			tagAlong(level, dt);
 			return;
 		}
 		if (!Float.isNaN(scriptTargetX)) {
@@ -108,6 +119,30 @@ public final class Npc extends Entity {
 		}
 	}
 
+	/** Drifts along a little behind whoever it follows, and catches up if left far behind. */
+	private void tagAlong(Level level, float dt) {
+		int f = follow instanceof Actor a ? a.facing : Actor.DOWN;
+		float tx = follow.x - Actor.dirX(f) * 16 + (float) Math.sin(clock * 0.9f) * 6;
+		float ty = follow.y - Actor.dirY(f) * 10 + 3;
+		float dx = tx - x;
+		float dy = ty - y;
+		float d = (float) Math.sqrt(dx * dx + dy * dy);
+		if (d > 150) {
+			// the hero went through a door or round a long corner; meet them on the other side
+			x = prevX = tx;
+			y = prevY = ty;
+			level.fx.poof(x, y - 8, 0xFFFFE07A);
+			return;
+		}
+		walking = d > 6;
+		if (d > 1) {
+			float speed = Math.min(d, (24 + d * 2.2f) * dt);
+			x += dx / d * speed;
+			y += dy / d * speed;
+			facing = Actor.facingOf(dx, dy, facing);
+		}
+	}
+
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		if (hidden) {
@@ -124,12 +159,14 @@ public final class Npc extends Entity {
 		}
 		String d = Actor.DIR[facing];
 		int frame = walking ? (int) (clock / 0.16f) % 2 : (int) (clock / 0.7f) % 2;
-		String name = def.sprite() + "." + d + frame;
+		String base = look.isEmpty() ? def.sprite() : look;
+		String name = base + "." + d + frame;
 		Sprite s = level.game.atlas().find(name);
 		if (s == null) {
-			s = level.game.atlas().get(def.sprite() + ".d" + frame);
+			s = level.game.atlas().get(base + ".d" + frame);
 		}
-		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6 : 0;
+		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
+				: def.id().equals("sun") ? (float) Math.sin(clock * 2.4f) * 2 - 4 : 0;
 		g.sprite(s, Math.round(ix) - s.ox(), Math.round(iy + bob) - s.oy(), 1, Canvas.WHITE);
 		float top = Math.round(iy + bob) - s.oy() - 4;
 		if (emoteTime > 0 && !emote.isEmpty()) {

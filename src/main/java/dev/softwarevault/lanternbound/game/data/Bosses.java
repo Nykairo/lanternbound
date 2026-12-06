@@ -1,6 +1,8 @@
 package dev.softwarevault.lanternbound.game.data;
 
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.charge;
+import static dev.softwarevault.lanternbound.game.data.BossDef.Move.curtain;
+import static dev.softwarevault.lanternbound.game.data.BossDef.Move.dark;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.fan;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.leap;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.nova;
@@ -154,5 +156,92 @@ public final class Bosses {
 						charge(220, 3), fan(5, 45, 118, 2, "b_ice"), rain(6, 20, 1f), summon("snowling", 3)),
 				stage(0.5f, 1f, 1.15f, "",
 						ring(20, 80, "b_ice"), leap(30, 14, "b_ice"), spiral(4, 3, 2.2f, 94, "b_ice")));
+
+		// --- the Night Road: one keeper or one trouble for every hour ---
+		add("old_hinge", "The Old Hinge", "Gate of the First Hour", "gloaming", 46, 24f, 1f, 1.4f, 15, 0, Style.ROOTED, 'o', 'W', "boss_night",
+				stage(1f, 1.3f, 1f, "",
+						curtain(9, 2, 60, "b_key"), fan(5, 50, 104, 2, "b_key"), summon("wickling", 4), ring(16, 66, "b_key")),
+				stage(0.5f, 1.05f, 1f, "A GATE MUST BE A GATE.",
+						sweep(2, 4, 1.5f, "b_key"), rain(7, 22, 0.9f), curtain(11, 2, 72, "b_key"), summon("lampwisp", 2)));
+
+		add("gobbler", "The Gobbler", "It Lives Under the Table", "longtable", 49, 25f, 1.05f, 1.2f, 15, 34, Style.CHASE, 'p', 'H', "boss_night",
+				stage(1f, 1.25f, 1f, "",
+						charge(200, 2), fan(7, 70, 100, 2, "b_crumb"), leap(30, 14, "b_crumb"), summon("crumbling", 4)),
+				stage(0.5f, 1f, 1.2f, "MORE. MORE. MORE.",
+						charge(230, 3), spiral(4, 3, 2.3f, 90, "b_plate"), nova(62), slam(4, 26, 0.7f), summon("spoonbat", 2)));
+
+		add("ink_wolf", "The Ink Wolf", "Every Wolf in Every Story", "storybook", 52, 25f, 1.05f, 1.25f, 13, 44, Style.CHASE, 's', 'H', "boss_night",
+				stage(1f, 1.25f, 1f, "",
+						charge(220, 2), fan(5, 40, 116, 3, "b_ink"), leap(30, 14, "b_ink"), summon("inkblot", 3)),
+				stage(0.5f, 1f, 1.15f, "Little sun, little sun. Let me in.",
+						curtain(12, 2, 78, "b_page"), rain(8, 22, 0.9f), charge(250, 3), wave(30, 4, 86, "b_ink"), summon("page_soldier", 2)));
+
+		add("night_mare", "The Night-Mare", "It Gallops Through Dreams", "dreamsea", 55, 26f, 1.05f, 1.2f, 14, 56, Style.ORBIT, 's', 'H', "boss_night",
+				stage(1f, 1.2f, 1f, "",
+						charge(260, 3), ring(18, 76, "b_dream"), fan(5, 50, 112, 2, "b_dream"), summon("dream_jelly", 2)),
+				stage(0.55f, 1f, 1.15f, "",
+						dark(4), charge(280, 3), wave(30, 4, 84, "b_dream"), spiral(4, 3, 2.4f, 92, "b_dream"), summon("sleepwalker", 2)));
+
+		add("lady_talon", "Lady Talon", "the Fifth Hour", "owlwood", 57, 26f, 1.05f, 1.25f, 13, 52, Style.ORBIT, 'm', 'H', "boss_night",
+				stage(1f, 1.2f, 1f, "",
+						fan(7, 60, 120, 2, "b_feather"), charge(260, 2), rain(7, 22, 0.95f), teleport()),
+				stage(0.5f, 1f, 1.15f, "Now we hunt properly.",
+						dark(4), spiral(5, 3.5f, 2.5f, 96, "b_feather"), charge(290, 3), summon("owlet", 3), sweep(3, 4, 1.6f, "b_feather")));
+
+		add("lot_thirteen", "Lot Thirteen", "Nobody Wants Me", "midnight", 60, 27f, 1.05f, 1.35f, 15, 0, Style.ROOTED, '=', 'W', "boss_night",
+				stage(1f, 1.25f, 1f, "",
+						sweep(3, 4, 1.4f, "b_note"), ring(20, 72, "b_coin"), fan(5, 40, 118, 3, "b_coin"), summon("pickpocket", 2)),
+				stage(0.6f, 1.05f, 1f, "NO. BIDS.",
+						wave(30, 4, 84, "b_note"), curtain(12, 2, 80, "b_coin"), nova(66), summon("masker", 2)),
+				stage(0.3f, 0.95f, 1.1f, "SOMEBODY. PLEASE.",
+						spiral(6, 4, 2.6f, 98, "b_note"), sweep(4, 4, -1.5f, "b_note"), rain(8, 22, 0.9f)));
+
+		add("gulp", "The Gulp", "Hunger at the Seventh Hour", "belly", 62, 28f, 1.05f, 1.2f, 18, 0, Style.ROOTED, 'u', 'W', "boss_night",
+				stage(1f, 1.25f, 1f, "",
+						nova(70), ring(20, 70, "b_acid"), rain(8, 22, 0.95f), summon("gutworm", 2)),
+				stage(0.6f, 1.05f, 1f, "",
+						dark(4), wave(30, 4, 82, "b_acid"), spiral(4, 3.5f, 2.2f, 90, "b_acid"), summon("acid_blob", 3)),
+				stage(0.3f, 0.95f, 1f, "COLD. SO COLD.",
+						dark(5), curtain(13, 2, 82, "b_acid"), nova(76), sweep(3, 4, 1.5f, "b_acid")));
+
+		add("dawnmaker", "The Dawnmaker", "Engine of the Morning", "nightmill", 65, 28f, 1.05f, 1.4f, 16, 16, Style.HOVER, 'p', 'W', "boss_night",
+				stage(1f, 1.25f, 1f, "",
+						sweep(3, 4, 1.5f, "b_gear"), fan(5, 50, 120, 3, "b_steam"), summon("cogbug", 4), slam(3, 28, 0.7f)),
+				stage(0.6f, 1.05f, 1f, "",
+						curtain(13, 2, 84, "b_gear"), spiral(5, 3.5f, 2.4f, 96, "b_steam"), summon("duskmoth", 3)),
+				stage(0.3f, 0.95f, 1.1f, "GRIND. GRIND. GRIND.",
+						sweep(4, 5, -1.7f, "b_gear"), rain(9, 22, 0.85f), wave(32, 4, 90, "b_steam"), nova(70)));
+
+		add("wolf_at_three", "The Wolf at Three", "Every Worry, Wearing Your Face", "wolfhour", 67, 28f, 1.1f, 1.25f, 13, 48, Style.CHASE, ':', 'H', "boss_night",
+				stage(1f, 1.2f, 1f, "",
+						charge(260, 2), ring(20, 76, "b_worry"), leap(32, 16, "b_worry"), summon("worry", 3)),
+				stage(0.55f, 1f, 1.15f, "What if they forget you?",
+						dark(5), teleport(), fan(7, 70, 120, 3, "b_worry"), wave(32, 4, 88, "b_worry"), summon("what_if", 2)),
+				stage(0.25f, 0.95f, 1.2f, "What if. What if. WHAT IF.",
+						dark(4), charge(300, 3), spiral(6, 4, 2.8f, 100, "b_worry"), curtain(14, 2, 90, "b_worry")));
+
+		add("hoarwing", "Hoarwing", "the Coldest Hour", "rimeglass", 70, 29f, 1.1f, 1.3f, 17, 22, Style.HOVER, '*', 'H', "boss_night",
+				stage(1f, 1.25f, 1f, "",
+						rain(9, 22, 0.9f), fan(7, 70, 116, 2, "b_flake"), curtain(13, 2, 80, "b_flake"), summon("frostling", 3)),
+				stage(0.55f, 1.05f, 1.1f, "HUSH NOW. FREEZE.",
+						spiral(6, 4, 2.5f, 96, "b_flake"), ring(24, 82, "b_ice"), sweep(3, 4, 1.6f, "b_ice"), summon("ice_moth", 3), nova(72)));
+
+		add("the_hush", "The Hush", "the Silence Before Dawn", "choir", 72, 29f, 1.1f, 1.3f, 14, 46, Style.ORBIT, 'o', 'W', "boss_night",
+				stage(1f, 1.2f, 1f, "",
+						teleport(), wave(32, 4, 86, "b_hush"), fan(5, 40, 124, 3, "b_hush"), summon("mute_moth", 3)),
+				stage(0.6f, 1.05f, 1f, "",
+						dark(5), curtain(14, 2, 88, "b_hush"), teleport(), spiral(5, 4, 2.6f, 98, "b_hush")),
+				stage(0.3f, 0.95f, 1.15f, "",
+						dark(4), sweep(4, 5, 1.7f, "b_hush"), rain(10, 22, 0.85f), summon("stoneface", 1), teleport()));
+
+		add("nocturne", "Nocturne", "the Night Itself", "daybreak", 76, 30f, 1.1f, 1.35f, 15, 32, Style.HOVER, 'e', 'W', "boss_dawn",
+				stage(1f, 1.2f, 1f, "",
+						fan(7, 64, 122, 3, "b_night"), ring(24, 80, "b_night"), curtain(13, 2, 84, "b_night"), teleport()),
+				stage(0.7f, 1.05f, 1.1f, "One evening. I had ONE.",
+						dark(5), sweep(4, 5, 1.5f, "b_night"), summon("nightmoth", 3), wave(34, 4, 90, "b_night"), teleport()),
+				stage(0.4f, 1f, 1.15f, "Then take it. Take all of it.",
+						spiral(6, 4.5f, 2.6f, 104, "b_night"), rain(10, 22, 0.85f), summon("dusk_knight", 2), nova(74), teleport()),
+				stage(0.15f, 0.9f, 1.2f, "...",
+						dark(6), curtain(15, 2, 94, "b_night"), sweep(5, 5, -1.8f, "b_night"), leap(36, 20, "b_night")));
 	}
 }

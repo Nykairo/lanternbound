@@ -1,0 +1,151 @@
+# The Ninth Hour: the Fretting Fields, Fret, the Shadow, and the Wolf at Three.
+
+=== wh_arrive
+! flag h9.arrived
+! title Chapter_XX The Hour of the Wolf
+~: The road climbs out of the mill valley into fields. Grey fields, grey fences, grey trees with too many branches. A crooked house. A clock tower with a cracked face, stopped at three.
+~: It's very quiet. Then, under the quiet, you start to hear it: a whispering, everywhere at once, like wind in long grass. What if. What if. What if.
+~: You suddenly remember every single thing you forgot to do, ever, all at the same time. It isn't pleasant.
+sun(worried): {hero}? I don't like it here. It keeps asking me things.
+
+=== talk_fret
+?flag h9.done -> fret_tales
+?flag boss.wolf_at_three -> fret_wolf_won
+?done st2_gift -> fret_gift_ready
+?flag h9.gift_given -> fret_gift_wait
+?flag h9.shadow_met -> fret_gift
+?flag h9.clock_told -> fret_clock_wait
+?done st2_worries -> fret_clock
+?flag h9.met -> fret_worries_wait
+-> fret_meet
+
+=== fret_meet
+! flag h9.met
+~: On the doorstep of the crooked house, a hedgehog in a dressing gown is wringing his paws. He's so curled up with worry that he's almost a ball.
+fret(worried): Oh no. Oh no, oh no. Visitors. What if you're here to tell me something terrible? What if you're here to tell me something wonderful and I can't cope?
+fret: I'm Fret. I'm the Ninth Hour. Three in the morning. The hour when everybody wakes up and lies there thinking. That's my job. I'm very good at it. I wish I wasn't.
+fret(worried): What if the sun comes up and the morning's worse? What if it doesn't come up? What if it comes up and nobody even notices?
+* It's going to be fine. -> fret_meet_fine
+* Breathe, Fret. -> fret_meet_breathe
+
+=== fret_meet_fine
+fret(surprised): Fine? FINE? What if it isn't? ...What if it is? I hadn't thought about what if it is. That's a new one. I'll have to worry about that too.
+-> fret_meet_worries
+
+=== fret_meet_breathe
+fret: In. Out. In... what if I forget how? I've never forgotten how. That's exactly what someone who's about to forget would say.
+-> fret_meet_worries
+
+=== fret_meet_worries
+fret(sad): It's worse than usual tonight. The worries have got out, you see. Every worry anybody ever had at three in the morning, a thousand years of them, out of the house and loose in the fields. With faces.
+fret: You can't reason with a worry. But you can wear one out. Go and do something brave, up there in your world. Fight something. Win. Worries hate it when you win.
+! quest st2_worries
+
+=== fret_worries_wait
+fret: Something brave, up in your world. Fighting. Winning. What if you lose? You won't. What if you do? You won't. I'll stop.
+
+=== fret_clock
+! flag h9.clock_told
+fret(surprised): They've gone quieter. Can you hear? They've gone quieter!
+fret(worried): But there's still... there's someone by the clock. They've been standing there all night. They don't move. They're looking at the road, like they're waiting for somebody to come up it.
+fret: I think they're waiting for you. I don't know why I think that. I'm worried I'm right.
+
+=== fret_clock_wait
+fret: The one by the clock tower. Go and see. I'll stay here and worry about it for you.
+
+=== wh_clock
+! flag h9.shadow_met
+~: By the stopped clock stands a figure. Your height. Your coat. Your colours, only faded, like a drawing of you somebody made from memory.
+~: It's you. Sort of. It's the outline of you, the one that falls behind you when you walk in the light.
+shadow: Hello, {hero}.
+* Who are you? -> wh_shadow_who
+* ...Are you me? -> wh_shadow_who
+
+=== wh_shadow_who
+shadow: I'm the one up there. You've felt me, I think. Every echo you've ever caught, I'm the one who sent it.
+shadow: Every crop. Every fish. Every pickaxe swing in every mine. I do it up there, and it falls down to you like rain. That's how we hold hands, you and me. That's how it's always worked.
+~: {sun} looks from the shadow to you and back again, and hums, very quietly, like something that has just understood a secret.
+* Why are you here? -> wh_shadow_why
+
+=== wh_shadow_why
+shadow(sad): Because this is the Hour of the Wolf. And the wolf has been talking to you. I've heard it.
+shadow: It says you're only an echo. It says the lanterns only stay lit while someone up there remembers to light them. It says that when I stop, you stop.
+shadow: It says I'll stop.
+* Will you? -> wh_shadow_will
+* I wasn't worried about that. -> wh_shadow_brave
+
+=== wh_shadow_brave
+shadow(happy): Liar. It's three in the morning. Everybody's worried about everything at three in the morning.
+-> wh_shadow_will
+
+=== wh_shadow_will
+shadow: Sometimes I'll go away for a while. Everybody does. There's school, or work, or sleep, or just a long week.
+shadow(happy): But your lantern doesn't go out when I'm gone. Look at it. It's lit right now, and I'm not doing a thing. And I always come back. Shadows always come back. All you have to do is stand in the light.
+shadow: I can't come down there, {hero}. But I'll send you everything I've got. Watch. One more echo. A big one. A whole new level of something, all at once.
+! quest st2_gift
+~: The shadow raises one hand, the way you'd wave goodbye to someone from a train. Then it stands still again, looking up the road, and waits.
+
+=== talk_shadow
+?flag h9.shadow_met -> shadow_again
+shadow: ...
+
+=== shadow_again
+?done st2_gift -> shadow_gift_done
+shadow: One more echo. A whole new level of something. I'm working on it. Up there, right now, I'm working on it.
+
+=== shadow_gift_done
+shadow(happy): There. Did you feel it land? That was me. That's always me.
+shadow: Go and see Fret. The wolf's going to come for you now, because you're not scared anymore. It hates that. Go and show it.
+
+=== fret_gift
+! flag h9.gift_given
+fret(surprised): You talked to them? What were they? Were they a worry? They didn't look like a worry. They looked like... you, but further away.
+fret: Whatever they said, you look different. You look like you've had a cup of tea. Have you had a cup of tea?
+
+=== fret_gift_wait
+fret: Whatever they promised you, I hope it comes. What if it doesn't? It will. What if it... no. No. It will.
+
+=== fret_gift_ready
+fret(worried): The wolf's out. I can hear it. It's in the field by the gate, walking up and down. It's got... oh, it's horrible. It's got your face.
+fret: It wants you to be afraid. That's all it ever wants. Don't let it.
+
+=== wh_wolf
+?level 66 -> wh_wolf_go
+~: In the field by the gate, something tall is walking up and down, wearing your face. Your knees decide, all on their own, that it isn't time.
+~: (A hard fight is close. Reach {gold}level 66{/} first.)
+! unflag trig.wh_wolf
+
+=== wh_wolf_go
+~: In the field by the gate, the worries have all gathered into one shape. It's tall. It's dark. It's shaped like you, if you were twice as tall and made of three in the morning.
+~: Its eyes are two red dots, like an alarm clock in a dark room.
+~: "You're an echo," it says, in your own voice. "You're a thing that happens when somebody else is busy. When they stop, you stop. When they forget, you're forgotten. What if they forget?"
+* What if they don't? -> wh_wolf_fight
+* They'll come back. They said so. -> wh_wolf_fight
+
+=== wh_wolf_fight
+! sound boss_roar
+! shake 6
+! boss wolf_at_three -> wolf_at_three_after
+
+=== wolf_at_three_after
+! music worry
+~: The Wolf at Three staggers. The shape of you comes off it like a coat, and underneath there's nothing but grey mist.
+~: The mist lies in the field for a moment. Then, so quietly you almost miss it, it whispers one last thing. "...What if it's fine?"
+~: It blows away. Up on the hill, the cracked clock tower gives a terrible grinding creak, and its hands move. Three. Five past. Ten past.
+! sound relight
+~: (Talk to Fret.)
+
+=== fret_wolf_won
+! flag h9.done
+! unlock rimeglass
+! chapter 22
+fret(surprised): The clock. The CLOCK! It's moving! It's ten past three! It's quarter past! It's never been quarter past!
+fret(happy): Do you know what comes after three in the morning? FOUR in the morning! And then FIVE! And then it's practically breakfast!
+fret: What if it's fine? What if it's all fine? Oh, I feel very strange. I think I feel fine. What if I'm fine?
+fret: The Tenth Hour's down the hill. The coldest one. Wrap up. I'm only saying that because I care, not because I'm worried. I'm a bit worried.
+
+=== fret_after
+fret(happy): I made a list of everything that could go right today. It's very short so far. It's a start.
+
+=== locked_rimeglass
+~: The gate at the bottom of the fields, with a big Roman numeral nine, is shut. Beyond it the air is very cold. Not yet.

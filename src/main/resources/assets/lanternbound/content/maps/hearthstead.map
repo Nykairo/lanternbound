@@ -40,11 +40,14 @@ things
 sign 37 16 Hearthstead | Population: two, and a spark.
 chest hs_honey 4 21 honey_bread 3
 board 24 16
-npc odile 19 12 left mark:!pro.started mark:done.st_first_echo,!pro.echo_back mark:ch10.done,!ch10.odile mark:ending,!epi.home if:!away.odile
-npc pip 24 13 down if:!pip_gone
+npc odile 19 12 left mark:!pro.started mark:done.st_first_echo,!pro.echo_back mark:ch10.done,!ch10.odile mark:ending,!night mark:morning,!morning.talked mark:quest.t_rook_2,!rook.odile mark:quest.t_recipe_2,!recipe.odile mark:quest.t_sparks_2,!spark.kettle if:!away.odile
+npc pip 24 13 down if:!pip_gone,!pip.down
+npc hollis 15 13 right if:hollis.home mark:quest.t_sparks_4,!spark.hollis
 spawn start 19 14
 spawn from_lanternvale 40 15
 spawn from_frostbell 5 26
+spawn from_well 21 19
+use well 21 17 hs_well Look_down
 exit 43 13 43 16 lanternvale from_hearthstead
 exit 3 29 6 29 frostbell from_hearthstead
 prop hearth_house 16 9
@@ -85,14 +88,13 @@ prop tree_birch 10 4
 prop tree_oak 4 3
 prop tree_fruit 11 23
 prop tree_fruit 2 18
-prop tree_birch 20 21
+prop tree_oak 40 8
 prop tree_birch 8 3
 prop tree_oak 2 16
 prop tree_birch 22 7
 prop tree_birch 37 10
 prop tree_oak 15 18
 prop bush 12 27
-prop rock_s 23 20
 prop bush_berry 15 16
 prop bush_berry 4 8
 prop bush_berry 2 4
@@ -101,9 +103,9 @@ prop bush_berry 21 2
 prop bush 12 4
 prop bush_berry 33 7
 prop rock_s 40 26
-prop pebbles 33 8
-prop pebbles 33 9
-prop flowers_b 37 18
+prop bush_berry 27 27
+prop pebbles 17 15
+prop flowers_b 35 26
 prop flowers_b 30 10
 prop pebbles 24 24
 prop flowers_b 6 13
@@ -118,7 +120,7 @@ prop flowers_a 38 25
 prop flowers_b 38 23
 prop flowers_b 5 15
 prop pebbles 32 7
-prop flowers_a 22 19
+prop flowers_a 41 20
 prop flowers_a 14 20
 prop flowers_c 16 25
 prop flowers_a 22 6
@@ -131,3 +133,4 @@ prop flowers_b 17 27
 prop flowers_a 21 21
 prop flowers_c 25 27
 prop flowers_a 27 16
+prop flowers_c 16 19

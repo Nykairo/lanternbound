@@ -1,0 +1,309 @@
+# The Night Road, part one: how it starts, the sun's own talk, how it ends.
+
+=== night_begins
+~: The lanterns burn. The kettle boils. Odile pours, and pours again, and somewhere around the fourth cup she stops pouring.
+odile: {hero}. How long have we been sitting out here?
+* A while? -> nb_while
+* I lost count somewhere after the biscuits. -> nb_while
+
+=== nb_while
+odile(worried): I've boiled the kettle four times. Four. And it's still dark.
+odile: The sunset ended. That's what you did, and it was right. But a sunset ends in night, and a night ends in morning. That's the deal with nights.
+~: Above Hearthstead the stars are out, thousands of them, and not one of them is moving. In the east, where the sky ought to be going pale by now, there is nothing at all.
+! wait 0.8
+! unflag pip_gone
+! refresh
+! sound pip
+pip(worried): Pip! Pip pip!
+~: Pip shoots out of your lantern and zips in tight, anxious circles around the old well.
+odile(surprised): Pip? What's got into you? What's down the...
+! walk pip 21 18
+! emote pip excl
+pip(worried): Pip!
+~: Pip dives over the rim of the well and is gone. A moment later a faint golden glow comes back up the shaft, from very, very far down.
+! flag pip.down
+! refresh
+odile: Oh. Oh, my. My gran used to tell me about this, and I always thought she was making it up.
+odile: The sun goes down in the west and comes up in the east. In between, it walks the Night Road, under the world. Twelve hours of night, one after another, all the way round.
+odile(sad): Every child knew that once. Nobody's said it out loud in a thousand years. There hasn't been a night to say it about.
+odile: If the sun has gone down our well, and Pip has gone down after it... then something's wrong down there. Lost, or stuck, or worse.
+* I'll go after Pip. -> nb_go
+* What's down there, exactly? -> nb_what
+
+=== nb_what
+odile: The underneath. The bottom of the bottom of the sky. Gran said it's where the evening keeps its spare stars.
+odile(worried): She also said it's where odd socks go, so take that with a pinch of salt.
+-> nb_go
+
+=== nb_go
+odile: Of course you will. You've got that look again. Here, take the long rope from the shed. It's been waiting for a job.
+! give night_rope
+odile(happy): And {hero}? Mind your feet. Bring Pip home. And the sun, if it's not too much trouble.
+! flag night
+! unlock gloaming
+! chapter 13
+~: (The old well at Hearthstead goes all the way down to the Night Road. Climb down whenever you're ready.)
+
+# --- the well itself ---
+
+=== hs_well
+?flag night -> hs_well_down
+~: An old stone well. You drop a pebble in and count. You get to eleven before you hear it land, and it lands... softly?
+
+=== hs_well_down
+?flag morning -> hs_well_morning
+~: The rope is tied fast to the winch. Far below, something glows, very faintly, like a candle under a blanket.
+* Climb down. -> hs_well_go
+* Not yet. -> end_talk
+
+=== hs_well_go
+! sound step_stone
+! travel gloaming from_well
+
+=== hs_well_morning
+~: Down there the Night Road keeps its hours, one after another, like it should. The rope is still tied on, in case anyone needs to visit.
+* Climb down. -> hs_well_go
+* Not now. -> end_talk
+
+# --- Odile while it's dark ---
+
+=== odile_night_talk
+?flag morning -> odile_morning_talk
+?flag h12.done -> odile_morning_talk
+?flag h6.done -> odile_night_late
+?flag h1.done -> odile_night_mid
+odile(worried): Still dark. I've been keeping the kettle on for when you're back. It's a lot of kettle.
+odile: Find Pip. Find the sun. And whatever you find down there, be polite to it. It's been waiting a long time for anyone to visit.
+
+=== odile_night_mid
+odile(happy): You found it? The actual sun? And it's the size of a sheep? Oh, I wish my gran had lived to hear that. She'd have been so smug.
+odile: Twelve hours, twelve keepers. Gran used to count them on her fingers. "First the Gloaming, then the Supper, then the Stories..." I forget the rest.
+odile(sad): I suppose I'll learn them now. From you.
+
+=== odile_night_late
+odile: Past midnight, then. Gran always said the second half of the night is the hard half. Everything gets heavier around three.
+odile(happy): And then it gets lighter. Every single time. That's the only thing I really know about nights, {hero}. They end.
+
+# --- Hollis, home at last ---
+
+=== talk_hollis_hearthstead
+?errand t_sparks_4 spark.hollis -> hollis_spark
+?flag morning -> hollis_morning
+?flag hollis.home_talked -> hollis_home_again
+! flag hollis.home_talked
+hollis(happy): Lamplighter! Look at me! Sitting in a garden! There's a kettle, and there's Odile behind it, exactly like I said there'd be.
+hollis: She cried. Then she hit me with a tea towel. Then she cried again. Then she made toast.
+odile(happy): Forty years, {hero}. Forty years, and he climbs up out of my well like he's been down the shops.
+hollis: I was inside a monster, Odile.
+odile: You were LATE.
+
+=== hollis_home_again
+?flag tale.rook_done -> hollis_rook
+hollis: I've read every book on Odile's shelf. Not one of them is about a duck. I didn't think I'd miss the duck.
+
+=== hollis_rook
+hollis(happy): Rook came up the hill on Tuesday. Didn't say a word, just sat down and held out his cup. The three of us, round one table again. I never thought I'd see it.
+hollis: He's got old. I told him so. He told me I'd gone green. We're both right. It's lovely.
+
+=== hollis_morning
+hollis(happy): Morning! An actual morning! I'd forgotten the colour. It's mostly yellow, with ideas.
+
+# --- the sun, walking beside you ---
+
+=== talk_sun
+?flag morning -> sun_morning
+?flag sun.away -> end_talk
+?flag sun.words -> sun_sparks_check
+~: {sun} hums at you. It's a warm, low, happy hum, like a cat that has swallowed a bee and decided it rather likes it.
+-> sun_pip
+
+=== sun_pip
+! sound pip
+pip(happy): Pip pip!
+~: Pip seems to think that was very funny. Pip has not stopped glowing since you found the two of them together.
+
+=== sun_talk
+?chapter 24 -> sun_talk_12
+?chapter 22 -> sun_talk_10
+?chapter 19 -> sun_talk_7
+?chapter 17 -> sun_talk_5
+sun(happy): Once upon a time, I was warm. I'm getting warm again. I can feel it in my edges.
+sun: Thank you for walking with me. I forgot the way. You don't forget a thing like that, unless somebody holds you still for a thousand years.
+
+=== sun_talk_5
+sun: Every hour has a keeper, and every keeper has been waiting. I didn't know so many people were waiting for me.
+sun(worried): Do you think they're cross? I'd be cross. I was a thousand years late.
+
+=== sun_talk_7
+sun(worried): The dark here is different. It doesn't feel empty. It feels full, like a mouth.
+sun: Pip's been keeping close. Pip's braver than me. Pip has always been braver than me.
+
+=== sun_talk_10
+sun: I keep thinking about the morning. What if I'm too small when we get there? What if I just... sit on the edge and wobble?
+sun(happy): Then you'll give me a push, I suppose. You're good at pushing things that are stuck.
+
+=== sun_talk_12
+sun(worried): She's waiting at the gate. I know she is. I can feel her the way you feel a door open somewhere in the house.
+sun: I want to tell her I'm sorry. I don't know if sorry is big enough for a thousand years.
+
+=== sun_morning
+sun(happy): Good morning, {hero}! I'm up! I'm up there! I'm also down here, a little bit. It's complicated. Being the sun is mostly complicated.
+
+# --- the sun's own talk on each hour, when it has something to say there ---
+
+=== talk_sun_gloaming
+?flag sun.words -> sun_sparks_check
+~: {sun} looks up the stair, at all the posts you lit. It glows a little brighter at each one, as if it's counting them.
+-> sun_pip
+
+=== talk_sun_gulf
+?flag boss.gulp -> sun_gulf_after
+?done st2_deep -> sun_gulf_ready
+?quest st2_deep -> sun_gulf_wait
+sun(worried): {hero}? Can we stop a moment? This dark is... it isn't like the other dark. I can't see the edge of it.
+sun: I think the Seventh Hour is supposed to be here. Somebody to keep the clock. But there's nobody, and I can hear something breathing.
+sun: If I were brighter, I wouldn't be so scared. Could you... make it a little brighter? Bring me a big echo, a deep one. From somewhere dark up there.
+! quest st2_deep
+
+=== sun_gulf_wait
+sun(worried): It's still breathing out there. Bring me a deep echo, {hero}. From somewhere dark. The darker the better, I think.
+
+=== sun_gulf_ready
+sun: Oh. Oh, that's better. I can see the stones now. There's a path across the middle.
+sun(worried): Something's lying very still in the middle of it. Let's walk past it quietly.
+
+=== sun_gulf_after
+sun(happy): I've been inside a monster! That's a thing I've done now. I'm going to tell the morning about it.
+
+# --- the Gulf ends, and the endings ---
+
+=== dawn_choice
+~: {sun} rises an inch above the rim. Two inches. Then it stops, trembling, and sinks back down onto the stone.
+sun(sad): I'm not enough. I'm not all there. Bits of me fell off while he held me, all over the sky, and the morning needs all of me.
+! show pip
+pip(sad): Pip.
+~: Pip floats up from your lantern and settles against the sun's side, small and gold and sure of itself. For the first time since you've known it, Pip doesn't bounce.
+pip: Pip... home.
+odile(sad): Oh. Oh, little one. You knew, didn't you. You've known since the day you fell in my flowerbed.
+?flag sparks.whole -> dawn_choice_sparks
+?item vigil_ember -> dawn_choice_ember
+-> dawn_choice_pip
+
+=== dawn_choice_pip
+~: Pip waits against the sun's side, glowing, the way it waited in Odile's flowerbed all those years ago.
+* Pip, are you sure? -> dawn_pip
+* There must be another way. -> dawn_pip_only
+
+=== dawn_pip_only
+~: You look around. At Odile. At the gate. At {sun}, sinking, cooling. There isn't another way. You both know it, and Pip knew first.
+-> dawn_pip
+
+=== dawn_choice_ember
+~: Something is warm against your chest. Vigil's ember, in its little cage, has been warm for hours.
+* Let Pip go home. -> dawn_pip
+* Give the sun Vigil's ember instead. -> dawn_ember
+
+=== dawn_choice_sparks
+sun: Wait. Wait. I can feel them, the ones you brought back. The spark from the kettle, and the deep one, and the old man's, and the one under the ash.
+sun(happy): They're mine. They're all mine. And they're here.
+* Rise with the sparks you found. -> dawn_sparks
+* Let Pip go home. -> dawn_pip
+* Give the sun Vigil's ember. -> dawn_ember_check
+
+=== dawn_ember_check
+?item vigil_ember -> dawn_ember
+~: You reach for Vigil's ember and find nothing there. It's somewhere else now. You'll have to choose again.
+-> dawn_choice_sparks
+
+=== dawn_pip
+pip(happy): Pip!
+~: Pip spins once around your head, quick and bright, the way it did the very first morning. Then it goes into the sun like a key into a lock.
+! choice dawn pip
+! flag dawn.pip
+! refresh
+-> dawn_rise
+
+=== dawn_ember
+~: You open the little cage. Vigil's ember lifts out by itself, as if it was only ever waiting to be asked.
+~: Somewhere at the top of the sky, a thousand years ago, an old man held a sunset because he couldn't bear to let it end. Now his last light goes to start a morning.
+! take vigil_ember
+! choice dawn ember
+! flag dawn.ember
+! unflag pip.down
+pip(surprised): Pip?
+odile(sad): He always did love a sunrise. He used to wake me up for them. Every single one.
+-> dawn_rise
+
+=== dawn_sparks
+~: The sparks you gathered pour out of your lantern like a swarm of bees going home: the kettle's spark, Lumen, Hollis's little flame, the coal from under the ash.
+~: They sink into {sun} one after another, and with every one it gets a little rounder, a little brighter, a little more itself.
+! choice dawn sparks
+! flag dawn.sparks
+! unflag pip.down
+pip(happy): Pip! Pip pip pip!
+sun(happy): I'm all here. I'm ALL here!
+-> dawn_rise
+
+=== dawn_rise
+! sound relight
+! shake 4
+~: {sun} lifts off the rim. Higher. Higher. The gate stands open behind it, and through the gate the sky goes grey, then pink, then gold.
+! vision morning
+! flag morning
+! unflag away.odile
+! flag h12.done
+! chapter 25
+! music ending
+~: The birds of the Choir Cliffs sing the dawn chorus, all of it, from the first note to the last. It turns out the last note is just the word "morning", over and over.
+odile(happy): Well. That's the sun up. Shall we go home and see what it looks like on the house?
+! travel hearthstead start -> morning_home
+
+=== morning_home
+~: Hearthstead in the morning. The dew is on the grass. The beehives are humming. The great lantern is still lit, but in daylight it looks shy about it.
+?flag dawn.pip -> morning_home_pip
+pip(happy): Pip!
+~: Pip bounces off the top of your head three times in a row, which is a new personal best.
+-> morning_home_end
+
+=== morning_home_pip
+~: In the east, low over the hills, one star is still out. It's a little stubborn about it. It blinks twice, quick, the way Pip used to.
+odile(sad): There. Every morning, the last one to go. You'll always know which one.
+-> morning_home_end
+
+=== morning_home_end
+odile: Come inside when you're ready. There's a kettle on. There's always a kettle on.
+~: (You can keep playing as long as you like. When you want to see how {hero}'s story ends, talk to Odile.)
+
+=== odile_morning_talk
+?flag morning.talked -> odile_retire_offer
+! flag morning.talked
+odile(happy): Look at it! Look at the light on the beehives. I'd forgotten bees have shadows.
+?flag dawn.pip -> odile_morning_pip
+?flag dawn.ember -> odile_morning_ember
+odile: And all of you home. All of you. I don't think I've ever been so pleased about anything in my whole life, and I've been alive a long time.
+-> odile_morning_end
+
+=== odile_morning_pip
+odile(sad): I keep looking for it, you know. Around the garden. In the teacups. Then I remember to look up.
+odile: It chose. That's the thing about Pip. It always knew where it wanted to be. First with you, and now up there.
+-> odile_morning_end
+
+=== odile_morning_ember
+odile(sad): Vigil's sunrise. He'd be so embarrassed. He'd be so pleased.
+odile(happy): And that little menace is still here, eating my honey. Good.
+-> odile_morning_end
+
+=== odile_morning_end
+odile: A lamplighter's work is never really finished, {hero}. But a lamplighter can rest. Whenever you're ready to put the lantern down for good, come and tell me.
+
+# --- the morning, as a picture book ---
+
+=== vision_morning
+! image morning_1
+~: The sun comes up over the rim of the world slowly, the way a cat gets up: one long stretch at a time.
+~: Behind it the Hours stand along the edge of the night in a long row, and every one of them squints.
+! image morning_2
+~: The light goes from isle to isle. Lanternvale. The fields. The wood. The hollow, the mountain, the marsh, the fire, the tombs, the Rim.
+~: Everywhere, at the same moment, somebody reaches up and blows out a lantern, because for the first time in a thousand years they don't need it.
+! image morning_3
+~: In Hearthstead the bees come out to see what all the fuss is about. They've never seen a morning either. They seem to approve.

@@ -48,6 +48,15 @@ public final class Level {
 	private final List<PropInstance> decals = new ArrayList<>();
 	private final GroundCache groundCache;
 	private final Lighting lighting;
+	/** Extra reach for the hero's light, from whatever walks with them (the sun, mostly). */
+	public float extraLight;
+	/** Seconds left of a boss putting the lights out; the darkness fades in and out around it. */
+	public float blackout;
+	private float blackoutShown;
+	/** While the sun walks the Night Road, the sky isles above are dark too; this fades it in. */
+	public boolean night;
+	private float nightShown = -1;
+	private static final float NIGHT_DARK = 0.66f;
 	private final List<Entity> pending = new ArrayList<>();
 	private final List<Object> drawList = new ArrayList<>();
 	private boolean firstTick = true;
@@ -381,6 +390,12 @@ public final class Level {
 	}
 
 	public Npc npc(String id) {
+		// someone actually standing here wins over a hidden copy kept for later in the story
+		for (Entity e : entities) {
+			if (e instanceof Npc n && n.def.id().equals(id) && !n.hidden) {
+				return n;
+			}
+		}
 		for (Entity e : entities) {
 			if (e instanceof Npc n && n.def.id().equals(id)) {
 				return n;
@@ -402,6 +417,13 @@ public final class Level {
 			pending.clear();
 		}
 		time += dt;
+		blackout = Math.max(0, blackout - dt);
+		blackoutShown += ((blackout > 0 ? 1 : 0) - blackoutShown) * Math.min(1, dt * 4);
+		if (nightShown < 0) {
+			// a map loaded at night starts dark rather than fading in
+			nightShown = night ? 1 : 0;
+		}
+		nightShown += ((night ? 1 : 0) - nightShown) * Math.min(1, dt * 1.2f);
 		for (Entity e : entities) {
 			e.savePrevious();
 		}
@@ -464,7 +486,11 @@ public final class Level {
 		float cx = Math.round(camera.viewX(alpha) * 4) / 4f;
 		float cy = Math.round(camera.viewY(alpha) * 4) / 4f;
 
-		Sky.draw(g, game.atlas(), map.sky, time, cx, cy);
+		String sky = map.sky;
+		if (nightShown > 0.5f && (sky.equals("day") || sky.equals("dusk"))) {
+			sky = "night";
+		}
+		Sky.draw(g, game.atlas(), sky, time, cx, cy);
 		groundCache.draw(g, cx, cy, time);
 
 		int left = (int) cx - 48;
@@ -509,11 +535,11 @@ public final class Level {
 		}
 		fx.render(g, this, cx, cy, alpha);
 
-		float dark = map.dark;
+		float dark = Math.max(Math.max(map.dark, NIGHT_DARK * Math.max(0, nightShown)), 0.82f * blackoutShown);
 		if (dark > 0.01f) {
 			lighting.begin(dark, tint());
 			if (hero != null) {
-				lighting.heroLight(hero.lerpX(alpha) - cx, hero.lerpY(alpha) - cy - 10, hero.lanternRadius());
+				lighting.heroLight(hero.lerpX(alpha) - cx, hero.lerpY(alpha) - cy - 10, hero.lanternRadius() + extraLight);
 			}
 			lighting.draw(g);
 			for (PropInstance p : props) {
@@ -525,6 +551,8 @@ public final class Level {
 				int glow = e instanceof Enemy en ? en.def.glow() : 0;
 				if (glow != 0) {
 					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 6, 30, glow, time, 0);
+				} else if (e instanceof Npc n && n.glowRadius > 0 && !n.hidden) {
+					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 10, n.glowRadius, n.glowColor, time, 1.7f);
 				}
 			}
 			fx.renderLit(g, this, cx, cy);

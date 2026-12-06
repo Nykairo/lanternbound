@@ -1,0 +1,258 @@
+# The Third Hour: Storybook Vale, Nan Hush, three stories without endings, and the Big Bad.
+
+=== sb_arrive
+! flag h3.arrived
+! title Chapter_XIV The Unfinished Stories
+~: The ground here is paper. Not like paper: paper, cream-coloured and soft, with faint grey lines running across it, and words. Little words, scattered like leaves.
+~: A river of ink winds through the vale. The hills are books, open and standing on their ends. The trees are drawings of trees.
+~: Somewhere a rocking chair creaks. Creak, creak, creak. And a voice, old and warm: "...and then. And then. Oh, what happened then?"
+
+=== talk_nan
+?flag h3.done -> nan_tales
+?flag boss.ink_wolf -> nan_wolf_won
+?done st2_bedtime -> nan_bedtime_ready
+?flag h3.bedtime_given -> nan_bedtime_wait
+?flag h3.endings -> nan_bedtime
+?flag h3.endings_told -> nan_endings_wait
+?done st2_ink -> nan_endings
+?flag h3.met -> nan_ink_wait
+-> nan_meet
+
+=== nan_meet
+! flag h3.met
+~: An old woman in a long nightcap rocks by a lantern, a fat book open on her knees. She's turning the pages backwards and forwards, backwards and forwards.
+nan(happy): Visitors! At bedtime! How lovely. Sit, sit. I'm Nan Hush. I'm the Third Hour, the bedtime story hour, and I've been waiting a very long time for somebody to tuck in.
+nan(worried): Only I've got a problem, dearie. My stories haven't got endings anymore.
+nan: The moths came in the evening, the grey ones, the Night's moths. They don't eat clothes. They eat the last pages. Every story in the vale, the end bitten clean off.
+nan(sad): And a story without an ending isn't a bedtime story. It's a worry. Nobody can sleep on a worry. The whole night's been lying awake for a thousand years.
+nan: I could write new endings, if I had ink. Real ink, the kind you get from doing things, learning things, making things. Can you bring me some?
+! quest st2_ink
+
+=== nan_ink_wait
+nan: Ink, dearie. The kind you get from learning something, or making something, or reading something cleverer than yourself. I'll keep rocking.
+nan(happy): Your little sun's been listening to me. Look at it. It's hanging on every word. I don't think anyone's ever read it a story.
+
+=== nan_endings
+! flag h3.endings_told
+nan(happy): Oh, that's good ink. That's ink you could write a whole life with.
+nan: Now, three of my stories have got up and wandered off, looking for their endings. They do that, poor things. They're about the vale somewhere.
+nan: There's the little Knight Who Was Afraid of the Dark. There's Wenna, from the Lighthouse at the End of the Story. And there's the Moon, who lost her shoe.
+nan: Go and listen to them. Then give them an ending. Any ending you like, as long as it's a real one. I'll ink it in.
+
+=== nan_endings_wait
+nan: The knight, the lighthouse girl and the Moon. Give each of them an ending, dearie. Any ending. Stories aren't fussy about which, only about having one.
+
+=== talk_dauntless
+?flag h3.end_knight -> dauntless_done
+?flag h3.endings_told -> dauntless_story
+dauntless(worried): Halt! Er. Please halt. Gently. I'm a knight, you see. I'm very brave. Unless it's dark. Is it dark? It's always dark.
+
+=== dauntless_story
+~: The knight is made of folded paper, with a paper sword and a helmet drawn on in pencil. He's shaking a little.
+dauntless(worried): I'm Sir Dauntless. I'm the Knight Who Was Afraid of the Dark. That's the whole title. I go into the dark forest to face the thing that lives there, and I get to the edge, and...
+dauntless(sad): ...and then the page stops. I've been standing at the edge of the forest for a thousand years. My knees are tired.
+* He lights a lantern, and finds the dark was only night. -> dauntless_lantern
+* He sits down in the dark, and the dark sits down beside him. -> dauntless_friend
+* The thing in the forest is a dragon, and it's afraid of the dark too. -> dauntless_dragon
+
+=== dauntless_lantern
+! choice end.knight lantern
+dauntless(surprised): A lantern? I can have a lantern? Nobody ever said I could have a lantern!
+~: Somewhere far off, Nan's pen scratches. Sir Dauntless lifts a little paper lantern, and the forest in front of him turns out to be just a forest, at night, full of stars and owls.
+dauntless(happy): Oh. Oh, it's lovely. It was lovely the whole time. I was afraid of the wrong thing!
+-> dauntless_end
+
+=== dauntless_friend
+! choice end.knight friend
+dauntless(worried): Sit down? In it? With it? That's... that's a very strange ending for a knight.
+~: Nan's pen scratches. Sir Dauntless sits down at the edge of the forest. After a while, the dark comes out and sits beside him, and it's soft and quiet and doesn't do anything at all.
+dauntless(happy): It's not so bad, is it. The dark. It's just big. Big and quiet. Like a nice dog.
+-> dauntless_end
+
+=== dauntless_dragon
+! choice end.knight dragon
+dauntless(surprised): A dragon! A real dragon! Afraid of the... oh. Oh, the poor thing.
+~: Nan's pen scratches. Deep in the forest, Sir Dauntless finds a very small dragon hiding under a bush. They're both afraid of the dark, so they hold hands and walk out of it together.
+dauntless(happy): And then we were friends, and we were brave together, which is the best kind of brave, I think!
+-> dauntless_end
+
+=== dauntless_end
+! flag h3.end_knight
+! glimmers 400
+~: The knight folds himself neatly in half and slips back into his book, home at last. He leaves a few glimmers behind, as a thank you.
+-> sb_check_endings
+
+=== dauntless_done
+dauntless(happy): The end! I've got an end! I'm reading it to myself over and over. It never stops being a good one.
+
+=== talk_wenna
+?flag h3.end_wenna -> wenna_done
+?flag h3.endings_told -> wenna_story
+wenna: Is that a ship? Is that a... no. No, it's you. Sorry. I thought you were a ship.
+
+=== wenna_story
+~: A paper girl in a paper raincoat stands by a little lighthouse, looking out over the ink river.
+wenna(sad): I'm Wenna. I'm from the Lighthouse at the End of the Story. My father sailed away, and I wait at the lighthouse for his ship to come home. That's the story.
+wenna: It's supposed to end with... something. A ship. Or no ship. I don't know. The last page is gone. I've been waiting a thousand years and I don't even know what I'm waiting for.
+* The ship comes home. -> wenna_home
+* She lights the lamp anyway, for every ship out there. -> wenna_lamp
+* She builds a boat, and goes to find him. -> wenna_sail
+
+=== wenna_home
+! choice end.wenna home
+~: Nan's pen scratches. Far out on the ink river, a light. A little paper ship, its sails a bit torn, coming home.
+wenna(happy): Papa! PAPA! He's late! He's SO late! I'm going to tell him off so much!
+-> wenna_end
+
+=== wenna_lamp
+! choice end.wenna lamp
+~: Nan's pen scratches. Wenna climbs the lighthouse and lights the lamp. She doesn't know if her father's ship is out there. But somebody's ship is.
+wenna: I'll keep it lit. For him, and for everyone. Somebody's always coming home somewhere.
+wenna(happy): You're a lamplighter, aren't you? I can tell. You'd do the same.
+-> wenna_end
+
+=== wenna_sail
+! choice end.wenna sail
+~: Nan's pen scratches. Wenna drags a paper boat down to the ink and pushes off, a lantern in the bow, heading out to find her father herself.
+wenna(happy): I'm done waiting! Waiting's for people in the middle of stories! I'm at the end now!
+-> wenna_end
+
+=== wenna_end
+! flag h3.end_wenna
+! give ink_drop 2
+~: The lighthouse blinks twice, and Wenna is gone back into her book. On the step, she's left you two drops of good ink.
+-> sb_check_endings
+
+=== wenna_done
+~: The little lighthouse keeps blinking. Every so often it blinks twice, which you're fairly sure means "thank you".
+
+=== talk_moon
+?errand t_sly_1 sly.shoe -> talk_moon_sly
+?flag h3.end_moon -> moon_done
+?flag h3.endings_told -> moon_story
+moon(worried): Have you seen a shoe? Silver. About so big. Shiny. It's a shoe for a moon, you'd notice it.
+
+=== moon_story
+~: The Moon is a round, pale lady sitting on top of a book with one bare foot dangling. She's turning out her pockets, very worried.
+moon: I'm the Moon. From The Moon Who Lost Her Shoe. It's a very short story. It's only got four pages and one of them's missing.
+moon(sad): I lost my shoe, you see, and I look everywhere, and at the end I find it. Only I don't, because the end's gone. So I'm just looking. Forever. With one cold foot.
+* It was on her other foot the whole time. -> moon_foot
+* A cow borrowed it, to jump over her. -> moon_cow
+* She decides she likes going barefoot. -> moon_barefoot
+
+=== moon_foot
+! choice end.moon foot
+~: Nan's pen scratches. The Moon looks down. The shoe is on her other foot. It was on her other foot the whole time.
+moon(surprised): Oh, for... I'm the MOON. I'm supposed to be up high where I can see everything!
+moon(happy): Well. That's a relief. And a bit embarrassing. Mostly a relief.
+-> moon_end
+
+=== moon_cow
+! choice end.moon cow
+~: Nan's pen scratches. Over the hill comes a cow, wearing one small silver shoe, looking very pleased with itself.
+moon(surprised): You! You jumped over me in that OTHER story! I knew it! I KNEW it!
+~: The cow gives the shoe back, and moos an apology, and the Moon decides it's a perfectly good ending as endings go.
+-> moon_end
+
+=== moon_barefoot
+! choice end.moon barefoot
+~: Nan's pen scratches. The Moon stops looking. She takes off her other shoe too, and wiggles her toes, and laughs.
+moon(happy): Who needs shoes? I'm the Moon! I mostly float! Why on earth did I ever wear shoes?
+-> moon_end
+
+=== moon_end
+! flag h3.end_moon
+! give moon_slipper
+~: The Moon floats back up into her book, light as anything. Where she sat there's a small silver slipper, left behind on purpose.
+-> sb_check_endings
+
+=== moon_done
+~: High over the vale, a pale round face peeks out of a book and waves at you. You're almost sure she's barefoot.
+
+=== sb_check_endings
+?flag h3.end_knight -> sb_check_2
+-> end_talk
+
+=== sb_check_2
+?flag h3.end_wenna -> sb_check_3
+-> end_talk
+
+=== sb_check_3
+?flag h3.end_moon -> sb_first_words
+-> end_talk
+
+=== sb_first_words
+~: All over Storybook Vale, books close with soft, satisfied thumps. Somewhere, Nan is laughing.
+~: And then, right beside you, a voice you've never heard before. It's small and warm and very careful, as if it's carrying each word across a room in a full cup.
+sun: Once... upon... a time.
+~: It's {sun}. {sun} is talking.
+sun: Once upon a time... I was warm. That's my story. I've been listening. Is that how you do it? Is that a story?
+* That's exactly how you do it. -> sb_words_yes
+* You can talk! -> sb_words_talk
+
+=== sb_words_yes
+sun(happy): Then I want to know how mine ends. Will you help me find out?
+-> sb_words_end
+
+=== sb_words_talk
+sun(happy): I always could! I just didn't have any words. Nobody tells the sun anything. They just look at it and squint.
+-> sb_words_end
+
+=== sb_words_end
+! flag sun.words
+! flag h3.endings
+pip(happy): Pip!
+sun: Pip says I sound funny. Pip can only say one word, so Pip can mind its own business.
+~: (Tell Nan Hush the stories have their endings.)
+
+=== nan_bedtime
+! flag h3.bedtime_given
+nan(happy): Three endings! Three happy books, fast asleep. And your little sun's found its voice, I heard it from here. That's a good night's work.
+nan(worried): But I'll tell you what always happens next, dearie, because it always does. When the stories end, the Big Bad comes.
+nan: Every story has one. The wolf at the door, the thing in the woods. Mine all escaped when the endings went, because no ending means no comeuppance. And they all ran into the same book, and became the same Bad. The Biggest Bad of the lot.
+nan: It'll come for the last ending. It'll come for your sun's. Get yourself strong, and bring me one more echo for the ink, a big one, and we'll be ready for it.
+! quest st2_bedtime
+
+=== nan_bedtime_wait
+nan: One more echo, dearie. A big one. The Big Bad's getting restless, I can hear it turning pages in the dark.
+
+=== nan_bedtime_ready
+! flag h3.wolf_told
+nan: That's the one. That'll write anything. Now walk down to the bottom of the vale, where the gate is, and wait. It'll come to you. They always do.
+
+=== sb_wolf
+?level 51 -> sb_wolf_go
+~: At the bottom of the vale the biggest book lies open, and something inside it is breathing. Not yet. Not like this.
+~: (A hard fight is close. Reach {gold}level 51{/} first.)
+! unflag trig.sb_wolf
+
+=== sb_wolf_go
+~: At the bottom of the vale, the biggest book of all lies open on the ground. Its pages are moving, though there's no wind.
+! sound boss_roar
+! shake 5
+~: Out of the book comes a wolf drawn in ink. Wet black ink, still running. It's every wolf from every bedtime story you were ever told, all at once.
+~: "Little pig, little pig," it says, in a voice like a pen scratching through a page. "Little sun, little sun. No endings, no comeuppance. I LIKED it that way."
+! boss ink_wolf -> ink_wolf_after
+
+=== ink_wolf_after
+! music story
+~: The Ink Wolf splashes apart into a puddle of black ink. Nan's pen comes scratching down the vale on its own, like a dog off its lead, and starts writing in the puddle.
+~: "...and the wolf," Nan's voice reads aloud, from far off, "was given a warm basket and a very good name, and he never huffed or puffed again. Mostly."
+~: The puddle sits up. It's a small ink-black puppy. It sneezes, wags, and bounds off into a book.
+~: (Talk to Nan Hush.)
+
+=== nan_wolf_won
+! flag h3.done
+! unlock dreamsea
+! chapter 16
+! sound relight
+nan(happy): The end! Every single story in the vale, tucked up with an ending. Do you hear that? That's the sound of a thousand years of nobody sleeping, finally sleeping.
+nan: The Fourth Hour's past the gate. First sleep. The Sea of Sleep, where everybody's dreams go swimming. You'll need a boat. You'll need Nell.
+nan: Off you go, dearie. And {sun}? Sleep tight. Mind the bedbugs. They're mostly metaphorical down here.
+sun(happy): Goodnight, Nan Hush!
+
+=== nan_after
+nan(happy): Back again? Sit. I'll read you one. Pick any book. They've all got endings now. You're in half of them.
+
+=== locked_dreamsea
+~: A tall, closed book stands across the way, with a big Roman numeral three on the spine. It's locked with a little brass clasp. Not yet.

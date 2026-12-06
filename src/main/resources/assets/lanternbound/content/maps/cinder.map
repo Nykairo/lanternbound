@@ -45,8 +45,8 @@ board 25 19
 patrol 12 26
 sign 6 22 Cinder Reach | Clans to the left, books to the right, lava everywhere.
 chest cr_urn 46 29 ember_core 2
-npc brakka 11 18 right mark:done.st_accord,!ch7.choice mark:done.st_flame,!boss.qorrath mark:boss.qorrath,!ch7.done
-npc sel 39 14 down mark:!ch7.accord_given
+npc brakka 11 18 right mark:done.st_accord,!ch7.choice mark:done.st_flame,!boss.qorrath mark:boss.qorrath,!ch7.done mark:quest.t_letters_1,!letters.brakka mark:quest.t_letters_2,!letters.brakka2 mark:quest.t_sparks_3,!spark.brakka
+npc sel 39 14 down mark:!ch7.accord_given mark:ch7.done,!tale.letters mark:done.t_letters_1,!tale.letters2 mark:done.t_letters_2,!tale.letters_done
 spawn start 3 24
 spawn from_anvilheart 3 24
 spawn from_mirefen 4 3

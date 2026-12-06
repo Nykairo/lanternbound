@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import dev.softwarevault.lanternbound.game.data.Bounties;
+import dev.softwarevault.lanternbound.game.data.Enemies;
+import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Actor;
 import dev.softwarevault.lanternbound.game.entity.Boss;
@@ -44,6 +47,7 @@ import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
 import dev.softwarevault.lanternbound.game.skyblock.Zones;
 import dev.softwarevault.lanternbound.game.story.Script;
+import dev.softwarevault.lanternbound.game.world.Lamps;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
 
@@ -283,7 +287,14 @@ final class GameBot {
 		} else if (top instanceof PatrolMenuScene) {
 			if (wantPatrol) {
 				wantPatrol = false;
+				for (int i = 0; i < wantTier; i++) {
+					press(Button.DOWN);
+				}
 				press(Button.CONFIRM);
+				if (top() == top) {
+					// that tier is still locked; the menu stays open
+					press(Button.BACK);
+				}
 			} else {
 				press(Button.BACK);
 			}
@@ -332,8 +343,17 @@ final class GameBot {
 		press(Button.CONFIRM);
 	}
 
+	/** A choice the bot takes whenever it is offered, like a player who knows which ending they want. */
+	String prefer;
+
 	int pickOption(Script.Say line) {
 		List<Script.Option> options = line.options();
+		for (int i = 0; prefer != null && i < options.size(); i++) {
+			if (options.get(i).target().equals(prefer)) {
+				chosen.merge(prefer, 1, Integer::sum);
+				return i;
+			}
+		}
 		int best = 0;
 		double bestScore = -1e18;
 		for (int i = 0; i < options.size(); i++) {
@@ -871,6 +891,13 @@ final class GameBot {
 			if (!region().equals(r)) {
 				continue;
 			}
+			String beforeLamps = progressKey();
+			lightLamps(null);
+			useThings();
+			any |= !progressKey().equals(beforeLamps);
+			if (!region().equals(r)) {
+				continue;
+			}
 			for (Npc n : people()) {
 				if (onlyMarked && !n.marker.equals("!")) {
 					continue;
@@ -954,8 +981,19 @@ final class GameBot {
 	}
 
 	void doSkyblock(QuestState q, QuestDef def) {
+		boolean waiting = false;
 		for (int i = 0; i < def.goals.size() && !q.done; i++) {
 			Goal g = def.goals.get(i);
+			if (g.kind == Goal.Kind.DEED) {
+				// done down here, not up in SkyBlock: patrols, lamps, or somebody to talk to
+				if (!doDeed(q, i, g)) {
+					waiting = true;
+				}
+				if (def.anyOf && !waiting) {
+					break;
+				}
+				continue;
+			}
 			int guard = 0;
 			while (!q.done && (q.target[i] < 0 || q.total(i) < q.target[i] - 1e-6)) {
 				if (++guard > 400) {
@@ -970,9 +1008,195 @@ final class GameBot {
 				break;
 			}
 		}
-		if (!q.done) {
+		if (!q.done && !waiting) {
 			throw stuck("quest " + q.id + " didn't finish after its goals were met");
 		}
+	}
+
+	// --- deeds: the parts of a quest done in Lanternbound itself --------------------------
+
+	int wantTier;
+	int deedsDone;
+
+	/**
+	 * Fills one deed goal the way a player would: patrols for anything fought or found on
+	 * patrol, lamps for lamps. False when it can't be done yet, or when it's a story errand,
+	 * which the sweep does by talking to whoever has the "!" over their head.
+	 */
+	boolean doDeed(QuestState q, int i, Goal g) {
+		String key = g.filter;
+		if (key.startsWith("lamp")) {
+			return lampDeed(q, i, key);
+		}
+		String region = deedRegion(key);
+		if (region == null || !unlocked(region)) {
+			return false;
+		}
+		int tier = key.startsWith("patrol+2") ? 2 : key.startsWith("patrol+1") ? 1 : 0;
+		int guard = 0;
+		while (!q.done && q.total(i) < q.target[i] - 1e-6) {
+			if (++guard > 40) {
+				throw stuck("deed " + key + " for " + q.id + " never filled up after 40 patrols");
+			}
+			goTo(region);
+			if (!region().equals(region)) {
+				return false;
+			}
+			int need = Regions.get(region).level() + (tier == 1 ? 2 : tier == 2 ? 6 : 0);
+			if (tier > 0 && save().hero.level < need) {
+				grind(need);
+				goTo(region);
+			}
+			int patrolsBefore = patrolsDone;
+			patrol(tier);
+			if (patrolsDone == patrolsBefore) {
+				return false;
+			}
+			deedsDone++;
+		}
+		return true;
+	}
+
+	/** Would a player be able to finish this notice right now? Locked patrol tiers say no. */
+	boolean canDo(QuestDef def) {
+		boolean any = false;
+		boolean all = true;
+		for (Goal g : def.goals) {
+			boolean ok = g.kind != Goal.Kind.DEED || deedPossible(g.filter);
+			any |= ok;
+			all &= ok;
+		}
+		return def.anyOf ? any : all;
+	}
+
+	private boolean deedPossible(String key) {
+		if (key.startsWith("lamp")) {
+			return false;
+		}
+		String region = deedRegion(key);
+		if (region == null || !unlocked(region)) {
+			return false;
+		}
+		if (key.startsWith("patrol+")) {
+			for (var b : dev.softwarevault.lanternbound.game.data.Bosses.all()) {
+				if (b.region().equals(region) && !flag("boss." + b.id())) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Where a deed can be done: the place in its key, or wherever its foe, bounty or loot lives. */
+	String deedRegion(String key) {
+		int at = key.indexOf('@');
+		if (at >= 0) {
+			return key.substring(at + 1);
+		}
+		if (key.startsWith("bounty:")) {
+			return Bounties.get(key.substring(7)).region();
+		}
+		for (RegionDef r : Regions.all()) {
+			if (!unlocked(r.id()) || WorldScene.map(r.id()).things.stream().noneMatch(t -> t.type().equals("patrol"))) {
+				continue;
+			}
+			if (key.equals("patrol") || key.equals("kill")) {
+				return r.id();
+			}
+			for (String foe : r.foes()) {
+				if (key.equals("kill:" + foe) || key.equals("loot:" + Enemies.get(foe).drop())) {
+					return r.id();
+				}
+			}
+			if (!r.elite().isEmpty() && (key.equals("kill:" + r.elite()) || key.equals("loot:" + Enemies.get(r.elite()).drop()))) {
+				return r.id();
+			}
+		}
+		return null;
+	}
+
+	private boolean lampDeed(QuestState q, int i, String key) {
+		String map;
+		String kind = null;
+		if (key.startsWith("lamp@")) {
+			map = key.substring(5);
+		} else if (key.contains("@")) {
+			map = key.substring(key.indexOf('@') + 1);
+			kind = key.substring(5, key.indexOf('@'));
+		} else {
+			return false;
+		}
+		if (!unlocked(map)) {
+			return false;
+		}
+		goTo(map);
+		lightLamps(kind);
+		return q.done || q.total(i) >= q.target[i] - 1e-6;
+	}
+
+	/** Walks up to every lamp on this map that's ready to light and lights it. */
+	boolean lightLamps(String onlyKind) {
+		boolean any = false;
+		String map = region();
+		for (MapData.Thing t : things("lamp")) {
+			if (onlyKind != null && !onlyKind.equals(t.target())) {
+				continue;
+			}
+			if (flag(Lamps.flag(map, t.target(), t.id()))) {
+				continue;
+			}
+			String cond = t.extra();
+			if (cond.startsWith("if:") && !world().story().allFlags(cond.substring(3))
+					|| cond.startsWith("need:") && !world().story().allFlags(cond.substring(5))) {
+				continue;
+			}
+			if (useSpot(t, "lamp")) {
+				any = true;
+				if (!region().equals(map)) {
+					return true;
+				}
+			}
+		}
+		return any;
+	}
+
+	/** Uses things like an old lantern on the stairs, but never climbs down the well by itself. */
+	void useThings() {
+		String map = region();
+		for (MapData.Thing t : things("use")) {
+			String[] u = t.extra().split(" ", 2);
+			if (t.target().equals("hs_well") || u.length > 1 && !world().story().allFlags(u[1].substring(3))) {
+				continue;
+			}
+			useSpot(t, "use");
+			if (!region().equals(map)) {
+				return;
+			}
+		}
+	}
+
+	private boolean useSpot(MapData.Thing t, String type) {
+		float px = t.x() * Level.T + Level.T / 2f;
+		float py = t.y() * Level.T + Level.T - 2;
+		int tries = 0;
+		for (float[] spot : standSpots(px, py)) {
+			if (++tries > 14) {
+				break;
+			}
+			place(spot[0], spot[1], (int) spot[2]);
+			tick();
+			if (top() != world()) {
+				settle();
+				return false;
+			}
+			if (world().focus() instanceof WorldScene.Spot sp && sp.type().equals(type) && sp.id().equals(t.id())) {
+				press(Button.INTERACT);
+				settle();
+				return true;
+			}
+		}
+		notes.add("couldn't reach " + type + " " + t.id() + " in " + region());
+		return false;
 	}
 
 	static Island islandFor(Goal g, Island fallback) {
@@ -1188,7 +1412,7 @@ final class GameBot {
 		// take the first notice that suits; skip the rest; leave when nothing suits
 		for (int i = 0; i < offers.size(); i++) {
 			QuestDef def = core.quests.get(offers.get(i));
-			if (def.rank.ordinal() <= highestRank.ordinal()) {
+			if (def.rank.ordinal() <= highestRank.ordinal() && canDo(def)) {
 				int guard = 0;
 				while (b.index() != i && guard++ < 10) {
 					press(Button.RIGHT);
@@ -1205,15 +1429,23 @@ final class GameBot {
 	}
 
 	void patrol() {
+		patrol(0);
+	}
+
+	void patrol(int tier) {
 		if (things("patrol").isEmpty()) {
 			return;
 		}
 		long expBefore = totalExp();
 		wantPatrol = true;
-		use("patrol");
+		wantTier = tier;
+		boolean started = use("patrol");
 		wantPatrol = false;
+		wantTier = 0;
 		settle();
-		patrolsDone++;
+		if (started && totalExp() > expBefore) {
+			patrolsDone++;
+		}
 		expFromPatrols += totalExp() - expBefore;
 	}
 

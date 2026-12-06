@@ -49,5 +49,10 @@ public final class Shops {
 		add("ashlo", "Ossuary Alms", "ashlo", "hearty_stew", "lantern_oil", "phoenix_feather", "bonewarden", "bone_mail");
 		add("quenna", "Quenna's Star Tent", "quenna", "hearty_stew", "ember_tonic", "phoenix_feather", "starsplitter", "starcloak", "echo_bell");
 		add("tinsel", "Tinsel's Winter Wares", "tinsel", "hearty_stew", "swiftleaf", "heart_locket", "phoenix_feather", "frost_crystal");
+		// the Night Road
+		add("ladle", "Second Helpings", "ladle", "hearty_stew", "dawn_bread", "lantern_oil", "star_tea", "moonmilk", "phoenix_feather",
+				"carving_knife", "tablecloth_cloak", "lull_shell");
+		add("midnight", "Fizzle's Hour Stall", "fizzle", "dawn_bread", "star_tea", "night_draught", "moonmilk", "dawn_feather",
+				"star_compass", "hourglass_charm", "coin_edge", "velvet_coat");
 	}
 }

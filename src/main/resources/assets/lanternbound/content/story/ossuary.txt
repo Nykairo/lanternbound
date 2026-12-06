@@ -8,8 +8,7 @@
 ~: It's quiet in a way that isn't grey. Just respectful. Like the whole place is holding its breath out of good manners.
 
 === talk_ashlo
-?flag ending -> ashlo_end
-?flag ch8.done -> ashlo_idle
+?flag ch8.done -> ashlo_late
 ?flag boss.warden -> ashlo_after
 ?done st_sigil -> ashlo_gate_check
 ?flag ch8.sigil_given -> ashlo_sigil_wait
@@ -94,7 +93,11 @@ ashlo: Take the journal, and the Warden's sigil. The way to the Rim is east of h
 === ashlo_idle
 ashlo: I read the old names aloud now, every morning. My brother taught me that. It's better than candles. Well. Alongside candles.
 * What do you sell? -> ashlo_shop
+* The tombs are still dark, Ashlo. -> ashlo_tales
 * Rest well, Ashlo. -> end_talk
 
 === ashlo_end
 ashlo(happy): I've added a new candle. It isn't for anyone who's resting. It's for someone who's still walking. Guess who.
+* What do you sell? -> ashlo_shop
+* The tombs are still dark, Ashlo. -> ashlo_tales
+* Rest well, Ashlo. -> end_talk

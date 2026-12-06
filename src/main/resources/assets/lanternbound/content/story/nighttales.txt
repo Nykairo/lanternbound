@@ -1,0 +1,708 @@
+# Tales of the Night Road: the people you meet along the hours, and what they need a hand with.
+
+# --- Mote's Way Home (the Gloaming Stair) ---
+
+=== talk_mote
+?flag tale.mote_done -> mote_after
+?done t_mote_2 -> mote_home
+?quest t_mote_2 -> mote_wait2
+?done t_mote_1 -> mote_step2
+?quest t_mote_1 -> mote_wait1
+?flag h1.done -> mote_start
+mote(sad): ...
+~: A tiny star is sitting on the edge of the terrace, swinging its legs over the dark. It doesn't look up.
+
+=== mote_start
+! flag tale.mote
+mote(sad): You're the one who lit the stair. Gloam says you're a lamplighter. Are you a lamplighter?
+~: It's a star. A very small one, about the size of a cat, with five soft points and a worried face in the middle.
+mote: I'm Mote. I fell. A long time ago, when the sunset stuck and everything up top went funny. I slipped off the edge of the sky and landed here, and I've been trying to get back up ever since.
+mote(sad): Stars are supposed to float. I can't float anymore. I'm too heavy. I've been sad for so long it's made me heavy.
+mote: Gloam says a star gets lighter when it's lit up. Could you... light me up a bit? With an echo? Something clever, something sparkly. Stars like sparkly.
+! quest t_mote_1
+
+=== mote_wait1
+mote: Something sparkly, please. Something clever. I'll be here. I'm always here. That's the problem.
+
+=== mote_step2
+! flag tale.mote2
+mote(happy): Oh! Oh, look! I'm floating! A little bit! Look, my feet aren't touching!
+mote(worried): But the moths keep coming. The dusk moths. They nibble the light off me, a bit at a time, and then I'm heavy again.
+mote: If somebody cleared them off the stair, just for a while... and if I had one more good echo... I think I could make it all the way up.
+! quest t_mote_2
+
+=== mote_wait2
+mote: The moths on the stair, and one more echo. Then up I go. I'm practising. Look. Up. Up. ...Mostly up.
+
+=== mote_home
+! flag tale.mote_done
+mote(happy): I'm light! I'm so light! I'm lighter than I've ever been!
+~: Mote rises off the terrace, slowly at first, then faster, a little gold point climbing up past the posts you lit, up past Gloam's new stars, up and up until you can't tell which star is Mote and which isn't.
+~: Then one of them blinks. Twice.
+gloam(happy): Home. Up where it belongs. Oh, that's a good night's work, lamplighter.
+~: Something is glittering on the terrace where Mote sat. A tiny star, a fragment of a point. A keepsake.
+! give mote_star
+
+=== mote_after
+~: The terrace where Mote used to sit is empty. Up above, one star blinks twice whenever you look at it.
+
+# --- Sir Crumb's Grand Quest (the Long Table) ---
+
+=== crumb_tales
+?flag tale.crumb_done -> crumb_after
+?done t_crumb_3 -> crumb_knighted
+?quest t_crumb_3 -> crumb_wait3
+?done t_crumb_2 -> crumb_step3
+?quest t_crumb_2 -> crumb_wait2
+?done t_crumb_1 -> crumb_step2
+?quest t_crumb_1 -> crumb_wait1
+-> crumb_start
+
+=== crumb_start
+! flag tale.crumb
+crumb: Giant! A word! A knightly word, between knights. Well, between a knight and a giant who fights like one.
+crumb(sad): I am Sir Crumb. Only I'm not, you see. Not truly. I've never been knighted. You can't be knighted until you've slain a dragon, and there aren't any dragons at the Long Table. I've looked under everything.
+crumb: Up in your world, there are dragons. I've heard. Great, big, proper ones. Go and slay one, and tell me all about it, and I'll know what to do when I find mine!
+! quest t_crumb_1
+
+=== crumb_wait1
+crumb: A dragon, giant! A big, proper one, up in your world! Tell me everything! How big? How many teeth? Did it have a hoard? Was it a nice hoard?
+
+=== crumb_step2
+! flag tale.crumb2
+crumb(surprised): How BIG? With HOW many teeth?
+crumb(worried): Ah. Hm. Yes. That's... quite a lot of dragon. For a mouse. I think perhaps I'll need a dragon of a more... sensible size.
+crumb: There's a teapot. Out in the valley, on patrol nights. Big brass thing, breathes steam, very bad-tempered. They call it Scaldwing. Some say it's a dragon. I say it's close enough.
+crumb(happy): Help me find it, giant. You do the slaying. I'll do the shouting. Shouting is half of knighthood.
+! quest t_crumb_2
+
+=== crumb_wait2
+crumb: Scaldwing the Teapot Dragon! On patrol, out in the valley! I'll be shouting encouragement from here. GO ON! YES! Like that!
+
+=== crumb_step3
+! flag tale.crumb3
+crumb(happy): Slain! The dragon is slain! Well, you slew it. I shouted. Together, we are one entire knight!
+crumb: And now there must be a feast. Every knighting has a feast. Mother Ladle says she'll cook, if somebody brings her something to cook. That's always the way with Ladle.
+! quest t_crumb_3
+
+=== crumb_wait3
+crumb: A feast for a knighting, giant! Something to cook! Mother Ladle is waiting with her ladle, and I am waiting with my moustache.
+
+=== crumb_knighted
+! flag tale.crumb_done
+~: Mother Ladle lays on a feast. Hoot brings out the swan napkins. Grumbleton pretends he isn't crying.
+~: Sir Crumb kneels on the table. Mother Ladle taps him on each shoulder with her ladle, very gently, and a little soup goes on his ear.
+ladle(happy): Arise, Sir Crumb, Knight of the Long Table, Slayer of the Teapot, and Shouter of Great Encouragement.
+crumb(happy): I'm a knight. I'm a REAL knight. Giant... friend... I want you to have this. A knight always gives his shield to the one who stood beside him.
+~: He holds out his shield. It's the lid of a jam jar, polished to a shine.
+! give crumb_shield
+
+=== crumb_after
+crumb(happy): Sir Crumb, at your service! I've been knighted. I mention it to everyone. Have I mentioned it to you? I'm a knight.
+
+# --- Ladle's Lost Recipes (Hoot, the Long Table) ---
+
+=== hoot_tales
+?flag tale.recipes_done -> hoot_after
+?done t_recipe_2 -> hoot_book
+?quest t_recipe_2 -> hoot_wait2
+?done t_recipe_1 -> hoot_step2
+?quest t_recipe_1 -> hoot_wait1
+-> hoot_start
+
+=== hoot_start
+! flag tale.recipes
+hoot: Psst. Hoo. Over here. Quiet. Don't let her hear.
+hoot(sad): Mother Ladle had a recipe book. A huge one. Every supper of every night for ten thousand years. It went to dust, during the long evening. She's been cooking from memory ever since, and her memory's... well. Hoo.
+hoot(happy): I want to write her a new one. A surprise. But I need recipes from up there, from your world. Things grown and things caught. Can you bring me both?
+! quest t_recipe_1
+
+=== hoot_wait1
+hoot: Something grown and something caught, up in your world. And not a word to Ladle. It's a surprise. She hates surprises. She'll love this one.
+
+=== hoot_step2
+! flag tale.recipes2
+hoot(happy): Hoo! That's a whole chapter, that is. Soups, stews, a very odd pie.
+hoot: But every good book needs a secret ingredient. I've heard of two. The baker at the Night Mill, down the road, has the recipe for dawn bread. And the lamplighter at the top of the well, Odile, makes a honey bread people still talk about.
+hoot: Could you ask them? Nicely? A cook will give a recipe away if you ask nicely. A baker, only if you ask very nicely.
+! quest t_recipe_2
+
+=== hoot_wait2
+hoot: Old Kettlebell at the Night Mill, and Odile at the top of the well. Their secret recipes. Ask very nicely, especially the baker.
+
+=== hoot_book
+! flag tale.recipes_done
+hoot(happy): That's it. That's the last page. Hoo! Come on, come on, before I lose my nerve.
+~: Hoot goes up to Mother Ladle and holds out a book, thick and new, with "LADLE'S" written on the front in very careful owl handwriting.
+ladle(surprised): What's this? What's... oh. Oh, Hoot. Oh, you silly bird. Oh, my stars.
+ladle(happy): Ten thousand years of suppers, and nobody ever gave ME anything to eat. Well. This isn't to eat. But it's close.
+ladle: You helped with this, didn't you, dear? Here. The first pies out of the new book. And there's always more where they came from.
+! give ladle_pie 3
+
+=== hoot_after
+hoot(happy): She reads it every night. Out loud. To the soup. Hoo.
+
+=== talk_kettlebell_recipe
+kettlebell(happy): Dawn bread? For Ladle's book? Oh, go on then. Flour, salt, warm water, and the first light of the morning, kneaded in while it's still pink. Don't tell the moles.
+! flag recipe.kettlebell
+! deed recipe:kettlebell
+
+=== odile_recipe
+odile(happy): My honey bread? For a cookbook? Well! Nobody's ever asked. Honey, a lot of it, and patience, a lot more of it, and you hum to the dough. The humming's the important part.
+! flag recipe.odile
+! deed recipe:odile
+
+# --- Nan's New Story (Storybook Vale) ---
+
+=== nan_tales
+?flag tale.nan_done -> nan_after
+?done t_nan_3 -> nan_story_done
+?quest t_nan_3 -> nan_story_wait
+?done t_nan_2 -> nan_story_last
+?quest t_nan_2 -> nan_pages_wait
+?done t_nan_1 -> nan_pages
+?quest t_nan_1 -> nan_book_wait
+-> nan_book_start
+
+=== nan_book_start
+! flag tale.nan
+nan(happy): Dearie. I've been thinking. I've got all these endings now, and it's made me greedy. I want to write a new story. A big one. A long one.
+nan: I want to write yours. The lamplighter who let the sunset end and walked the sun down the Night Road. Nobody's ever written that one.
+nan: It'll take a lot of ink, mind. A very long book takes a very long day's work. Bring me some, and I'll start.
+! quest t_nan_1
+
+=== nan_book_wait
+nan: Ink, dearie, lots of it. Learning, making, reading. It's a long book. You've had a long life, for somebody so young.
+
+=== nan_pages
+! flag tale.nan2
+! refresh
+nan(worried): Oh, bother. Oh, BOTHER. I'd written the first chapters, and a gust came off the river and the pages went everywhere.
+nan: Six pages, all over the vale. Your whole beginning. Fetch them back for me? They'll be easy to spot. They're the only pages with you in them.
+! quest t_nan_2
+
+=== nan_pages_wait
+nan: Six pages, dearie, scattered all over the vale. They'll be fluttering about, trying to get back to the book. Pages are like that.
+
+=== nan_story_last
+?flag morning -> nan_story_ask
+nan: All the pages back, and the story's going beautifully. But I can't finish it yet, dearie. I don't know how it ends. Nobody does.
+nan(happy): Come back when the sun's up. Then you can tell me.
+
+=== nan_story_ask
+! flag nan.asked
+nan(happy): The sun's up. You did it. Now sit, dearie, sit, and tell me how it ends. Every bit.
+! quest t_nan_3
+~: You tell Nan Hush how it ends. The Hours at the rim. Nocturne at the gate. The choice you made, and why. Nan's pen scratches the whole time, and she doesn't look up once.
+! deed nan:ending
+nan(sad): ...Oh, that's a good one. That's a very good ending. I've only cried at four endings in a thousand years, and that's one of them.
+
+=== nan_story_wait
+nan: Tell me how it ends, dearie. Every bit.
+! deed nan:ending
+
+=== nan_story_done
+! flag tale.nan_done
+nan(happy): It's finished. The whole thing. Here. The first copy. It's yours. It's about you, it'd be rude not to.
+! give nan_book
+nan: I've called it "The Lamplighter Who Climbed Down the Well". It's a bit long for a title. Titles always are, when they're true.
+
+# --- The Dreamcatcher (the Sea of Sleep) ---
+
+=== nell_tales
+?flag tale.dream_done -> nell_after
+?done t_dream_1 -> nell_dream_done
+?quest t_dream_1 -> nell_dream_check
+-> nell_dream_start
+
+=== nell_dream_start
+! flag tale.dream
+nell: You've a good touch with a dream, lamplighter. Gentle. Most folk poke.
+nell: I used to keep a dreamcatcher, on the end of the jetty. Every dream on the sea, a thread of each, all woven together. It keeps the bad ones out.
+nell(sad): It rotted, in the long evening. I'd like to make another. Peek into every dream on the sea for me, all ten. And bring me a fish or two from up there, for the frame. Dreamcatchers like a fish.
+! quest t_dream_1
+
+=== nell_dream_check
+?lamps dreamsea 10 dream -> nell_dream_all
+nell: Every dream on the sea, lamplighter. All ten. And a fish or two from up there. Peek gently.
+
+=== nell_dream_all
+nell(happy): All ten. You've seen every dream on the Sea of Sleep. Not many can say that. Not many would want to.
+! deed dreamcatcher
+
+=== nell_dream_done
+! flag tale.dream_done
+nell(happy): There. A thread of every dream, woven on a ring of fishbone. It'll keep the bad ones off you, wherever you sleep.
+! give dreamcatcher
+
+# --- Talon's Wanted Board (Owlwatch Wood) ---
+
+=== talon_tales
+?flag tale.talon_done -> talon_tale_after
+?done t_talon_3 -> talon_board_done
+?quest t_talon_3 -> talon_board_wait
+?done t_talon_2 -> talon_board_3
+?quest t_talon_2 -> talon_board_wait
+?done t_talon_1 -> talon_board_2
+?quest t_talon_1 -> talon_board_wait
+-> talon_board_1
+
+=== talon_board_1
+! flag tale.talon
+talon: You want a hunt worth the name. I can tell. Your hands keep going to your belt.
+talon: Here. My board. Every beast on it has a name, because every one of them has earned a name. Start with Silvermane. Grey wolf, my own wood, runs with the patrol packs. She has bitten six of my hunters. She has bitten me.
+talon: Hunt her down. And hunt up in your world too, properly. A hunter keeps her hand in.
+! quest t_talon_1
+
+=== talon_board_wait
+talon: The board, lamplighter. Names, not numbers. Wanted beasts turn up on patrol, when you're looking for them. They can always tell when they're being looked for.
+
+=== talon_board_2
+! flag tale.talon2
+talon(happy): Silvermane. Well. I'll miss her, a little. She had style.
+talon: Two more, further afield. The Wick Witch, back up on the Gloaming Stair, an old lamppost that learned to bite. And Old Sleepless, on the Sea of Sleep, who has never shut his eyes once in a thousand years and hates anyone who has.
+! quest t_talon_2
+
+=== talon_board_3
+! flag tale.talon3
+talon: You are becoming a problem for the beasts of the night. Good. The last two are the worst.
+talon: The Biggest Bad, in Storybook Vale, made of every villain the stories ever lost. And the Last Bite, down in the Gulf, the one thing the Gulp was afraid of.
+! quest t_talon_3
+
+=== talon_board_done
+! flag tale.talon_done
+talon: The board is clear. For the first time since I nailed it up, the board is clear.
+~: Lady Talon pulls one long grey feather from her own wing, and holds it out to you in her beak.
+talon: Hunters of the Fifth Hour wear one of these. There are not many of us. There are a few more now.
+! give talon_feather
+
+=== talon_tale_after
+talon: The wood is quiet. Not empty. Quiet. There is a difference, and you are the reason for it.
+
+# --- Sly's Big Score (the Midnight Market) ---
+
+=== sly_tales
+?flag tale.sly_done -> sly_after
+?done t_sly_2 -> sly_split
+?quest t_sly_2 -> sly_wait2
+?done t_sly_1 -> sly_step2
+?quest t_sly_1 -> sly_wait1
+-> sly_start
+
+=== sly_start
+! flag tale.sly
+?choice auction sly -> sly_start_owed
+sly: You. The one with the sun. You've got a lamplighter's face. Honest. Very useful, an honest face, if you're me.
+-> sly_start_job
+
+=== sly_start_owed
+sly(happy): Well, well. My favourite customer. You owe me one, remember. That key didn't walk into your pocket on its own.
+-> sly_start_job
+
+=== sly_start_job
+sly: I've got a job. The biggest job of my career. There's a pair of silver shoes in this world that belong to the Moon herself, and I want one.
+sly: She's in Storybook Vale. Go and talk to her. Find out where she keeps the shoe. Use the honest face. And do something lucky up in your world while you're at it, lamplighter, I need you on a streak.
+! quest t_sly_1
+
+=== sly_wait1
+sly: The Moon, in Storybook Vale. Find out about the shoe. Honest face, lamplighter. Honest face.
+
+=== talk_moon_sly
+?choice end.moon barefoot -> moon_sly_barefoot
+?choice end.moon cow -> moon_sly_cow
+moon(surprised): My shoe? Both of them are on my feet. You helped me find the other one, remember? Oh, but this one pinches. You can borrow it, if it's for a good cause. Is it a good cause?
+-> moon_sly_give
+
+=== moon_sly_barefoot
+moon(happy): The shoes? Oh, I gave those up. Here, I've still got one in my pocket. Take it! Shoes are for people who walk.
+-> moon_sly_give
+
+=== moon_sly_cow
+moon: The shoe the cow borrowed? It smells of cow now. You're very welcome to it.
+-> moon_sly_give
+
+=== moon_sly_give
+! flag sly.shoe
+! deed sly:moon
+~: The Moon hands you a small silver shoe. It's surprisingly light. Moon things are.
+
+=== sly_step2
+! flag tale.sly2
+sly(surprised): She GAVE it to you? She just... gave it? I've been planning that job for three hundred years!
+sly(angry): Well, that's not the end of it. Velvet Paw's heard. My rival. The second-best thief in the market. She'll be after that shoe, and she'll be after you to get it.
+sly: She hangs about the patrols on market nights. Catch her before she catches you. And keep your luck up, up in your world.
+! quest t_sly_2
+
+=== sly_wait2
+sly: Velvet Paw. On patrol, market nights. She's fast, and she's mean, and she's wearing my old bandana. I want it back.
+
+=== sly_split
+sly(happy): Velvet Paw, sent packing! And the shoe safe! That's the job done, partner. Now. The split.
+* Give the shoe back to the Moon. -> sly_honest
+* You keep it, Sly. -> sly_keep
+
+=== sly_honest
+! choice sly honest
+sly(angry): GIVE IT BACK? After all that? ...After all that.
+sly(sad): ...She did just hand it to you, didn't she. Nobody's ever just handed me anything. Fine. FINE. Give it back. Honest face. You and your honest face.
+-> sly_end
+
+=== sly_keep
+! choice sly keep
+sly(happy): Mine! Three hundred years of planning, and it's MINE. I'm going to put it on a little cushion. I'm going to look at it every day.
+-> sly_end
+
+=== sly_end
+! flag tale.sly_done
+sly: Here. Every thief needs one, and you've earned it. Never tell anyone where you got it.
+! give sly_lockpick
+
+=== sly_after
+?choice sly honest -> sly_after_honest
+sly(happy): I look at it every day. Every single day. It's the best thing I've ever stolen, and I didn't even steal it.
+
+=== sly_after_honest
+sly: I went and visited the Moon. To see the shoe. She gave me tea. Nobody's ever given me tea. I'm going again next week.
+
+# --- Madame Moth's Fortunes (the Midnight Market) ---
+
+=== moth_tales
+?flag tale.moth_done -> moth_after
+?done t_moth_3 -> moth_done
+?quest t_moth_3 -> moth_wait3
+?done t_moth_2 -> moth_step3
+?quest t_moth_2 -> moth_wait2
+?done t_moth_1 -> moth_step2
+?quest t_moth_1 -> moth_wait1
+-> moth_start
+
+=== moth_start
+! flag tale.moth
+madame_moth: Now it's past midnight, I can tell you the good ones. Sit. Cut the deck. With your left hand, dear, the right one's lying.
+madame_moth: Three fortunes. Each one will come true, if you help it along a little. Fortunes are lazy. They like a push.
+madame_moth: The first. I see a small man, made all of gold. You will meet him, and he will run. Up in your world.
+! quest t_moth_1
+
+=== moth_wait1
+madame_moth: A small man made of gold, who runs. The cards are never wrong. They're just occasionally very slow.
+
+=== moth_step2
+! flag tale.moth2
+madame_moth(happy): You met him! Of course you did. The cards knew. The cards always know, they just don't like to show off.
+madame_moth: The second. I see something in your hands that should not be there. Something rare. Something nobody expected you to have. Go and get lucky, dear.
+! quest t_moth_2
+
+=== moth_wait2
+madame_moth: Something rare in your hands. The cards say "soon". The cards always say "soon". They're very optimistic, for cards.
+
+=== moth_step3
+! flag tale.moth3
+madame_moth: The third card is the last one. It's... oh.
+madame_moth(sad): It's the sun. Rising. I've never drawn the sun. I didn't know it was in the deck.
+madame_moth: This one you can't help along with an echo, dear. This one you have to walk to. All the way to the end of the night. Come back and tell me when it comes true.
+! quest t_moth_3
+?flag morning -> moth_sunrise
+
+=== moth_wait3
+?flag morning -> moth_sunrise
+madame_moth: The sun, rising. Walk it to the end of the night, dear, and come and tell me.
+
+=== moth_sunrise
+madame_moth(happy): It came true. Look at you, glowing. You walked it all the way.
+! deed fortune:sunrise
+
+=== moth_done
+! flag tale.moth_done
+madame_moth: Three fortunes, three come true. Here. Keep the sun card. It wants to be with you, I think. Cards choose their people.
+! give moth_card
+
+=== moth_after
+madame_moth: I've drawn the sun four times this week. I think the deck's showing off now.
+
+# --- The Gulpling (the Gulf) ---
+
+=== gulpling_tales
+?flag tale.gulpling_done -> gulpling_after
+?done t_gulp_1 -> gulpling_done
+?quest t_gulp_1 -> gulpling_wait
+! flag tale.gulpling
+~: The little black blob scoots up to you and opens its mouth very wide. Then it looks at you. Then it opens its mouth even wider.
+sun: I think it's hungry. It's always hungry. It's very small and it's got a very big tummy, and it doesn't know what to put in it.
+sun: Bits of foes, after a fight. Things nobody wants. And fish. I think it would love a fish.
+! quest t_gulp_1
+
+=== gulpling_wait
+~: The Gulpling opens its mouth, hopefully, and waits. Leftovers from fights in the Gulf, and a fish or two from up there.
+
+=== gulpling_done
+! flag tale.gulpling_done
+~: The Gulpling eats, and eats, and then burps, very small and very polite, and climbs up into your lantern and curls up beside the flame.
+sun(happy): It wants to come with you! It's warm in there. It's never been warm.
+~: It'll eat up the bits of loot you'd miss, and spit most of it back out. Most of it.
+! give gulpling
+
+=== gulpling_after
+~: The Gulpling is fast asleep in your lantern. It snores like a very small drain.
+
+# --- Tock's Lost Minutes (the Gulf) ---
+
+=== tock_tales
+?flag tale.tock_done -> tock_after
+?done t_tock_1 -> tock_minutes_done
+?quest t_tock_1 -> tock_minutes_wait
+! flag tale.tock
+tock(worried): Lamplighter! Terrible news. Well. Medium news. I've been counting, and I'm three minutes short.
+tock: When the Gulp spat me out, three of my minutes fell out of my pocket. They're lying about the Gulf somewhere, ticking to themselves. A minute on its own doesn't know what to do with itself. It just goes round and round.
+tock: Find them for me? And while you're about it, do something up in your world that takes exactly as long as it takes. Fishing, I think. Fishing is all minutes.
+! quest t_tock_1
+
+=== tock_minutes_wait
+tock: Three minutes, lying about the Gulf, and a spot of fishing up there. I'd go myself, but somebody has to keep it one o'clock.
+
+=== lit_gulf_minute
+?lamps gulf 3 minute -> gulf_minutes_all
+~: A tiny brass minute, no bigger than a button, ticking busily to itself. It hops into your pocket as if it's been waiting for a lift.
+
+=== gulf_minutes_all
+~: The third minute hops into your pocket, and the other two tick back at it, delighted. Now all three of them are ticking in time.
+
+=== tock_minutes_done
+! flag tale.tock_done
+tock(happy): My minutes! One, two, three, back in the watch, all in a row. Listen to that. Tick, tick, tick. That's the sound of being on time.
+tock: A mouse always pays back what he owes, and I owe you three minutes. Here. An old watch of mine. It runs a little fast. That's what you want, in a fight.
+! give tock_watch
+
+# --- The Night Mill Union (the Night Mill) ---
+
+=== grist_tales
+?flag tale.union_done -> grist_after
+?done t_union_2 -> grist_union_done
+?quest t_union_2 -> grist_union_wait2
+?done t_union_1 -> grist_union_2
+?quest t_union_1 -> grist_union_wait1
+-> grist_union_1
+
+=== grist_union_1
+! flag tale.union
+grist: Lamplighter. Union business. The lads have drawn up a list of demands, and they've asked me to put them to management.
+grist(sad): Only there isn't any management. There never was. It's just me, and I'm the union. So I'm putting them to you.
+grist: Demand one: biscuits, for the tea break. Demand two: a song while we work, from a proper singer. Demand three... a day off. I said I'd ask. I'm asking.
+* What kind of biscuits? -> grist_union_biscuits
+* I can't give anyone a day off. -> grist_union_biscuits
+
+=== grist_union_biscuits
+grist: Any kind with sugar in. Farm us some up in your world. And talk to that lark on the Choir Cliffs, would you, about the singing. I'll handle the day off. I'll think of something.
+! quest t_union_1
+
+=== grist_union_wait1
+grist: Biscuits, from the farms up there, and a word with Maestro Lark about a song. The lads are counting on you. They're counting out loud.
+
+=== lark_union
+lark(happy): Sing at the Mill? For the workers? While they WORK? Oh, I love it. Rhythm! Hammers! A whole percussion section! Tell them yes. Tell them we rehearse on Tuesdays.
+! flag union.lark
+! deed union:lark
+
+=== grist_union_2
+! flag tale.union2
+grist(happy): Biscuits and a song. The lads are beside themselves. Pim's had six biscuits and he's singing the bass line.
+grist: Now, the day off. Here's my idea. We work a bit of overtime now, all of us, and bank it. Then we all take tomorrow off. Union rules, page nine.
+grist: Dig us some overtime up in your world, in the cold deep tunnels. And hold the yard on a patrol or two, so the lads can go home early.
+! quest t_union_2
+
+=== grist_union_wait2
+grist: Overtime, lamplighter. The deep cold tunnels up there, and a couple of patrols round the yard. Then we bank it.
+
+=== grist_union_done
+! flag tale.union_done
+grist(happy): Overtime banked! Day off approved! By me! I'm management now, apparently. I hate it.
+grist: Here. Honorary member of the Night Mill Union. Wear it with pride. Wear it on your head, mostly.
+! give hard_hat
+
+# --- Fret's Worry Jar (the Fretting Fields) ---
+
+=== fret_tales
+?flag tale.fret_done -> fret_after
+?done t_fret_2 -> fret_jar_done
+?quest t_fret_2 -> fret_jar_wait2
+?done t_fret_1 -> fret_jar_2
+?quest t_fret_1 -> fret_jar_wait1
+-> fret_jar_1
+
+=== fret_jar_1
+! flag tale.fret
+fret(worried): I've had an idea. What if it's a bad idea? I'll tell you anyway. That's new, for me.
+fret: I want to catch my worries. Put them in a jar. Then I can look at them through the glass, and they can't get at me, and maybe they'll get bored and wander off.
+fret: There are still little ones in the fields. Worries. Catch me some on patrol, would you? And something brave, up in your world. Brave things make worries shy.
+! quest t_fret_1
+
+=== fret_jar_wait1
+fret: Worries, from the patrols in the fields. Little grey ones, with lots of eyes. And something brave up there. What if you can't? You can.
+
+=== fret_jar_2
+! flag tale.fret2
+fret(happy): Look at them, in the jar! Bumping about! They're so small, when they're in a jar.
+fret: Now the hard part. The really hard part. I want to ask the other Hours something. But I'm too frightened to ask. Will you ask for me?
+fret(worried): Ask Gloam, and Mother Ladle, and Tock. Ask them: "What if it's fine?" And then tell me what they say.
+! quest t_fret_2
+
+=== fret_jar_wait2
+fret: Gloam, Ladle and Tock. "What if it's fine?" That's all. Then come back and tell me what they said. What if they laugh? They won't. Will they?
+
+=== gloam_fret
+gloam(happy): What if it's fine? Then I'll light the stars anyway, and they'll be lit for a fine night instead of a worried one. That's the only difference, really.
+! flag fret.gloam
+! deed fret:gloam
+
+=== ladle_fret
+ladle(happy): What if it's fine? Then supper will be lovely, dear, and if it isn't fine, supper will be lovely anyway. Supper doesn't care. That's what I like about it.
+! flag fret.ladle
+! deed fret:ladle
+
+=== tock_fret
+tock(happy): What if it's fine? Then it's fine at one o'clock, and fine at two, and probably fine at three. I can't promise three. Nobody can promise three. But I'll tick through it either way.
+! flag fret.tock
+! deed fret:tock
+
+=== fret_jar_done
+! flag tale.fret_done
+fret(happy): They said that? All of them? They said it'll be fine, or if it isn't fine, it'll still be alright?
+fret: I'm going to let them go. The worries. They can just... go and worry somebody in a different hour.
+~: Fret unscrews the jar. The worries drift out, small and grey, and blow away up the road. The empty jar he gives to you.
+fret: Keep it. It's a jar with no worries in it. It's the lightest thing I own.
+! give worry_jar
+
+# --- Old Hoar's Gallery (Rimeglass Mere) ---
+
+=== hoar_tales
+?flag tale.hoar_done -> hoar_after
+?done t_hoar_1 -> hoar_portrait_done
+?quest t_hoar_1 -> hoar_portrait_wait
+! flag tale.hoar
+hoar: I want to paint you properly, dear. A portrait. On the big window, the one by the shore.
+hoar(worried): Only you never sit still, and there's that rotten moth Glasswing, Hoarwing's little sister, smashing my windows every time I start.
+hoar: Sit still for me up there, somewhere quiet with a line in the water. And chase Glasswing off my shore while you're at it.
+! quest t_hoar_1
+
+=== hoar_portrait_wait
+hoar: Sit still, dear. Somewhere with a line in the water. And Glasswing, on patrol. Then I paint.
+
+=== hoar_portrait_done
+! flag tale.hoar_done
+~: Old Hoar paints for an hour, all eight brushes at once. When she's done, there you are on the window, in frost: the lantern, the coat, the sun at your shoulder, even the paintable nose.
+hoar(happy): There. You'll melt in the morning, but I'll paint you again every night. And here's a little one, for you to keep. It's a brush. It's one of my good ones.
+! give hoar_brush
+
+# --- Voices for the Choir (the Choir Cliffs) ---
+
+=== lark_tales
+?flag tale.lark_done -> lark_tale_after
+?done t_lark_1 -> lark_voices_done
+?quest t_lark_1 -> lark_voices_wait
+! flag tale.lark
+lark: Lamplighter. A choir is never finished. There's always one more voice somewhere, singing to itself in the bath.
+lark: I've heard of two. There's an owl who waits tables at the Long Table, with a hoot that'd make the cliffs weep. And the great owl of the Fifth Hour, Lady Talon, who apparently sang once, three hundred years ago, and nobody has forgotten it.
+lark: Ask them to come and sing at dawn. And bring me something green from up there. Something to hum about.
+! quest t_lark_1
+
+=== lark_voices_wait
+lark: Hoot at the Long Table, and Lady Talon in her wood. Ask them nicely. Owls are touchy about their voices.
+
+=== hoot_choir
+hoot(surprised): Sing? Me? In the dawn chorus? Hoo! HOO! I've never! I've hooted, but I've never... yes. YES. Tell the Maestro yes.
+! flag choir.hoot
+! deed choir:hoot
+
+=== talon_choir
+talon(surprised): The Maestro asked for me? Three hundred years and somebody still remembers.
+talon: ...Tell him yes. Tell him I will need a high branch, and that nobody is to look directly at me while I sing.
+! flag choir.talon
+! deed choir:talon
+
+=== lark_voices_done
+! flag tale.lark_done
+lark(happy): An owl soprano AND an owl bass! The dawn chorus has never had owls! Owls are night birds, they've always been in bed by the time we start!
+lark: Here. My second-best whistle. Blow it at sunrise, and every bird in earshot will join in. They can't help it.
+! give dawn_whistle
+
+=== lark_tale_after
+lark(happy): Owls in the chorus. Crows in the chorus. Next I'm going to get a moth. Don't tell anyone.
+
+# --- The Sun's Lost Sparks (anywhere on the Night Road) ---
+
+=== sun_sparks_check
+?flag sparks.whole -> sun_talk
+?done t_sparks_4 -> sun_sparks_whole
+?quest t_sparks_4 -> sun_sparks_wait
+?done t_sparks_3 -> sun_sparks_4
+?quest t_sparks_3 -> sun_sparks_wait
+?done t_sparks_2 -> sun_sparks_3
+?quest t_sparks_2 -> sun_sparks_wait
+?done t_sparks_1 -> sun_sparks_2
+?quest t_sparks_1 -> sun_sparks_wait
+?flag h3.done -> sun_sparks_1
+-> sun_talk
+
+=== sun_sparks_1
+! flag tale.sparks
+! unlock prismdeep
+sun(worried): {hero}, can I tell you a secret? I'm not all here.
+sun: When he held me at the top of the sky, bits of me came off. Little ones. Sparks. They fell all over the isles, and I can feel some of them, the way you can feel a missing tooth.
+sun: There's one deep under the ground, in a cave full of colours. It's so far away and so cold. Could we go and ask it to come home?
+! quest t_sparks_1
+
+=== sun_sparks_wait
+sun: My sparks, {hero}. I can feel them pulling. Can you?
+-> sun_talk
+
+=== sun_sparks_2
+sun(happy): Lumen! It was Lumen all along! Oh, I've got a bit more of me back. I can feel it in my middle.
+sun: The next one is close to home. Your home. It's very small, and it's been very busy for a very long time. It's in a kettle.
+! quest t_sparks_2
+
+=== sun_sparks_3
+sun(happy): Odile's kettle! That's why it's always on! It's been my spark, the whole time, keeping her tea hot!
+sun: The next one is under ash. In a hall full of fire, far away. Somebody has been carrying it in their hands for a long time.
+! quest t_sparks_3
+
+=== sun_sparks_4
+?flag boss.gulp -> sun_sparks_4_go
+sun: There's one more. I can feel it. It's somewhere very dark, further down the Night Road. Inside something. We'll find it when we get there.
+
+=== sun_sparks_4_go
+sun: The last one I can feel is with that old lamplighter. Hollis. The one who lived in the Gulp. He kept a tiny flame going all those years. It was mine.
+sun: He's gone home, I think. To Odile's.
+! quest t_sparks_4
+
+=== sun_sparks_whole
+! flag sparks.whole
+sun(happy): That's all of them. All the ones that fell. Lumen, and the kettle, and the coal from under the ash, and Hollis's little flame.
+sun: I'm not all the way whole. There's still... there's still Pip. But I'm much more me than I was. Thank you.
+sun: Here. A little bit of all of them, for you to keep. So you'll always have some sun in your pocket.
+! give sun_locket
+
+=== lumen_spark
+lumen(surprised): oh. oh! it's her. it's HER. you brought her. you brought me home.
+lumen(happy): i can go back. i can go back into the light. but... can i stay a bit? in your lantern? until the end? i want to see the morning from the outside, once.
+! flag spark.lumen
+! deed spark:lumen
+~: Lumen drifts up and tucks itself into your lantern, next to the flame, humming.
+
+=== odile_spark
+odile(surprised): My kettle? My KETTLE is a piece of the sun? Well, that explains the tea. That explains forty years of the best tea in the sky.
+odile(sad): Go on, then. Take it. Only... make sure it's still warm, wherever it ends up. It's a good little spark.
+~: Odile lifts the lid, and a tiny bright point climbs out of the steam and settles in your lantern. The kettle goes on boiling anyway. Old habits.
+! flag spark.kettle
+! deed spark:kettle
+
+=== brakka_spark
+brakka(surprised): The last flame? You want the LAST FLAME? My grandmother's grandmother carried it here in her bare...
+brakka: ...It is not the last flame. The last flame is the fire in the hall. This is the coal it was lit from, that my grandmother's grandmother found glowing in the ash when she was a child. It never went out. It never got bigger. It just... waited.
+brakka(sad): For the sun. Of course it was waiting for the sun. Take it, small lamplighter. It has been patient long enough.
+! flag spark.brakka
+! deed spark:brakka
+
+=== hollis_spark
+hollis(happy): My little flame? You want my little flame? It kept me alive for forty years, you know. Forty years in a belly, on one candle.
+hollis: Well, I've got a kettle now. And Odile. I think I can spare it. Tell the sun thank you from me. I never got to say it.
+! flag spark.hollis
+! deed spark:hollis

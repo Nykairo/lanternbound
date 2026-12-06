@@ -1,0 +1,149 @@
+# The Tenth Hour: Rimeglass Mere, Old Hoar, the cold, and an offer from the Night.
+
+=== rg_arrive
+! flag h10.arrived
+! flag sun.cold
+! title Chapter_XXI The Coldest Hour
+~: The fields slope down to a lake, and the lake is frozen solid: one great sheet of ice, clear as a window. Under it, frozen into it, are stars. Dozens of them. Hundreds.
+~: The cold hits like a door slamming. Your breath freezes into little clouds that fall to the ground and shatter.
+~: Beside you, {sun} makes a small, unhappy noise. It's shrinking. You can see it happening, its light pulling in tight, the way you pull your arms in when you're cold.
+! refresh
+sun(sad): {hero}... it's so cold. I can't... I'm getting smaller. I don't like getting smaller.
+
+=== talk_hoar
+?flag h10.done -> hoar_tales
+?flag boss.hoarwing -> hoar_moth_won
+?done st2_frost -> hoar_frost_ready
+?flag h10.frost_given -> hoar_frost_wait
+?flag h10.warm -> hoar_frost
+?flag h10.braziers_told -> hoar_braziers_wait
+?done st2_warm -> hoar_braziers
+?flag h10.met -> hoar_warm_wait
+-> hoar_meet
+
+=== hoar_meet
+! flag h10.met
+~: On the shore, by a row of window frames standing in the snow, a spider as white as the frost itself is painting. Eight legs, eight brushes. The windows are covered in fern patterns, curls and feathers of ice, each one more beautiful than the last.
+hoar: Mind the paint. It's still wet. Well, it's ice. It's still cold. Same thing.
+hoar(happy): Old Hoar. The Tenth Hour. Four in the morning, the coldest hour of all. I paint the frost on every window in the world. Somebody has to. It's the only nice thing about being cold.
+~: She looks at {sun} for a long time, with all eight eyes.
+hoar(worried): Oh, dear. Oh, that won't do. She's freezing, your sun. The coldest hour's no place for something that small.
+hoar: There are braziers all across the mere. Nobody's lit them in a thousand years. Light them, and she'll warm up as you cross. But you'll want fuel first, fuel from up there. Something hot. A forge, a furnace, a hard day in the deep tunnels.
+! quest st2_warm
+
+=== hoar_warm_wait
+hoar: Something hot, dear. Forge fires, furnace work, the deep cold tunnels up there where they mine the glacite. I'd do it myself, but I'm a frost spider. I'd melt. Or at least sulk.
+
+=== hoar_braziers
+! flag h10.braziers_told
+hoar(happy): That's the stuff. Feel that. I can feel that from here, and I'm mostly ice.
+hoar: Six braziers, across the mere, one after another. Light them all and keep her close. Walk on the ice, dear, it's thick. It's been thick for a thousand years.
+
+=== hoar_braziers_wait
+hoar: Six braziers, across the mere. Keep her close. Don't dawdle on the ice. Ice doesn't mind, but suns do.
+
+=== dim_rimeglass_brazier
+~: An iron brazier full of old ash and frost. It's cold as a stone. (Old Hoar needs fuel from up there first.)
+
+=== lit_rimeglass_brazier
+?lamps rimeglass 6 brazier -> rg_warm
+?lamps rimeglass 3 brazier -> rg_warm_half
+~: The brazier catches with a soft whump. {sun} drifts close to it and sighs.
+
+=== rg_warm_half
+~: Half the braziers burning. {sun} has stopped shrinking. It's not growing yet, but it's stopped.
+
+=== rg_warm
+! flag h10.warm
+! unflag sun.cold
+! refresh
+~: The last brazier roars up, and all six burn together in a long line across the ice, and {sun} unfolds like a cat in front of a fire.
+sun(happy): Oh! Oh, that's better. That's so much better. I can feel my edges again.
+~: Out in the middle of the mere, on the ice, somebody is standing. Somebody tall, with wings.
+
+=== rg_offer
+! flag h10.offer
+! refresh
+~: It's her. Nocturne, the Night, standing on the frozen stars with her great grey wings folded, waiting for you the way snow waits.
+nocturne: Lamplighter. You've done very well. You've done far better than I wanted.
+nocturne: I'm not here to fight. I'm here to make you an offer, because I think you're kind, and kind people listen to offers.
+nocturne: Stay. Stay in the night with me. I'll make it beautiful. Stars you've never seen, moons you never dreamed. Odile can come, if she likes. There's always room for a lamplighter in the dark.
+* No. -> rg_offer_no
+* Why would I stay? -> rg_offer_why
+
+=== rg_offer_why
+nocturne(sad): Because of your little spark.
+-> rg_offer_pip
+
+=== rg_offer_no
+nocturne: You haven't heard the best part. It's about your little spark.
+-> rg_offer_pip
+
+=== rg_offer_pip
+nocturne: Have you never wondered where it came from? A spark, falling out of the sky, all on its own, into an old woman's flowerbed?
+nocturne: It's hers. It's a piece of the sun. When he held her at the top of the sky all those years, bits of her came loose and fell, all over the isles. Your spark is one of them.
+nocturne(sad): And a sun needs all of itself to rise. When you get to the end of the road, she'll take it back. That's what suns do. They gather. They don't mean to be cruel. They just are.
+~: You look at Pip. Pip is looking at the sun. {sun} is looking at the ice.
+sun(sad): I... I didn't know. I didn't know that's what I'd need. I'm sorry. Pip, I'm sorry.
+pip: ...Pip.
+nocturne: Stay in the night, and nobody has to give anybody up. Think about it, lamplighter. You've got two hours left to think.
+~: She opens her wings. The cold comes off them like wind off a glacier, and when it's gone, so is she.
+! flag h10.refused
+! refresh
+~: High overhead, something big circles. Something white, with wings like frosted glass.
+
+=== hoar_frost
+! flag h10.frost_given
+hoar(sad): I heard. Sound carries on ice. She's not wrong, you know, the Night. About your spark. She's not lying.
+hoar: But she's not right, either. Ice is never all of a lake. There's always water underneath, waiting for spring.
+hoar: That moth up there is hers. Hoarwing. Her eldest. It's been circling since you got here, waiting for you to cross the middle. Let's give it something to think about.
+hoar: I'll paint your sun a coat of frost-gold. It'll keep her warm, and it'll keep that moth off. But I need the right white, from up there. Snow and ice and the cold places. Fishing through the ice, the Winter isle, whatever you've got.
+! quest st2_frost
+
+=== hoar_frost_wait
+hoar: The right white, dear. From the cold places up there. Snow, ice, a frozen pond with a line in it. I'll know it when I see it.
+
+=== hoar_frost_ready
+hoar(happy): That's the white. That's the very one.
+~: Hoar dips all eight brushes at once and paints, quick and sure, all over {sun}. Where the brush goes, a thin skin of gold frost forms, like the glaze on a pastry.
+sun(happy): It tickles! It's lovely! I'm WARM!
+! flag sun.s4
+! refresh
+hoar: There. Now go to the far shore, by the last brazier. That moth will come down for you there. It won't be able to help itself.
+
+=== rg_moth
+?level 69 -> rg_moth_go
+~: Overhead, something as big as a barn circles, white as frost. The cold coming off it makes your teeth ache. Not yet.
+~: (A hard fight is close. Reach {gold}level 69{/} first.)
+! unflag trig.rg_moth
+
+=== rg_moth_go
+~: As you reach the far shore, the air goes so cold it rings. Down out of the dark comes Hoarwing: a moth as big as a barn, white as frost, with wings like frosted glass, and every scale on it is a snowflake.
+! sound boss_roar
+! shake 6
+~: "HUSH NOW," it says, in a voice like ice cracking under a skate. "FREEZE, AND IT WON'T HURT."
+! boss hoarwing -> hoarwing_after
+
+=== hoarwing_after
+! music rime
+~: Hoarwing crashes onto the ice and slides, and slides, and stops. Its wings crack like windows, and the cold goes out of it all at once. It's just a big white moth now, tired and blinking.
+~: It looks at {sun}, all gold and glowing in its frost coat. Then it flutters up, slowly, and off into the dark towards the east. Towards her.
+~: (Talk to Old Hoar.)
+
+=== hoar_moth_won
+! flag h10.done
+! unlock choir
+! chapter 23
+! sound relight
+hoar(happy): There. The coldest hour's over. It's ten past four, dear, and getting warmer by the minute. You won't feel it yet. But it's there.
+hoar: The Eleventh Hour's past the gate. The Choir Cliffs. The birds rehearse the dawn chorus there, every night, so they're ready to sing the sun up.
+hoar(sad): They won't have rehearsed in a while, mind. A thousand years is a long time without practice. Even for birds.
+
+=== hoar_after
+hoar: I've been painting your journey. On the windows. Come and look, sometime. You're on most of them. You've got a very paintable nose.
+
+=== talk_nocturne_rimeglass
+nocturne: Think about it, lamplighter. Two hours left. Two hours is a long time to think, and a very short time to choose.
+
+=== locked_choir
+~: The gate at the far shore, with a big Roman numeral ten, is frosted shut. Not yet.

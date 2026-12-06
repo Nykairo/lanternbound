@@ -17,6 +17,9 @@ public final class Props {
 	private static final int VIOLET = 0xFFB585D6;
 	private static final int EMBER = 0xFFF5862A;
 	private static final int PALE = 0xFFCFE6F2;
+	private static final int STAR = 0xFFFFE6A0;
+	private static final int DREAM = 0xFFE0B8FF;
+	private static final int DAWN = 0xFFFFD27A;
 
 	private static void add(PropDef def) {
 		ALL.put(def.name(), def);
@@ -168,6 +171,95 @@ public final class Props {
 		add(solid("mirror_house", -27, -26, 54, 26));
 		add(solid("still_gate", -39, -16, 78, 16));
 		add(solid("portal", -14, -6, 28, 6).lit(50, VIOLET).animated(4, 0.12f));
+
+		// --- the Night Road ---
+		// the twelve gates, one at the end of every hour of the night, each with its numeral
+		add(solid("hour_gate_1", -24, -7, 48, 7));
+		add(standing("hour_gate_1_open").lit(34, STAR));
+		add(solid("hour_gate_2", -24, -7, 48, 7));
+		add(standing("hour_gate_2_open").lit(34, STAR));
+		add(solid("hour_gate_3", -24, -7, 48, 7));
+		add(standing("hour_gate_3_open").lit(34, STAR));
+		add(solid("hour_gate_4", -24, -7, 48, 7));
+		add(standing("hour_gate_4_open").lit(34, STAR));
+		add(solid("hour_gate_5", -24, -7, 48, 7));
+		add(standing("hour_gate_5_open").lit(34, STAR));
+		add(solid("hour_gate_6", -24, -7, 48, 7));
+		add(standing("hour_gate_6_open").lit(34, STAR));
+		add(solid("hour_gate_7", -24, -7, 48, 7));
+		add(standing("hour_gate_7_open").lit(34, STAR));
+		add(solid("hour_gate_8", -24, -7, 48, 7));
+		add(standing("hour_gate_8_open").lit(34, STAR));
+		add(solid("hour_gate_9", -24, -7, 48, 7));
+		add(standing("hour_gate_9_open").lit(34, STAR));
+		add(solid("hour_gate_10", -24, -7, 48, 7));
+		add(standing("hour_gate_10_open").lit(34, STAR));
+		add(solid("hour_gate_11", -24, -7, 48, 7));
+		add(standing("hour_gate_11_open").lit(34, STAR));
+		add(solid("hour_gate_12", -24, -7, 48, 7));
+		add(standing("hour_gate_12_open").lit(34, STAR));
+		// first hour: the Gloaming Stair
+		add(solid("star_post", -2, -3, 4, 3));
+		add(solid("star_post_lit", -2, -3, 4, 3).lit(44, STAR).animated(3, 0.3f));
+		add(plant("night_tree", -3, -3, 6, 3).lit(18, STAR));
+		// second hour: the Long Table
+		add(solid("long_table", -24, -8, 48, 8).lit(40, WARM).animated(2, 0.4f));
+		add(solid("table_chair", -4, -3, 8, 3));
+		add(solid("soup_pot", -8, -5, 16, 5).lit(44, EMBER).animated(3, 0.2f));
+		// third hour: Storybook Vale
+		add(solid("giant_book", -18, -8, 36, 8));
+		add(plant("ink_tree", -3, -3, 6, 3));
+		add(standing("lost_page"));
+		add(solid("lighthouse_small", -6, -5, 12, 5).lit(40, WARM).animated(2, 0.6f));
+		// fourth hour: the Sea of Sleep
+		add(standing("dream_bubble").lit(30, DREAM).animated(4, 0.25f));
+		add(plant("dream_coral", -3, -3, 6, 3).lit(16, DREAM));
+		add(solid("lull_whale", -40, -14, 80, 14).animated(2, 0.9f));
+		// fifth hour: Owlwatch Wood
+		add(plant("owl_tree", -5, -4, 10, 4).animated(2, 1.4f));
+		// sixth hour: the Midnight Market
+		add(solid("night_stall", -12, -6, 24, 6).lit(36, WARM).animated(2, 0.5f));
+		add(solid("auction_stage", -24, -10, 48, 10).lit(40, WARM));
+		add(solid("fortune_tent", -14, -8, 28, 8).lit(30, VIOLET));
+		// seventh hour: the Gulf, and inside the Gulp
+		add(solid("gulf_tooth", -6, -4, 12, 4));
+		add(standing("rib_arch"));
+		add(solid("swallowed_ship", -28, -10, 56, 10));
+		add(solid("teacup_house", -10, -6, 20, 6).lit(30, WARM));
+		add(standing("lantern_lost"));
+		// eighth hour: the Night Mill
+		add(solid("mill_wheel", -16, -8, 32, 8).animated(4, 0.2f));
+		add(solid("dawn_oven", -14, -8, 28, 8).lit(52, EMBER).animated(3, 0.15f));
+		add(solid("dew_press", -10, -6, 20, 6));
+		add(solid("mist_loom", -12, -6, 24, 6));
+		add(solid("mill_lever", -3, -3, 6, 3));
+		add(solid("mill_lever_on", -3, -3, 6, 3).lit(24, WARM));
+		add(solid("sack_pile", -6, -4, 12, 4));
+		add(solid("support_beam", -3, -3, 6, 3));
+		// ninth hour: the Fretting Fields
+		add(plant("worry_tree", -3, -3, 6, 3));
+		add(solid("crooked_house", -22, -12, 44, 12).lit(26, WARM));
+		add(solid("broken_clock", -8, -6, 16, 6));
+		// tenth hour: Rimeglass Mere
+		add(standing("frost_fern"));
+		add(solid("ice_window", -8, -4, 16, 4));
+		add(solid("brazier_cold", -5, -5, 10, 5));
+		add(decal("frozen_star", 2, 0.6f).lit(20, PALE));
+		// eleventh hour: the Choir Cliffs
+		add(solid("bird_perch", -4, -3, 8, 3));
+		add(solid("note_stone", -5, -4, 10, 4));
+		add(solid("note_stone_lit", -5, -4, 10, 4).lit(34, STAR).animated(3, 0.25f));
+		add(decal("nest"));
+		add(solid("podium", -6, -4, 12, 4));
+		// twelfth hour: Daybreak Rim
+		add(solid("sun_obelisk", -6, -6, 12, 6).lit(40, WARM).animated(3, 0.3f));
+		add(solid("dawn_gate", -32, -10, 64, 10));
+		add(standing("dawn_gate_open").lit(90, DAWN).animated(4, 0.2f));
+		add(decal("cloud_puff"));
+		// little things to find for tales
+		add(solid("candle_cold", -5, -3, 10, 3));
+		add(standing("minute_shard").lit(22, PALE).animated(3, 0.3f));
+		add(standing("spark_glint").lit(26, WARM).animated(3, 0.2f));
 	}
 
 	private Props() {

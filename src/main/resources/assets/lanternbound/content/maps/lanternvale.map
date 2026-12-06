@@ -55,13 +55,13 @@ sign 5 17 Lanternvale | Mind the humming.
 sign 39 29 Hush Hill Graveyard | Visitors welcome. Residents, please stay put.
 chest lv_crate 54 37 lantern_oil 2
 npc tamsin 7 20 right if:!ch1.square mark:!met.tamsin
-npc tamsin 26 21 down if:ch1.square mark:done.st_hum,!ch1.hum_done mark:boss.sexton,!ch1.tamsin_after
+npc tamsin 26 21 down if:ch1.square mark:done.st_hum,!ch1.hum_done mark:boss.sexton,!ch1.tamsin_after mark:quest.t_nix_1,!nix.pc.tamsin
 npc bramble 21 11 down mark:met.tamsin,!met.bramble mark:boss.sexton,!ch1.done mark:ending,!epi.bramble
 npc brin 45 18 left mark:ch1.hum_done,!ch1.bell_given mark:met.tamsin,!patrols
-npc pell 13 17 down
-npc garran 41 12 down mark:ending,!epi.garran
+npc pell 13 17 down mark:boss.sexton,!tale.pell mark:done.t_pell_1,!tale.pell2 mark:done.t_pell_2,!tale.pell3 mark:done.t_pell_3,!tale.pell_done
+npc garran 41 12 down mark:ending,!epi.garran mark:morning,!epi.garran2
 npc quill 14 30 down mark:boss.sexton,!ch1.quill
-npc rook 8 33 right mark:ch1.done,!unlock.frostbell mark:ending,!epi.rook
+npc rook 8 33 right mark:ch1.done,!unlock.frostbell mark:ending,!epi.rook mark:ch8.done,!tale.rook mark:done.t_rook_1,!tale.rook2 mark:done.t_rook_2,!tale.rook_done
 npc sexton 46 34 down if:!boss.sexton mark:done.st_bell,!boss.sexton
 npc sexton 44 33 down if:boss.sexton
 npc townsfolk_a 31 24 left

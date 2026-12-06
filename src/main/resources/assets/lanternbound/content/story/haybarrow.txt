@@ -111,6 +111,8 @@ burlap(surprised): I felt it! A little shiver right up my straw! I think I'm a l
 burlap: Tuck was looking for you. Something about the barn. He sounded worried. I'd go, if I were you. I'm not, though.
 
 === burlap_after
+?flag ch2.burlap_thanked -> burlap_tales
+! flag ch2.burlap_thanked
 burlap(happy): It worked! A crow landed on my hat this morning, and I said "boo", and it FLEW AWAY. Screaming!
 burlap: Well, cawing. Loudly. I choose to believe it was screaming.
 burlap: Thank you, lamplighter. If you ever need anything scared, you know where to find me. In this field. Forever.

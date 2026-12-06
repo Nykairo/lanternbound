@@ -14,7 +14,12 @@ public final class QuestDef {
 		/** Handed out by the story, once per save. */
 		STORY,
 		/** Only on co-op saves; both players' progress adds up. */
-		COOP
+		COOP,
+		/**
+		 * Part of someone's own story, handed out when you talk to them, once per save. Tales
+		 * don't take a board slot, and they can't be given up, the same as story quests.
+		 */
+		TALE
 	}
 
 	public final String id;
@@ -31,6 +36,8 @@ public final class QuestDef {
 	public final Map<String, Integer> items;
 	public final String note;
 	public final String requires;
+	/** What the giver says when the echo of it arrives, empty for nothing. */
+	public final String thanks;
 
 	private QuestDef(Builder b) {
 		this.id = b.id;
@@ -47,6 +54,22 @@ public final class QuestDef {
 		this.items = Collections.unmodifiableMap(new LinkedHashMap<>(b.items));
 		this.note = b.note;
 		this.requires = b.requires;
+		this.thanks = b.thanks;
+	}
+
+	/** Story and tale quests are given by people, never from a board, and stay till they're done. */
+	public boolean told() {
+		return type == Type.STORY || type == Type.TALE;
+	}
+
+	/** True when every goal happens in Lanternbound itself, none of them in SkyBlock. */
+	public boolean deedsOnly() {
+		for (Goal g : goals) {
+			if (g.kind != Goal.Kind.DEED) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -75,6 +98,10 @@ public final class QuestDef {
 		return new Builder(id, Type.COOP, region, rank, title);
 	}
 
+	public static Builder tale(String id, String region, Rank rank, String title) {
+		return new Builder(id, Type.TALE, region, rank, title);
+	}
+
 	public static final class Builder {
 		private final String id;
 		private final Type type;
@@ -90,6 +117,7 @@ public final class QuestDef {
 		private final Map<String, Integer> items = new LinkedHashMap<>();
 		private String note = "";
 		private String requires = "";
+		private String thanks = "";
 
 		private Builder(String id, Type type, String region, Rank rank, String title) {
 			this.id = id;
@@ -143,6 +171,11 @@ public final class QuestDef {
 
 		public Builder requires(String flag) {
 			this.requires = flag;
+			return this;
+		}
+
+		public Builder thanks(String line) {
+			this.thanks = line == null ? "" : line;
 			return this;
 		}
 

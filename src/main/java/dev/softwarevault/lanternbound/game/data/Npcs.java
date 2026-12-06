@@ -91,6 +91,57 @@ public final class Npcs {
 		// The Still Court
 		add("vigil", "Vigil", true, "blip_low", 0.65f, 3, false);
 		add("ama", "Ama", true, "blip_soft", 1.05f, 0, false);
+
+		// --- the Night Road ---
+		// the sun's name is whatever you called it; DialogScene puts that in for "sun"
+		add("sun", "The Sun", true, "blip_soft", 1.3f, 0, false);
+		add("caged_sun", "The Sun", false, "blip_soft", 1.3f, 0, false);
+		add("shadow", "Your shadow", false, "blip_hero", 1.0f, 0, false);
+		add("hollis", "Hollis", true, "blip_low", 0.8f, 0, false);
+		// I. the Gloaming Stair
+		add("gloam", "Gloam", true, "blip_low", 0.85f, 0, false);
+		add("mote", "Mote", true, "blip_tiny", 1.55f, 0, false);
+		// II. the Long Table
+		add("ladle", "Mother Ladle", true, "blip_round", 0.9f, 0, false);
+		add("crumb", "Sir Crumb", true, "blip_tiny", 1.45f, 0, false);
+		add("grumbleton", "Grumbleton", true, "blip_low", 0.6f, 0, false);
+		add("hoot", "Hoot", true, "blip_round", 1.2f, 0, false);
+		add("veiled", "The Veiled Lady", true, "blip_soft", 0.75f, 0, false);
+		// III. Storybook Vale
+		add("nan", "Nan Hush", true, "blip_soft", 0.9f, 0, false);
+		add("dauntless", "Sir Dauntless", true, "blip_firm", 1.15f, 0, false);
+		add("wenna", "Wenna", true, "blip_bright", 1.3f, 0, false);
+		add("moon", "The Moon", true, "blip_soft", 1.15f, 0, false);
+		// IV. the Sea of Sleep
+		add("nell", "Nell Nod", true, "blip_round", 1.05f, 0, false);
+		// V. Owlwatch Wood
+		add("talon", "Lady Talon", true, "blip_firm", 0.72f, 0, false);
+		add("burrow", "Burrow", true, "blip_tiny", 1.5f, 0, false);
+		add("rue", "Rue", true, "blip_bright", 1.2f, 0, false);
+		// VI. the Midnight Market
+		add("twelve", "Mister Twelve", true, "blip_firm", 0.8f, 0, false);
+		add("vesper", "Lord Vesper", true, "blip_soft", 0.7f, 0, false);
+		add("fizzle", "Fizzle", true, "blip_bright", 1.25f, 0, true);
+		add("sly", "Sly", true, "blip_soft", 1.1f, 0, false);
+		add("madame_moth", "Madame Moth", true, "blip_soft", 0.95f, 0, false);
+		// VII. the Gulf
+		add("tock", "Tock", true, "blip_tiny", 1.4f, 0, false);
+		add("gulpling", "The Gulpling", false, "blip_round", 1.6f, 0, false);
+		// VIII. the Night Mill
+		add("grist", "Grist", true, "blip_low", 0.75f, 0, false);
+		add("kettlebell", "Kettlebell", true, "blip_round", 0.85f, 0, false);
+		add("weft", "Weft", true, "blip_soft", 1.1f, 0, false);
+		add("pim", "Pim", true, "blip_bright", 1.35f, 0, true);
+		// IX. the Fretting Fields
+		add("fret", "Fret", true, "blip_tiny", 1.25f, 0, false);
+		// X. Rimeglass Mere
+		add("hoar", "Old Hoar", true, "blip_soft", 0.85f, 0, false);
+		// XI. the Choir Cliffs
+		add("lark", "Maestro Lark", true, "blip_bright", 1.3f, 0, false);
+		add("pipit", "Pipit", true, "blip_tiny", 1.6f, 0, false);
+		add("cawdor", "Cawdor", true, "blip_low", 0.7f, 0, false);
+		// XII. Daybreak Rim
+		add("nocturne", "Nocturne", true, "blip_low", 0.7f, 0, false);
 	}
 
 	private Npcs() {

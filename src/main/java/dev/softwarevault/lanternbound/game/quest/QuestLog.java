@@ -39,7 +39,7 @@ public final class QuestLog {
 		int n = 0;
 		for (QuestState q : active) {
 			QuestDef def = quests.get(q.id);
-			if (def != null && def.type != QuestDef.Type.STORY) {
+			if (def != null && !def.told()) {
 				n++;
 			}
 		}
@@ -150,6 +150,64 @@ public final class QuestLog {
 			}
 		}
 		return finished == null ? List.of() : finished;
+	}
+
+	/**
+	 * Feeds something done in Lanternbound itself (a foe beaten, a lamp lit, a word passed
+	 * on) to every active quest with a deed goal listening for one of these keys. Returns the
+	 * quests that finished.
+	 */
+	public List<QuestState> onDeed(Quests quests, long now, int amount, String... keys) {
+		List<QuestState> finished = null;
+		for (QuestState q : active) {
+			if (q.done) {
+				continue;
+			}
+			QuestDef def = quests.get(q.id);
+			if (def == null) {
+				continue;
+			}
+			boolean changed = false;
+			for (int i = 0; i < def.goals.size(); i++) {
+				Goal g = def.goals.get(i);
+				if (g.kind != Goal.Kind.DEED || q.total(i) >= q.target[i]) {
+					continue;
+				}
+				for (String key : keys) {
+					if (!key.isEmpty() && g.filter.equals(key)) {
+						q.progress[i] = Math.min(q.target[i], q.progress[i] + amount);
+						changed = true;
+						break;
+					}
+				}
+			}
+			if (changed && isSatisfied(def, q)) {
+				q.done = true;
+				q.doneAt = now;
+				if (finished == null) {
+					finished = new ArrayList<>();
+				}
+				finished.add(q);
+			}
+		}
+		return finished == null ? List.of() : finished;
+	}
+
+	/** True if an active, unfinished quest has a deed goal listening for this key. */
+	public boolean wants(Quests quests, String key) {
+		for (QuestState q : active) {
+			QuestDef def = q.done ? null : quests.get(q.id);
+			if (def == null) {
+				continue;
+			}
+			for (int i = 0; i < def.goals.size(); i++) {
+				Goal g = def.goals.get(i);
+				if (g.kind == Goal.Kind.DEED && g.filter.equals(key) && q.total(i) < q.target[i]) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Re-checks completion, used after co-op partner progress arrives. */

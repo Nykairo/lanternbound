@@ -19,6 +19,7 @@ tamsin(happy): I'll be in the square by the fountain. Go and say hello to the Ma
 ! refresh
 
 === talk_tamsin
+?errand t_nix_1 nix.pc.tamsin -> tamsin_postcard
 ?flag ending -> tamsin_end
 ?flag ch1.tamsin_after -> tamsin_idle
 ?flag boss.sexton -> tamsin_after
@@ -97,6 +98,7 @@ bramble(happy): Our hero! People wave at me in the street now, because I stand n
 bramble: Do keep an eye on the notice board. The town still has plenty of small troubles. Small troubles add up.
 
 === bramble_end
+! flag epi.bramble
 bramble(happy): A festival! Every year, from now on, the Night of a Hundred Lanterns. I've already ordered the bunting.
 bramble: You'll come, of course. Front row. There will be speeches. Mine. Several.
 
@@ -165,6 +167,9 @@ brin(happy): Hah! No more night watches, no more humming, no more grey. I might 
 brin: I won't. But I might.
 
 === talk_pell
+?flag tale.pell_done -> pell_bet_after
+?flag tale.pell -> talk_pell_betting
+?flag boss.sexton -> talk_pell_bets
 pell(happy): Welcome to Pell's Provisions! Bread, lamp oil, gossip. The gossip is free, the rest is not.
 * Let me see your goods. -> pell_shop
 * What's new? -> pell_news
@@ -182,6 +187,7 @@ pell(happy): Business is wonderful! People are out at night again. Everyone want
 pell: I've also been teaching the baker's cat to fetch. We're making progress. It fetched a fish. Not my fish, but still.
 
 === talk_garran
+?flag morning -> garran_morning
 garran: Mm. Lamplighter. You want something made, you bring materials. Patrols drop them. I turn them into steel.
 * Use the forge. -> garran_forge
 * What do you make? -> garran_talk
@@ -202,6 +208,21 @@ garran: Made them from the light that came back. Dawnbringer, and a mantle to go
 ! give dawnbringer
 ! give dawnmantle
 ! flag epi.garran
+
+=== garran_morning
+?flag epi.garran2 -> garran_morning_menu
+garran: Mm. You're back. And the sun's up. I watched it come over the hill this morning. Stood there like a fool with a hammer in my hand.
+garran: Made you something while I watched. Two somethings, out of the first light that hit the anvil. Don't ask how. Smith's business.
+! give first_light
+! give dawnplate
+! flag epi.garran2
+garran(happy): There. Now you match the morning. Mm.
+
+=== garran_morning_menu
+garran: Mm. Lamplighter. Morning. Still feels strange to say it.
+* Use the forge. -> garran_forge
+* What do you make? -> garran_talk
+* Bye. -> end_talk
 
 === garran_end_done
 garran: How's the blade? Mm. Good. I wrote a poem about it. You can't read it.
@@ -238,7 +259,7 @@ quill: Still reading about the Still Court. The old texts are very quiet about i
 quill: You found a name? Vigil? There's a Vigil in the Almanac. "The brightest lamplighter of his age." Then nothing. The pages after are blank.
 
 === talk_rook
-?flag ch1.done -> rook_after
+?flag ch1.done -> rook_after_route
 rook: Hmph. Another young one with a lantern. Odile's, are you? She still owes me a pie. Forty years now.
 rook: I was a lamplighter once. Carried a light from here to the Rim and back. Then my knees retired, and I went with them.
 * What happened to the lamplighters? -> rook_story
@@ -251,8 +272,18 @@ rook(happy): Hah! Do. Tell her it was rhubarb. She'll pretend she doesn't rememb
 rook(sad): The lights went out, and we went to find out why. One by one. I turned back. The rest didn't come home.
 rook: The best of us went first. Vigil, his name was. Brightest lantern anyone ever carried. Climbed to the top of the sky and never came down.
 
+=== rook_after_route
+?!flag unlock.frostbell -> rook_after
+?flag ending -> rook_after_end
+?flag ch8.done -> rook_tales
+-> rook_after
+
+=== rook_after_end
+?!flag epi.rook -> rook_end
+?flag ch8.done -> rook_tales
+-> rook_end
+
 === rook_after
-?flag ending -> rook_end
 rook: The great lantern's burning right again. I sat by it all night. First good night's sleep I've had in years, sitting up.
 ?flag ch1.done -> rook_frost
 

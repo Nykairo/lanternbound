@@ -5,6 +5,7 @@ import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.data.Bounties;
 import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.EnemyDef;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -194,6 +195,9 @@ public final class PatrolArena extends Arena {
 				spawn(Enemies.get(region.elite()), foeLevel + 1);
 			}
 		}
+		if (wave == waves) {
+			wanted(world);
+		}
 		world.banner("Wave " + wave + " of " + waves, wave == waves ? "Something bigger is coming" : "");
 		level.game.audio().play("wave", 0.6f, 1f);
 	}
@@ -234,7 +238,29 @@ public final class PatrolArena extends Arena {
 		return tx >= 0 && ty >= 0 && tx < level.tw && ty < level.th && reachable()[ty * level.tw + tx];
 	}
 
-	private void spawn(EnemyDef def, int lvl) {
+	/** Somebody wants a bounty of this region found: it turns up with the last wave. */
+	private void wanted(WorldScene world) {
+		var game = level.game;
+		for (Bounties.BountyDef b : Bounties.in(regionId)) {
+			if (!game.save().quests.wants(game.core.quests, "bounty:" + b.id())) {
+				continue;
+			}
+			Enemy e = spawn(Enemies.get(b.foe()), foeLevel + 2);
+			if (e != null) {
+				e.bounty = b.id();
+				e.title = b.name();
+				e.tint = b.tint();
+				e.maxHp = Math.round(e.maxHp * b.hpMul());
+				e.hp = e.maxHp;
+				e.boost(b.atkMul());
+				world.banner("Wanted: " + b.name(), "It came for you, or you came for it");
+				game.audio().play("boss_roar", 0.5f, 1.1f);
+			}
+			return;
+		}
+	}
+
+	private Enemy spawn(EnemyDef def, int lvl) {
 		Hero hero = level.hero;
 		for (int tries = 0; tries < 40; tries++) {
 			float x = level.rng.range(Level.T * 3f, level.pw - Level.T * 3f);
@@ -246,8 +272,9 @@ public final class PatrolArena extends Arena {
 			e.wave = wave;
 			level.add(e);
 			level.fx.poof(x, y - 4, 0xFFB8A8D8);
-			return;
+			return e;
 		}
+		return null;
 	}
 
 	@Override
@@ -272,6 +299,7 @@ public final class PatrolArena extends Arena {
 			}
 			save.stats.add("patrols", 1);
 			save.stats.add("patrols." + regionId, 1);
+			game.core.deed(1, "patrol@" + regionId, tier >= 1 ? "patrol+1@" + regionId : "", tier >= 2 ? "patrol+2@" + regionId : "", "patrol");
 			if (tier > 0 && level.rng.chance(tier == 2 ? 0.6 : 0.3)) {
 				game.giveItem("echo_crate", 1);
 				world.tallyLoot("echo_crate", 1);

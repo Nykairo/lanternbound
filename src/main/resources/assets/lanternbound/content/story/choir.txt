@@ -1,0 +1,124 @@
+# The Eleventh Hour: the Choir Cliffs, Maestro Lark, the lost song, and the Hush.
+
+=== ch_arrive
+! flag h11.arrived
+! title Chapter_XXII The Dawn Chorus
+~: Cliffs, high and pale, with a sea of cloud far below. All along the ledges, in neat rows, sit birds. Hundreds of them. Larks and thrushes and robins and wrens, fast asleep, heads tucked under wings.
+~: The sky is still dark. But at the very bottom of it, if you squint, it isn't quite as dark as it was.
+~: On a little podium at the top of the cliffs, a lark in a tailcoat is tapping a baton against a music stand. Tap. Tap. Tap. Nobody sings.
+
+=== talk_lark
+?errand t_union_1 union.lark -> lark_union
+?flag h11.done -> lark_tales
+?flag boss.the_hush -> lark_hush_won
+?done st2_rehearse -> lark_rehearse_ready
+?flag h11.rehearse_given -> lark_rehearse_wait
+?flag h11.notes -> lark_rehearse
+?flag h11.notes_told -> lark_notes_wait
+?done st2_notes -> lark_notes
+?flag h11.met -> lark_song_wait
+-> lark_meet
+
+=== lark_meet
+! flag h11.met
+lark(angry): No, no, NO. From the top. And-a one, and-a two, and-a... nothing. Again. Nothing. A thousand years of nothing!
+~: The lark notices you, and the sun, and drops his baton. He picks it up. He drops it again.
+lark(surprised): Is that... is that HER? Already? But we're not READY! We haven't rehearsed! We haven't rehearsed in a thousand years!
+lark: Maestro Lark. The Eleventh Hour. Five in the morning. The dawn chorus. Every bird in the world sings the sun up, and I conduct. Or I would, if anyone remembered the song.
+lark(sad): It's eight notes. Only eight. But they've been taken. Stolen right out of the air and frozen into stones all over the cliffs, by that owl. The Hush. The silent one. One of hers.
+lark: The stones will only sing if you give them something to sing about. Bring me an echo of something lovely from up there. Something growing. Something green. Birds can't sing about nothing.
+! quest st2_notes
+
+=== lark_song_wait
+lark: Something lovely, something green. The Park, the farms, a good day with an axe among the trees. Birds sing about trees, mostly. And worms. Mostly trees.
+
+=== lark_notes
+! flag h11.notes_told
+lark(happy): Oh, that'll do it. That's a song if ever I heard one. Listen!
+~: All along the cliffs, here and there, grey stones begin to hum. Very faintly. Each one on a different note.
+lark: Eight stones, eight notes. Touch each one and let it sing, and the birds will wake up one by one. Go on. I'll keep time.
+
+=== lark_notes_wait
+lark: Eight stones, eight notes. I'm keeping time. I'm very good at keeping time. It's the only thing I've had to keep for a thousand years.
+
+=== dim_choir_note
+~: A grey stone with a musical note carved into it. It's silent. (Maestro Lark needs an echo of something lovely first.)
+
+=== lit_choir_note
+?lamps choir 8 note -> ch_song
+?lamps choir 6 note -> ch_note_6
+?lamps choir 3 note -> ch_note_3
+~: The stone rings like a bell, one clear note. On the nearest ledge, a bird pulls its head out from under its wing and blinks.
+
+=== ch_note_3
+~: Three notes. Along the ledges, birds are waking up, ruffling, looking around as if they've forgotten something important and are just about to remember.
+
+=== ch_note_6
+~: Six notes. The birds are humming along now, under their breath, trying the shape of it. Two more.
+
+=== ch_song
+! flag h11.notes
+! flag h11.song
+! music choir_full
+~: The eighth stone rings, and the whole cliff remembers at once.
+~: Every bird on every ledge lifts its head and sings. It isn't the dawn chorus, not yet. It's the warm-up, all scales and squabbling. But it's music, and there's so much of it the cliffs shake.
+lark(happy): THAT'S IT! That's my choir! Oh, listen to them. Listen to them. Tenors, you're flat. I don't care. I don't care!
+~: (Talk to Maestro Lark.)
+
+=== lark_rehearse
+! flag h11.rehearse_given
+lark(happy): Now. We rehearse. Properly. From the top. And when the sun comes up, we'll be ready.
+lark(worried): But a rehearsal takes stamina, lamplighter. A choir this big, after a thousand years? It's going to take everything I've got and everything you've got too. Go and give it your all, up there. Your very best day's work.
+! quest st2_rehearse
+
+=== lark_rehearse_wait
+lark: Your very best day's work. The birds are warming up. I'm warming up. My baton is warming up. It's quite warm.
+
+=== lark_rehearse_ready
+lark: Places, everyone! From the top! And-a one... and-a two...
+~: (Join Maestro Lark at the podium.)
+
+=== ch_hush
+?level 71 -> ch_hush_go
+~: The cliff goes quiet, the kind of quiet that has teeth. Something pale is waiting up there. You'll want to be stronger.
+~: (A hard fight is close. Reach {gold}level 71{/} first.)
+! unflag trig.ch_hush
+
+=== ch_hush_go
+~: The choir draws one great breath together, every bird at once.
+! music none
+~: And the sound stops. Not slowly. All at once, as if somebody has put a hand over the whole world's mouth.
+~: Down out of the dark glides an owl. A white owl, so pale it's almost not there, with no beak at all, just a smooth white face like a mask. Where it flies, there is no sound. Not wind. Not wings. Nothing.
+~: It doesn't speak. It doesn't need to. It just looks at the birds, and one by one they shut their beaks.
+lark(angry): YOU. Not this time. Not THIS time. Lamplighter, it's the Hush! Get it off my cliff!
+! sound boss_roar
+! boss the_hush -> the_hush_after
+
+=== the_hush_after
+! music choir_full
+~: The Hush tumbles out of the air, and as it falls the silence goes with it, and all the sound it ever took comes pouring back out at once: a thousand years of birdsong, every note it ever stole.
+~: The noise is incredible. It's wonderful. Somewhere in the middle of it, Maestro Lark is crying and waving his baton like a madman.
+~: (Talk to Maestro Lark.)
+
+=== lark_hush_won
+! flag h11.done
+! unlock daybreak
+! chapter 24
+! sound relight
+lark(happy): We're ready. We're READY. For the first time in a thousand years, the dawn chorus is ready. Every bird. Every note.
+lark: Now go. The Twelfth Hour is through the gate. The last one. The edge of the night, where the morning comes in.
+lark(sad): She'll be there. She's always there, at the end. She's the last hour of every night, lamplighter. Did you know that? The Twelfth Hour is the Night herself.
+lark: Every night, she's the one who has to open the door and let the morning in. Every night she ends herself. And she's only had one night in a thousand years.
+lark: Be kind to her. And then sing her the sun.
+
+=== lark_after
+lark(happy): Practice every night now! Rehearsals at five sharp! Even the crows are coming, and the crows are terrible! I love them!
+
+=== talk_pipit
+pipit: Tweet? Oh, sorry, I'm learning. I'm new. I was hatched about nine hundred years ago, but I've never actually sung. Is it scary? It looks scary.
+
+=== talk_cawdor
+cawdor: Caw. I sing bass. Nobody ever lets the crow sing, you know. Too gravelly, they say. Well, the dawn needs a bit of gravel.
+
+=== locked_daybreak
+~: The gate at the top of the cliffs, with a big Roman numeral eleven, is shut. On the other side the sky is getting very slightly lighter. Not yet.

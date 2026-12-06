@@ -13,10 +13,16 @@ import dev.softwarevault.lanternbound.game.skyblock.Island;
  * @param mapX       position on the world map, in map pixels
  * @param ambience   particles drifting over the region: fireflies, snow, ash, motes, spores, bubbles, petals, none
  * @param arena      patrol arena style: floor terrain char, wall terrain char, obstacle props
+ * @param page       which painting of the world map shows it: 0 the sky, 1 the Night Road, -1 none
  */
 public record RegionDef(
 		String id, String name, String tagline, Set<Island> islands,
 		int level, List<String> foes, String elite,
 		String music, String ambience, int mapX, int mapY,
-		char arenaFloor, char arenaWall, List<String> arenaProps, String set, boolean side) {
+		char arenaFloor, char arenaWall, List<String> arenaProps, String set, boolean side, int page) {
+
+	/** True for the places of the second act, under the world. */
+	public boolean below() {
+		return page == 1 || page < 0;
+	}
 }

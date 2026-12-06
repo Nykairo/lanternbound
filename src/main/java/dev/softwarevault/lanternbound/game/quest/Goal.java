@@ -21,7 +21,12 @@ public final class Goal {
 		/** Walk into one named zone. */
 		AREA,
 		/** Find a number of different zones of an island, or different islands if none is given. */
-		EXPLORE
+		EXPLORE,
+		/**
+		 * Something done in Lanternbound itself rather than in SkyBlock: foes beaten on patrol,
+		 * a lamp lit, a word passed on. The filter is the key the game reports it under.
+		 */
+		DEED
 	}
 
 	/** Used when a skill level is unknown even after the first XP arrives. */
@@ -210,6 +215,15 @@ public final class Goal {
 		return new Goal(Kind.EXPLORE, null, set(), null, 0, count, 0);
 	}
 
+	/**
+	 * A deed in Lanternbound: {@code key} is what the game reports (kill:FOE, kill@REGION,
+	 * patrol@REGION, bounty:ID, boss:ID, lamp@REGION, lamp:KIND@REGION, loot:ITEM, or anything
+	 * a story line passes to "! deed"), {@code text} how the quest log puts it.
+	 */
+	public static Goal deed(String key, int count, String text) {
+		return new Goal(Kind.DEED, null, set(), Set.of(), text, key, 0, count, 0);
+	}
+
 	// --- runtime ------------------------------------------------------------------
 
 	/** True if this goal's target depends on the player's skill level. */
@@ -278,6 +292,8 @@ public final class Goal {
 			case AREA -> e instanceof SbEvent.AreaEnter a && areas.contains(Zones.key(a.area())) ? 1 : 0;
 			// counted by the quest log, which remembers the places already found
 			case EXPLORE -> 0;
+			// counted by the quest log too, from things done in the game itself
+			case DEED -> 0;
 		};
 	}
 
@@ -508,6 +524,7 @@ public final class Goal {
 			case AREA -> "Set foot " + placeText();
 			case EXPLORE -> islands.isEmpty() ? "Set foot on " + n + " different island" + s
 					: "Find " + n + " different place" + s + " " + islands.iterator().next().where();
+			case DEED -> place;
 		};
 	}
 

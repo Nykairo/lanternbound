@@ -101,6 +101,11 @@ class PlaythroughTest {
 				java.util.List.of("side.moon_done", "side.prism_done", "side.frost_done")));
 		bot.playUntil("epi.home");
 
+		// the sunset ends in a night: down the well, twelve hours, and out the other side into morning
+		bot.playUntil("night");
+		bot.playUntil("morning");
+		assertTrue(bot.region().equals("hearthstead") || bot.unlocked("hearthstead"), "the morning ends at home");
+
 		// put the lantern down
 		bot.allowRetire = true;
 		bot.goTo("hearthstead");
@@ -134,6 +139,52 @@ class PlaythroughTest {
 		System.out.println("    story labels played: " + played.size() + " of " + bot.game.script().all().size());
 		System.out.println("    never played: " + never);
 		report(bot);
+	}
+
+	/**
+	 * The three ways the night can end. Each starts at the rim with Nocturne beaten, as if the
+	 * whole Night Road had been walked, and lets the bot pick that ending when it's offered.
+	 */
+	@Test
+	void everyDawn() throws Exception {
+		for (String ending : java.util.List.of("dawn_pip", "dawn_ember", "dawn_sparks")) {
+			TestPlatform p = new TestPlatform(Files.createTempDirectory("lb-dawn"), ME, "Skyfolk");
+			GameBot bot = new GameBot(p);
+			bot.newStory(0, "Wren", false, null);
+			bot.settle();
+			SaveGame s = bot.save();
+			s.hero.level = 76;
+			s.world.chapter = 24;
+			for (String f : java.util.List.of("ending", "epi.home", "night", "pip.down", "sun.with", "sun.words", "sun.s2", "sun.s3",
+					"sun.s4", "h12.arrived", "h12.gathered", "away.odile", "boss.nocturne", "hollis.home")) {
+				s.world.flags.add(f);
+			}
+			s.world.unlocked.add("daybreak");
+			s.world.choices.put("sun", "Sol");
+			if (ending.equals("dawn_ember")) {
+				s.hero.give("vigil_ember", 1);
+			}
+			if (ending.equals("dawn_sparks")) {
+				s.world.flags.add("sparks.whole");
+			}
+			bot.goTo("daybreak");
+			bot.prefer = ending;
+			bot.world().runScript("dawn_choice");
+			bot.settle();
+			String choice = ending.substring(5);
+			assertEquals(choice, s.world.choices.get("dawn"), "the dawn went the " + choice + " way");
+			assertTrue(bot.flag("morning") && !bot.flag("away.odile"), "morning, and Odile is home");
+			assertEquals("hearthstead", bot.region(), "the morning starts at home");
+			boolean pipHome = bot.person("pip") != null;
+			assertEquals(!choice.equals("pip"), pipHome, "Pip is home unless it became the sun's last spark");
+			assertTrue(bot.world().sun() == null, "the sun is up in the sky now, not walking beside you");
+			if (choice.equals("ember")) {
+				assertTrue(s.hero.count("vigil_ember") == 0, "Vigil's ember went into the sunrise");
+			}
+			bot.talkTo("odile");
+			assertTrue(bot.flag("morning.talked"), "Odile has something to say about the morning");
+			report(bot);
+		}
 	}
 
 	@Test

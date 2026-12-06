@@ -8,6 +8,7 @@
 ~: But under the frogsong there's another sound. Low, slow, coming up through the mud. Dong. Dong. Like a lullaby for giants.
 
 === talk_marigold
+?errand t_nix_1 nix.pc.marigold -> marigold_postcard
 ?flag ending -> marigold_end
 ?flag ch6.done -> marigold_idle
 ?flag ch6.sound_given -> marigold_wait

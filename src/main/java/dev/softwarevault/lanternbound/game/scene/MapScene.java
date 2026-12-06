@@ -22,24 +22,76 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
-/** The painted world map. Places you know the way to can be travelled to straight away. */
+/**
+ * The painted world map. Places you know the way to can be travelled to straight away.
+ * There are two paintings: the sky with its isles, and the Night Road under the world,
+ * laid out like the face of a clock.
+ */
 public final class MapScene extends Scene {
+	static final String[] PAGE_NAMES = {"The Sky", "The Night Road"};
+	private static final String[] PAINTINGS = {"map.world", "map.night"};
+
 	private final WorldScene world;
 	private final List<RegionDef> known = new ArrayList<>();
 	private int index;
+	private int page;
 
 	public MapScene(Game game, WorldScene world) {
 		super(game);
 		this.world = world;
+		RegionDef here = world.region();
+		page = here.page() < 0 ? 1 : here.page();
+		if (!pageKnown(page)) {
+			page = 0;
+		}
+		fill();
+	}
+
+	private boolean isKnown(RegionDef r) {
 		SaveGame s = game.save();
-		for (RegionDef r : Regions.all()) {
-			if (s.world.unlocked.contains(r.id()) || s.world.visited.contains(r.id())) {
+		return s.world.unlocked.contains(r.id()) || s.world.visited.contains(r.id());
+	}
+
+	private boolean pageKnown(int p) {
+		for (RegionDef r : Regions.onPage(p)) {
+			if (isKnown(r)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** True when both paintings have somewhere on them you know, so there is a page to turn to. */
+	public boolean canTurn() {
+		return pageKnown(0) && pageKnown(1);
+	}
+
+	public int page() {
+		return page;
+	}
+
+	private void fill() {
+		known.clear();
+		index = 0;
+		String here = world.region().id();
+		for (RegionDef r : Regions.onPage(page)) {
+			if (isKnown(r)) {
 				known.add(r);
-				if (r.id().equals(world.region().id())) {
+				if (r.id().equals(here) || world.region().page() < 0 && r.id().equals("gulf")) {
 					index = known.size() - 1;
 				}
 			}
 		}
+	}
+
+	/** Turns to the other painting. */
+	public void turn() {
+		if (!canTurn()) {
+			return;
+		}
+		page = 1 - page;
+		fill();
+		game.audio().play("page", 0.5f, 1f);
 	}
 
 	@Override
@@ -70,6 +122,10 @@ public final class MapScene extends Scene {
 		if (in.pressed(Button.BACK) || in.pressed(Button.MAP)) {
 			game.audio().play("back", 0.4f, 1f);
 			close();
+			return;
+		}
+		if (in.pressed(Button.MENU) && canTurn()) {
+			turn();
 			return;
 		}
 		if (known.isEmpty()) {
@@ -166,10 +222,13 @@ public final class MapScene extends Scene {
 		int mw = 320 * scale;
 		int mh = 180 * scale;
 		ui.panel(g, o[0] - 3, o[1] - 3, mw + 6, mh + 6, Ui.Style.DARK);
-		Sprite map = game.atlas().get("map.world");
+		Sprite map = game.atlas().get(PAINTINGS[page]);
 		g.sprite(map, o[0], o[1], scale, Canvas.WHITE);
+		if (page == 1) {
+			hand(g, s, o, scale);
+		}
 		// fog over places you haven't found yet
-		for (RegionDef r : Regions.all()) {
+		for (RegionDef r : Regions.onPage(page)) {
 			if (!known.contains(r)) {
 				Sprite fog = game.atlas().get("map.fog");
 				g.sprite(fog, o[0] + (r.mapX() - fog.w() / 2f) * scale, o[1] + (r.mapY() - fog.h() / 2f) * scale, scale, 0xF0FFFFFF);
@@ -190,7 +249,7 @@ public final class MapScene extends Scene {
 				float bob = (float) Math.sin(game.time() * 4) * scale;
 				g.sprite(game.atlas().get("ui.mark"), px + 3 * scale, py - 12 * scale + bob, scale, Canvas.WHITE);
 			}
-			if (r.id().equals(world.region().id())) {
+			if (r.id().equals(world.region().id()) || world.region().page() < 0 && r.id().equals("gulf")) {
 				String frame = "idled" + ((int) (game.time() * 2) % 2);
 				// keep the little wanderer's head inside the painting, even on the top islands
 				float feet = Math.max(py + 2 * scale, o[1] + 25 * scale);
@@ -207,6 +266,22 @@ public final class MapScene extends Scene {
 		g.frame(sx - 9 * scale - pulse, sy - 9 * scale - pulse, 18 * scale + pulse * 2, 18 * scale + pulse * 2, Colors.GOLD_LIGHT);
 		tag(g, sel, sx, sy, o, scale);
 		card(g, s, sel, o[0] - 3, o[1] + mh + 6, mw + 6);
+	}
+
+	/**
+	 * The hand of the night clock, pointing at the latest hour you have reached. The clock
+	 * only has one hand: under the world, nobody counts minutes.
+	 */
+	private void hand(Canvas g, SaveGame s, int[] o, int scale) {
+		int hour = Math.max(0, Math.min(12, s.world.chapter - dev.softwarevault.lanternbound.game.story.Chapters.NIGHT + 1));
+		if (s.world.flags.contains("morning")) {
+			hour = 12;
+		}
+		if (hour <= 0) {
+			return;
+		}
+		Sprite h = game.atlas().get("map.hand." + (hour % 12));
+		g.sprite(h, o[0] + (160 - h.ox()) * scale, o[1] + (94 - h.oy()) * scale, scale, Canvas.WHITE);
 	}
 
 	/** A dark sky with a few faint stars, so the painting doesn't float in plain black. */
@@ -264,7 +339,16 @@ public final class MapScene extends Scene {
 		f.draw(g, lantern, right - f.width(lantern), y + 7, lanternColor);
 		f.shadow(g, Hud.clip(f, sel.name(), right - left - f.width(lantern) - 10), left, y + 7, Colors.GOLD_LIGHT);
 
-		f.draw(g, Hud.clip(f, sel.tagline(), right - left), left, y + 18, Colors.TEXT_DIM);
+		int room = right - left;
+		if (canTurn()) {
+			// the way to the other painting sits at the end of the second line
+			String key = game.input().key(Button.MENU);
+			String label = PAGE_NAMES[1 - page];
+			int hw = ui.hintWidth(key, label);
+			ui.hint(g, right - hw, y + 17, key, label);
+			room -= hw + 10;
+		}
+		f.draw(g, Hud.clip(f, sel.tagline(), room), left, y + 18, Colors.TEXT_DIM);
 
 		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
 		f.draw(g, lvl, right - f.width(lvl), y + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);

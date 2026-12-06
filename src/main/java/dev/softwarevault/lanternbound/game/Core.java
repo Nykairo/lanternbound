@@ -194,6 +194,22 @@ public final class Core {
 		markDirty();
 	}
 
+	/**
+	 * Something done in Lanternbound itself that quests may be waiting for: a foe beaten, a
+	 * lamp lit, a patrol held, a word passed on. Every key is offered to every deed goal.
+	 */
+	public void deed(int amount, String... keys) {
+		SaveGame save = active;
+		if (save == null || save.retired || amount <= 0) {
+			return;
+		}
+		List<QuestState> finished = save.quests.onDeed(quests, platform.now(), amount, keys);
+		reward(save, finished);
+		if (!finished.isEmpty()) {
+			markDirty();
+		}
+	}
+
 	/** Queues the echoes for quests that just finished; the game window rains them down later. */
 	private void reward(SaveGame save, List<QuestState> finished) {
 		for (QuestState q : finished) {
@@ -209,7 +225,8 @@ public final class Core {
 			r.glimmers = def.glimmers;
 			r.items.putAll(def.items);
 			save.pending.add(r);
-			notice(new Notice("Echo gathered!", def.title, def.rank.color, def.rank.ordinal() >= 3 ? "quest_done_big" : "quest_done"));
+			String head = def.deedsOnly() ? "Quest done!" : "Echo gathered!";
+			notice(new Notice(head, def.title, def.rank.color, def.rank.ordinal() >= 3 ? "quest_done_big" : "quest_done"));
 		}
 	}
 

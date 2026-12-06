@@ -8,8 +8,7 @@
 ~: Between them, in a pit of fire, something sleeps. It's snoring. The ground shakes every time it breathes out.
 
 === talk_sel
-?flag ending -> sel_end
-?flag ch7.done -> sel_idle
+?flag ch7.done -> sel_late
 ?flag ch7.choice -> sel_choice_talk
 ?flag ch7.accord_given -> sel_wait
 sel: A lamplighter. How novel. Archivist Sel, keeper of the Ember Archive. Mind the shelves, they're hot.
@@ -54,12 +53,19 @@ sel: Share the flame. With them. I've been arguing against that for forty years 
 === sel_idle
 sel: The Archive is open to clans now. They're surprisingly good readers. They read with their whole bodies. Shelves have been lost.
 * What do you sell? -> sel_shop
+* You keep looking at the door, Sel. -> sel_tales
 * See you, Sel. -> end_talk
 
 === sel_end
 sel(happy): I'm writing the history of the lanterns. You're in it. Chapter twelve. I gave you a heroic chin.
+* What do you sell? -> sel_shop
+* You keep looking at the door, Sel. -> sel_tales
+* See you, Sel. -> end_talk
 
 === talk_brakka
+?errand t_letters_1 letters.brakka -> brakka_letter
+?errand t_letters_2 letters.brakka2 -> brakka_letter_2
+?errand t_sparks_3 spark.brakka -> brakka_spark
 ?flag ending -> brakka_end
 ?flag ch7.done -> brakka_idle
 ?flag boss.qorrath -> brakka_after

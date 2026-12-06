@@ -315,6 +315,15 @@ public final class Boss extends Enemy {
 				circle(x, y, move.radius(), move.time(), move.mult(), 0, "");
 				finish();
 			}
+			case CURTAIN -> {
+				curtain(level, tx, ty);
+				finish();
+			}
+			case DARK -> {
+				level.blackout = Math.max(level.blackout, move.time());
+				level.game.audio().play("blackout", 0.7f, 1f);
+				finish();
+			}
 			case SUMMON -> {
 				EnemyDef def = Enemies.get(move.extra());
 				for (int i = 0; i < move.count(); i++) {
@@ -501,6 +510,34 @@ public final class Boss extends Enemy {
 		float vy = (float) Math.sin(ang) * speed * 0.8f;
 		int power = Math.max(1, Math.round(attack() * shotScale()));
 		level.add(Projectile.bossShot(sprite, x + vx * 0.08f, y + vy * 0.08f, 10, vx, vy, power, lvl, 5f));
+	}
+
+	/**
+	 * A row of bullets across the way to the target, all flying the same way. Somewhere in
+	 * the row a few are missing, and that is where you want to be standing.
+	 */
+	private void curtain(Level level, float tx, float ty) {
+		double aim = Math.atan2(ty - y, tx - x);
+		float ax = (float) Math.cos(aim);
+		float ay = (float) Math.sin(aim);
+		int count = move.count();
+		int gap = Math.max(1, (int) move.spread());
+		int skipFrom = 1 + level.rng.nextInt(Math.max(1, count - gap - 1));
+		float spacing = 11;
+		float vx = ax * move.speed();
+		float vy = ay * move.speed() * 0.8f;
+		int power = Math.max(1, Math.round(attack() * shotScale()));
+		for (int i = 0; i < count; i++) {
+			if (i >= skipFrom && i < skipFrom + gap) {
+				continue;
+			}
+			float off = (i - (count - 1) / 2f) * spacing;
+			// the row stands sideways to the aim, a step in front of the boss
+			float bx = x + ax * 14 - ay * off;
+			float by = y + ay * 10 + ax * off * 0.8f;
+			level.add(Projectile.bossShot(move.sprite(), bx, by, 10, vx, vy, power, lvl, 5f));
+		}
+		level.game.audio().play("boss_shot", 0.6f, 0.85f);
 	}
 
 	private void shootRing(Level level, int count, int gap, float speed, String sprite) {
@@ -738,6 +775,10 @@ public final class Boss extends Enemy {
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
+		if (bd.id().equals("wolf_at_three")) {
+			renderShadow(g, level, ix, iy);
+			return;
+		}
 		String frame = switch (state) {
 			case WINDUP, SHOUT -> "wind";
 			case ACT -> "act";
@@ -764,6 +805,44 @@ public final class Boss extends Enemy {
 		}
 		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
 			level.fx.ember(x + level.rng.range(-radius, radius), y - 10 - z);
+		}
+	}
+
+	/**
+	 * The Wolf at Three wears the hero's own shape, twice as tall and the colour of a bad
+	 * night, with your outfit only just showing through. Its eyes are the only bright thing.
+	 */
+	private void renderShadow(Canvas g, Level level, float ix, float iy) {
+		Hero t = nearestHero(level);
+		int face = t == null ? DOWN : Actor.facingOf(t.x - x, t.y - y, DOWN);
+		String d = Actor.DIR[face];
+		String frame = switch (state) {
+			case WINDUP, SHOUT -> "atk" + d + "0";
+			case ACT -> "atk" + d + "1";
+			default -> "idle" + d + ((int) (stateTime * 2.6f) % 2);
+		};
+		int alpha = Math.round(255 * fade);
+		if (state == State.DYING) {
+			alpha = Math.round(255 * Math.max(0, 1 - Math.max(0, stateTime - 1.6f) / 0.8f));
+		} else if (state == State.INTRO) {
+			alpha = Math.round(255 * Math.min(1, stateTime / 0.8f));
+		}
+		float jitter = state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
+		float sx = Math.round(ix + jitter);
+		float sy = Math.round(iy - z);
+		Hero.paintShadow(g, level.game, level.game.save().hero.look, frame, sx, sy, 2, alpha);
+		if (face != UP) {
+			// two red eyes, a little apart, where the face would be
+			int ex = face == LEFT ? -5 : face == RIGHT ? 1 : -4;
+			int ew = face == DOWN ? 6 : 4;
+			int eye = (Math.min(alpha, 255) << 24) | 0xFF4A3A;
+			g.rect(sx + ex, sy - 36, 2, 2, eye);
+			g.rect(sx + ex + ew, sy - 36, 2, 2, eye);
+		}
+		boolean blink = state == State.DYING && (int) (stateTime * 16) % 2 == 0;
+		boolean tell = state == State.WINDUP && (int) (stateTime * 14) % 2 == 0;
+		if (flash > 0 || blink || tell) {
+			Hero.paintFlash(g, level.game, frame, sx, sy, 2, flash > 0 || blink ? 0xB0FFFFFF : 0x80FF5040);
 		}
 	}
 

@@ -1,0 +1,144 @@
+# The Twelfth Hour: Daybreak Rim, Nocturne at the gate, and the first morning in a thousand years.
+
+=== db_arrive
+! flag h12.arrived
+! title Chapter_XXIII Daybreak
+~: The road ends at the edge of the world. Past it there's only sky, a long way down and a long way out, and at the very bottom of the sky a line of grey that might, if you hope hard enough, be the beginning of pink.
+~: Across the end of the road stands a gate. Not a gate like the others. This one is tall as a tower, black and silver, and its lock is made of stars.
+~: In front of the gate, waiting, stands the Night.
+nocturne: You came all this way. Of course you did. You lamplighters never could leave a dark place alone.
+nocturne: I'll be here. When you're ready, come to the gate. We'll settle it there, you and I, before the last of my hour runs out.
+
+=== talk_nocturne_daybreak
+?done st2_last -> nocturne_ready
+nocturne: Not yet. You're not ready, and she certainly isn't. Look at her, trembling. Go and finish whatever it is you need to finish.
+nocturne(sad): I'll wait. I've had practice.
+
+=== nocturne_ready
+nocturne: You're ready. I can feel it, the way you feel the weather change. Come to the gate.
+
+=== talk_sun_daybreak
+?flag boss.nocturne -> sun_morning
+?done st2_last -> sun_db_ready
+?quest st2_last -> sun_db_wait
+sun(worried): {hero}. This is it. The last hour. The edge.
+sun: I'm not strong enough yet. I can feel it. I'm warmer than I've been in a thousand years, and it's still not enough to climb all the way up there.
+sun: One more echo. The biggest you've ever brought me. Everything you've got. I'll take every bit of warm you can find.
+! quest st2_last
+
+=== sun_db_wait
+sun: Everything you've got, {hero}. The biggest echo you've ever caught. I'm sorry it's so much. The sky is very high.
+
+=== sun_db_ready
+sun(happy): That's... oh. That's a lot of warm. Thank you.
+sun(worried): She's waiting at the gate. I want to talk to her first. Before anything. Will you let me?
+
+=== db_gate
+?level 75 -> db_gate_go
+~: The road ends at the gate, and a pair of great grey wings is folded across it. She hasn't even looked at you yet, and you can feel how strong she is from here.
+~: (A hard fight is close. Reach {gold}level 75{/} first.)
+! unflag trig.db_gate
+
+=== db_gate_go
+! flag h12.gathered
+! flag away.odile
+! refresh
+~: You walk up the last of the road with {sun} beside you. Behind you, you hear footsteps. Lots of them.
+~: Gloam, with his pole. Mother Ladle, wiping her paws on her apron. Nan Hush with her book, Nell Nod with her oars, Lady Talon on a branch that wasn't there a moment ago. Mister Twelve, adjusting his face. Tock, out of breath. Grist and his hard hat. Fret, with a list. Old Hoar, still painting. Maestro Lark, with his baton.
+~: Every Hour of the night, come to see the morning.
+odile(happy): And me. Don't forget me. I heard the birds and I thought, well, if the birds are going, I'm going. It's a lot of rope, that well. My knees will never forgive you.
+pip(happy): Pip!
+nocturne: How sweet. Everyone's come to watch me end.
+~: She opens her wings. They fill the whole sky behind the gate, grey and silver and full of stars, more stars than Gloam could light in a thousand nights.
+nocturne: Do you know what this is like? Do any of you? To be the last hour of the night, and to be the one who has to open that gate and let the morning in?
+nocturne: Every night, I end. Every night, I'm the one who turns the key. And for a thousand years there were no nights. He held the sunset at the top of the sky and I waited behind the horizon, and waited, and waited.
+nocturne(sad): Then you let it go. And I got one night. One. And now you want me to open the door and end it.
+* The night comes back. Every evening. -> db_gate_back
+* You're afraid. So was Vigil. -> db_gate_vigil
+* I'm sorry. -> db_gate_sorry
+
+=== db_gate_back
+nocturne: Does it? How would you know? You've only ever seen one. Last time a night ended, it took a thousand years to come back.
+-> db_gate_fight
+
+=== db_gate_vigil
+nocturne(angry): Don't. Don't you compare me to him. He held on to what he had because he couldn't stand to lose it.
+nocturne: ...I suppose that's exactly what I'm doing. That's very irritating of you.
+-> db_gate_fight
+
+=== db_gate_sorry
+nocturne(sad): Sorry. Everyone's sorry. Sorry doesn't give me back a thousand years.
+-> db_gate_fight
+
+=== db_gate_fight
+sun: Nocturne, please...
+nocturne: No. Not you. Not yet. You don't get to talk to me until somebody has made me open that gate.
+nocturne: Come on, then, lamplighter. If you're going to take the night, take it. But you'll have to take it from me.
+! sound boss_roar
+! shake 8
+! boss nocturne -> nocturne_after
+
+=== nocturne_after
+! music daybreak
+~: Nocturne sinks down onto the stone in front of the gate. Her great wings fold around her, slowly, like a curtain coming down at the end of a play.
+~: Nobody moves. Then {sun} floats forward, all on its own, and settles on the ground beside her.
+sun: I'm sorry. I'm so sorry. I was stuck at the door the whole time. I could feel you on the other side of it, every single evening, and I couldn't turn around.
+nocturne(sad): You never once looked back.
+sun: I couldn't! He was holding me so tight. But I knew you were there. You were the only thing I could feel, apart from the holding. You were the cool on the back of my neck.
+sun: We're the two halves of the day, you and me. We meet twice, every day. At dusk, and at dawn. That's all we get. But we get it every day, forever, if you open the door.
+nocturne: ...Every day?
+sun(happy): Every single one. I'll come back tonight. I promise. I'll be late, a little, because I'm small and I've got a lot of stairs to climb. But I'll come. And you'll come after me. And I'll be waiting at the other side of the evening.
+~: Nocturne looks at the sun for a long time. Then she laughs. It's a small, cracked laugh, like ice breaking on a pond in spring.
+nocturne: A thousand years of waiting, and you're going to make me wait until tonight.
+~: She stands up, and turns, and puts one long pale hand on the lock of stars.
+nocturne: This is the part I hate. This is the part I've always hated.
+nocturne(happy): ...Good morning, little sun.
+! sound relight
+! shake 4
+~: The lock turns. The great gate opens. And through it, at the very bottom of the sky, there is a line of light.
+-> dawn_choice
+
+=== talk_nocturne
+?flag morning -> nocturne_morning
+-> talk_nocturne_daybreak
+
+=== nocturne_morning
+nocturne: Tonight, then. Tell her I'll be there. Tell her not to be late. Tell her I'll wait anyway.
+
+# --- everyone who came to see the morning, and stayed for the next one ---
+
+=== talk_gloam_daybreak
+gloam(happy): I put the stars out myself, at the end. One by one. You have to, in the morning. It's only polite.
+
+=== talk_ladle_daybreak
+ladle(happy): Breakfast! Nobody told me there'd be breakfast! I've never cooked a breakfast. I've never even SEEN one.
+
+=== talk_nan_daybreak
+nan(happy): And they all lived happily ever after, until about seven in the evening, when it all started again. That's the best kind of ending, dearie. The kind that comes back round.
+
+=== talk_nell_daybreak
+nell: Everyone's waking up. All at once, the whole world. You can feel the dreams letting go of the line. Good catch, lamplighter.
+
+=== talk_talon_daybreak
+talon: I have never hunted in daylight. I think I will hate it. I think I will try anyway.
+
+=== talk_twelve_daybreak
+twelve(happy): Front row. FRONT ROW. Look at it! Pink! I sold pink once! I had no idea what it was for!
+
+=== talk_tock_daybreak
+tock(happy): Six o'clock. Six o'clock! The night is officially over. I've been counting. I counted every tick.
+
+=== talk_grist_daybreak
+grist: Look at that dew on the stones. Polished, that is. Our Pim did that. Union rules: you always tell the polisher.
+
+=== talk_fret_daybreak
+fret(happy): It's fine. It's FINE. I'm writing it down. "Six in the morning: fine." I'm going to read it every three o'clock for the rest of my life.
+
+=== talk_hoar_daybreak
+hoar: The frost will melt off all my windows now. I don't mind. I'll paint them again tonight. That's the joy of frost.
+
+=== talk_lark_daybreak
+lark(happy): Did you hear us? DID YOU HEAR US? Even the crows were in tune. Well. Most of the crows.
+
+=== talk_odile_daybreak
+odile(happy): A sunrise. A real one. I thought I'd die without seeing one, {hero}. I made my peace with it. And then you went and climbed down a well.

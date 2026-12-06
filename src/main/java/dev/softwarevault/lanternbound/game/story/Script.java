@@ -64,7 +64,10 @@ public final class Script {
 
 	public static final String[] FILES = {
 			"prologue", "lanternvale", "haybarrow", "whisperwood", "silkthorn", "anvilheart", "mirefen",
-			"cinder", "ossuary", "starfall", "seam", "stillcourt", "side", "people"};
+			"cinder", "ossuary", "starfall", "seam", "stillcourt", "side", "people", "tales",
+			// Act II: the Night Road, one file per hour, then the tales told along it
+			"night", "gloaming", "longtable", "storybook", "dreamsea", "owlwood", "midnight", "gulf",
+			"nightmill", "wolfhour", "rimeglass", "choir", "daybreak", "nighttales"};
 
 	public static Script loadAll() {
 		Script s = new Script();

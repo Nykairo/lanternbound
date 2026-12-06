@@ -8,8 +8,7 @@
 ~: Somewhere deep in the hollow, a great loom is clicking. Click. Click. Like a heartbeat that won't slow down.
 
 === talk_nix
-?flag ending -> nix_end
-?flag ch4.done -> nix_idle
+?flag ch4.done -> nix_late
 ?flag boss.vey -> nix_after
 ?flag ch4.matron_given -> nix_matron_wait
 ?done st_threads -> nix_matron
@@ -55,10 +54,14 @@ nix: Everyone's out in the light. It's so bright. I didn't know it was this brig
 === nix_idle
 nix: Mother is teaching me the hard stitches now! The ones with the knots! I've only tied myself to the loom twice.
 * Do you sell anything? -> nix_shop
+* You keep looking up at the gaps in the silk. -> nix_tales
 * Bye, Nix. -> end_talk
 
 === nix_end
 nix(happy): Lanterns everywhere! I'm weaving a scarf with all of them on it. It's going to be the longest scarf in the world.
+* Do you sell anything? -> nix_shop
+* You keep looking up at the gaps in the silk. -> nix_tales
+* Bye, Nix. -> end_talk
 
 === talk_vey
 ?flag ch4.done -> vey_idle

@@ -40,7 +40,7 @@ things
 patrol 30 20
 sign 7 4 Prismdeep | Light comes in here. Not all of it finds the way out.
 chest pd_geode 34 26 prism_shard 3
-npc lumen 21 15 left mark:!side.prism_given mark:boss.prism_heart,!side.prism_done
+npc lumen 21 15 left mark:!side.prism_given mark:boss.prism_heart,!side.prism_done mark:quest.t_sparks_1,!spark.lumen
 spawn start 3 4
 spawn from_anvilheart 3 4
 exit 1 0 4 0 anvilheart from_prismdeep

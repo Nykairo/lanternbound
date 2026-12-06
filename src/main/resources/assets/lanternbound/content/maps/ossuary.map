@@ -43,7 +43,15 @@ board 14 16
 patrol 33 9
 sign 24 29 The Ossuary | Here rest the lamplighters of old. Walk quietly. Some still listen.
 chest os_urn 4 29 old_bone 3
-npc ashlo 22 14 down mark:!ch8.rest_given mark:done.st_rest,!ch8.sigil_given mark:done.st_sigil,!boss.warden mark:boss.warden,!ch8.done
+npc ashlo 22 14 down mark:!ch8.rest_given mark:done.st_rest,!ch8.sigil_given mark:done.st_sigil,!boss.warden mark:boss.warden,!ch8.done mark:ch8.done,!tale.ashlo mark:done.t_ashlo_1,!tale.ashlo_done
+lamp tomb1 10 10 candle if:tale.ashlo
+lamp tomb2 10 15 candle if:tale.ashlo
+lamp tomb3 10 20 candle if:tale.ashlo
+lamp tomb4 36 22 candle if:tale.ashlo
+lamp tomb5 38 26 candle if:tale.ashlo
+lamp tomb6 12 26 candle if:tale.ashlo
+propif lantern_lost 24 24 !rook.found
+use rook_lantern 24 24 rook_ossuary_lantern Look if:!rook.found
 spawn start 22 28
 spawn from_lanternvale 22 28
 spawn from_starfall 40 15
@@ -93,14 +101,12 @@ prop rock_s 2 7
 prop bone_pile 40 12
 prop gravestone 18 24
 prop rock_s 5 6
-prop bone_pile 9 16
 prop bone_pile 3 5
 prop pillar_broken 4 16
 prop pillar_broken 31 27
-prop rock_s 13 27
-prop pillar_broken 40 26
-prop pebbles 4 3
-prop leaves 4 14
+prop rock_s 13 11
+prop bone_pile 4 3
+prop gravestone 4 14
 prop pebbles 30 18
 prop pebbles 28 25
 prop pebbles 30 11
@@ -111,9 +117,11 @@ prop pebbles 15 9
 prop leaves 4 21
 prop pebbles 6 5
 prop leaves 11 6
-prop leaves 11 21
-prop pebbles 4 27
-prop pebbles 2 29
-prop pebbles 39 11
-prop leaves 33 24
+prop pebbles 39 5
+prop leaves 8 12
+prop leaves 41 4
+prop leaves 29 28
 prop pebbles 18 19
+prop pebbles 8 6
+prop pebbles 12 12
+prop leaves 17 13

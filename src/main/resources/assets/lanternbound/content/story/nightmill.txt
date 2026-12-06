@@ -1,0 +1,160 @@
+# The Eighth Hour: the Night Mill, Foreman Grist, a thousand-year strike, and the Dawnmaker.
+
+=== nm_arrive
+! flag h8.arrived
+! title Chapter_XIX The Night Shift
+~: The path comes out among buildings. Big ones, wooden and stone, with chimneys and waterwheels and long belts running between them. A mill. A whole town of a mill.
+~: Nothing is moving. The waterwheel is still. The chimneys are cold. On the big front door somebody has nailed a sign, in very large letters: ON STRIKE.
+~: Underneath, smaller, in a different hand: SINCE FOREVER.
+
+=== talk_grist
+?flag h8.done -> grist_tales
+?flag boss.dawnmaker -> grist_engine_won
+?done st2_shift -> grist_shift_ready
+?flag h8.shift_given -> grist_shift_wait
+?flag h8.levers -> grist_shift
+?flag h8.levers_told -> grist_levers_wait
+?done st2_mill -> grist_levers
+?flag h8.met -> grist_mill_wait
+-> grist_meet
+
+=== grist_meet
+! flag h8.met
+~: A mole in a hard hat and a tiny pair of spectacles is sitting on an upturned bucket outside the office, reading a very thick rulebook.
+grist(angry): If you're from management, you can turn right around. We're on strike.
+grist: Foreman Grist. The Eighth Hour. The night shift. This is the Night Mill, where the morning gets made. The dew, the mist, the bread smell, the first light on the windowsills. All of it, made here, every night, by hand.
+grist: Or it was. Then the morning stopped coming. No morning, no work. Union rules. Page one. Line one.
+* The morning's coming. I've got the sun right here. -> grist_meet_sun
+* How long have you been on strike? -> grist_meet_long
+
+=== grist_meet_long
+grist: Since forever. It says so on the sign. Ask me something hard.
+-> grist_meet_sun
+
+=== grist_meet_sun
+~: Grist peers over his spectacles at {sun}. Then he takes them off, and polishes them, and puts them back on, and peers again.
+grist(surprised): Well, I'll be. That's her, all right. Smaller than the pictures.
+grist: Right. RIGHT. If the morning's on, the strike's off. But I'll tell you now, the mill's in a state. A thousand years of nothing running. The gears are seized, the furnace is cold, half the parts walked off.
+grist: You want the morning made? Then I need parts and fuel and somebody who isn't a mole to carry things. Dig me up some ore and coal, up in your world. Commissions, if they've got them. Hard digging.
+! quest st2_mill
+
+=== grist_mill_wait
+grist: Ore and coal, lamplighter. Hard digging. Commissions, if you can get them. We don't run a morning on wishes, we run it on fuel.
+
+=== grist_levers
+! flag h8.levers_told
+grist(happy): Now that's ore. Lads! LADS! We're back on!
+~: Doors bang open all over the mill. Moles come out of everywhere, stretching, rubbing their eyes, grumbling. Somebody puts a kettle on. You've never seen so many hard hats.
+grist: Three machines to start, and they've each got a lever. The Dew Press. The Dawn Oven, for the bread. The Mist Loom, for the morning fog. Pull them, in any order. Pull them hard. They're stiff.
+
+=== grist_levers_wait
+grist: Three levers. The Press, the Oven, the Loom. They're stiff, mind, a thousand years stiff. Put your back into it.
+
+=== dim_nightmill_lever
+~: A big iron lever, rusted in place. It won't budge. (Foreman Grist needs fuel and parts for the mill first.)
+
+=== lit_lever1
+~: You heave. The lever groans and comes down with a CLANG. Somewhere behind the wall, a great oven door creaks, and a breath of heat rolls out across the yard.
+kettlebell(happy): The Dawn Oven! She's warm! Oh, she's WARM! Somebody fetch the flour!
+-> nm_levers_count
+
+=== lit_lever2
+~: The lever comes down with a CLANG. The Dew Press starts to thump, slow and steady, and tiny drops of silver begin to roll out of it into a long trough.
+pim(happy): Dew! Real dew! I've only ever seen it in pictures! Can I polish it? I'm going to polish it!
+-> nm_levers_count
+
+=== lit_lever3
+~: The lever comes down with a CLANG, and the Mist Loom starts to clatter. Out of it, a long soft ribbon of white fog begins to unroll, and drift off over the yard.
+weft: Ahhh. The loom. I've missed her. Eight legs and nothing to weave for a thousand years. You don't know what that does to a spider.
+-> nm_levers_count
+
+=== nm_levers_count
+?lamps nightmill 3 lever -> nm_levers_all
+-> end_talk
+
+=== nm_levers_all
+! flag h8.levers
+~: All three machines are running. The mill hums. Moles are carrying sacks, cheering, arguing about tea breaks. (Tell Foreman Grist.)
+
+=== grist_shift
+! flag h8.shift_given
+grist(happy): Listen to that. Listen to her. That's the sound of a morning being made.
+grist: But a morning needs ingredients, lamplighter. You can't bake dawn bread out of nothing. You can't weave a fog with no wood for the loom.
+grist: Grain for the oven. Timber for the loom. Up in your world, farm and chop, and bring me the echo. Then we start the big one. The Dawnmaker.
+! quest st2_shift
+
+=== grist_shift_wait
+grist: Grain and timber, lamplighter. Farming and chopping. The Dawnmaker won't run on promises, and neither will I.
+
+=== grist_shift_ready
+grist: That'll do it. Right, everybody, positions! We're starting the Dawnmaker!
+grist(worried): It's down the yard, the big engine in the shed. It's been off for a thousand years, so stand well back when it goes. Engines get ideas, when they've been sitting.
+~: (The Dawnmaker is in the shed at the bottom of the yard.)
+
+=== nm_engine
+?level 64 -> nm_engine_go
+grist: Not yet! She's running hot and she's full of something. I'm not sending you in there till you're tougher. Union rules, page four.
+~: (A hard fight is close. Reach {gold}level 64{/} first.)
+! unflag trig.nm_engine
+
+=== nm_engine_go
+~: The shed at the bottom of the yard is taller than the mill. Inside it, the Dawnmaker: a machine the size of a house, all brass pipes and iron wheels and glass tubes waiting to glow.
+~: A mole pulls the big switch. The Dawnmaker shudders. Its wheels begin to turn. Its tubes begin to glow, gold, then amber, then...
+! sound boss_roar
+! shake 6
+~: ...grey. Out of every pipe and every vent, grey moths pour like smoke. Hundreds of them. They've been nesting inside it.
+~: The Dawnmaker shrieks. It isn't making the morning. It's trying to grind it up.
+grist(angry): MOTHS! In the ENGINE! That's HER doing, that is! Lamplighter, stop it before it eats the whole morning!
+! boss dawnmaker -> dawnmaker_after
+
+=== dawnmaker_after
+! music mill
+~: The Dawnmaker coughs out the last of the moths in a long grey puff. They flutter off into the dark, looking embarrassed. Then the engine settles, and purrs, and the glass tubes glow a clean, warm gold.
+~: Out of the end of it rolls a loaf. A small, round, golden loaf, so warm it steams.
+~: (Talk to Foreman Grist.)
+
+=== grist_engine_won
+! flag h8.done
+! flag sun.s3
+! unlock wolfhour
+! chapter 21
+! sound relight
+grist(happy): Dawn bread. The first loaf of morning in a thousand years. Go on, then. It's for her.
+~: {sun} eats the dawn bread in two bites, and glows. Not a little. A lot. For a moment the whole mill yard is bright as a summer afternoon, and every mole in it stops to stare.
+sun(happy): Oh! Oh, that's what morning tastes like! I'd forgotten!
+grist: Strike's over, lads. Morning's on. Back to work.
+grist: The Ninth Hour's up the road. The Fretting Fields. Three in the morning. It's not a nice hour, lamplighter. It's the hour when you lie awake. Take some bread with you.
+
+=== grist_after
+grist(happy): The mill runs every night now. Dew, mist, bread, birdseed, the lot. We even had a tea break. Union rules. Page two.
+* Can I use the mill's forge? -> grist_forge
+* Keep it turning. -> end_talk
+
+=== grist_forge
+grist: Help yourself. Mind the moles, they're on their break.
+! smith
+
+=== talk_kettlebell
+?errand t_recipe_2 recipe.kettlebell -> talk_kettlebell_recipe
+?flag h8.levers -> kettlebell_working
+kettlebell(sad): A baker with a cold oven, love. Nothing sadder. I've been kneading the same lump of dough for nine hundred years. It's very well kneaded.
+
+=== kettlebell_working
+kettlebell(happy): Dawn bread, coming up! It's the smell, see. The smell of bread is what wakes half the world up. The other half's the birds.
+
+=== talk_weft
+?flag h8.levers -> weft_working
+weft: Vey's my cousin. Up in Silkthorn. Is she well? She'd be furious at this loom. She'd have fixed it in an afternoon.
+
+=== weft_working
+weft(happy): Fog, my dear. Morning fog. The soft kind that sits in the valleys. People think it just happens. Nothing just happens. Somebody weaves it.
+
+=== talk_pim
+?flag h8.levers -> pim_working
+pim: Are you the new apprentice? You're very tall for an apprentice. Can you polish things? I polish the dew. I mean, I would, if there was any.
+
+=== pim_working
+pim(happy): Every single drop. Every single one! The morning will be SO shiny. Nobody ever says thank you to the person who polishes the dew. That's fine. I know.
+
+=== locked_wolfhour
+~: A gate with a big Roman numeral eight stands across the road out of the mill yard. Through the bars, the road goes up into grey fields. It's locked.

@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import mapkit
+import night_maps
 from mapkit import Map
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -50,11 +51,16 @@ def hearthstead():
     m.chest("hs_honey", 4, 21, "honey_bread", 3)
     m.board(24, 16)
     m.npc("odile", 19, 12, "left", "mark:!pro.started", "mark:done.st_first_echo,!pro.echo_back", "mark:ch10.done,!ch10.odile",
-          "mark:ending,!epi.home", "if:!away.odile")
-    m.npc("pip", 24, 13, "down", "if:!pip_gone")
+          "mark:ending,!night", "mark:morning,!morning.talked", "mark:quest.t_rook_2,!rook.odile",
+          "mark:quest.t_recipe_2,!recipe.odile", "mark:quest.t_sparks_2,!spark.kettle", "if:!away.odile")
+    m.npc("pip", 24, 13, "down", "if:!pip_gone,!pip.down")
+    # Hollis comes home with you from the Gulp and never quite leaves again
+    m.npc("hollis", 15, 13, "right", "if:hollis.home", "mark:quest.t_sparks_4,!spark.hollis")
     m.spawn("start", 19, 14)
     m.spawn("from_lanternvale", 40, 15)
     m.spawn("from_frostbell", 5, 26)
+    m.spawn("from_well", 21, 19)
+    m.use("well", 21, 17, "hs_well", "Look down")
     m.exit(43, 13, 43, 16, "lanternvale", "from_hearthstead")
     m.exit(3, 29, 6, 29, "frostbell", "from_hearthstead")
     m.scatter(["tree_oak", "tree_fruit", "tree_birch"], 26, on=".,;")
@@ -121,13 +127,16 @@ def lanternvale():
     m.sign(39, 29, "Hush Hill Graveyard | Visitors welcome. Residents, please stay put.")
     m.chest("lv_crate", 54, 37, "lantern_oil", 2)
     m.npc("tamsin", 7, 20, "right", "if:!ch1.square", "mark:!met.tamsin")
-    m.npc("tamsin", 26, 21, "down", "if:ch1.square", "mark:done.st_hum,!ch1.hum_done", "mark:boss.sexton,!ch1.tamsin_after")
+    m.npc("tamsin", 26, 21, "down", "if:ch1.square", "mark:done.st_hum,!ch1.hum_done", "mark:boss.sexton,!ch1.tamsin_after",
+          "mark:quest.t_nix_1,!nix.pc.tamsin")
     m.npc("bramble", 21, 11, "down", "mark:met.tamsin,!met.bramble", "mark:boss.sexton,!ch1.done", "mark:ending,!epi.bramble")
     m.npc("brin", 45, 18, "left", "mark:ch1.hum_done,!ch1.bell_given", "mark:met.tamsin,!patrols")
-    m.npc("pell", 13, 17, "down")
-    m.npc("garran", 41, 12, "down", "mark:ending,!epi.garran")
+    m.npc("pell", 13, 17, "down", "mark:boss.sexton,!tale.pell", "mark:done.t_pell_1,!tale.pell2",
+          "mark:done.t_pell_2,!tale.pell3", "mark:done.t_pell_3,!tale.pell_done")
+    m.npc("garran", 41, 12, "down", "mark:ending,!epi.garran", "mark:morning,!epi.garran2")
     m.npc("quill", 14, 30, "down", "mark:boss.sexton,!ch1.quill")
-    m.npc("rook", 8, 33, "right", "mark:ch1.done,!unlock.frostbell", "mark:ending,!epi.rook")
+    m.npc("rook", 8, 33, "right", "mark:ch1.done,!unlock.frostbell", "mark:ending,!epi.rook", "mark:ch8.done,!tale.rook",
+          "mark:done.t_rook_1,!tale.rook2", "mark:done.t_rook_2,!tale.rook_done")
     m.npc("sexton", 46, 34, "down", "if:!boss.sexton", "mark:done.st_bell,!boss.sexton")
     m.npc("sexton", 44, 33, "down", "if:boss.sexton")
     m.npc("townsfolk_a", 31, 24, "left")
@@ -192,7 +201,8 @@ def haybarrow():
     m.chest("hb_barrel", 4, 12, "straw_twine", 3)
     m.npc("tuck", 14, 11, "down", "mark:!ch2.seasons_given", "mark:done.st_seasons,!ch2.burlap_given",
           "mark:done.st_burlap,!boss.thresher", "mark:boss.thresher,!ch2.done")
-    m.npc("burlap", 12, 18, "down", "mark:done.st_seasons,!ch2.burlap_given")
+    m.npc("burlap", 12, 18, "down", "mark:done.st_seasons,!ch2.burlap_given", "mark:ch2.burlap_thanked,!tale.burlap",
+          "mark:done.t_burlap_1,!tale.burlap2", "mark:done.t_burlap_2,!tale.burlap_done")
     m.npc("fenn", 33, 21, "left", "mark:ch2.done,!unlock.whisperwood")
     m.npc("townsfolk_b", 25, 15, "down")
     m.spawn("start", 44, 28)
@@ -300,7 +310,8 @@ def silkthorn():
     m.reserve_rect(31, 16, 37, 19)
     m.sign(24, 4, "Silkthorn Hollow | Please do not touch the threads. They are listening.")
     m.chest("sk_cocoon", 38, 27, "spider_silk", 3)
-    m.npc("nix", 15, 14, "down", "mark:!ch4.threads_given", "mark:done.st_threads,!ch4.matron_given")
+    m.npc("nix", 15, 14, "down", "mark:!ch4.threads_given", "mark:done.st_threads,!ch4.matron_given", "mark:ch4.done,!tale.nix",
+          "mark:done.t_nix_1,!tale.nix_done")
     m.npc("vey", 23, 28, "up", "if:!boss.vey", "mark:done.st_matron,!boss.vey")
     m.npc("vey", 23, 27, "down", "if:boss.vey", "mark:boss.vey,!ch4.done")
     m.spawn("start", 21, 4)
@@ -343,8 +354,9 @@ def anvilheart():
     m.sign(5, 15, "Anvilheart | Mind your head. Mind your feet. Mind the King.")
     m.chest("ah_cart", 45, 25, "ore_chunk", 4)
     m.npc("orrin", 25, 11, "down", "mark:!ch5.cold_given", "mark:done.st_ore,!boss.cold_forge", "mark:boss.cold_forge,!ch5.done")
-    m.npc("delva", 13, 19, "right", "mark:done.st_cold,!ch5.ore_given")
-    m.npc("gizzle", 36, 24, "down")
+    m.npc("delva", 13, 19, "right", "mark:done.st_cold,!ch5.ore_given", "mark:quest.t_nix_1,!nix.pc.delva")
+    m.npc("gizzle", 36, 24, "down", "mark:ch5.done,!tale.gizzle", "mark:done.t_gizzle_1,!tale.gizzle2",
+          "mark:done.t_gizzle_2,!tale.gizzle_done")
     m.spawn("start", 3, 18)
     m.spawn("from_lanternvale", 3, 18)
     m.spawn("from_cinder", 46, 17)
@@ -371,7 +383,8 @@ def prismdeep():
     m.reserve_rect(27, 18, 33, 21)
     m.sign(7, 4, "Prismdeep | Light comes in here. Not all of it finds the way out.")
     m.chest("pd_geode", 34, 26, "prism_shard", 3)
-    m.npc("lumen", 21, 15, "left", "mark:!side.prism_given", "mark:boss.prism_heart,!side.prism_done")
+    m.npc("lumen", 21, 15, "left", "mark:!side.prism_given", "mark:boss.prism_heart,!side.prism_done",
+          "mark:quest.t_sparks_1,!spark.lumen")
     m.spawn("start", 3, 4)
     m.spawn("from_anvilheart", 3, 4)
     m.exit(1, 0, 4, 0, "anvilheart", "from_prismdeep")
@@ -411,7 +424,7 @@ def mirefen():
     m.reserve_rect(33, 17, 39, 20)
     m.sign(5, 24, "Mirefen | Don't fall asleep near the water. We mean it.")
     m.chest("mf_net", 42, 30, "mire_scale", 3)
-    m.npc("marigold", 14, 21, "down", "mark:!ch6.sound_given")
+    m.npc("marigold", 14, 21, "down", "mark:!ch6.sound_given", "mark:quest.t_nix_1,!nix.pc.marigold")
     m.npc("coil", 24, 13, "up", "mark:done.st_sound,!ch6.chime_given", "mark:done.st_chime,!boss.drowned_bell")
     m.npc("townsfolk_a", 29, 22, "left")
     m.spawn("start", 3, 27)
@@ -454,8 +467,11 @@ def cinder():
     m.reserve_rect(9, 24, 15, 27)
     m.sign(6, 22, "Cinder Reach | Clans to the left, books to the right, lava everywhere.")
     m.chest("cr_urn", 46, 29, "ember_core", 2)
-    m.npc("brakka", 11, 18, "right", "mark:done.st_accord,!ch7.choice", "mark:done.st_flame,!boss.qorrath", "mark:boss.qorrath,!ch7.done")
-    m.npc("sel", 39, 14, "down", "mark:!ch7.accord_given")
+    m.npc("brakka", 11, 18, "right", "mark:done.st_accord,!ch7.choice", "mark:done.st_flame,!boss.qorrath",
+          "mark:boss.qorrath,!ch7.done", "mark:quest.t_letters_1,!letters.brakka", "mark:quest.t_letters_2,!letters.brakka2",
+          "mark:quest.t_sparks_3,!spark.brakka")
+    m.npc("sel", 39, 14, "down", "mark:!ch7.accord_given", "mark:ch7.done,!tale.letters", "mark:done.t_letters_1,!tale.letters2",
+          "mark:done.t_letters_2,!tale.letters_done")
     m.spawn("start", 3, 24)
     m.spawn("from_anvilheart", 3, 24)
     m.spawn("from_mirefen", 4, 3)
@@ -492,8 +508,13 @@ def ossuary():
     m.reserve_rect(30, 7, 36, 10)
     m.sign(24, 27, "The Ossuary | Here rest the lamplighters of old. Walk quietly. Some still listen.")
     m.chest("os_urn", 4, 29, "old_bone", 3)
-    m.npc("ashlo", 22, 14, "down", "mark:!ch8.rest_given", "mark:done.st_rest,!ch8.sigil_given", "mark:done.st_sigil,!boss.warden",
-          "mark:boss.warden,!ch8.done")
+    m.npc("ashlo", 22, 14, "down", "mark:!ch8.rest_given", "mark:done.st_rest,!ch8.sigil_given",
+          "mark:done.st_sigil,!boss.warden", "mark:boss.warden,!ch8.done", "mark:ch8.done,!tale.ashlo",
+          "mark:done.t_ashlo_1,!tale.ashlo_done")
+    for i, (x, y) in enumerate([(8, 9), (8, 14), (8, 19), (34, 21), (36, 25), (10, 25)]):
+        m.lamp(f"tomb{i + 1}", x + 2, y + 1, "candle", "if:tale.ashlo")
+    m.prop_if("lantern_lost", 24, 24, "!rook.found")
+    m.use("rook_lantern", 24, 24, "rook_ossuary_lantern", "Look", "!rook.found")
     m.spawn("start", 22, 28)
     m.spawn("from_lanternvale", 22, 28)
     m.spawn("from_starfall", 40, 15)
@@ -555,7 +576,8 @@ def seam():
     m.reserve_rect(29, 18, 35, 21)
     m.sign(25, 28, "The Seam | Yesterday, this sign said something else.")
     m.chest("sm_box", 40, 28, "seam_thread", 3)
-    m.npc("young_odile", 25, 13, "down", "mark:!ch10.seam_given", "mark:done.st_seam,!ch10.stitch_given", "mark:boss.unwound,!ch10.done")
+    m.npc("young_odile", 25, 13, "down", "mark:!ch10.seam_given", "mark:done.st_seam,!ch10.stitch_given",
+          "mark:boss.unwound,!ch10.done")
     m.spawn("start", 21, 28)
     m.spawn("from_starfall", 21, 28)
     m.spawn("from_stillcourt", 3, 6)
@@ -632,7 +654,7 @@ def main():
     mapkit.load_solids(PROPS)
     os.makedirs(OUT, exist_ok=True)
     builders = [hearthstead, lanternvale, haybarrow, whisperwood, lunewild, silkthorn, anvilheart, prismdeep,
-                mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt]
+                mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt] + night_maps.NIGHT
     bad = False
     maps = []
     for b in builders:

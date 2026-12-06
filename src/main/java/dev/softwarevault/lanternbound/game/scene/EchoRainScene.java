@@ -6,9 +6,10 @@ import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
-import dev.softwarevault.lanternbound.game.coop.PartnerCard;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.coop.PartnerCard;
 import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
@@ -17,8 +18,11 @@ import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.Rank;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.story.Script;
+import dev.softwarevault.lanternbound.game.story.ScriptRunner;
 import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 
@@ -121,12 +125,33 @@ public final class EchoRainScene extends Scene {
 					if (w.level() != null && w.level().hero != null) {
 						w.level().hero.refresh();
 					}
+					thanks(w);
 				}
 			} else if (speed < 4) {
 				speed = 4;
 			} else {
 				clock = arrival(rewards.size() - 1) + 1;
 			}
+		}
+	}
+
+	/** The people whose requests these were get a word in, a line each, like a short conversation. */
+	private void thanks(WorldScene w) {
+		List<String> lines = new ArrayList<>();
+		lines.add("=== thanks");
+		java.util.Set<String> said = new java.util.HashSet<>();
+		for (SaveGame.Reward r : rewards) {
+			QuestDef def = game.core.quests.get(r.quest);
+			if (def == null || def.thanks.isEmpty() || def.giver.isEmpty() || !said.add(def.giver) || lines.size() > 4) {
+				continue;
+			}
+			String who = Npcs.exists(def.giver) ? def.giver : "~";
+			lines.add(who + (who.equals("~") ? "" : "(happy)") + ": " + def.thanks);
+		}
+		if (lines.size() > 1) {
+			Script script = new Script();
+			script.parse("thanks", lines);
+			game.push(new DialogScene(game, w, new ScriptRunner(script, w.story(), "thanks")));
 		}
 	}
 

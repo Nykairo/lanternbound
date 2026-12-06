@@ -9,11 +9,11 @@ import java.util.Map;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.arena.Arena;
-import dev.softwarevault.lanternbound.game.entity.Companion;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Actor;
+import dev.softwarevault.lanternbound.game.entity.Companion;
 import dev.softwarevault.lanternbound.game.entity.Enemy;
 import dev.softwarevault.lanternbound.game.entity.Entity;
 import dev.softwarevault.lanternbound.game.entity.Hero;
@@ -25,6 +25,7 @@ import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.story.ScriptRunner;
 import dev.softwarevault.lanternbound.game.story.StoryHost;
+import dev.softwarevault.lanternbound.game.world.Lamps;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
 import dev.softwarevault.lanternbound.game.world.PropInstance;
@@ -56,6 +57,39 @@ public final class WorldScene extends Scene {
 	private float exitCooldown;
 	private final Map<String, Integer> loot = new LinkedHashMap<>();
 	private Companion partner;
+	/** Props that come and go with the story, like a gate that stands open once its keeper is beaten. */
+	private static final class StoryProp {
+		final MapData.Thing thing;
+		PropInstance shown;
+
+		StoryProp(MapData.Thing thing, PropInstance shown) {
+			this.thing = thing;
+			this.shown = shown;
+		}
+	}
+
+	private final List<StoryProp> storyProps = new ArrayList<>();
+
+	/** Lamps and things to use that wait for the story, like candles nobody has asked you to light yet. */
+	private static final class StorySpot {
+		final MapData.Thing thing;
+		final float x;
+		final float y;
+		final String cond;
+		Spot spot;
+		boolean placed;
+
+		StorySpot(MapData.Thing thing, float x, float y, String cond) {
+			this.thing = thing;
+			this.x = x;
+			this.y = y;
+			this.cond = cond;
+		}
+	}
+
+	private final List<StorySpot> storySpots = new ArrayList<>();
+	/** The sun, once it walks the Night Road with you; it lives on the overworld level. */
+	private Npc sun;
 	private String pendingScript;
 	/** Triggers the hero is standing in; they fire on the way in, not every tick. */
 	private final java.util.Set<String> insideTriggers = new java.util.HashSet<>();
@@ -103,6 +137,8 @@ public final class WorldScene extends Scene {
 		triggers.clear();
 		insideTriggers.clear();
 		npcRules.clear();
+		storyProps.clear();
+		storySpots.clear();
 
 		float hx;
 		float hy;
@@ -152,20 +188,174 @@ public final class WorldScene extends Scene {
 				}
 				case "exit" -> exits.add(t);
 				case "trigger" -> triggers.add(t);
+				case "lamp" -> {
+					if (t.extra().startsWith("if:")) {
+						storySpots.add(new StorySpot(t, px, py, t.extra().substring(3)));
+					} else {
+						placeLamp(level, data.id, t, px, py);
+					}
+				}
+				case "propif" -> storyProps.add(new StoryProp(t, null));
+				case "use" -> {
+					String[] u = t.extra().split(" ", 2);
+					if (u.length < 2) {
+						spots.add(new Spot("use", px, py, t.id(), t.target() + " " + u[0]));
+					} else {
+						storySpots.add(new StorySpot(t, px, py, u[1].substring(3)));
+					}
+				}
 				default -> {
 				}
 			}
 		}
+		sun = null;
 		refreshNpcs();
 		save.world.region = regionId;
 		save.world.visited.add(regionId);
 		save.world.unlocked.add(regionId);
 		level.tick(0);
 		level.snapCamera();
-		game.audio().music(game.settings().music ? data.music : null);
+		game.audio().music(game.settings().music ? tune(data) : null);
 		banner(data.name, region.tagline());
 		exitCooldown = 0.6f;
 		game.core.markDirty();
+	}
+
+	/** The map's music, or another tune for it once the story has moved on. */
+	private String tune(MapData data) {
+		for (String[] rule : data.musicRules) {
+			if (story.allFlags(rule[0])) {
+				return rule[1];
+			}
+		}
+		return data.music;
+	}
+
+	/** Puts a lamp on the map, lit or waiting. */
+	private void placeLamp(Level into, String mapId, MapData.Thing t, float px, float py) {
+		Lamps.Kind kind = Lamps.kind(t.target());
+		boolean lit = story.flag(Lamps.flag(mapId, t.target(), t.id()));
+		String prop = lit ? kind.done() : kind.waiting();
+		if (!prop.isEmpty()) {
+			into.addProp(game.atlas(), Props.get(prop), px, py + 1);
+		}
+		if (!lit) {
+			spots.add(new Spot("lamp", px, py, t.id(), t.target() + " " + t.extra()));
+		}
+	}
+
+	/**
+	 * Lamps appear once the story gets to them and then stay, lit or not. Things to use come and go:
+	 * a lantern on the stairs is only there until somebody picks it up.
+	 */
+	private void syncSpots(Level home) {
+		for (StorySpot ss : storySpots) {
+			boolean want = story.allFlags(ss.cond);
+			if (want && !ss.placed) {
+				ss.placed = true;
+				if (ss.thing.type().equals("lamp")) {
+					placeLamp(home, home.map.id, ss.thing, ss.x, ss.y);
+				} else {
+					ss.spot = new Spot("use", ss.x, ss.y, ss.thing.id(), ss.thing.target() + " " + ss.thing.extra().split(" ", 2)[0]);
+					spots.add(ss.spot);
+				}
+			} else if (!want && ss.placed && ss.spot != null) {
+				spots.remove(ss.spot);
+				ss.spot = null;
+				ss.placed = false;
+			}
+		}
+	}
+
+	private void lightLamp(Spot s) {
+		String[] d = s.data().split(" ", 2);
+		String kindName = d[0];
+		String cond = d.length > 1 ? d[1] : "";
+		String map = level.map.id;
+		if (cond.startsWith("need:") && !story.allFlags(cond.substring(5))) {
+			String dim = "dim_" + map + "_" + kindName;
+			if (game.script().has(dim)) {
+				runScript(dim);
+			} else {
+				level.fx.text(s.x(), s.y() - 18, "Not yet...", Colors.TEXT_DIM, 1.2f);
+			}
+			return;
+		}
+		Lamps.Kind kind = Lamps.kind(kindName);
+		story.setFlag(Lamps.flag(map, kindName, s.id()));
+		spots.remove(s);
+		PropInstance waiting = level.propNear(kind.waiting(), s.x(), s.y() + 1, 6);
+		if (waiting != null) {
+			level.removeProp(waiting);
+		}
+		if (!kind.done().isEmpty()) {
+			level.addProp(game.atlas(), Props.get(kind.done()), s.x(), s.y() + 1);
+		}
+		game.audio().play(kind.sound(), 0.6f, 1f);
+		level.fx.poof(s.x(), s.y() - 10, 0xFFFFE07A);
+		level.fx.text(s.x(), s.y() - 22, kind.verb(), Colors.GOLD_LIGHT, 1.3f);
+		game.core.deed(1, "lamp@" + map, "lamp:" + kindName + "@" + map, "lamp:" + s.id());
+		game.core.markDirty();
+		String label = "lit_" + s.id();
+		if (!game.script().has(label)) {
+			label = "lit_" + map + "_" + kindName;
+		}
+		if (game.script().has(label)) {
+			runScript(label);
+		}
+	}
+
+	/**
+	 * Keeps the sun at the hero's side on the Night Road, the right size for how far it has
+	 * come, and out of the way everywhere else.
+	 */
+	private void syncSun() {
+		if (level == null || overworld != null && level != overworld) {
+			return;
+		}
+		Level home = arena != null ? overworld : level;
+		if (home == null || home.hero == null) {
+			return;
+		}
+		home.night = !region.below() && story.flag("night") && !story.flag("morning");
+		// once found, the sun walks with you everywhere until it rises, up in the isles too
+		boolean want = story.flag("sun.with") && !story.flag("sun.away") && !story.flag("morning");
+		if (!want) {
+			if (sun != null) {
+				sun.removed = true;
+				sun = null;
+			}
+			home.extraLight = 0;
+			return;
+		}
+		if (sun == null || sun.removed) {
+			Hero h = home.hero;
+			sun = new Npc(Npcs.get("sun"), h.x - 12, h.y + 4, Actor.DOWN);
+			float[] free = home.nearestFree(sun.x, sun.y, 4);
+			sun.x = sun.prevX = free[0];
+			sun.y = sun.prevY = free[1];
+			sun.follow = h;
+			sun.solid = false;
+			home.add(sun);
+		}
+		int stage = sunStage();
+		sun.look = "npc.sun" + stage;
+		sun.glowColor = 0xFFFFC45A;
+		sun.glowRadius = 30 + stage * 12;
+		home.extraLight = 10 + stage * 8;
+	}
+
+	/** 1 to 4: how much of its warmth the sun has got back. */
+	public int sunStage() {
+		if (story.flag("sun.cold")) {
+			// the frost at Rimeglass takes the warmth back out of it until the braziers are lit
+			return 1;
+		}
+		return story.flag("sun.s4") ? 4 : story.flag("sun.s3") ? 3 : story.flag("sun.s2") ? 2 : 1;
+	}
+
+	public Npc sun() {
+		return sun;
 	}
 
 	private void spawnPartner(Hero hero) {
@@ -191,6 +381,21 @@ public final class WorldScene extends Scene {
 
 	/** Re-evaluates which people are around and who has something to say. */
 	public void refreshNpcs() {
+		syncSun();
+		Level home = overworld != null ? overworld : level;
+		for (StoryProp sp : storyProps) {
+			boolean want = story.allFlags(sp.thing.extra());
+			if (want && sp.shown == null && home != null) {
+				MapData.Thing t = sp.thing;
+				sp.shown = home.addProp(game.atlas(), Props.get(t.id()), t.x() * Level.T + Level.T / 2f, t.y() * Level.T + Level.T - 1);
+			} else if (!want && sp.shown != null && home != null) {
+				home.removeProp(sp.shown);
+				sp.shown = null;
+			}
+		}
+		if (home != null) {
+			syncSpots(home);
+		}
 		for (Map.Entry<Npc, String[]> e : npcRules.entrySet()) {
 			Npc npc = e.getKey();
 			boolean present = !story.flag("hide." + npc.def.id());
@@ -245,7 +450,7 @@ public final class WorldScene extends Scene {
 		}
 		if (level != null) {
 			level.snapCamera();
-			game.audio().music(game.settings().music ? level.map.music : null);
+			game.audio().music(game.settings().music ? tune(level.map) : null);
 		}
 		refreshNpcs();
 	}
@@ -267,7 +472,7 @@ public final class WorldScene extends Scene {
 	public void resumed() {
 		if (level != null) {
 			level.snapCamera();
-			game.audio().music(game.settings().music ? level.map.music : null);
+			game.audio().music(game.settings().music ? tune(level.map) : null);
 		}
 		refreshNpcs();
 	}
@@ -456,6 +661,8 @@ public final class WorldScene extends Scene {
 				game.push(new SignScene(game, s.data()));
 			}
 			case "chest" -> openChest(s);
+			case "lamp" -> lightLamp(s);
+			case "use" -> runScript(s.data().split(" ")[0]);
 			case "board" -> game.push(new BoardScene(game, this, region.id()));
 			case "patrol" -> {
 				if (game.save().hero.level < dev.softwarevault.lanternbound.game.combat.HeroStats.PATROL_LEVEL

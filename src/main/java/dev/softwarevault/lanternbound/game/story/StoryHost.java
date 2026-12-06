@@ -49,18 +49,25 @@ public final class StoryHost implements ScriptRunner.Host {
 		return s != null && s.world.flags.contains(name);
 	}
 
-	/** "a,!b,c" style lists: every entry must hold. */
+	/** "a,!b,c" style lists: every entry must hold. "quest.ID" holds while that quest is open. */
 	public boolean allFlags(String list) {
 		for (String part : list.split(",")) {
 			if (part.isEmpty()) {
 				continue;
 			}
 			boolean neg = part.startsWith("!");
-			if (flag(neg ? part.substring(1) : part) == neg) {
+			String name = neg ? part.substring(1) : part;
+			boolean holds = name.startsWith("quest.") ? questOpen(name.substring(6)) : flag(name);
+			if (holds == neg) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	private boolean questOpen(String id) {
+		SaveGame s = save();
+		return s != null && s.quests.isActive(id);
 	}
 
 	public void setFlag(String name) {
@@ -103,6 +110,8 @@ public final class StoryHost implements ScriptRunner.Host {
 			case "item" -> s.hero.count(a[0]) >= (a.length > 1 ? Integer.parseInt(a[1]) : 1);
 			case "glimmers" -> s.hero.glimmers >= Long.parseLong(a[0]);
 			case "quest" -> s.quests.isActive(a[0]);
+			// an errand: the quest is open and this part of it hasn't happened yet
+			case "errand" -> s.quests.isActive(a[0]) && !flag(a[1]);
 			case "questdone" -> {
 				var q = s.quests.byId(a[0]);
 				yield q != null && q.done;
@@ -113,8 +122,31 @@ public final class StoryHost implements ScriptRunner.Host {
 			case "coop" -> s.coop != null;
 			case "region" -> world.level() != null && world.level().map.id.equals(a[0]);
 			case "slots" -> s.quests.hasFreeSlot(game.core.quests);
+			case "lamps" -> lamps(a[0], a.length > 2 ? a[2] : "") >= Integer.parseInt(a[1]);
 			default -> throw new IllegalStateException("unknown story condition " + test);
 		};
+	}
+
+	/** How many lamps of a map are lit, optionally only those of one kind (star, brazier, note...). */
+	public int lamps(String map, String kind) {
+		SaveGame s = save();
+		if (s == null) {
+			return 0;
+		}
+		String prefix = "lamp." + map + "." + (kind.isEmpty() ? "" : kind + ".");
+		int n = 0;
+		for (String f : s.world.flags) {
+			if (f.startsWith(prefix)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** The name the hero gave the sun, once there was a sun to name. */
+	public static String sunName(SaveGame s) {
+		String n = s == null ? null : s.world.choices.get("sun");
+		return n == null || n.isEmpty() ? "Sunny" : n;
 	}
 
 	@Override
@@ -122,6 +154,7 @@ public final class StoryHost implements ScriptRunner.Host {
 		SaveGame s = save();
 		String partner = s != null && s.coop != null && !s.coop.partnerName.isEmpty() ? s.coop.partner.name : "";
 		String out = text.replace("{hero}", s == null ? "Wren" : s.hero.name)
+				.replace("{sun}", sunName(s))
 				.replace("{partner}", partner)
 				.replace("{skyfolk}", game.core.platform.accountName());
 		if (out.contains("{key:")) {
@@ -162,11 +195,11 @@ public final class StoryHost implements ScriptRunner.Host {
 			}
 			case "quest" -> {
 				QuestDef def = game.core.quests.get(a[0]);
-				if (def != null && !s.quests.isActive(def.id) && !flag("done." + def.id)) {
+				if (def != null && !s.quests.isActive(def.id) && !flag("done." + def.id) && !s.quests.hasCompleted(def.id)) {
 					s.quests.accept(def, game.core::skillLevel, game.now());
 					game.core.locateNow();
 					game.audio().play("quest_new", 0.6f, 1f);
-					world.banner("New story quest", def.title);
+					world.banner(def.type == QuestDef.Type.TALE ? "New tale" : "New story quest", def.title);
 				}
 			}
 			case "unlock" -> {
@@ -178,6 +211,7 @@ public final class StoryHost implements ScriptRunner.Host {
 				}
 			}
 			case "slots" -> s.quests.slots = Math.max(s.quests.slots, Integer.parseInt(a[0]));
+			case "deed" -> game.core.deed(a.length > 1 ? Integer.parseInt(a[1]) : 1, a[0]);
 			case "choice" -> s.world.choices.put(a[0], a[1]);
 			case "travel" -> {
 				String after = cmd.target();

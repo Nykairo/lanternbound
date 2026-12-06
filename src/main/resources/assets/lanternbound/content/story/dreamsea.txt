@@ -1,0 +1,153 @@
+# The Fourth Hour: the Sea of Sleep, Nell Nod, Lull the whale, and what rides through everyone's dreams.
+
+=== ds_arrive
+! flag h4.arrived
+! title Chapter_XV The Sea of Sleep
+~: Past the book-gate the ground goes soft, then wet, then gone. A sea, lavender and still, stretches out under the stars. It's only ankle deep. It's warm.
+~: Out in the bay something enormous is lying in the water. A whale. A whale the size of a village, fast asleep, breathing slow, long breaths that send ripples all the way to your feet.
+~: Every time it breathes out, the sea gets a little choppier. Every time it breathes in, it whimpers.
+
+=== talk_nell
+?flag h4.done -> nell_tales
+?flag boss.night_mare -> nell_mare_won
+?done st2_lullaby -> nell_lullaby_ready
+?flag h4.lullaby_given -> nell_lullaby_wait
+?flag h4.dreams_done -> nell_lullaby
+?flag h4.bubbles_told -> nell_bubbles_wait
+?done st2_dreams -> nell_bubbles
+?flag h4.met -> nell_dreams_wait
+-> nell_meet
+
+=== nell_meet
+! flag h4.met
+~: An otter in a patched oilskin coat is sitting on the end of a little wooden jetty, rod in paw, looking out at the whale.
+nell: Evening. Mind the bubbles. Don't mind the whale. Well, mind the whale a bit. Just don't wake him.
+nell: Name's Nell Nod. I run the ferry. Or I would, if there was anyone to ferry. Folk come here when they fall asleep, see, and I row them out to their dreams.
+nell(sad): Nobody's fallen asleep properly in a thousand years.
+nell: That's Lull, out there. He's the Fourth Hour. First sleep. To get across the Sea of Sleep, the sun's supposed to ride on his back, all the way to the far shore.
+nell(worried): But he's been asleep since the sunset stuck, and he's having a bad dream. You can see it. Hear him whimper? Feel the water go choppy?
+nell: If I'm to help him, I need to know what he's dreaming. And to see dreams, you fish for them. Cast a line up there, in your world. Bring me back what bites.
+! quest st2_dreams
+
+=== nell_dreams_wait
+nell: Fish, lamplighter. Up in your world. Rods and lines and patience. Dreams are just fish that swim in your head.
+nell(worried): He whimpered again just then. Poor old Lull.
+
+=== nell_bubbles
+! flag h4.bubbles_told
+nell(happy): Now that's a catch. Look at the water.
+~: All over the sea, bubbles are rising. Big, soft, glowing ones, pink and violet and gold, bobbing just above the surface. Inside each one, something is moving.
+nell: Dreams. All the dreams the sea's been holding on to, come up to see what's biting. You can peek inside them, gently. Don't poke. Peek.
+nell: See if you can find out what's bothering Lull. Five or so should tell us.
+
+=== nell_bubbles_wait
+nell: Peek inside the dreams, lamplighter. Gently. Five or so, and we'll know what's what.
+
+=== lit_dream1
+~: A field of wheat that goes on forever, gold to the edge of the world. Every stalk is bowing, very slightly, and saying "thank you, Tuck". Tuck is crying. Happy crying.
+-> ds_dream_count
+
+=== lit_dream2
+~: A kitchen full of lamplighters, dozens of them, all talking at once, all young. In the middle of them Odile is pouring tea from a kettle that never needs filling.
+-> ds_dream_count
+
+=== lit_dream3
+~: Gold. Piles and piles of gold. Then an old goblin grandmother in a rocking chair, and Gizzle putting the gold in her lap. She laughs so hard she falls off the chair.
+-> ds_dream_count
+
+=== lit_dream4
+~: An inn on stilts, every window lit, every room full. Nobody is complaining about the damp. Marigold has her feet up. In the dream, this is the most unlikely thing of all.
+-> ds_dream_count
+
+=== lit_dream5
+~: A scarecrow, flying. Arms out, straw streaming, high over Haybarrow. Behind him a whole flock of crows, following him like he's their captain. Burlap looks extremely pleased.
+-> ds_dream_count
+
+=== lit_dream6
+~: A little spider at the edge of a web, looking out at a sky so wide you could never weave across it. She isn't scared. She's measuring.
+-> ds_dream_count
+
+=== lit_dream7
+~: A great hall full of fire, and an old orc chief sitting alone by it, writing a letter. She writes "Dear Sel," and then nothing else, for a very long time.
+-> ds_dream_count
+
+=== lit_dream8
+~: Everything that will ever happen, all at once, in every direction. Then a blindfold, and quiet, and a cup of tea. Quenna, in the dream, sighs with relief.
+-> ds_dream_count
+
+=== lit_dream9
+~: A long road, and two young lamplighters walking it. One has a lantern shaped like a kettle. The other is laughing at it. You think the second one might be Rook, a long time ago.
+-> ds_dream_count
+
+=== lit_dream10
+~: This dream is huge. It's a whale swimming through a sky made of sunrise, singing. And then something dark comes galloping through it, a horse with no face and a mane of shadow, and everywhere its hooves land, the sunrise goes out.
+nell(worried): There. That's Lull's. That's what's riding through his sleep.
+-> ds_dream_count
+
+=== ds_dream_count
+?flag h4.dreams_done -> end_talk
+?lamps dreamsea 5 dream -> ds_dreams_enough
+-> end_talk
+
+=== ds_dreams_enough
+! flag h4.dreams_done
+~: The dreams bob and glow on the water. In every one of them, if you look closely, there are hoofprints. Small dark ones, right at the edges.
+~: Something has been galloping through everybody's dreams. (Tell Nell what you've seen.)
+
+=== nell_lullaby
+! flag h4.lullaby_given
+nell(worried): Hoofprints. In all of them. Oh, I know what that is. That's the Night-Mare.
+nell: She's one of Nocturne's. Gallops through folk's dreams and tramples anything nice. Lull's had her in his head for a thousand years. No wonder he won't wake up.
+nell: There's only one way into somebody else's dream, lamplighter. You fall asleep next to them. You lie down by Lull, and you go in after her.
+nell(surprised): Only, look at you. When did you last sleep? You haven't, have you. Not since the sun went down.
+nell: You'll need to be good and tired. Properly, honestly, bone-deep tired. Go and do a long day's work up there, and then come back and lie down by the whale.
+! quest st2_lullaby
+
+=== nell_lullaby_wait
+nell: A long day's work, lamplighter. Bone-deep tired. Then lie down by Lull, over on the sandbar by his tail.
+
+=== nell_lullaby_ready
+nell: That's a yawn if I ever saw one. Go on, over to the sandbar by his tail. Lie down. I'll keep watch.
+nell(happy): And if you meet that horse in there, give her one from me.
+
+=== ds_sleep
+?level 54 -> ds_sleep_go
+~: You lie down by the whale, but every time you close your eyes you hear hooves. Something out in the dark is waiting for you to be ready.
+~: (A hard fight is close. Reach {gold}level 54{/} first.)
+! unflag trig.ds_sleep
+
+=== ds_sleep_go
+~: You lie down on the warm sand beside the whale. {sun} curls up against your side. Lull's breathing is slow and enormous, like the sea breathing.
+~: Your eyes close. The sound of the water goes far away.
+~: You're standing in a sky made of sunrise, and it's dark at the edges, and getting darker. Something is galloping.
+! sound boss_roar
+! shake 4
+~: The Night-Mare comes out of the dark at a run: a tall black horse with no face at all, only a mane of moving shadow, and hooves that leave holes in the light.
+! boss night_mare -> night_mare_after
+
+=== night_mare_after
+! music dream
+~: The Night-Mare rears up, and up, and comes apart like smoke in the wind. Where it was, the sunrise floods back in.
+~: You wake up with sand in your hair. Beside you, very slowly, an eye the size of a door is opening.
+! sound boss_roar
+~: Lull is awake. He breathes in, long and deep, and then he sings: one long low note that you feel in your teeth, and every dream on the sea glows at once.
+~: (Talk to Nell.)
+
+=== nell_mare_won
+! flag h4.done
+! unlock owlwood
+! chapter 17
+! sound relight
+nell(happy): Listen to him! Oh, listen to him! I haven't heard him sing since I was a pup!
+nell: He's saying thank you. He's saying a lot of things, actually, whales are chatty when they wake up, but mostly thank you.
+nell: He'll carry you across, you and the little sun. The far shore's where the Fifth Hour lives. Owlwatch Wood. The hunters.
+nell(worried): Keep that sun close in the wood, lamplighter. Owls like shiny things.
+
+=== nell_after
+nell: Fishing's good tonight. Everyone's dreaming again. You can feel it on the line, all those little tugs.
+
+=== talk_lull
+~: Lull rolls one enormous eye towards you and hums, so low the water shivers. You get the feeling he's smiling. It's hard to tell, with a face that size.
+
+=== locked_owlwood
+~: The far shore is past the gate with the Roman numeral four, and the only way across the deep water is on Lull's back. Lull is asleep. Not yet.

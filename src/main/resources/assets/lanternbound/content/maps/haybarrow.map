@@ -46,7 +46,7 @@ patrol 40 25
 sign 43 25 Haybarrow | It has been the second week of spring for a very long time.
 chest hb_barrel 4 12 straw_twine 3
 npc tuck 14 11 down mark:!ch2.seasons_given mark:done.st_seasons,!ch2.burlap_given mark:done.st_burlap,!boss.thresher mark:boss.thresher,!ch2.done
-npc burlap 12 18 down mark:done.st_seasons,!ch2.burlap_given
+npc burlap 12 18 down mark:done.st_seasons,!ch2.burlap_given mark:ch2.burlap_thanked,!tale.burlap mark:done.t_burlap_1,!tale.burlap2 mark:done.t_burlap_2,!tale.burlap_done
 npc fenn 33 21 left mark:ch2.done,!unlock.whisperwood
 npc townsfolk_b 25 15 down
 spawn start 44 28

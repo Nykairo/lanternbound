@@ -60,6 +60,7 @@ ysolde: Good hunting tonight. The moon is loud again. If you've never heard a lo
 # --- Prismdeep ----------------------------------------------------------------------
 
 === talk_lumen
+?errand t_sparks_1 spark.lumen -> lumen_spark
 ?flag side.prism_done -> lumen_idle
 ?flag boss.prism_heart -> lumen_after
 ?done st_prism -> lumen_go

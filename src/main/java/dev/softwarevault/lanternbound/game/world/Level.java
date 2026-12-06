@@ -155,6 +155,9 @@ public final class Level {
 		if (x - r < 0 || y - r < 0 || x + r > pw || y + r > ph) {
 			return true;
 		}
+		if (inkLeft > 0 && inkNear(x, y, r)) {
+			return true;
+		}
 		int x0 = (int) ((x - r) / T);
 		int y0 = (int) ((y - r) / T);
 		int x1 = (int) ((x + r) / T);
@@ -184,6 +187,63 @@ public final class Level {
 
 	private boolean flyOverVoid() {
 		return false;
+	}
+
+	// --- ink: walls a boss draws, which dry hard and fade again ---------------------
+
+	private float[] ink;
+	private int inkLeft;
+
+	/** Makes a tile a wall for the next few seconds. */
+	public void ink(int tx, int ty, float seconds) {
+		if (tx < 0 || ty < 0 || tx >= tw || ty >= th) {
+			return;
+		}
+		if (ink == null) {
+			ink = new float[tw * th];
+		}
+		int i = ty * tw + tx;
+		if (ink[i] <= 0) {
+			inkLeft++;
+		}
+		ink[i] = Math.max(ink[i], seconds);
+	}
+
+	public boolean inkedTile(int tx, int ty) {
+		return inkLeft > 0 && tx >= 0 && ty >= 0 && tx < tw && ty < th && ink[ty * tw + tx] > 0;
+	}
+
+	public boolean inked(float px, float py) {
+		return inkedTile((int) Math.floor(px / T), (int) Math.floor(py / T));
+	}
+
+	private boolean inkNear(float x, float y, float r) {
+		int x0 = (int) ((x - r) / T);
+		int y0 = (int) ((y - r) / T);
+		int x1 = (int) ((x + r) / T);
+		int y1 = (int) ((y + r) / T);
+		for (int ty = y0; ty <= y1; ty++) {
+			for (int tx = x0; tx <= x1; tx++) {
+				if (inkedTile(tx, ty) && circleRect(x, y, r, tx * T, ty * T, T, T)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private void tickInk(float dt) {
+		if (inkLeft <= 0) {
+			return;
+		}
+		for (int i = 0; i < ink.length; i++) {
+			if (ink[i] > 0) {
+				ink[i] -= dt;
+				if (ink[i] <= 0) {
+					inkLeft--;
+				}
+			}
+		}
 	}
 
 	private static boolean circleRect(float cx, float cy, float r, float rx, float ry, float rw, float rh) {
@@ -417,6 +477,7 @@ public final class Level {
 			pending.clear();
 		}
 		time += dt;
+		tickInk(dt);
 		blackout = Math.max(0, blackout - dt);
 		blackoutShown += ((blackout > 0 ? 1 : 0) - blackoutShown) * Math.min(1, dt * 4);
 		if (nightShown < 0) {
@@ -504,6 +565,9 @@ public final class Level {
 			}
 		}
 		for (Entity e : entities) {
+			e.renderFloor(g, this, cx, cy, alpha);
+		}
+		for (Entity e : entities) {
 			float ex = e.lerpX(alpha);
 			float ey = e.lerpY(alpha);
 			if (ex > left && ex < right && ey > top && ey < bottom) {
@@ -556,6 +620,9 @@ public final class Level {
 				}
 			}
 			fx.renderLit(g, this, cx, cy);
+		}
+		for (Entity e : entities) {
+			e.renderLit(g, this, cx, cy, alpha);
 		}
 		Ambience.draw(g, game.atlas(), region == null ? "none" : region.ambience(), time, cx, cy, dark);
 	}

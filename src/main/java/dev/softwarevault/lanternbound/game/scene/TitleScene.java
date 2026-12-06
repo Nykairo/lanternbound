@@ -178,7 +178,7 @@ public final class TitleScene extends Scene {
 		if (!status.isEmpty()) {
 			f.draw(g, status, 6, g.height() - 22, Colors.TEAL);
 		}
-		String version = "v1.0.0";
+		String version = "v1.1.0";
 		f.draw(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT);
 	}
 

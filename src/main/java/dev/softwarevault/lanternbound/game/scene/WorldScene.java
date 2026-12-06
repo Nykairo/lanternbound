@@ -340,6 +340,9 @@ public final class WorldScene extends Scene {
 		}
 		int stage = sunStage();
 		sun.look = "npc.sun" + stage;
+		// the sun has no line in the map files, so its '!' comes from what its talk would do here
+		String talk = game.script().has("talk_sun_" + home.map.id) ? "talk_sun_" + home.map.id : "talk_sun";
+		sun.marker = story.hasNews(talk) ? "!" : "";
 		sun.glowColor = 0xFFFFC45A;
 		sun.glowRadius = 30 + stage * 12;
 		home.extraLight = 10 + stage * 8;

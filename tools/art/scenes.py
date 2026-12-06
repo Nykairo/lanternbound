@@ -559,7 +559,10 @@ VISIONS = {
 
 
 def build(sprites):
+    import nightscenes  # the second act's paintings; that file borrows the brushes from this one
+    VISIONS.update(nightscenes.VISIONS)
     map_bits(sprites)
+    nightscenes.build(sprites)
     title_bits(sprites)
     retire_bits(sprites)
     for name, fn in VISIONS.items():

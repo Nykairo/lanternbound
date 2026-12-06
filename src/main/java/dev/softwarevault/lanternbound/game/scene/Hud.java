@@ -320,12 +320,17 @@ public final class Hud {
 		Font f = game.font();
 		int cx = g.width() / 2;
 		int y = 30 - Math.round((1 - Mth.easeOutCubic(Math.min(1, shown / 0.45f))) * 6);
-		int tw = f.bigWidth(title, 2);
+		// the hero's plate sits on the left and the quest list on the right: on a small window a
+		// long name like "The Midnight Market" would run into them, so it comes down to plain size
+		int room = 2 * (cx - 128);
+		int scale = f.bigWidth(title, 2) <= room ? 2 : 1;
+		int tw = f.bigWidth(title, scale);
+		int under = scale == 2 ? 19 : 11;
 		int lineW = Math.max(tw, f.width(sub)) + 24;
-		g.rect(cx - lineW / 2f, y + 19, lineW, 1, Mth.withAlpha(Colors.GOLD, a * 0.8f));
-		f.big(g, title, cx - tw / 2f, y, 2, Mth.withAlpha(Colors.GOLD_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));
+		g.rect(cx - lineW / 2f, y + under, lineW, 1, Mth.withAlpha(Colors.GOLD, a * 0.8f));
+		f.big(g, title, cx - tw / 2f, y, scale, Mth.withAlpha(Colors.GOLD_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));
 		if (!sub.isEmpty()) {
-			f.outline(g, sub, cx - f.width(sub) / 2f, y + 23, Mth.withAlpha(Colors.TEXT, a), Mth.withAlpha(0xFF120D1C, a));
+			f.outline(g, sub, cx - f.width(sub) / 2f, y + under + 4, Mth.withAlpha(Colors.TEXT, a), Mth.withAlpha(0xFF120D1C, a));
 		}
 	}
 }

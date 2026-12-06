@@ -73,6 +73,28 @@ public final class Companion extends Hero {
 			}
 		}
 
+		// the boss's own trick first: it may want us somewhere, quiet, or hitting something else
+		Boss.Advice advice = null;
+		for (Entity e : level.entities) {
+			if (e instanceof Boss b && !b.dead()) {
+				advice = b.advice(this);
+				if (advice != null && advice.focus() != Boss.Advice.Focus.ANY) {
+					Enemy pick = AutoFighter.focus(this, level, advice.focus(), b);
+					if (pick != null) {
+						foe = pick;
+						foeD = distTo(pick);
+					}
+				}
+			}
+		}
+		if (advice != null && advice.moves()) {
+			moveX = advice.moveX();
+			moveY = advice.moveY();
+			wantRoll = advice.roll() && !advice.quiet() && rollCooldown <= 0 && level.rng.chance(0.25);
+			return;
+		}
+		boolean quiet = advice != null && advice.quiet();
+
 		// red on the floor: walk out of it, or roll if it's about to land
 		for (Entity e : level.entities) {
 			if (e instanceof Boss b && !b.dead() && b.sweeping() && distTo(b) < 100) {
@@ -90,20 +112,21 @@ public final class Companion extends Hero {
 				}
 			}
 			if (e instanceof Boss b && !b.dead()) {
-				float[] m = b.dangerAt(x, y, radius + 2);
-				if (m != null) {
-					float ax = x - m[0];
-					float ay = y - m[1];
-					if (Math.abs(ax) + Math.abs(ay) < 0.5f) {
-						ax = dirY(facing);
-						ay = -dirX(facing);
-					}
-					moveX = ax;
-					moveY = ay;
-					wantRoll = rollCooldown <= 0 && level.rng.chance(0.08);
+				float[] way = b.escape(level, x, y, radius);
+				if (way != null) {
+					moveX = way[0];
+					moveY = way[1];
+					wantRoll = !quiet && rollCooldown <= 0 && level.rng.chance(0.08);
 					return;
 				}
 			}
+		}
+		if (quiet) {
+			// it's listening: keep close to the hero and keep still
+			if (distTo(leader) > 26) {
+				approach(leader.x, leader.y, 18);
+			}
+			return;
 		}
 		// get out of the way first
 		Entity danger = threat != null ? threat : bullet;

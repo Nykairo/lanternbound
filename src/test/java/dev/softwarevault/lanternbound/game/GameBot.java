@@ -735,14 +735,17 @@ final class GameBot {
 				settle();
 			}
 			String before = progressKey();
-			boolean moved = finishStoryQuests();
+			// a tale waiting on somebody to talk to keeps "doing" its quest without getting anywhere,
+			// so only real progress counts here; otherwise go and look for whoever has a '!'
+			boolean moved = finishStoryQuests() && !progressKey().equals(before);
 			if (!moved) {
 				moved = sweep(true);
 			}
 			if (!moved) {
+				String unmarked = progressKey();
 				moved = sweep(false);
-				if (moved) {
-					notes.add("progress came from someone without a '!' marker (" + lastAction + ")");
+				if (moved && !progressKey().equals(unmarked)) {
+					notes.add("progress came from someone without a '!' marker (" + progressBy + ")");
 				}
 			}
 			String after = progressKey();
@@ -858,6 +861,7 @@ final class GameBot {
 	/** Talks to people and walks into scenes across every open region. */
 	boolean sweep(boolean onlyMarked) {
 		boolean any = false;
+		progressBy = null;
 		List<String> regions = new ArrayList<>();
 		regions.add(region());
 		for (var r : Regions.all()) {
@@ -872,7 +876,10 @@ final class GameBot {
 			if (onlyMarked && !regionHasLeads(r)) {
 				continue;
 			}
+			lastAction = "walking into " + r;
+			String beforeWalk = progressKey();
 			goTo(r);
+			any |= madeProgress(beforeWalk);
 			if (!region().equals(r)) {
 				any = true;
 				continue;
@@ -882,7 +889,7 @@ final class GameBot {
 					String before = progressKey();
 					lastAction = "trigger " + t.id() + " in " + r;
 					enter(t);
-					any |= !progressKey().equals(before);
+					any |= madeProgress(before);
 					if (!region().equals(r)) {
 						break;
 					}
@@ -892,9 +899,10 @@ final class GameBot {
 				continue;
 			}
 			String beforeLamps = progressKey();
+			lastAction = "lighting lamps and using things in " + r;
 			lightLamps(null);
 			useThings();
-			any |= !progressKey().equals(beforeLamps);
+			any |= madeProgress(beforeLamps);
 			if (!region().equals(r)) {
 				continue;
 			}
@@ -908,15 +916,29 @@ final class GameBot {
 				String before = progressKey();
 				lastAction = "talking to " + n.def.id() + " in " + r;
 				talkTo(n);
-				if (!progressKey().equals(before)) {
-					any = true;
-				}
+				any |= madeProgress(before);
 				if (!region().equals(r) || world().level() == null) {
 					break;
 				}
 			}
 		}
 		return any;
+	}
+
+	/** What first moved the story along in the last sweep, with the flags it set. */
+	String progressBy;
+
+	private boolean madeProgress(String before) {
+		String after = progressKey();
+		if (after.equals(before)) {
+			return false;
+		}
+		if (progressBy == null) {
+			Set<String> gained = new TreeSet<>(java.util.Arrays.asList(after.substring(1, after.indexOf(']')).split(", ")));
+			gained.removeAll(java.util.Arrays.asList(before.substring(1, before.indexOf(']')).split(", ")));
+			progressBy = lastAction + (gained.isEmpty() ? "" : ", which set " + gained);
+		}
+		return true;
 	}
 
 	/** Does a region have a marked person or a live trigger right now? Read from the map, no travel. */
@@ -940,6 +962,11 @@ final class GameBot {
 					return true;
 				}
 			}
+		}
+		// the sun walks along with you, so its '!' can turn up in any hour (the game works it out the same way)
+		if (flag("sun.with") && !flag("sun.away") && !flag("morning")) {
+			String talk = game.script().has("talk_sun_" + r) ? "talk_sun_" + r : "talk_sun";
+			return world().story().hasNews(talk);
 		}
 		return false;
 	}

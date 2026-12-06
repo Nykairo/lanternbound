@@ -850,24 +850,33 @@ def hero_extra_frames(sprites):
 
 
 def build(sprites, npcs):
+    import nightfolk  # the Night Road folk live in their own file; it imports this one
     for nid, (name, has_portrait) in npcs.items():
+        night = None
         if nid in SPECIAL:
             frames = special_frames(nid)
         elif nid in NPC:
             frames = human_frames(NPC[nid])
         else:
-            raise KeyError("no look for npc " + nid)
+            night = frames = nightfolk.specials(nid)
+            if frames is None:
+                raise KeyError("no look for npc " + nid)
         for key, pix in frames.items():
             ox = pix.w // 2
             oy = pix.h - 2
             sprites["npc.%s.%s" % (nid, key)] = (pix.img, ox, oy)
         if has_portrait:
             for mood in MOODS:
-                if nid in SPECIAL:
+                if night is not None:
+                    pt = nightfolk.portrait(nid, mood)
+                    if pt is None:
+                        raise KeyError("no portrait for npc " + nid)
+                elif nid in SPECIAL:
                     pt = portrait_special(nid, mood)
                 else:
                     pt = portrait_human(NPC[nid], mood)
                 sprites["portrait.%s.%s" % (nid, mood)] = (pt.img, 0, 0)
+    nightfolk.sun_stages(sprites)
     for layer, pix in hero_portrait_layers().items():
         sprites["portrait.hero.%s" % layer] = (pix.img, 0, 0)
     hero_extra_frames(sprites)

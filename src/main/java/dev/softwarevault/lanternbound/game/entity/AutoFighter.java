@@ -93,6 +93,17 @@ final class AutoFighter {
 			}
 		}
 
+		// the boss's own trick may want something particular: stand somewhere, keep still, hit something else
+		Boss.Advice advice = boss != null ? boss.advice(h) : null;
+		boolean quiet = advice != null && advice.quiet();
+		if (advice != null && advice.focus() != Boss.Advice.Focus.ANY) {
+			Enemy pick = focus(h, l, advice.focus(), boss);
+			if (pick != null) {
+				foe = pick;
+				foeD = h.distTo(pick);
+			}
+		}
+
 		// a shot on course for us: which side does it miss on, and how soon would it hit
 		float sideX = 0;
 		float sideY = 0;
@@ -128,7 +139,13 @@ final class AutoFighter {
 		float mx = 0;
 		float my = 0;
 		Act act = Act.NONE;
-		if (sweeper != null) {
+		if (advice != null && advice.moves()) {
+			mx = advice.moveX();
+			my = advice.moveY();
+			if (advice.roll() && roll <= 0 && rng.chance(REFLEXES * 3)) {
+				act = Act.ROLL;
+			}
+		} else if (sweeper != null) {
 			mx = h.x - sweeper.x;
 			my = h.y - sweeper.y;
 		} else if (charge != null) {
@@ -139,28 +156,9 @@ final class AutoFighter {
 			}
 		} else if (mark != null) {
 			// the nearest spot that is not about to be hit
-			float best = Float.MAX_VALUE;
-			mx = h.x - mark[0];
-			my = h.y - mark[1];
-			for (int k = 0; k < 12; k++) {
-				double a = Math.PI * 2 * k / 12;
-				for (float dist = 18; dist <= 54; dist += 18) {
-					float tx = h.x + (float) Math.cos(a) * dist;
-					float ty = h.y + (float) Math.sin(a) * dist;
-					if (l.blocked(tx, ty, h.radius, false) || boss.dangerAt(tx, ty, h.radius + 2) != null) {
-						continue;
-					}
-					if (dist < best) {
-						best = dist;
-						mx = tx - h.x;
-						my = ty - h.y;
-					}
-					break;
-				}
-			}
-			if (Math.abs(mx) + Math.abs(my) < 0.5f) {
-				mx = 1;
-			}
+			float[] way = boss.escape(l, h.x, h.y, h.radius);
+			mx = way == null ? h.x - mark[0] : way[0];
+			my = way == null ? h.y - mark[1] : way[1];
 			// caught in a swing: roll out, that is what the roll is for
 			if (roll <= 0 && rng.chance(h.busy() ? REFLEXES * 1.5 : REFLEXES * 0.5)) {
 				act = Act.ROLL;
@@ -207,6 +205,11 @@ final class AutoFighter {
 				my = dy;
 				act = Act.ATTACK;
 			}
+		}
+
+		if (quiet && act != Act.ITEM) {
+			// it's listening: walking is all right, anything louder is not
+			act = Act.NONE;
 		}
 
 		// pushing into a corner: notice after a moment and try another way
@@ -261,6 +264,22 @@ final class AutoFighter {
 			default -> {
 			}
 		}
+	}
+
+	/** The nearest helper (or the boss itself) when the boss's trick says that is what to hit. */
+	static Enemy focus(Hero h, Level l, Boss.Advice.Focus focus, Boss boss) {
+		if (focus == Boss.Advice.Focus.BOSS) {
+			return boss;
+		}
+		Enemy best = null;
+		float bestD = Float.MAX_VALUE;
+		for (Entity e : l.entities) {
+			if (e instanceof Enemy en && !(en instanceof Boss) && !en.removed && !en.dead() && h.distTo(en) < bestD) {
+				bestD = h.distTo(en);
+				best = en;
+			}
+		}
+		return best;
 	}
 
 	/** Which way to walk to get somewhere, around water, lava and rocks. */

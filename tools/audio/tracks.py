@@ -1,4 +1,5 @@
-"""The nineteen pieces of Lanternbound's soundtrack.
+"""The pieces of Lanternbound's soundtrack: nineteen for the first act here, and the Night
+Road's fifteen in tracks_night.py, appended at the bottom.
 
 Keys are given as the MIDI number of the root in the third octave (C3 = 48), so tune
 degree 1 sits an octave above it. Every tune is written one bar per | for reading; the
@@ -222,3 +223,7 @@ TRACKS = [
           arp_voice="harp", bass="R - - - - - - -", bass_voice="sub", intro_bars=2,
           outro=("4m", "1"), room=2.8, wet=0.35, loud=0.95, final_note="1"),
 ]
+
+from tracks_night import NIGHT_TRACKS  # noqa: E402
+
+TRACKS += NIGHT_TRACKS

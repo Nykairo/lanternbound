@@ -58,6 +58,7 @@ final class AutoPilot {
 		float mx = 0;
 		float my = 0;
 		Button press = null;
+		boolean quiet = false;
 		if (!h.down()) {
 			Enemy foe = null;
 			float foeD = Float.MAX_VALUE;
@@ -126,7 +127,24 @@ final class AutoPilot {
 					charge = b.chargeDodge(h.x, h.y, h.radius + 6);
 				}
 			}
-			if (sweeper != null) {
+			Boss.Advice advice = boss != null ? boss.advice(h) : null;
+			quiet = advice != null && advice.quiet();
+			if (advice != null && advice.focus() != Boss.Advice.Focus.ANY) {
+				Enemy pick = focus(l, h, advice.focus(), boss);
+				if (pick != null) {
+					foe = pick;
+					foeD = h.distTo(pick);
+				}
+			}
+			if (advice != null && advice.moves()) {
+				mx = advice.moveX();
+				my = advice.moveY();
+				if (advice.roll() && roll <= 0 && rng.chance(reflexes * 3)) {
+					press = Button.DODGE;
+					roll = 0.75f;
+					rolls++;
+				}
+			} else if (sweeper != null) {
 				mx = h.x - sweeper.x;
 				my = h.y - sweeper.y;
 			} else if (charge != null) {
@@ -139,28 +157,9 @@ final class AutoPilot {
 				}
 			} else if (mark != null) {
 				// look for the nearest spot that isn't about to be hit
-				float best = Float.MAX_VALUE;
-				mx = h.x - mark[0];
-				my = h.y - mark[1];
-				for (int k = 0; k < 12; k++) {
-					double a = Math.PI * 2 * k / 12;
-					for (float dist = 18; dist <= 54; dist += 18) {
-						float tx = h.x + (float) Math.cos(a) * dist;
-						float ty = h.y + (float) Math.sin(a) * dist;
-						if (l.blocked(tx, ty, h.radius, false) || boss.dangerAt(tx, ty, h.radius + 2) != null) {
-							continue;
-						}
-						if (dist < best) {
-							best = dist;
-							mx = tx - h.x;
-							my = ty - h.y;
-						}
-						break;
-					}
-				}
-				if (Math.abs(mx) + Math.abs(my) < 0.5f) {
-					mx = 1;
-				}
+				float[] way = boss.escape(l, h.x, h.y, h.radius);
+				mx = way == null ? h.x - mark[0] : way[0];
+				my = way == null ? h.y - mark[1] : way[1];
 				// stuck in a swing: roll out, that's what the roll is for
 				if (roll <= 0 && rng.chance(h.busy() ? reflexes * 1.5 : reflexes * 0.5)) {
 					press = Button.DODGE;
@@ -220,6 +219,10 @@ final class AutoPilot {
 					swing = 0.36f + rng.range(0f, 0.2f);
 				}
 			}
+		}
+		if (quiet && press != Button.ITEM) {
+			// it's listening: walk, but don't swing, roll or cast
+			press = null;
 		}
 		// a player pushing into a corner notices after a moment and tries another way
 		boolean wantsToMove = Math.abs(mx) + Math.abs(my) > 0.01f;
@@ -294,6 +297,21 @@ final class AutoPilot {
 			}
 		}
 		return "other";
+	}
+
+	private static Enemy focus(Level l, Hero h, Boss.Advice.Focus focus, Boss boss) {
+		if (focus == Boss.Advice.Focus.BOSS) {
+			return boss;
+		}
+		Enemy best = null;
+		float bestD = Float.MAX_VALUE;
+		for (Entity e : l.entities) {
+			if (e instanceof Enemy en && !(en instanceof Boss) && !en.removed && !en.dead() && h.distTo(en) < bestD) {
+				bestD = h.distTo(en);
+				best = en;
+			}
+		}
+		return best;
 	}
 
 	private static void hold(Input in, float mx, float my) {

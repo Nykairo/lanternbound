@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zlib
 
 import numpy as np
 from scipy.io import wavfile
@@ -43,6 +44,16 @@ def encode(x, path, quality):
                         "-map_metadata", "-1", "-fflags", "+bitexact", path], check=True)
     finally:
         os.unlink(name)
+    # Vorbis can overshoot a sharp click or a burst of hiss past full scale; ease it back if so
+    peak = decoded_peak(path)
+    if peak > 0.985:
+        encode(x * 0.95 / peak, path, quality)
+
+
+def decoded_peak(path):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "s16le", "-ac", "1", "-"],
+                         capture_output=True, check=True).stdout
+    return float(np.abs(np.frombuffer(raw, dtype=np.int16)).max()) / 32768.0 if raw else 0.0
 
 
 def build_sfx(only):
@@ -50,10 +61,11 @@ def build_sfx(only):
     missing = [i for i in want if i not in sfx.RECIPES]
     if missing:
         raise SystemExit("no recipe for: " + ", ".join(missing))
-    for n, name in enumerate(sorted(sfx.RECIPES)):
+    for name in sorted(sfx.RECIPES):
         if only and name not in only:
             continue
-        synth.reseed(1000 + n)
+        # seeded by name, so adding a sound never changes the ones already made
+        synth.reseed(zlib.crc32(name.encode()) % 1_000_003)
         x = synth.trim(np.asarray(sfx.RECIPES[name](), dtype=float))
         x = synth.limit(synth.normalize(x, 0.9), 0.97, 0.85)
         encode(x, os.path.join(SOUNDS, "sfx", name + ".ogg"), 4)

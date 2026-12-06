@@ -1116,6 +1116,7 @@ def _gate(w, h, ramp, glow):
 # --- the table ------------------------------------------------------------------------
 
 def build(sprites, wanted):
+    import nightprops
     made = {}
     trees = {"tree_oak": "oak", "tree_pine": "pine", "tree_birch": "birch", "tree_fruit": "fruit", "tree_big": "big",
              "tree_mossy": "mossy", "tree_dead": "dead", "tree_willow": "willow", "tree_snow": "snow", "tree_crystal": "crystal",
@@ -1186,11 +1187,13 @@ def build(sprites, wanted):
     made["lantern_ground"] = lantern_ground()
     made["statue"] = statue("statue")
     made.update(houses())
+    made.update(nightprops.made())
     animated = {
         "lamp": lambda f: lamp(f), "lamp_hang": lambda f: lamp(f, True), "great_lantern": great_lantern, "fountain": fountain,
         "windmill": windmill, "forge": forge, "campfire": lambda f: fire_frames(f, "campfire"),
         "brazier": lambda f: fire_frames(f, "brazier"), "candles": candles, "obelisk": obelisk, "rift_tear": rift_tear, "portal": portal,
     }
+    animated.update(nightprops.animated())
     for name, frames in wanted.items():
         if name in animated:
             for f in range(frames):

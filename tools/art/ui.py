@@ -252,8 +252,12 @@ def material(mid):
 
 
 def items(sprites, table):
+    import nightitems
     for iid, (kind, effect) in table.items():
-        if kind == "WEAPON":
+        night = nightitems.icon(iid, kind)
+        if night is not None:
+            img = night
+        elif kind == "WEAPON":
             img = sword(WEAPONS[iid])
         elif kind == "ARMOR":
             img = armour(ARMORS[iid])
@@ -569,6 +573,8 @@ def effects(sprites, bullets):
             p.ellipse(cx, cy, rx, ry, col)
         sprites[name] = (p.img, 24, 8)
     projectiles(sprites, bullets)
+    import nightfx
+    nightfx.effects(sprites)
 
 
 PROJ = {
@@ -584,9 +590,17 @@ PROJ = {
 
 
 def projectiles(sprites, bullets):
-    names = set(PROJ) | set(bullets)
+    import nightfx
+    names = set(PROJ) | set(bullets) | set(nightfx.BULLETS)
     for name in names:
-        ramp, shape = PROJ.get(name, (P.STONE, "orb"))
+        if name in nightfx.BULLETS:
+            for f in range(2):
+                p = nightfx.bullet(name, f)
+                sprites["fx.%s.%d" % (name, f)] = (p.img, p.w // 2, p.h // 2)
+            continue
+        if name not in PROJ:
+            raise KeyError("no look for bullet " + name)
+        ramp, shape = PROJ[name]
         for f in range(2):
             p = Pix(10, 10)
             if shape == "orb":

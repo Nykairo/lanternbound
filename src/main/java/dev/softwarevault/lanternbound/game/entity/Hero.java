@@ -67,6 +67,16 @@ public class Hero extends Actor {
 	float speedBuff;
 	float speedBuffTime;
 	float sinceHurt = 99;
+	/** Held in place by roots or ice: no walking or rolling, swinging still works. */
+	public float rooted;
+	/** Caught in web: walking is slow while this runs. */
+	public float slowed;
+	/** Standing on rime: speed changes slowly, like on ice. */
+	public float slip;
+	/** Counts every swing, roll and cast; a boss that listens for noise watches it change. */
+	public int noise;
+	private float slideX;
+	private float slideY;
 	private float stepDist;
 	private float walkClock;
 	private float idleClock;
@@ -105,6 +115,7 @@ public class Hero extends Actor {
 		hp = maxHp;
 		spark = stats.maxSpark;
 		burnTime = 0;
+		rooted = slowed = slip = 0;
 		state = State.MOVE;
 		downTime = 0;
 	}
@@ -185,6 +196,9 @@ public class Hero extends Actor {
 		atkBuffTime -= dt;
 		defBuffTime -= dt;
 		speedBuffTime -= dt;
+		rooted -= dt;
+		slowed -= dt;
+		slip -= dt;
 
 		if (state == State.DOWN) {
 			downTime += dt;
@@ -248,15 +262,39 @@ public class Hero extends Actor {
 	}
 
 	private void tickMove(Level level, float dt) {
-		float len = (float) Math.sqrt(moveX * moveX + moveY * moveY);
+		float len = rooted > 0 ? 0 : (float) Math.sqrt(moveX * moveX + moveY * moveY);
+		float vx = 0;
+		float vy = 0;
 		if (len > 0.01f) {
 			float speed = SPEED * (1 + stats.speed / 100f + (speedBuffTime > 0 ? speedBuff : 0)) * (age > 0 ? 0.55f : 1f);
-			float vx = moveX / len * speed;
-			float vy = moveY / len * speed;
+			if (slowed > 0) {
+				speed *= 0.42f;
+			}
+			vx = moveX / len * speed;
+			vy = moveY / len * speed;
+		}
+		if (slip > 0 && rooted <= 0) {
+			// on rime the feet only slowly catch up with what you want, and keep going after
+			float grip = Math.min(1, dt * 2.6f);
+			slideX += (vx - slideX) * grip;
+			slideY += (vy - slideY) * grip;
+			vx = slideX;
+			vy = slideY;
+		} else {
+			slideX = vx;
+			slideY = vy;
+		}
+		if (Math.abs(vx) + Math.abs(vy) > 0.5f) {
 			float ox = x;
 			float oy = y;
-			level.move(this, vx * dt, vy * dt, false);
-			facing = facingOf(moveX, moveY, facing);
+			if (!level.move(this, vx * dt, vy * dt, false) && slip > 0) {
+				// slid into a wall: the slide stops there
+				slideX *= 0.3f;
+				slideY *= 0.3f;
+			}
+			if (len > 0.01f) {
+				facing = facingOf(moveX, moveY, facing);
+			}
 			float moved = (float) Math.hypot(x - ox, y - oy);
 			walkClock += moved;
 			stepDist += moved;
@@ -277,7 +315,7 @@ public class Hero extends Actor {
 		}
 		if (wantAttack) {
 			startSwing(level, 0);
-		} else if (wantRoll && rollCooldown <= 0) {
+		} else if (wantRoll && rollCooldown <= 0 && rooted <= 0) {
 			startRoll(level);
 		} else if (wantSkill >= 0) {
 			useSkill(level, wantSkill);
@@ -302,6 +340,7 @@ public class Hero extends Actor {
 			kbX += dirX(facing) * 90;
 			kbY += dirY(facing) * 90;
 		}
+		noise++;
 		level.game.audio().play(step == 2 ? "swing_heavy" : "swing", 0.6f, 0.95f + step * 0.06f + level.rng.range(-0.04f, 0.04f));
 		level.fx.swoosh(this, facing, step);
 	}
@@ -318,7 +357,7 @@ public class Hero extends Actor {
 		if (wantAttack && t > 0.35f) {
 			buffered = true;
 		}
-		if (wantRoll && t > 0.4f && rollCooldown <= 0) {
+		if (wantRoll && t > 0.4f && rollCooldown <= 0 && rooted <= 0) {
 			startRoll(level);
 			return;
 		}
@@ -394,6 +433,7 @@ public class Hero extends Actor {
 		facing = facingOf(dx, dy, facing);
 		state = State.ROLL;
 		stateTime = 0;
+		noise++;
 		invulnerable = Math.max(invulnerable, 0.2f);
 		rollCooldown = 0.45f * (1 - stats.dodge) + ROLL_TIME;
 		level.game.audio().play("roll", 0.5f, level.rng.range(0.95f, 1.05f));
@@ -430,6 +470,7 @@ public class Hero extends Actor {
 			return;
 		}
 		spark -= SKILL_COST[i];
+		noise++;
 		skillCooldown[i] = SKILL_COOLDOWN[i] * (1 - stats.cooldown);
 		state = State.CAST;
 		stateTime = 0;
@@ -617,6 +658,23 @@ public class Hero extends Actor {
 		}
 		int alpha = state == State.DOWN ? 170 : 255;
 		draw(g, level.game, frameName(), Math.round(ix), Math.round(iy - z), alpha, flash > 0);
+		if (rooted > 0 && state != State.DOWN) {
+			drawHeld(g, Math.round(ix), Math.round(iy), rooted);
+		}
+	}
+
+	/** Roots (or ice) wrapped round the ankles while something holds the hero in place. */
+	private static void drawHeld(Canvas g, int fx, int fy, float left) {
+		int a = Math.min(255, Math.round(left * 600)) << 24;
+		int dark = a | 0x3E2A1E;
+		int light = a | 0x6E8A3A;
+		for (int i = 0; i < 5; i++) {
+			int bx = fx - 6 + i * 3;
+			int h = 3 + (i * 7 % 4);
+			g.rect(bx, fy - h, 1, h, dark);
+			g.rect(bx + (i % 2 == 0 ? 1 : -1), fy - h - 1, 1, 2, light);
+		}
+		g.rect(fx - 7, fy - 1, 14, 1, dark);
 	}
 
 	/** Draws the layered hero with its colours; also used by menus and the retirement film. */

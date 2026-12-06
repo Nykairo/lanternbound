@@ -53,6 +53,49 @@ SET_RAMPS = {
     ("carpet", "still"): ramp("6b4612", "a06d1a", "d19b2c", "f2cb52", "fff0a3"),
     ("stone", "void"): ramp("2a2040", "3a2c54", "4c3c6a", "62507e", "7c6a96"),
     ("stone", "crystal"): ramp("1e2450", "2a3466", "38467e", "4c5c96", "6676b0"),
+    # --- the Night Road: every hour its own ground ---
+    ("stone", "stair"): ramp("2a2440", "3a3456", "4c4670", "625c8a", "7e78a6"),
+    ("cobble", "stair"): ramp("3a2a3a", "523a4e", "6c4e64", "88647a", "a87e94"),
+    ("grass", "table"): ramp("1e2e2a", "283e34", "34503c", "466646", "5e8050"),
+    ("path", "table"): ramp("8a7a6a", "a8967e", "c4b296", "dccaa8", "f0e2c4"),
+    ("planks", "table"): ramp("3a2418", "52321e", "6c4426", "88582e", "a6703a"),
+    ("sand", "book"): ramp("a89a7a", "c4b48e", "dccca4", "ece0bc", "f8f0d8"),
+    ("path", "book"): ramp("5a5248", "746a5e", "8e8476", "aaa090", "c4bcaa"),
+    ("planks", "book"): ramp("4a3a2e", "64503e", "7e6650", "9a7e64", "b8987a"),
+    ("sand", "dream"): ramp("a88aa0", "c4a4b8", "dcc0d0", "eed8e4", "fcf0f6"),
+    ("moss", "owl"): ramp("14222a", "1c3036", "26403e", "34544a", "4a6c58"),
+    ("grass", "owl"): ramp("16282c", "1e3836", "2a4a3e", "3a5e48", "527a56"),
+    ("path", "owl"): ramp("3a3430", "4e4640", "665c52", "807464", "9c8e78"),
+    ("cobble", "market"): ramp("2a2238", "3a3050", "4c4068", "625488", "7c6ca6"),
+    ("stone", "gulf"): ramp("0c0a12", "16121e", "221c2c", "30283c", "40364e"),
+    ("mud", "belly"): ramp("3a1a22", "52242e", "6c303a", "883e48", "a8505a"),
+    ("grass", "belly"): ramp("3a2a1e", "4e3a26", "665030", "80683c", "9c824c"),
+    ("path", "belly"): ramp("5a2a30", "74363e", "8e4650", "a85a62", "c47478"),
+    ("stone", "mill"): ramp("5a5450", "746c66", "8e8680", "aaa29a", "c8c0b8"),
+    ("planks", "mill"): ramp("4a2e1a", "664024", "80542e", "9c6a3a", "b88448"),
+    ("path", "mill"): ramp("6a625a", "847a70", "a09488", "bcb0a2", "d8ccbe"),
+    ("dirt", "worry"): ramp("2a2630", "3a3442", "4c4656", "625a6c", "7c7486"),
+    ("grass", "worry"): ramp("2a2e2a", "363c34", "464e42", "586252", "6e7a66"),
+    ("path", "worry"): ramp("3e3a44", "524c58", "686070", "807888", "9a92a2"),
+    ("snow", "rime"): ramp("4a5a7a", "6a7e9e", "94a8c4", "c4d4e8", "eef4fc"),
+    ("ice", "rime"): ramp("3a6a98", "5a8ab8", "8ab4dc", "bcdcf4", "eaf6ff"),
+    ("path", "rime"): ramp("5a6a80", "74869e", "92a4ba", "b2c2d4", "d4e0ec"),
+    ("stone", "rime"): ramp("4a5868", "627284", "7e8ea0", "9eaebe", "c2ced8"),
+    ("grass", "choir"): ramp("1c2c3a", "24384a", "30485a", "40606e", "58808a"),
+    ("stone", "choir"): ramp("5a5a6a", "74748a", "8e8ea6", "aaaac0", "c8c8da"),
+    ("path", "choir"): ramp("6a6474", "847e8e", "a09aa8", "bcb6c4", "d8d2de"),
+    ("endstone", "dawn"): ramp("6a3a4a", "8a4e5e", "aa6a76", "c88a90", "e8b0b0"),
+    ("stone", "dawn"): ramp("5a4a5a", "76607a", "947a96", "b298b2", "d0b8ce"),
+    ("path", "dawn"): ramp("8a6a38", "a8844a", "c8a25c", "e2c070", "f6dc94"),
+}
+
+# water with a colour of its own in some of the night's places (three frames each)
+SET_WATER = {
+    ("water", "book"): ramp("0c0a1e", "16143a", "22205a", "34327c", "4e4ca0", "8a88d0"),
+    ("water", "dream"): ramp("2a1e4a", "3a2c66", "4c3c84", "6a58a8", "9a88d0", "d8c8f8"),
+    ("deep", "dream"): ramp("1a1236", "241a4a", "30245e", "403274", "58489a", "9a88d0"),
+    ("water", "belly"): ramp("1e3a12", "2a5418", "3a701e", "4e8c26", "70b03a", "b8f070"),
+    ("water", "mill"): ramp("1a2a3a", "22384e", "2c4a64", "3a5e7c", "52789a", "9ab8d0"),
 }
 
 WALLS = {
@@ -71,6 +114,20 @@ SET_WALLS = {
     ("hedge", "snow"): (ramp("2c4a5a", "3c6070", "52788a", "c8dcec", "f2f8ff"), None),
     ("hedge", "lune"): (ramp("102030", "182e40", "223e50", "2e5262", "426a76"), None),
     ("hedge", "rift"): (ramp("1c1838", "2a2650", "3a366a", "4e4c86", "6a68a4"), None),
+    # the Night Road
+    ("rockwall", "stair"): (ramp("1a1628", "26203a", "342c4e", "463c66", "5c5080"), None),
+    ("hedge", "table"): (ramp("1a2a24", "22382e", "2c4838", "3a5a44", "4e7052"), None),
+    ("hedge", "book"): (ramp("2a3a2a", "3a4e38", "4e6648", "668058", "82a06c"), None),
+    ("hedge", "dream"): (ramp("2a2048", "3a2e60", "4c3e7a", "62549a", "7e70b8"), None),
+    ("hedge", "owl"): (ramp("0e1a1c", "162628", "20343a", "2c464a", "3e5e5e"), None),
+    ("rockwall", "market"): (ramp("1e1828", "2a2238", "382e4a", "4a3e60", "5e5078"), None),
+    ("rockwall", "gulf"): (ramp("06050a", "0e0b14", "18141e", "221c2a", "2e2638"), None),
+    ("rockwall", "belly"): (ramp("2a0e14", "3e1620", "561e2a", "702836", "8e3644"), None),
+    ("rockwall", "mill"): (ramp("3a1410", "5a2218", "7a3222", "9a4430", "b85a40"), None),
+    ("hedge", "worry"): (ramp("1a1620", "26202e", "342c3e", "443a50", "584c66"), None),
+    ("hedge", "rime"): (ramp("2c4a5a", "3c6070", "52788a", "c8dcec", "f2f8ff"), None),
+    ("rockwall", "choir"): (ramp("2e2e3a", "40404e", "545466", "6c6c80", "88889c"), None),
+    ("rockwall", "dawn"): (ramp("3a2232", "502e44", "683c58", "824c6e", "a06488"), None),
 }
 
 
@@ -98,7 +155,7 @@ def fbm(x, y, seed):
 
 
 def _ramp(name, tileset):
-    return SET_RAMPS.get((name, tileset), RAMPS[name])
+    return SET_RAMPS.get((name, tileset)) or SET_WATER.get((name, tileset)) or RAMPS[name]
 
 
 def _shade(r, v):
@@ -542,6 +599,9 @@ def build(sprites, terrains, tilesets):
         for v in range(terrains[name][0]):
             sprites["t.%s.%s_face.%d" % (ts, name, v)] = (wall(name, "face", v, ts).img, 0, 0)
             sprites["t.%s.%s_top.%d" % (ts, name, v)] = (wall(name, "top", v, ts).img, 0, 0)
+    for (name, ts) in SET_WATER:
+        for f in range(3):
+            sprites["t.%s.%s.%d" % (ts, name, f)] = (texture(name, 0, ts, f).img, 0, 0)
     for v in range(3):
         sprites["t.underside.%d" % v] = (underside(v).img, 0, 0)
     for name in floors:

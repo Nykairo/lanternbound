@@ -10,14 +10,23 @@ import dev.softwarevault.lanternbound.game.world.Terrain;
 public final class Projectile extends Entity {
 	private final boolean friendly;
 	private final String sprite;
-	private final float vx;
-	private final float vy;
+	private float vx;
+	private float vy;
 	private final int power;
 	private final int ownerLevel;
 	private final Hero heroOwner;
 	private float life;
+	private float age;
 	private int pierce;
 	private boolean quiet;
+	/** The boss that fired it, so it can call its shots back. */
+	Entity source;
+	private boolean homeward;
+	// a prism shard that breaks into smaller ones partway
+	private float splitAt;
+	private int splitGens;
+	private float splitSpread;
+	private String pieces = "";
 	private final java.util.Set<Entity> hit = new java.util.HashSet<>();
 
 	private Projectile(boolean friendly, String sprite, float x, float y, float vx, float vy, int power, int ownerLevel, Hero heroOwner, float life) {
@@ -66,13 +75,53 @@ public final class Projectile extends Entity {
 		return p;
 	}
 
+	/** Turns it round so it flies back to where it was fired from, and no further. */
+	void rewind() {
+		if (homeward) {
+			return;
+		}
+		homeward = true;
+		vx = -vx;
+		vy = -vy;
+		life = age;
+		splitAt = 0;
+	}
+
+	/** After "at" seconds it breaks into three, spread apart; those break again while gens lasts. */
+	Projectile splitting(float at, int gens, float spreadDeg, String pieces) {
+		this.splitAt = at;
+		this.splitGens = gens;
+		this.splitSpread = (float) Math.toRadians(spreadDeg);
+		this.pieces = pieces;
+		return this;
+	}
+
 	@Override
 	public void tick(Level level, float dt) {
 		life -= dt;
+		age += dt;
 		x += vx * dt;
 		y += vy * dt;
+		if (splitAt > 0 && age >= splitAt && !friendly) {
+			removed = true;
+			level.fx.sparks(x, y - z, 4, 0xFFE8F4FF);
+			double ang = Math.atan2(vy / 0.8f, vx);
+			float speed = (float) Math.hypot(vx, vy / 0.8f) * 1.08f;
+			for (int k = -1; k <= 1; k++) {
+				double a = ang + k * splitSpread;
+				Projectile p = bossShot(splitGens > 1 ? sprite : pieces, x, y, z, (float) Math.cos(a) * speed,
+						(float) Math.sin(a) * speed * 0.8f, Math.max(1, Math.round(power * 0.8f)), ownerLevel, Math.max(0.8f, life));
+				p.source = source;
+				if (splitGens > 1) {
+					p.splitting(splitAt * 0.8f, splitGens - 1, (float) Math.toDegrees(splitSpread), pieces);
+				}
+				level.add(p);
+			}
+			level.game.audio().play("split", 0.35f, level.rng.range(0.95f, 1.1f));
+			return;
+		}
 		Terrain t = level.terrainAt(x, y);
-		if (life <= 0 || t.kind == Terrain.Kind.WALL || x < 0 || y < 0 || x > level.pw || y > level.ph) {
+		if (life <= 0 || t.kind == Terrain.Kind.WALL || level.inked(x, y) || x < 0 || y < 0 || x > level.pw || y > level.ph) {
 			removed = true;
 			if (!quiet || life > 0) {
 				level.fx.puff(x, y - z, friendly ? 0xFFFFE07A : 0xFFCFCDD6);
@@ -115,6 +164,7 @@ public final class Projectile extends Entity {
 	public void render(Canvas g, Level level, float ix, float iy) {
 		int frame = (int) (level.time * 12) % 2;
 		Sprite s = level.game.atlas().get("fx." + sprite + "." + frame);
-		g.sprite(s, Math.round(ix - s.w() / 2f), Math.round(iy - z - s.h() / 2f), 1, Canvas.WHITE);
+		// shots on their way back home have a cold, washed-out look
+		g.sprite(s, Math.round(ix - s.w() / 2f), Math.round(iy - z - s.h() / 2f), 1, homeward ? 0xFFA8F0E8 : Canvas.WHITE);
 	}
 }

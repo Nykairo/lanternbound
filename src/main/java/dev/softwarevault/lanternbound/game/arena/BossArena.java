@@ -167,6 +167,12 @@ public final class BossArena extends Arena {
 				int tx = x + Math.round(w * def.stages().get(i).below());
 				g.rect(tx, y, 1, 6, 0xFFF6B93B);
 			}
+			if (boss.shielded()) {
+				// Vigil's lamps are burning: the bar wears a gold rim until they're out
+				int glow = ((int) (level.time * 4) & 1) == 0 ? 0xFFFFE07A : 0xFFF6B93B;
+				g.frame(x - 3, y - 2, w + 6, 10, glow);
+				f.outline(g, "shielded", x + w - f.width("shielded"), y - 10, glow, 0xFF120D1C);
+			}
 		}
 		if (endClock >= 0) {
 			float a = Math.min(1, endClock / 0.8f);

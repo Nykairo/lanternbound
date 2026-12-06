@@ -34,6 +34,17 @@ public abstract class Entity {
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 	}
 
+	/**
+	 * Things on the floor that belong to this entity but lie anywhere in the level (a boss's
+	 * webs and warnings). Drawn whether or not the entity itself is on screen.
+	 */
+	public void renderFloor(Canvas g, Level level, float camX, float camY, float alpha) {
+	}
+
+	/** Drawn after the darkness, so it stays bright in a black room. */
+	public void renderLit(Canvas g, Level level, float camX, float camY, float alpha) {
+	}
+
 	/** Y used for sorting against props and other entities. */
 	public float sortY() {
 		return y;

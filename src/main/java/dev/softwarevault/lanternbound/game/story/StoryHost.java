@@ -1,5 +1,7 @@
 package dev.softwarevault.lanternbound.game.story;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import dev.softwarevault.lanternbound.game.Game;
@@ -97,6 +99,57 @@ public final class StoryHost implements ScriptRunner.Host {
 			return true;
 		}
 		return true;
+	}
+
+	// --- has somebody got news? ---------------------------------------------------------
+
+	/** Commands that move a story along. A talk that reaches one of them is worth a '!'. */
+	private static final Set<String> NEWS = Set.of("quest", "flag", "unflag", "give", "take", "unlock", "boss", "chapter",
+			"deed", "choice", "travel", "slots", "glimmers", "hide");
+
+	/**
+	 * Whether talking from this label on would move anything along. It follows the script's
+	 * checks and jumps without running any of it, and looks down every answer of a choice.
+	 */
+	public boolean hasNews(String label) {
+		return news(label, new HashSet<>(), 0);
+	}
+
+	private boolean news(String label, Set<String> seen, int depth) {
+		if (depth > 16 || !seen.add(label) || !game.script().has(label)) {
+			return false;
+		}
+		for (Script.Line line : game.script().label(label)) {
+			switch (line) {
+				case Script.Cond c -> {
+					if (test(c.test(), c.args()) != c.negate()) {
+						return news(c.target(), seen, depth + 1);
+					}
+				}
+				case Script.Jump j -> {
+					return news(j.target(), seen, depth + 1);
+				}
+				case Script.Cmd c -> {
+					if (c.name().equals("end")) {
+						return false;
+					}
+					if (NEWS.contains(c.name())) {
+						return true;
+					}
+				}
+				case Script.Say say -> {
+					for (Script.Option o : say.options()) {
+						if (news(o.target(), seen, depth + 1)) {
+							return true;
+						}
+					}
+					if (!say.options().isEmpty()) {
+						return false;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	// --- conditions -------------------------------------------------------------------

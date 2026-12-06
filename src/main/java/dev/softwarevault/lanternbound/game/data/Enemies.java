@@ -21,6 +21,10 @@ public final class Enemies {
 		return ALL.values();
 	}
 
+	public static boolean exists(String id) {
+		return ALL.containsKey(id);
+	}
+
 	private static void add(String id, String name, Ai ai, float hp, float atk, float def, float speed, float radius,
 			boolean flying, String proj, float projSpeed, String drop, float dropChance, boolean elite, int glow) {
 		ALL.put(id, new EnemyDef(id, name, ai, hp, atk, def, speed, radius, flying, proj, projSpeed, drop, dropChance, elite, glow));
@@ -191,6 +195,19 @@ public final class Enemies {
 		foe("dusk_knight", "Dusk Knight", Ai.SHAMBLER, 1.6f, 1.25f, 44, "dawn_dust");
 		add("falling_star", "Falling Star", Ai.SHOOTER, 1.0f, 1.2f, 0.8f, 46, 6, true, "p_star", 140, "dawn_dust", 0.35f, false, 0xFFFFF0A0);
 		elite("eclipse_guard", "Eclipse Guard", Ai.TANK, 5.0f, 1.55f, 30, 12, "", "dawn_dust");
+
+		// --- what bosses bring into their own fights; never met anywhere else ---
+		// Moonhart's false stags (they borrow its look and die to one hit)
+		add("mirage", "Moon Mirage", Ai.CHARGER, 0.2f, 1.0f, 0.5f, 0, 12, false, "", 0, "", 0f, false, 0);
+		// Vigil's lamps: they stand still and take a few good knocks
+		add("vigil_lamp", "Vigil's Lamp", Ai.TANK, 0.75f, 0.9f, 0.5f, 0, 6, false, "", 0, "", 0f, false, 0xFFFFE07A);
+		// the Gobbler's supper, trotting to the table
+		add("morsel", "Morsel", Ai.SWARM, 0.3f, 0.5f, 0.4f, 22, 5, false, "", 0, "", 0f, false, 0);
+	}
+
+	/** True for the helpers only a boss fight ever brings out, which never turn up on a patrol. */
+	public static boolean bossOnly(String id) {
+		return id.equals("mirage") || id.equals("vigil_lamp") || id.equals("morsel");
 	}
 
 	private Enemies() {

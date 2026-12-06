@@ -86,9 +86,9 @@ class PatrolBalanceTest {
 				exp += x.exp();
 			}
 			exp /= runs;
-			Run night = patrol(r.id(), 2, Math.min(50, level + 6), 900 + r.id().hashCode());
+			Run night = patrol(r.id(), 2, Math.min(dev.softwarevault.lanternbound.game.combat.HeroStats.MAX_LEVEL, level + 6), 900 + r.id().hashCode());
 			table.append(String.format("  %-12s lv%2d: %d/%d patrols, %3.0fs, %4d exp | nightwatch at lv%2d: %s %3.0fs%n", r.id(), level, wins,
-					runs, time, exp, Math.min(50, level + 6), night.won() ? "won" : "lost", night.seconds()));
+					runs, time, exp, Math.min(dev.softwarevault.lanternbound.game.combat.HeroStats.MAX_LEVEL, level + 6), night.won() ? "won" : "lost", night.seconds()));
 			totalWins += wins;
 			totalRuns += runs;
 			if (wins * 3 < runs) {

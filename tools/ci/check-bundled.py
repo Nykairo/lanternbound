@@ -3,7 +3,7 @@
 Fabric Loader: every "depends" entry of the mod and of each jar nested inside it has to be
 provided by one of the nested jars. Prints what is inside either way.
 
-    python3 tools/ci/check-bundled.py build/libs/lanternbound-1.0.0+26.2.jar
+    python3 tools/ci/check-bundled.py build/libs/lanternbound-1.1.0+26.2.jar
 """
 import io
 import json

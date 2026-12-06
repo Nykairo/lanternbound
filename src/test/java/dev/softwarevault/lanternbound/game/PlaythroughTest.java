@@ -159,6 +159,7 @@ class PlaythroughTest {
 					"sun.s4", "h12.arrived", "h12.gathered", "away.odile", "boss.nocturne", "hollis.home")) {
 				s.world.flags.add(f);
 			}
+			s.world.flags.remove("pip_gone"); // the night begins with Pip leaving the lantern (night_begins)
 			s.world.unlocked.add("daybreak");
 			s.world.choices.put("sun", "Sol");
 			if (ending.equals("dawn_ember")) {
@@ -317,7 +318,8 @@ class PlaythroughTest {
 					b.core.inject(e);
 				}
 			}
-			double half = Math.ceil(qa.target[i] * 0.55);
+			// a bit more than half; for a goal of two (two INSANE drops) that would already be all of it, so one each
+			double half = Math.min(Math.ceil(qa.target[i] * 0.55), qa.target[i] - 1);
 			while (qa.progress[i] < half) {
 				for (SbEvent e : GameBot.events(g, half - qa.progress[i])) {
 					a.core.inject(e);

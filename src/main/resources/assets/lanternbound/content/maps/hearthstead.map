@@ -42,7 +42,7 @@ chest hs_honey 4 21 honey_bread 3
 board 24 16
 npc odile 19 12 left mark:!pro.started mark:done.st_first_echo,!pro.echo_back mark:ch10.done,!ch10.odile mark:ending,!night mark:morning,!morning.talked mark:quest.t_rook_2,!rook.odile mark:quest.t_recipe_2,!recipe.odile mark:quest.t_sparks_2,!spark.kettle if:!away.odile
 npc pip 24 13 down if:!pip_gone,!pip.down
-npc hollis 15 13 right if:hollis.home mark:quest.t_sparks_4,!spark.hollis
+npc hollis 15 13 right if:hollis.home mark:!hollis.home_talked mark:quest.t_sparks_4,!spark.hollis
 spawn start 19 14
 spawn from_lanternvale 40 15
 spawn from_frostbell 5 26

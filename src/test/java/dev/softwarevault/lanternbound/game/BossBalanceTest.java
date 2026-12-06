@@ -43,6 +43,19 @@ class BossBalanceTest {
 		GATES.put("unwound", 40);
 		GATES.put("vigil", 42);
 		GATES.put("winterjaw", 7);
+		// the Night Road
+		GATES.put("old_hinge", 45);
+		GATES.put("gobbler", 48);
+		GATES.put("ink_wolf", 51);
+		GATES.put("night_mare", 54);
+		GATES.put("lady_talon", 56);
+		GATES.put("lot_thirteen", 59);
+		GATES.put("gulp", 61);
+		GATES.put("dawnmaker", 64);
+		GATES.put("wolf_at_three", 66);
+		GATES.put("hoarwing", 69);
+		GATES.put("the_hush", 71);
+		GATES.put("nocturne", 75);
 	}
 
 	record Result(String boss, int level, boolean won, float seconds, float hpLeft, int items, int rolls, Map<String, Integer> hurt,
@@ -162,7 +175,7 @@ class BossBalanceTest {
 			int strongWins = 0;
 			float strongTime = 0;
 			float strongProgress = 0;
-			int strongLevel = Math.min(50, gate + 6);
+			int strongLevel = Math.min(dev.softwarevault.lanternbound.game.combat.HeroStats.MAX_LEVEL, gate + 6);
 			for (int run = 0; run < STRONG_RUNS; run++) {
 				Result r = fight(boss, strongLevel, 4242 + run * 13 + boss.hashCode(), 0.10f);
 				strongProgress += r.progress() / STRONG_RUNS;

@@ -909,3 +909,7 @@ def _forge_wake():
     flame = lowpass(noise(t), 1200) * env(t, [(0, 0), (0.6, 1), (2.0, 0)])
     ring = at(_clang(390, 1.4, 0.8) * 0.35, 0.7)
     return reverb(layer(rumble(t, 40) * 0.4, flame * 0.5, ring), 1.8, 0.3)
+
+
+# the Night Road's sounds and every boss's own move live next door; they add themselves to RECIPES
+import nightsfx  # noqa: E402,F401

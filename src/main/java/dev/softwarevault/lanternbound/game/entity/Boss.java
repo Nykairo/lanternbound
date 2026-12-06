@@ -10,45 +10,101 @@ import dev.softwarevault.lanternbound.game.data.BossDef.Stage;
 import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.EnemyDef;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /**
  * A boss fight's star. Bosses don't use the small-foe behaviours: they pick moves from
- * the current stage, telegraph them on the ground, then carry them out.
+ * the current stage, telegraph them on the ground, then carry them out. Besides the
+ * common stock every boss has at least one move of its own (see {@link Move.Kind#signature()}),
+ * and it opens every stage of the fight with it.
  */
 public final class Boss extends Enemy {
 	enum State {
 		INTRO, MOVE, WINDUP, ACT, RECOVER, SHOUT, DYING
 	}
 
+	/**
+	 * What a sensible player would do about the boss's own trick right now: which way to walk
+	 * (0, 0 for no change), whether to roll, whether to keep quiet, and what to hit. The auto
+	 * fighter and the co-op partner both ask for it, so they learn a new boss the same way.
+	 */
+	public record Advice(float moveX, float moveY, boolean roll, boolean quiet, Focus focus) {
+		public enum Focus {
+			ANY, ADDS, BOSS
+		}
+
+		public boolean moves() {
+			return Math.abs(moveX) + Math.abs(moveY) > 0.01f;
+		}
+	}
+
+	enum Shape {
+		CIRCLE, LINE, WEDGE, RECT
+	}
+
 	/** A warning drawn on the floor that turns into damage when its time runs out. */
 	static final class Mark {
-		boolean line;
+		Shape shape = Shape.CIRCLE;
 		float x;
 		float y;
 		float x2;
 		float y2;
 		float r;
+		/** wedge: which way it faces and half its width, as angles on the unsquashed floor */
+		float aim;
+		float half;
+		/** rect: half its width and height */
+		float hw;
+		float hh;
 		float t;
 		float max;
 		float mult;
+		/** seconds a hit holds the hero in place (roots) */
+		float hold;
+		boolean quiet;
 		int ring;
-		String sprite;
+		String sprite = "";
+		String label = "";
 
 		float progress() {
 			return Math.min(1, t / max);
+		}
+
+		boolean covers(float px, float py, float pad) {
+			return switch (shape) {
+				case CIRCLE -> Hazard.floorDist(px - x, py - y) < r + pad;
+				case LINE -> Hazards.segDist(px, py, x, y, x2, y2) < 7 + pad;
+				case RECT -> Math.abs(px - x) < hw + pad && Math.abs(py - y) < hh + pad;
+				case WEDGE -> {
+					float d = Hazard.floorDist(px - x, py - y);
+					if (d > r + pad) {
+						yield false;
+					}
+					if (d < 8 + pad) {
+						yield true;
+					}
+					double a = Math.atan2((py - y) / 0.72f, px - x);
+					yield Math.abs(Math.atan2(Math.sin(a - aim), Math.cos(a - aim))) < half + pad / d;
+				}
+			};
 		}
 	}
 
 	public final BossDef bd;
 	private final float homeX;
 	private final float homeY;
+	/** Its own bullet, for the shards it throws off when it hits a wall. */
+	private final String bullet;
 	private State state = State.INTRO;
 	private float stateTime;
+	private float recoverFor = 0.45f;
 	private int stage;
 	private Move move;
 	private int lastMove = -1;
+	/** The first move of every stage is the boss's own. */
+	private boolean opener = true;
 	private int step;
 	private float clock;
 	private float spin;
@@ -64,6 +120,19 @@ public final class Boss extends Enemy {
 	private float contactClock;
 	private float drift;
 	private final List<Mark> marks = new ArrayList<>();
+	final List<Hazard> hazards = new ArrayList<>();
+	private float boomClock;
+	// signature state
+	private float reapAim;
+	private float guardX;
+	private float guardY;
+	private float riposte;
+	private boolean under;
+	private int dive;
+	private final List<Enemy> lamps = new ArrayList<>();
+	private final List<Enemy> supper = new ArrayList<>();
+	private int fed;
+	private float nextFeast;
 	public boolean finished;
 
 	public Boss(BossDef bd, int level, float x, float y, boolean coop) {
@@ -75,6 +144,15 @@ public final class Boss extends Enemy {
 		this.hp = maxHp;
 		this.radius = bd.radius();
 		this.solid = false;
+		String own = "b_shard";
+		for (Stage s : bd.stages()) {
+			for (Move m : s.moves()) {
+				if (own.equals("b_shard") && !m.sprite().isEmpty()) {
+					own = m.sprite();
+				}
+			}
+		}
+		this.bullet = own;
 	}
 
 	private static EnemyDef defFor(BossDef bd) {
@@ -99,6 +177,13 @@ public final class Boss extends Enemy {
 		return 0.04f;
 	}
 
+	/** Every morsel the Gobbler gets to eat makes it hit a little harder. */
+	@Override
+	public int attack() {
+		int base = super.attack();
+		return fed == 0 ? base : Math.round(base * (1 + 0.05f * fed));
+	}
+
 	private Stage current() {
 		return bd.stages().get(stage);
 	}
@@ -115,8 +200,11 @@ public final class Boss extends Enemy {
 		tickStatus(level, dt);
 		stateTime += dt;
 		contactClock -= dt;
+		riposte -= dt;
+		boomClock -= dt;
 		flash = Math.max(0, flash - dt);
 		tickMarks(level, dt);
+		tickHazards(level, dt);
 		if (state == State.DYING) {
 			invulnerable = 1;
 			if ((int) (stateTime * 12) % 2 == 0) {
@@ -163,7 +251,8 @@ public final class Boss extends Enemy {
 			}
 			case ACT -> act(level, target, dt);
 			case RECOVER -> {
-				if (stateTime > 0.45f) {
+				if (stateTime > recoverFor) {
+					recoverFor = 0.45f;
 					set(State.MOVE);
 				}
 			}
@@ -226,35 +315,81 @@ public final class Boss extends Enemy {
 
 	private void pick(Level level, Hero target) {
 		List<Move> moves = current().moves();
-		int i = level.rng.nextInt(moves.size());
-		if (moves.size() > 1 && i == lastMove) {
-			i = (i + 1 + level.rng.nextInt(moves.size() - 1)) % moves.size();
+		int i = -1;
+		if (opener && usable(level, moves.get(0))) {
+			i = 0;
 		}
-		// don't pile up minions
-		if (moves.get(i).kind() == Move.Kind.SUMMON && minions(level) >= 4 && moves.size() > 1) {
-			i = (i + 1) % moves.size();
+		for (int tries = 0; i < 0 && tries < 10; tries++) {
+			int k = level.rng.nextInt(moves.size());
+			if ((k != lastMove || moves.size() == 1) && usable(level, moves.get(k))) {
+				i = k;
+			}
 		}
+		if (i < 0) {
+			// nothing else will do right now: take the first thing that will
+			for (int k = 0; k < moves.size() && i < 0; k++) {
+				if (usable(level, moves.get(k))) {
+					i = k;
+				}
+			}
+			if (i < 0) {
+				set(State.MOVE);
+				return;
+			}
+		}
+		opener = false;
 		lastMove = i;
-		move = moves.get(i);
+		start(level, target, moves.get(i));
+	}
+
+	/** Some moves only make sense once: no second set of lamps while the first still burns. */
+	private boolean usable(Level level, Move m) {
+		return switch (m.kind()) {
+			case SUMMON -> minions(level) < 4;
+			// he lights his lamps as a stage begins, and only then: snuffing them buys the rest of it
+			case LAMPS -> !shielded() && opener;
+			case HOWL -> has(Hazards.Crystal.class);
+			case FEAST -> !morselsOut(level) && level.time > nextFeast;
+			case SOLD -> !has(Hazards.Sold.class);
+			case GALE -> !has(Hazards.Gale.class);
+			case GAZE -> !has(Hazards.Gaze.class);
+			case FOOTSTEPS -> !has(Hazards.Footsteps.class);
+			case SILENCE -> !has(Hazards.Silence.class);
+			case SUNSPOT -> !has(Hazards.Sunspot.class);
+			default -> true;
+		};
+	}
+
+	private boolean has(Class<? extends Hazard> kind) {
+		for (Hazard h : hazards) {
+			if (kind.isInstance(h) && !h.done) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void start(Level level, Hero target, Move m) {
+		move = m;
 		step = 0;
 		clock = 0;
 		set(State.WINDUP);
-		if (move.kind() == Move.Kind.CHARGE) {
+		if (m.kind() == Move.Kind.CHARGE) {
 			aimDash(target);
 		}
-		if (move.kind() == Move.Kind.SWEEP) {
-			for (int a = 0; a < move.count(); a++) {
-				double ang = spin + a * Math.PI * 2 / move.count();
-				Mark m = new Mark();
-				m.line = true;
-				m.x = x;
-				m.y = y;
+		if (m.kind() == Move.Kind.SWEEP) {
+			for (int a = 0; a < m.count(); a++) {
+				double ang = spin + a * Math.PI * 2 / m.count();
+				Mark w = new Mark();
+				w.shape = Shape.LINE;
+				w.x = x;
+				w.y = y;
 				// the same squashed circle the beams use, so the warning points where they'll be
-				m.x2 = x + (float) Math.cos(ang) * 92;
-				m.y2 = y + (float) Math.sin(ang) * 92 * 0.75f;
-				m.max = windup();
-				m.mult = 0;
-				marks.add(m);
+				w.x2 = x + (float) Math.cos(ang) * 92;
+				w.y2 = y + (float) Math.sin(ang) * 92 * 0.75f;
+				w.max = windup();
+				w.mult = 0;
+				marks.add(w);
 			}
 		}
 		level.game.audio().play("boss_wind", 0.5f, level.rng.range(0.95f, 1.05f));
@@ -263,8 +398,9 @@ public final class Boss extends Enemy {
 	private float windup() {
 		return switch (move.kind()) {
 			case CHARGE, SWEEP -> 0.8f;
-			case TELEPORT, SUMMON -> 0.4f;
+			case TELEPORT, SUMMON, LAMPS, FEAST, SHARDS, WEB, FOOTSTEPS -> 0.4f;
 			case NOVA -> 0.3f;
+			case TOLL, GUARD, HOWL, SILENCE, SUNSPOT, MIDNIGHT, SWALLOW -> 0.7f;
 			default -> 0.55f;
 		};
 	}
@@ -285,6 +421,15 @@ public final class Boss extends Enemy {
 			}
 		}
 		return n;
+	}
+
+	private boolean morselsOut(Level level) {
+		for (Entity e : level.entities) {
+			if (e instanceof Morsel m && !m.dead() && !m.removed) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// --- moves ----------------------------------------------------------------------
@@ -355,6 +500,186 @@ public final class Boss extends Enemy {
 				circle(leapToX, leapToY, move.radius(), move.time(), move.mult(), move.count(), move.sprite());
 				level.game.audio().play("leap", 0.6f, 1f);
 			}
+			case TOLL -> clock = move.time();
+			case REAP -> reapMark(target);
+			case ROOTS -> {
+				for (int i = 0; i < move.count(); i++) {
+					float bend = (i - (move.count() - 1) / 2f) * 0.55f;
+					hazards.add(new Hazards.RootLine(x, y, target, bend, (int) move.spread(), move.radius(), move.time(), move.mult()));
+				}
+				level.camera.shake(2);
+				level.game.audio().play("roots", 0.8f, 1f);
+				finish();
+			}
+			case WEB -> {
+				spinWebs(level, tx, ty);
+				finish();
+			}
+			case PLATES -> {
+				plates(level);
+				finish();
+			}
+			case DIVE -> dive = 0;
+			case MAGMA -> {
+				for (int i = 0; i < move.count(); i++) {
+					float px = tx;
+					float py = ty;
+					if (i > 0) {
+						double a = level.rng.range(0f, (float) Math.PI * 2);
+						float d = level.rng.range(34f, 86f);
+						px += (float) Math.cos(a) * d;
+						py += (float) Math.sin(a) * d * 0.72f;
+					}
+					float[] p = level.nearestFree(px, py, 4);
+					hazards.add(new Hazards.Pool(p[0], p[1], move.radius(), move.time(), move.mult()));
+				}
+				level.game.audio().play("qorrath_roar", 0.6f, 1.15f);
+				finish();
+			}
+			case GUARD -> {
+				float dx = tx - x;
+				float dy = ty - y;
+				float d = Math.max(1, (float) Math.hypot(dx, dy));
+				guardX = dx / d;
+				guardY = dy / d;
+				level.game.audio().play("clang", 0.8f, 0.8f);
+				level.fx.text(x, y - 46, "Guard!", 0xFFE6E8F4, 1.2f);
+			}
+			case GALE -> {
+				float dx = tx - x;
+				float dy = ty - y;
+				hazards.add(new Hazards.Gale(dx, dy, move.speed(), move.time()));
+				float d = Math.max(1, (float) Math.hypot(dx, dy));
+				for (int i = 0; i < move.count(); i++) {
+					double a = Math.atan2(dy / d, dx / d) + level.rng.range(-0.6f, 0.6f);
+					float sp = 38 + level.rng.range(0f, 30f);
+					Projectile p = Projectile.bossShot(move.sprite(), x, y, 12, (float) Math.cos(a) * sp, (float) Math.sin(a) * sp * 0.8f,
+							Math.max(1, Math.round(attack() * 0.9f)), lvl, move.time() + 1.5f);
+					p.source = this;
+					level.add(p);
+				}
+				level.game.audio().play("gale", 0.9f, 1f);
+				finish();
+			}
+			case REWIND -> shootRing(level, move.count(), (int) move.spread(), move.speed(), move.sprite());
+			case LAMPS -> {
+				lightLamps(level);
+				finish();
+			}
+			case MIRAGE -> mirage(level, target);
+			case REFRACT -> {
+				double base = Math.atan2(ty - y, tx - x);
+				double spread = Math.toRadians(move.spread());
+				for (int i = 0; i < move.count(); i++) {
+					double f = move.count() == 1 ? 0 : i / (double) (move.count() - 1) - 0.5;
+					double a = base + f * spread;
+					Projectile p = Projectile.bossShot(move.sprite(), x, y, 12, (float) Math.cos(a) * move.speed(),
+							(float) Math.sin(a) * move.speed() * 0.8f, Math.max(1, Math.round(attack() * 0.95f)), lvl, 5f);
+					p.source = this;
+					p.splitting(move.time(), Math.max(1, (int) move.radius()), 26, move.extra());
+					level.add(p);
+				}
+				level.game.audio().play("prism_hum", 0.6f, 1.2f);
+				finish();
+			}
+			case SHARDS -> {
+				plantCrystals(level, tx, ty);
+				finish();
+			}
+			case HOWL -> {
+				int k = 0;
+				for (Hazard h : hazards) {
+					if (h instanceof Hazards.Crystal c && !c.shattering()) {
+						c.shatter(move.time() + k++ * 0.07f, move.radius(), move.mult(), move.count(), move.speed());
+					}
+				}
+				level.fx.ring(x, y - 16, 56, 0xFFE8F4FF);
+				level.camera.shake(3);
+				level.game.audio().play("wolf_howl", 0.9f, 1f);
+			}
+			case KEYS -> {
+				plantKeys(level, tx, ty);
+				finish();
+			}
+			case FEAST -> {
+				feast(level);
+				nextFeast = level.time + 18;
+				finish();
+			}
+			case SCRIBBLE -> {
+				scribble(level);
+				finish();
+			}
+			case STAMPEDE -> {
+				stampede(level, ty);
+				finish();
+			}
+			case GAZE -> {
+				float center = (float) Math.atan2((ty - y) / 0.72f, tx - x);
+				hazards.add(new Hazards.Gaze(this, center, move.spread(), move.time(), move.speed(), move.radius(), move.mult()));
+				level.blackout = Math.max(level.blackout, 0.6f);
+				level.fx.text(x, y - 46, "Who's there?", 0xFFFFE6B0, 1.6f);
+				level.game.audio().play("blackout", 0.7f, 1f);
+				finish();
+			}
+			case SOLD -> {
+				if (target != null) {
+					hazards.add(new Hazards.Sold(target, move.count(), move.time(), move.mult(), move.radius(), move.sprite()));
+					level.fx.text(x, y - 56, "SOLD! To you!", 0xFFFFE07A, 1.8f);
+				}
+				level.game.audio().play("gavel", 0.9f, 1f);
+				finish();
+			}
+			case SWALLOW -> level.game.audio().play("slurp", 0.9f, 1f);
+			case COGS -> {
+				double base = Math.atan2(ty - y, tx - x);
+				for (int i = 0; i < move.count(); i++) {
+					double a = base + (i - (move.count() - 1) / 2.0) * 0.75 + level.rng.range(-0.15f, 0.15f);
+					float sx = x + (float) Math.cos(a) * (radius + 6);
+					float sy = y + (float) Math.sin(a) * (radius + 6) * 0.72f;
+					float[] p = level.nearestFree(sx, sy, move.radius());
+					hazards.add(new Hazards.Cog(p[0], p[1], (float) Math.cos(a) * move.speed(), (float) Math.sin(a) * move.speed() * 0.8f,
+							move.time(), move.mult(), move.radius()));
+				}
+				level.game.audio().play("cog", 0.8f, 0.8f);
+				finish();
+			}
+			case FOOTSTEPS -> {
+				hazards.add(new Hazards.Footsteps(move.time(), move.mult(), move.radius()));
+				level.fx.text(x, y - 50, "What if...", 0xFFD8B8FF, 1.8f);
+				level.game.audio().play("whisper", 0.8f, 1f);
+				finish();
+			}
+			case RIME -> {
+				for (int i = 0; i < move.count(); i++) {
+					float px = tx;
+					float py = ty;
+					if (i > 0) {
+						double a = level.rng.range(0f, (float) Math.PI * 2);
+						float d = level.rng.range(move.radius() * 1.2f, move.radius() * 2.6f);
+						px += (float) Math.cos(a) * d;
+						py += (float) Math.sin(a) * d * 0.72f;
+					}
+					float[] p = level.nearestFree(px, py, 4);
+					hazards.add(new Hazards.Rime(p[0], p[1], move.radius(), move.time()));
+				}
+				level.game.audio().play("rime", 0.8f, 1f);
+				finish();
+			}
+			case SILENCE -> {
+				hazards.add(new Hazards.Silence(this, move.time(), move.mult(), move.radius()));
+				level.game.audio().play("shh", 0.9f, 1f);
+				finish();
+			}
+			case SUNSPOT -> {
+				double a = level.rng.range(0f, (float) Math.PI * 2);
+				float[] p = level.nearestFree(tx + (float) Math.cos(a) * 56, ty + (float) Math.sin(a) * 40, 6);
+				hazards.add(new Hazards.Sunspot(p[0], p[1], move.radius(), move.speed(), move.time(), move.mult()));
+				level.blackout = Math.max(level.blackout, 0.6f);
+				level.game.audio().play("dawn", 0.7f, 0.8f);
+				finish();
+			}
+			case MIDNIGHT -> midnight(level, tx, ty);
 			default -> clock = 0;
 		}
 	}
@@ -435,7 +760,7 @@ public final class Boss extends Enemy {
 					level.camera.shake(moved ? 1.5f : 3.5f);
 					if (!moved) {
 						level.game.audio().play("slam", 0.6f, 1.1f);
-						shootRing(level, 8, 0, 70, "b_shard");
+						shootRing(level, 8, 0, 70, bullet);
 					}
 					step++;
 					if (step >= move.count()) {
@@ -482,13 +807,93 @@ public final class Boss extends Enemy {
 					}
 				}
 			}
+			case TOLL -> {
+				if (clock >= move.time() && step < move.count()) {
+					clock = 0;
+					step++;
+					hazards.add(new Hazards.Toll(x, y, move.speed(), move.radius(), move.mult()));
+					level.fx.ring(x, y - 20, 14, 0xFFFFE6A0);
+					level.camera.shake(2);
+					level.game.audio().play("bell_toll", 0.75f, 1.08f - step * 0.05f);
+				}
+				if (step >= move.count() && clock > 0.45f) {
+					finish();
+				}
+			}
+			case REAP -> {
+				if (clock >= move.time()) {
+					// the blades come round, and the whole engine lurches after them
+					kbX += (float) Math.cos(reapAim) * 150;
+					kbY += (float) Math.sin(reapAim) * 150 * 0.72f;
+					step++;
+					clock = 0;
+					if (step >= move.count()) {
+						finish();
+					} else {
+						reapMark(nearestHero(level));
+					}
+				}
+			}
+			case DIVE -> tickDive(level, target, dt);
+			case GUARD -> {
+				if (target != null) {
+					// the shield follows you round, slowly
+					float want = (float) Math.atan2(target.y - y, target.x - x);
+					float have = (float) Math.atan2(guardY, guardX);
+					float turn = (float) Math.atan2(Math.sin(want - have), Math.cos(want - have));
+					have += Math.max(-0.9f * dt, Math.min(0.9f * dt, turn));
+					guardX = (float) Math.cos(have);
+					guardY = (float) Math.sin(have);
+				}
+				if (stateTime > move.time()) {
+					finish();
+				}
+			}
+			case REWIND -> {
+				if (stateTime >= move.time()) {
+					for (Entity e : level.entities) {
+						if (e instanceof Projectile p && p.source == this) {
+							p.rewind();
+						}
+					}
+					level.fx.ring(x, y - 16, 46, 0xFFA8F0E8);
+					level.game.audio().play("rewind", 0.9f, 1f);
+					finish();
+				}
+			}
+			case HOWL -> {
+				if (stateTime > move.time() + 0.3f) {
+					finish();
+				}
+			}
+			case SWALLOW -> swallow(level, dt);
+			case MIDNIGHT -> {
+				if (stateTime > move.time() + 12 * 0.16f + 0.5f) {
+					finish();
+				}
+			}
 			default -> finish();
 		}
 	}
 
 	private void finish() {
 		set(State.RECOVER);
+		recoverFor = 0.45f;
 		fade = 1;
+	}
+
+	/** Knocked off balance: no moves for a while. */
+	void stagger(Level level, float seconds) {
+		if (state == State.DYING || state == State.SHOUT || state == State.INTRO) {
+			return;
+		}
+		marks.removeIf(m -> m.shape == Shape.LINE);
+		under = false;
+		fade = 1;
+		z = 0;
+		set(State.RECOVER);
+		recoverFor = seconds;
+		level.fx.text(x, y - 46, "Staggered!", 0xFFFFE07A, 1.2f);
 	}
 
 	/**
@@ -505,11 +910,17 @@ public final class Boss extends Enemy {
 		};
 	}
 
-	private void shoot(Level level, double ang, float speed, String sprite) {
+	private void shoot(Level level, float ox, float oy, double ang, float speed, String sprite) {
 		float vx = (float) Math.cos(ang) * speed;
 		float vy = (float) Math.sin(ang) * speed * 0.8f;
 		int power = Math.max(1, Math.round(attack() * shotScale()));
-		level.add(Projectile.bossShot(sprite, x + vx * 0.08f, y + vy * 0.08f, 10, vx, vy, power, lvl, 5f));
+		Projectile p = Projectile.bossShot(sprite, ox + vx * 0.08f, oy + vy * 0.08f, 10, vx, vy, power, lvl, 5f);
+		p.source = this;
+		level.add(p);
+	}
+
+	private void shoot(Level level, double ang, float speed, String sprite) {
+		shoot(level, x, y, ang, speed, sprite);
 	}
 
 	/**
@@ -535,24 +946,31 @@ public final class Boss extends Enemy {
 			// the row stands sideways to the aim, a step in front of the boss
 			float bx = x + ax * 14 - ay * off;
 			float by = y + ay * 10 + ax * off * 0.8f;
-			level.add(Projectile.bossShot(move.sprite(), bx, by, 10, vx, vy, power, lvl, 5f));
+			Projectile p = Projectile.bossShot(move.sprite(), bx, by, 10, vx, vy, power, lvl, 5f);
+			p.source = this;
+			level.add(p);
 		}
 		level.game.audio().play("boss_shot", 0.6f, 0.85f);
 	}
 
 	private void shootRing(Level level, int count, int gap, float speed, String sprite) {
+		ringFrom(level, x, y, count, gap, speed, sprite);
+	}
+
+	/** A ring of shots from anywhere, with a gap of "gap" missing ones somewhere in it. */
+	void ringFrom(Level level, float ox, float oy, int count, int gap, float speed, String sprite) {
 		int skipFrom = gap > 0 ? level.rng.nextInt(count) : -1;
 		for (int i = 0; i < count; i++) {
 			if (gap > 0 && Math.floorMod(i - skipFrom, count) < gap) {
 				continue;
 			}
-			shoot(level, spin + i * Math.PI * 2 / count, speed, sprite);
+			shoot(level, ox, oy, spin + i * Math.PI * 2 / count, speed, sprite);
 		}
 		spin += 0.31f;
 		level.game.audio().play("boss_shot", 0.5f, level.rng.range(0.95f, 1.05f));
 	}
 
-	private void circle(float cx, float cy, float r, float delay, float mult, int ring, String sprite) {
+	Mark circle(float cx, float cy, float r, float delay, float mult, int ring, String sprite) {
 		Mark m = new Mark();
 		m.x = cx;
 		m.y = cy;
@@ -562,43 +980,704 @@ public final class Boss extends Enemy {
 		m.ring = ring;
 		m.sprite = sprite;
 		marks.add(m);
+		return m;
+	}
+
+	/** Hurts a hero from somewhere that isn't the boss itself (a pool, a key, a stroke of the bell). */
+	boolean hurtAt(Level level, Hero h, float fromX, float fromY, float mult, float knock) {
+		Damage.Hit hit = Damage.roll(attack(), mult, h.defense(), lvl, 0, level.rng);
+		float dx = h.x - fromX;
+		float dy = h.y - fromY;
+		float d = Math.max(1, (float) Math.hypot(dx, dy));
+		return h.hurt(level, hit.amount(), dx / d * knock, dy / d * knock * 0.75f, false);
+	}
+
+	// --- the signature moves --------------------------------------------------------
+
+	private void reapMark(Hero target) {
+		reapAim = target == null ? (float) (Math.PI / 2) : (float) Math.atan2((target.y - y) / 0.72f, target.x - x);
+		Mark m = new Mark();
+		m.shape = Shape.WEDGE;
+		m.x = x;
+		m.y = y;
+		m.r = move.radius();
+		m.aim = reapAim;
+		m.half = (float) Math.toRadians(move.spread() / 2);
+		m.max = move.time();
+		m.mult = move.mult();
+		marks.add(m);
+	}
+
+	private void spinWebs(Level level, float tx, float ty) {
+		for (int i = 0; i < move.count(); i++) {
+			double a = level.rng.range(0f, (float) Math.PI);
+			float ox = tx + level.rng.range(-18f, 18f);
+			float oy = ty + level.rng.range(-14f, 14f);
+			float[] one = reach(level, ox, oy, (float) Math.cos(a), (float) Math.sin(a) * 0.75f);
+			float[] two = reach(level, ox, oy, (float) -Math.cos(a), (float) -Math.sin(a) * 0.75f);
+			hazards.add(new Hazards.Web(one[0], one[1], two[0], two[1], move.time()));
+		}
+		// never more than a tangle's worth at once; the oldest give way first
+		int webs = 0;
+		for (int i = hazards.size() - 1; i >= 0; i--) {
+			if (hazards.get(i) instanceof Hazards.Web w && ++webs > 9) {
+				w.done = true;
+			}
+		}
+		level.game.audio().play("vey_hiss", 0.6f, 1.2f);
+	}
+
+	/** How far from (x, y) a thread can run in a direction before it meets a wall. */
+	private static float[] reach(Level level, float x, float y, float dx, float dy) {
+		float px = x;
+		float py = y;
+		for (int i = 0; i < 40; i++) {
+			float nx = px + dx * 4;
+			float ny = py + dy * 4;
+			if (level.blocked(nx, ny, 1, true)) {
+				break;
+			}
+			px = nx;
+			py = ny;
+		}
+		return new float[] {px, py};
+	}
+
+	/** Every other square of floor goes white hot, then the others. */
+	private void plates(Level level) {
+		int parity = level.rng.nextInt(2);
+		for (int w = 0; w < move.count(); w++) {
+			int p = (parity + w) % 2;
+			float delay = move.time() + w * (move.time() + 0.35f);
+			for (int ty = 0; ty + 1 < level.th; ty += 2) {
+				for (int tx = 0; tx + 1 < level.tw; tx += 2) {
+					if (((tx / 2 + ty / 2) & 1) != p) {
+						continue;
+					}
+					float cx = tx * Level.T + Level.T;
+					float cy = ty * Level.T + Level.T;
+					if (level.blocked(cx, cy, 5, false)) {
+						continue;
+					}
+					Mark m = new Mark();
+					m.shape = Shape.RECT;
+					m.x = cx;
+					m.y = cy;
+					m.hw = 15;
+					m.hh = 15;
+					m.max = delay;
+					m.mult = move.mult();
+					m.quiet = true;
+					marks.add(m);
+				}
+			}
+		}
+		level.game.audio().play("forge_wake", 0.7f, 1.1f);
+	}
+
+	private void tickDive(Level level, Hero target, float dt) {
+		switch (dive) {
+			case 0 -> {
+				// sinking
+				fade = Math.max(0, 1 - clock / 0.4f);
+				if (clock >= 0.4f) {
+					under = true;
+					dive = 1;
+					clock = 0;
+					level.fx.splash(x, y, 0xFF9AC090);
+					level.game.audio().play("dive", 0.8f, 0.8f);
+				}
+			}
+			case 1 -> {
+				// following under the water, the bubbles giving it away
+				if (target != null) {
+					float dx = target.x - x;
+					float dy = target.y - y;
+					float d = (float) Math.hypot(dx, dy);
+					if (d > 3) {
+						level.move(this, dx / d * move.speed() * dt, dy / d * move.speed() * dt, true);
+					}
+				}
+				if ((int) (clock * 10) != (int) ((clock - dt) * 10)) {
+					level.fx.puff(x + level.rng.range(-6f, 6f), y - 1, 0xFFB8E0C8);
+				}
+				if (clock >= move.time()) {
+					circle(x, y, move.radius(), 0.7f, move.mult(), 10, move.sprite());
+					dive = 2;
+					clock = 0;
+				}
+			}
+			case 2 -> {
+				if (clock >= 0.7f) {
+					under = false;
+					dive = 3;
+					clock = 0;
+					level.fx.splash(x, y, 0xFF9AC090);
+					level.camera.shake(4);
+				}
+			}
+			default -> {
+				fade = Math.min(1, clock / 0.25f);
+				if (clock >= 0.5f) {
+					step++;
+					if (step >= move.count()) {
+						finish();
+					} else {
+						dive = 0;
+						clock = 0;
+					}
+				}
+			}
+		}
+	}
+
+	private void lightLamps(Level level) {
+		lamps.clear();
+		EnemyDef def = Enemies.get(move.extra());
+		double a0 = level.rng.range(0f, (float) Math.PI * 2);
+		for (int i = 0; i < move.count(); i++) {
+			// round about where he keeps to, a short run from one to the next
+			double a = a0 + i * Math.PI * 2 / move.count();
+			float[] p = level.nearestFree(homeX + (float) Math.cos(a) * 84, homeY + 16 + (float) Math.sin(a) * 58, def.radius() + 2);
+			BossLamp lamp = new BossLamp(def, Math.max(1, lvl - 2), p[0], p[1], this, move.sprite(), move.time(), move.speed());
+			lamps.add(lamp);
+			level.add(lamp);
+			level.fx.poof(p[0], p[1] - 12, 0xFFFFE07A);
+		}
+		level.fx.text(x, y - 48, "Every lamp, lit.", 0xFFFFE07A, 1.8f);
+		level.game.audio().play("relight", 0.9f, 1f);
+	}
+
+	/** True while any of Vigil's lamps still burns. */
+	public boolean shielded() {
+		for (Enemy l : lamps) {
+			if (!l.dead() && !l.removed) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void lampOut(Level level) {
+		if (!shielded()) {
+			level.fx.text(x, y - 56, "The light gutters!", 0xFFFFE6B0, 1.8f);
+			level.game.audio().play("boss_roar", 0.7f, 1.2f);
+			stagger(level, 1.6f);
+		}
+	}
+
+	private void mirage(Level level, Hero target) {
+		if (target == null) {
+			finish();
+			return;
+		}
+		int n = move.count() + 1;
+		int real = level.rng.nextInt(n);
+		double a0 = level.rng.range(0f, (float) Math.PI * 2);
+		EnemyDef def = Enemies.get("mirage");
+		for (int i = 0; i < n; i++) {
+			double a = a0 + i * Math.PI * 2 / n;
+			float[] p = level.nearestFree(target.x + (float) Math.cos(a) * 76, target.y + (float) Math.sin(a) * 54, radius);
+			level.fx.poof(p[0], p[1] - 12, 0xFFDCE6F0);
+			if (i == real) {
+				x = prevX = p[0];
+				y = prevY = p[1];
+			} else {
+				level.add(new Decoy(def, this, p[0], p[1], move.speed()));
+			}
+		}
+		level.game.audio().play("stag_call", 0.8f, 1.15f);
+		// and now every one of them charges
+		move = new Move(Move.Kind.CHARGE, 1, move.speed(), 0, 0, 0, move.mult(), "", "");
+		step = 0;
+		set(State.WINDUP);
+		aimDash(target);
+	}
+
+	/** Lady Talon's eyes found someone: she drops everything and dives. */
+	void pounce(Level level, Hero h, float speed, float mult) {
+		if (state == State.DYING || state == State.SHOUT || state == State.INTRO) {
+			return;
+		}
+		marks.removeIf(m -> m.shape == Shape.LINE);
+		fade = 1;
+		z = 0;
+		move = new Move(Move.Kind.CHARGE, 1, speed, 0, 0, 0, mult, "", "");
+		step = 0;
+		clock = 0;
+		set(State.WINDUP);
+		stateTime = 0.4f;
+		aimDash(h);
+		level.fx.text(h.x, h.y - 36, "!", 0xFFFF6050, 1f);
+		level.game.audio().play("screech", 0.9f, 1f);
+	}
+
+	private void plantCrystals(Level level, float tx, float ty) {
+		int have = 0;
+		for (Hazard h : hazards) {
+			if (h instanceof Hazards.Crystal) {
+				have++;
+			}
+		}
+		for (int i = 0; i < move.count() && have < 12; i++) {
+			double a = level.rng.range(0f, (float) Math.PI * 2);
+			float d = level.rng.range(34f, 104f);
+			float[] p = level.nearestFree(tx + (float) Math.cos(a) * d, ty + (float) Math.sin(a) * d * 0.72f, 5);
+			if (heroNear(level, p[0], p[1], 20)) {
+				continue;
+			}
+			hazards.add(new Hazards.Crystal(p[0], p[1], move.mult(), move.sprite()));
+			have++;
+		}
+		level.game.audio().play("crystal", 0.7f, 1f);
+	}
+
+	private static boolean heroNear(Level level, float px, float py, float r) {
+		for (Entity e : level.entities) {
+			if (e instanceof Hero h && !h.down() && Math.hypot(h.x - px, h.y - py) < r) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void plantKeys(Level level, float tx, float ty) {
+		for (int i = 0; i < move.count(); i++) {
+			float kx = tx;
+			float ky = ty;
+			if (i == 0) {
+				kx += level.rng.range(-10f, 10f);
+				ky += level.rng.range(-8f, 8f);
+			} else {
+				double a = level.rng.range(0f, (float) Math.PI * 2);
+				float d = level.rng.range(30f, 110f);
+				kx += (float) Math.cos(a) * d;
+				ky += (float) Math.sin(a) * d * 0.72f;
+			}
+			float[] p = level.nearestFree(kx, ky, 4);
+			// keys sit in the middle of a floor tile, so the blasts run along the rows
+			float cx = (float) Math.floor(p[0] / Level.T) * Level.T + Level.T / 2f;
+			float cy = (float) Math.floor(p[1] / Level.T) * Level.T + Level.T / 2f;
+			hazards.add(new Hazards.Key(cx, cy, move.radius(), move.time() + i * 0.22f, move.mult(), move.sprite()));
+		}
+		level.game.audio().play("keys", 0.8f, 1f);
+	}
+
+	private void feast(Level level) {
+		EnemyDef def = Enemies.get(move.extra());
+		for (int i = 0; i < move.count(); i++) {
+			// they come in from the edges of the room, so there's time to catch them
+			int side = level.rng.nextInt(4);
+			float ex = switch (side) {
+				case 0 -> 40;
+				case 1 -> level.pw - 40;
+				default -> level.rng.range(48f, level.pw - 48f);
+			};
+			float ey = switch (side) {
+				case 2 -> 44;
+				case 3 -> level.ph - 40;
+				default -> level.rng.range(44f, level.ph - 44f);
+			};
+			float[] p = level.nearestFree(ex, ey, def.radius());
+			Morsel m = new Morsel(def, Math.max(1, lvl - 4), p[0], p[1], this);
+			supper.add(m);
+			level.add(m);
+			level.fx.poof(p[0], p[1] - 6, 0xFFF0D8A0);
+		}
+		level.fx.text(x, y - 48, "DINNER!", 0xFFFFE07A, 1.6f);
+		level.game.audio().play("feast_bell", 0.9f, 1f);
+	}
+
+	/** A morsel made it to the table. */
+	void eat(Level level, Enemy morsel) {
+		fed = Math.min(4, fed + 1);
+		int gain = Math.max(1, Math.round(maxHp * 0.03f));
+		hp = Math.min(maxHp, hp + gain);
+		level.fx.healBurst(x, y - 22, gain);
+		level.fx.text(x, y - 50, "CHOMP", 0xFFFFC080, 1f);
+		level.game.audio().play("chomp", 0.9f, level.rng.range(0.9f, 1.05f));
+	}
+
+	private void scribble(Level level) {
+		int[][] dirs = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
+		for (int s = 0; s < move.count(); s++) {
+			int tx0 = 3 + level.rng.nextInt(Math.max(1, level.tw - 6));
+			int ty0 = 3 + level.rng.nextInt(Math.max(1, level.th - 6));
+			int[] d = dirs[level.rng.nextInt(dirs.length)];
+			int len = 4 + level.rng.nextInt(3);
+			List<Integer> tiles = new ArrayList<>();
+			for (int k = 0; k < len; k++) {
+				int tx = tx0 + d[0] * k;
+				int ty = ty0 + d[1] * k;
+				if (tx < 1 || ty < 2 || tx >= level.tw - 1 || ty >= level.th - 1) {
+					break;
+				}
+				float cx = tx * Level.T + Level.T / 2f;
+				float cy = ty * Level.T + Level.T / 2f;
+				if (level.blocked(cx, cy, 2, false) || heroNear(level, cx, cy, 26) || Math.hypot(cx - x, cy - y) < radius + 18) {
+					continue;
+				}
+				tiles.add(tx);
+				tiles.add(ty);
+			}
+			if (!tiles.isEmpty()) {
+				int[] arr = new int[tiles.size()];
+				for (int i = 0; i < arr.length; i++) {
+					arr[i] = tiles.get(i);
+				}
+				hazards.add(new Hazards.Ink(arr, move.time()));
+			}
+		}
+		level.game.audio().play("scribble", 0.9f, 1f);
+	}
+
+	private void stampede(Level level, float ty) {
+		int lanes = Math.max(3, level.ph / Hazards.Stampede.LANE);
+		boolean[] trample = new boolean[lanes];
+		java.util.Arrays.fill(trample, true);
+		int mine = Math.max(1, Math.min(lanes - 2, (int) (ty / Hazards.Stampede.LANE)));
+		// one empty lane close enough to reach, the rest of the gaps anywhere
+		trample[Math.max(1, Math.min(lanes - 2, mine + level.rng.nextInt(5) - 2))] = false;
+		for (int k = 1; k < Math.max(1, (int) move.spread()); k++) {
+			trample[1 + level.rng.nextInt(lanes - 2)] = false;
+		}
+		int dir = level.rng.chance(0.5) ? 1 : -1;
+		hazards.add(new Hazards.Stampede(trample, dir, move.speed(), move.time(), move.mult()));
+		level.fx.text(x, y - 48, "Hear them coming?", 0xFFD8C8FF, 1.6f);
+		level.game.audio().play("boss_roar", 0.6f, 1.3f);
+	}
+
+	private void swallow(Level level, float dt) {
+		for (Entity e : level.entities) {
+			if (e instanceof Hero h && !h.down()) {
+				float dx = x - h.x;
+				float dy = y - h.y;
+				float d = Math.max(1, (float) Math.hypot(dx, dy));
+				if (d < radius + h.radius + 4) {
+					if (h.invulnerable <= 0 && hurtAt(level, h, x, y, move.mult(), 330)) {
+						// chewed, and spat back out
+						h.rooted = Math.max(h.rooted, 0.3f);
+						level.fx.splash(h.x, h.y - 6, 0xFF9AD05A);
+						level.game.audio().play("chomp", 0.9f, 0.8f);
+					}
+				} else {
+					float pull = move.speed() * (0.35f + 0.65f * Math.max(0, 1 - d / 240f));
+					level.move(h, dx / d * pull * dt, dy / d * pull * dt, false);
+				}
+			}
+		}
+		if (stateTime > move.time()) {
+			finish();
+		}
+	}
+
+	private void midnight(Level level, float cx, float cy) {
+		float ring = 64;
+		for (int i = 0; i < 12; i++) {
+			// twelve o'clock first, then round the face the way the hands go
+			double a = -Math.PI / 2 + i * Math.PI / 6;
+			float mx = cx + (float) Math.cos(a) * ring;
+			float my = cy + (float) Math.sin(a) * ring * 0.72f;
+			Mark m = circle(mx, my, move.radius(), move.time() + i * 0.16f, move.mult(), 0, "");
+			m.label = Integer.toString(i == 0 ? 12 : i);
+			m.quiet = true;
+		}
+		circle(cx, cy, move.radius() * 1.6f, move.time() + 12 * 0.16f + 0.25f, move.mult() * 1.2f, 12, bullet);
+		level.fx.text(x, y - 50, "Midnight.", 0xFFD8D0FF, 1.8f);
+		level.game.audio().play("bell_toll", 0.8f, 0.7f);
+	}
+
+	// --- being hit ------------------------------------------------------------------
+
+	private boolean guarding() {
+		return state == State.ACT && move != null && move.kind() == Move.Kind.GUARD;
+	}
+
+	@Override
+	public boolean hurt(Level level, int amount, float knockX, float knockY, boolean crit) {
+		if (under) {
+			return false;
+		}
+		if (guarding()) {
+			float k = (float) Math.hypot(knockX, knockY);
+			if (k > 0.001f) {
+				float facing = (knockX * guardX + knockY * guardY) / k;
+				if (facing < -0.35f) {
+					// straight into the shield: it rings, and he answers
+					block(level, -knockX / k, -knockY / k);
+					return false;
+				}
+				amount = Math.round(amount * 1.5f);
+				level.game.audio().play("clang", 0.9f, 0.6f);
+				level.fx.text(x, y - 46, "Guard broken!", 0xFFFFE07A, 1.2f);
+				set(State.RECOVER);
+				recoverFor = 1.2f;
+			}
+		}
+		if (shielded()) {
+			amount = Math.max(1, Math.round(amount * 0.25f));
+			level.fx.sparks(x, y - 16, 3, 0xFFFFE07A);
+		}
+		boolean hit = super.hurt(level, amount, knockX, knockY, crit);
+		if (hit) {
+			for (int i = 0; i < hazards.size(); i++) {
+				hazards.get(i).bossHit(this, level);
+			}
+		}
+		return hit;
+	}
+
+	private void block(Level level, float towardX, float towardY) {
+		level.fx.sparks(x + guardX * radius, y - 12 + guardY * radius, 6, 0xFFFFFFFF);
+		level.game.audio().play("clang", 0.8f, level.rng.range(1f, 1.2f));
+		flash = 0.06f;
+		if (riposte <= 0) {
+			riposte = 0.4f;
+			double base = Math.atan2(towardY, towardX);
+			double spread = Math.toRadians(move.spread());
+			for (int i = 0; i < move.count(); i++) {
+				double f = move.count() == 1 ? 0 : i / (double) (move.count() - 1) - 0.5;
+				shoot(level, base + f * spread, move.speed(), move.sprite());
+			}
+		}
+	}
+
+	/** Bumping into a boss hurts; a charging one hurts more. */
+	private void touch(Level level) {
+		if (contactClock > 0 || z > 8 || state == State.INTRO || fade < 0.5f || under) {
+			return;
+		}
+		boolean charging = state == State.ACT && move != null && move.kind() == Move.Kind.CHARGE;
+		for (Entity e : level.entities) {
+			if (e instanceof Hero h && !h.down() && distTo(h) < radius + h.radius) {
+				if (charging && dashHit) {
+					continue;
+				}
+				// brushing past a boss stings; being run over by a charge hurts
+				hit(level, h, charging ? move.mult() : 0.5f, charging ? 220 : 140);
+				contactClock = 0.5f;
+				dashHit |= charging;
+			}
+		}
+	}
+
+	private void checkStage(Level level) {
+		if (stage + 1 >= bd.stages().size() || state == State.SHOUT) {
+			return;
+		}
+		Stage next = bd.stages().get(stage + 1);
+		if (hp > maxHp * next.below()) {
+			return;
+		}
+		stage++;
+		opener = true;
+		lastMove = -1;
+		marks.removeIf(m -> m.shape == Shape.LINE);
+		fade = 1;
+		z = 0;
+		under = false;
+		set(State.SHOUT);
+		level.fx.ring(x, y - 10, 70, 0xFFFFE07A);
+		level.camera.shake(5);
+		level.hitstop = 8;
+		level.game.audio().play("boss_roar", 0.8f, 1f);
+		if (!next.shout().isEmpty()) {
+			level.fx.text(x, y - 40, next.shout(), 0xFFFFE6B0, 2.6f);
+		}
+	}
+
+	@Override
+	protected void onHurt(Level level, int amount, boolean crit) {
+		// bosses don't flinch
+	}
+
+	@Override
+	protected void onDeath(Level level) {
+		set(State.DYING);
+		marks.clear();
+		hazards.clear();
+		under = false;
+		z = 0;
+		fade = 1;
+		level.hitstop = 14;
+		level.camera.shake(6);
+		level.game.audio().play("boss_hit_final", 0.9f, 1f);
+		// knock every minion out with it
+		for (Entity e : level.entities) {
+			if (e instanceof Enemy en && en != this && !en.dead()) {
+				en.hurt(level, en.hp + 1, 0, 0, false);
+			}
+		}
+	}
+
+	// --- marks and hazards ----------------------------------------------------------
+
+	private void tickHazards(Level level, float dt) {
+		// hazards may add marks or more hazards while they tick, so walk by index
+		for (int i = 0; i < hazards.size(); i++) {
+			Hazard h = hazards.get(i);
+			if (!h.done) {
+				h.tick(this, level, dt);
+			}
+		}
+		hazards.removeIf(h -> h.done);
+	}
+
+	private void tickMarks(Level level, float dt) {
+		for (int i = marks.size() - 1; i >= 0; i--) {
+			Mark m = marks.get(i);
+			m.t += dt;
+			if (m.t < m.max) {
+				continue;
+			}
+			marks.remove(i);
+			if (m.shape == Shape.LINE || m.mult <= 0) {
+				continue;
+			}
+			land(level, m);
+		}
+	}
+
+	private void land(Level level, Mark m) {
+		switch (m.shape) {
+			case RECT -> level.fx.sparks(m.x, m.y - 2, 2, 0xFFFFE6B0);
+			case WEDGE -> {
+				for (int k = -2; k <= 2; k++) {
+					double a = m.aim + k * m.half / 2.5f;
+					level.fx.dust(m.x + (float) Math.cos(a) * m.r * 0.7f, m.y + (float) Math.sin(a) * m.r * 0.5f);
+				}
+			}
+			default -> {
+				if (!m.quiet || !m.label.isEmpty()) {
+					level.fx.ring(m.x, m.y - 2, m.r, 0xFFFFB070);
+				}
+				level.fx.dust(m.x, m.y);
+			}
+		}
+		if (boomClock <= 0) {
+			boomClock = 0.1f;
+			level.camera.shake(m.quiet ? 1.5f : Math.min(4, Math.max(m.r, m.hw) / 9));
+			level.game.audio().play(m.shape == Shape.WEDGE ? "reap" : !m.label.isEmpty() ? "chime" : "slam", m.quiet ? 0.4f : 0.55f,
+					level.rng.range(0.9f, 1.1f));
+		}
+		for (Entity e : level.entities) {
+			if (e instanceof Hero h && !h.down() && m.covers(h.x, h.y, h.radius * 0.6f)) {
+				float fromX = m.shape == Shape.RECT ? h.x : m.x;
+				float fromY = m.shape == Shape.RECT ? h.y - 1 : m.y;
+				if (hurtAt(level, h, fromX, fromY, m.mult, m.shape == Shape.WEDGE ? 220 : 150) && m.hold > 0) {
+					h.rooted = Math.max(h.rooted, m.hold);
+				}
+			}
+		}
+		if (m.ring > 0) {
+			ringFrom(level, m.x, m.y, m.ring, 0, 80, m.sprite.isEmpty() ? bullet : m.sprite);
+		}
 	}
 
 	/**
-	 * The centre and radius {x, y, r} of a floor warning about to land on (px, py), or null.
-	 * The partner's head uses it to step out of the red before it goes off.
+	 * The centre and radius {x, y, r} of a danger about to land on (px, py), or null.
+	 * The partner's head and the auto fighter use it to step out of the red in time.
 	 */
 	public float[] dangerAt(float px, float py, float pad) {
 		for (Mark m : marks) {
-			if (m.line) {
-				// a sweep about to start: the closest point on the beam's line
-				float lx = m.x2 - m.x;
-				float ly = m.y2 - m.y;
-				float len2 = lx * lx + ly * ly;
-				float t = len2 <= 0 ? 0 : Math.max(0, Math.min(1, ((px - m.x) * lx + (py - m.y) * ly) / len2));
-				float cx = m.x + lx * t;
-				float cy = m.y + ly * t;
-				if (Math.hypot(px - cx, py - cy) < 7 + pad) {
-					return new float[] {cx, cy, 7};
+			if (m.shape != Shape.LINE && m.mult <= 0 || !m.covers(px, py, pad)) {
+				continue;
+			}
+			return switch (m.shape) {
+				case LINE -> {
+					float lx = m.x2 - m.x;
+					float ly = m.y2 - m.y;
+					float len2 = lx * lx + ly * ly;
+					float t = len2 <= 0 ? 0 : Math.max(0, Math.min(1, ((px - m.x) * lx + (py - m.y) * ly) / len2));
+					yield new float[] {m.x + lx * t, m.y + ly * t, 7};
 				}
-				continue;
-			}
-			if (m.mult <= 0) {
-				continue;
-			}
-			float dx = px - m.x;
-			float dy = (py - m.y) / 0.72f;
-			float r = m.r + pad;
-			if (dx * dx + dy * dy < r * r) {
-				return new float[] {m.x, m.y, m.r};
+				case RECT -> new float[] {m.x, m.y, m.hw};
+				case WEDGE -> new float[] {m.x + (float) Math.cos(m.aim) * m.r * 0.5f, m.y + (float) Math.sin(m.aim) * m.r * 0.36f, m.r * 0.5f};
+				default -> new float[] {m.x, m.y, m.r};
+			};
+		}
+		for (Hazard h : hazards) {
+			float[] d = h.danger(px, py, pad);
+			if (d != null) {
+				return d;
 			}
 		}
 		return null;
 	}
 
-	/** How many floor warnings are out right now (for tests and the debug overlay). */
-	public int warnings() {
-		return marks.size();
+	/**
+	 * Which way to walk from (px, py) to get clear of everything about to land, as {dx, dy};
+	 * null when it's already safe there. Looks for the nearest safe spot within a few steps.
+	 */
+	public float[] escape(Level level, float px, float py, float r) {
+		float[] here = dangerAt(px, py, r + 2);
+		if (here == null) {
+			return null;
+		}
+		float bestD = Float.MAX_VALUE;
+		float bx = px - here[0];
+		float by = py - here[1];
+		for (int k = 0; k < 16; k++) {
+			double a = Math.PI * 2 * k / 16;
+			for (float dist = 16; dist <= 80; dist += 16) {
+				float tx = px + (float) Math.cos(a) * dist;
+				float ty = py + (float) Math.sin(a) * dist;
+				if (level.blocked(tx, ty, r, false)) {
+					break;
+				}
+				if (dangerAt(tx, ty, r + 2) != null) {
+					continue;
+				}
+				if (dist < bestD) {
+					bestD = dist;
+					bx = tx - px;
+					by = ty - py;
+				}
+				break;
+			}
+		}
+		if (Math.abs(bx) + Math.abs(by) < 0.5f) {
+			bx = 1;
+		}
+		return new float[] {bx, by};
+	}
+
+	/** What a sensible player would do right now about this boss's own tricks, or null. */
+	public Advice advice(Hero h) {
+		if (state == State.DYING) {
+			return null;
+		}
+		if (under && distTo(h) < 64) {
+			return new Advice(h.x - x, h.y - y, false, false, Advice.Focus.ANY);
+		}
+		if (state == State.ACT && move != null && move.kind() == Move.Kind.SWALLOW) {
+			return new Advice(h.x - x, h.y - y, distTo(h) < radius + 26, false, Advice.Focus.ANY);
+		}
+		if (guarding()) {
+			// round the side, then strike from behind
+			float rx = h.x - x;
+			float ry = h.y - y;
+			boolean front = rx * guardX + ry * guardY > 0;
+			float side = rx * -guardY + ry * guardX >= 0 ? 1 : -1;
+			float wx = front ? x - guardY * side * (radius + 20) : x - guardX * (radius + 10);
+			float wy = front ? y + guardX * side * (radius + 16) : y - guardY * (radius + 8);
+			if (Math.hypot(wx - h.x, wy - h.y) > 7) {
+				return new Advice(wx - h.x, wy - h.y, false, false, Advice.Focus.BOSS);
+			}
+			return new Advice(0, 0, false, false, Advice.Focus.BOSS);
+		}
+		for (Hazard hz : hazards) {
+			Advice a = hz.advice(this, h);
+			if (a != null) {
+				return a;
+			}
+		}
+		supper.removeIf(m -> m.dead() || m.removed);
+		if (shielded() || !supper.isEmpty()) {
+			// the lamps first, or the supper before it reaches the table
+			return new Advice(0, 0, false, false, Advice.Focus.ADDS);
+		}
+		return null;
 	}
 
 	/** Winding up any move. Lunges, slams and charges all start with this tell. */
@@ -636,130 +1715,99 @@ public final class Boss extends Enemy {
 		return state == State.ACT && move != null && move.kind() == Move.Kind.SWEEP;
 	}
 
-	private void tickMarks(Level level, float dt) {
-		for (int i = marks.size() - 1; i >= 0; i--) {
-			Mark m = marks.get(i);
-			m.t += dt;
-			if (m.t < m.max) {
-				continue;
-			}
-			marks.remove(i);
-			if (m.line || m.mult <= 0) {
-				continue;
-			}
-			level.fx.ring(m.x, m.y - 2, m.r, 0xFFFFB070);
-			level.fx.dust(m.x, m.y);
-			level.camera.shake(Math.min(4, m.r / 9));
-			level.game.audio().play("slam", 0.55f, level.rng.range(0.9f, 1.1f));
-			for (Entity e : level.entities) {
-				if (e instanceof Hero h && !h.down()) {
-					float dx = h.x - m.x;
-					float dy = (h.y - m.y) / 0.72f;
-					if (dx * dx + dy * dy < (m.r + h.radius) * (m.r + h.radius)) {
-						Damage.Hit hit = Damage.roll(attack(), m.mult, h.defense(), lvl, 0, level.rng);
-						float d = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
-						h.hurt(level, hit.amount(), dx / d * 150, dy / d * 110, false);
-					}
-				}
-			}
-			if (m.ring > 0) {
-				float ox = x;
-				float oy = y;
-				x = m.x;
-				y = m.y;
-				shootRing(level, m.ring, 0, 80, m.sprite.isEmpty() ? "b_shard" : m.sprite);
-				x = ox;
-				y = oy;
-			}
-		}
+	/** How many floor warnings are out right now (for tests and the debug overlay). */
+	public int warnings() {
+		return marks.size();
 	}
 
-	/** Bumping into a boss hurts; a charging one hurts more. */
-	private void touch(Level level) {
-		if (contactClock > 0 || z > 8 || state == State.INTRO || fade < 0.5f) {
-			return;
-		}
-		boolean charging = state == State.ACT && move != null && move.kind() == Move.Kind.CHARGE;
-		for (Entity e : level.entities) {
-			if (e instanceof Hero h && !h.down() && distTo(h) < radius + h.radius) {
-				if (charging && dashHit) {
-					continue;
-				}
-				// brushing past a boss stings; being run over by a charge hurts
-				hit(level, h, charging ? move.mult() : 0.5f, charging ? 220 : 140);
-				contactClock = 0.5f;
-				dashHit |= charging;
-			}
-		}
+	/** The move being wound up or carried out right now, or null between moves (for tests). */
+	public Move.Kind currentKind() {
+		return (state == State.WINDUP || state == State.ACT) && move != null ? move.kind() : null;
 	}
 
-	private void checkStage(Level level) {
-		if (stage + 1 >= bd.stages().size() || state == State.SHOUT) {
-			return;
-		}
-		Stage next = bd.stages().get(stage + 1);
-		if (hp > maxHp * next.below()) {
-			return;
-		}
-		stage++;
-		marks.removeIf(m -> m.line);
-		fade = 1;
-		z = 0;
-		set(State.SHOUT);
-		level.fx.ring(x, y - 10, 70, 0xFFFFE07A);
-		level.camera.shake(5);
-		level.hitstop = 8;
-		level.game.audio().play("boss_roar", 0.8f, 1f);
-		if (!next.shout().isEmpty()) {
-			level.fx.text(x, y - 40, next.shout(), 0xFFFFE6B0, 2.6f);
-		}
-	}
-
-	@Override
-	protected void onHurt(Level level, int amount, boolean crit) {
-		// bosses don't flinch
-	}
-
-	@Override
-	protected void onDeath(Level level) {
-		set(State.DYING);
-		marks.clear();
-		z = 0;
-		fade = 1;
-		level.hitstop = 14;
-		level.camera.shake(6);
-		level.game.audio().play("boss_hit_final", 0.9f, 1f);
-		// knock every minion out with it
-		for (Entity e : level.entities) {
-			if (e instanceof Enemy en && en != this && !en.dead()) {
-				en.hurt(level, en.hp + 1, 0, 0, false);
-			}
-		}
+	/** How many hazards of its own the boss has out (for tests). */
+	public int hazardCount() {
+		return hazards.size();
 	}
 
 	// --- drawing --------------------------------------------------------------------
 
 	@Override
-	public void renderGround(Canvas g, Level level, float ix, float iy) {
-		float ox = ix - x;
-		float oy = iy - y;
+	public void renderFloor(Canvas g, Level level, float cx, float cy, float alpha) {
+		for (Hazard h : hazards) {
+			h.floor(g, level, cx, cy, alpha);
+		}
+		Font font = null;
 		for (Mark m : marks) {
 			float p = m.progress();
-			if (m.line) {
-				Sprite dot = level.sprite("fx.warn_dot");
-				float dx = m.x2 - m.x;
-				float dy = m.y2 - m.y;
-				for (int i = 1; i <= 9; i++) {
-					float f = i / 9f;
-					g.sprite(dot, Math.round(m.x + ox + dx * f) - 2, Math.round(m.y + oy + dy * f) - 2, 1, 0xC0FF6050);
+			float sx = m.x - cx;
+			float sy = m.y - cy;
+			switch (m.shape) {
+				case LINE -> Hazards.dots(g, sx, sy, m.x2 - cx, m.y2 - cy, (float) Math.hypot(m.x2 - m.x, m.y2 - m.y) / 9, 0xC0FF6050);
+				case RECT -> {
+					int heat = ((int) (30 + 90 * p) << 24) | (p > 0.75f ? 0xFFF0C0 : 0xFF5030);
+					g.rect(Math.round(sx - m.hw), Math.round(sy - m.hh), Math.round(m.hw * 2), Math.round(m.hh * 2), heat);
+					g.frame(Math.round(sx - m.hw), Math.round(sy - m.hh), Math.round(m.hw * 2), Math.round(m.hh * 2), 0xA0FF7050);
 				}
-				continue;
+				case WEDGE -> {
+					wedge(g, sx, sy, m.r, m.aim, m.half, ((int) (40 + 70 * p) << 24) | 0xFF4030);
+					wedge(g, sx, sy, m.r * p, m.aim, m.half, 0x50FF8060);
+				}
+				default -> {
+					int fill = ((int) (40 + 60 * p) << 24) | 0xFF4030;
+					disc(g, sx, sy, m.r, fill);
+					disc(g, sx, sy, m.r * p, 0x60FF8060);
+					ellipse(g, sx, sy, m.r, 0xD0FF7050);
+					if (!m.label.isEmpty()) {
+						if (font == null) {
+							font = level.game.font();
+						}
+						font.centered(g, m.label, Math.round(sx), Math.round(sy - m.r * 0.72f - 9), 0xE0FFE6C0);
+					}
+				}
 			}
-			int fill = ((int) (40 + 60 * p) << 24) | 0xFF4030;
-			disc(g, m.x + ox, m.y + oy, m.r, fill);
-			disc(g, m.x + ox, m.y + oy, m.r * p, 0x60FF8060);
-			ellipse(g, m.x + ox, m.y + oy, m.r, 0xD0FF7050);
 		}
+		if (state == State.ACT && move != null && move.kind() == Move.Kind.SWALLOW) {
+			drawInhale(g, x - cx, y - cy, stateTime);
+		}
+	}
+
+	/** Air rushing into the Gulp's mouth: streaks sliding inward from all round. */
+	private static void drawInhale(Canvas g, float sx, float sy, float t) {
+		for (int i = 0; i < 22; i++) {
+			double a = i * Math.PI * 2 / 22 + i * 0.4;
+			float d = 150 - ((t * 170 + i * 41) % 132);
+			float x1 = sx + (float) Math.cos(a) * d;
+			float y1 = sy - 8 + (float) Math.sin(a) * d * 0.72f;
+			float x2 = sx + (float) Math.cos(a) * (d - 9);
+			float y2 = sy - 8 + (float) Math.sin(a) * (d - 9) * 0.72f;
+			Hazards.dots(g, x1, y1, x2, y2, 1.5f, Hazards.alpha(0xD8F0B0, 0.25f + 0.5f * (1 - d / 150)));
+		}
+	}
+
+	@Override
+	public void renderLit(Canvas g, Level level, float cx, float cy, float alpha) {
+		for (Hazard h : hazards) {
+			h.lit(g, level, cx, cy, alpha);
+		}
+		if (shielded() && state != State.DYING) {
+			// a thread of light from every lamp still burning to the keeper
+			float bx = lerpX(alpha) - cx;
+			float by = lerpY(alpha) - cy - 18;
+			for (Enemy l : lamps) {
+				if (!l.dead() && !l.removed) {
+					float lx = l.x - cx;
+					float ly = l.y - cy - 20;
+					float shimmer = 0.6f + 0.3f * (float) Math.sin(level.time * 6 + l.x);
+					Hazards.dots(g, lx, ly, bx, by, 2, Hazards.alpha(0xFFF6D2, shimmer));
+					Hazards.dots(g, lx, ly + 1, bx, by + 1, 2, Hazards.alpha(0xF6B93B, shimmer * 0.8f));
+				}
+			}
+		}
+	}
+
+	@Override
+	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		if (state == State.WINDUP && move != null && move.kind() == Move.Kind.CHARGE) {
 			Sprite dot = level.sprite("fx.warn_dot");
 			for (int i = 1; i <= 10; i++) {
@@ -769,19 +1817,29 @@ public final class Boss extends Enemy {
 		if (state == State.DYING && stateTime > 2f) {
 			return;
 		}
+		if (under) {
+			// only the water moving gives it away
+			float wob = (float) Math.sin(level.time * 7) * 2;
+			ellipse(g, ix, iy, radius * 0.9f + wob, 0x90C8F0D0);
+			ellipse(g, ix, iy, radius * 0.5f - wob / 2, 0x60C8F0D0);
+			return;
+		}
 		float shrink = 1 - Math.min(0.5f, z / 90f);
-		disc(g, ix, iy, radius * 1.15f * shrink, 0x50000000);
+		disc(g, ix, iy, radius * 1.15f * shrink, ((int) (0x50 * fade) << 24));
 	}
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
+		if (under) {
+			return;
+		}
 		if (bd.id().equals("wolf_at_three")) {
 			renderShadow(g, level, ix, iy);
 			return;
 		}
 		String frame = switch (state) {
 			case WINDUP, SHOUT -> "wind";
-			case ACT -> "act";
+			case ACT -> move != null && move.kind() == Move.Kind.GUARD ? "wind" : "act";
 			default -> (int) (stateTime * 2.6f) % 2 == 0 ? "idle0" : "idle1";
 		};
 		String name = "boss." + bd.id() + "." + frame;
@@ -803,8 +1861,24 @@ public final class Boss extends Enemy {
 			int c = flash > 0 || blink ? 0xD0FFFFFF : 0x80FF5040;
 			g.sprite(level.game.atlas().get(name + ".flash"), sx, sy, 1, (Math.min(alpha, c >>> 24) << 24) | (c & 0xFFFFFF));
 		}
+		if (guarding()) {
+			drawShield(g, ix, iy - 14 - hover);
+		}
 		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
 			level.fx.ember(x + level.rng.range(-radius, radius), y - 10 - z);
+		}
+	}
+
+	/** The raised guard: an arc of steel in front of him, turning as he turns. */
+	private void drawShield(Canvas g, float cx, float cy) {
+		double face = Math.atan2(guardY / 0.72f, guardX);
+		float r = radius + 7;
+		for (int i = -9; i <= 9; i++) {
+			double a = face + i * 0.12;
+			float px = cx + (float) Math.cos(a) * r;
+			float py = cy + (float) Math.sin(a) * r * 0.72f;
+			int c = Math.abs(i) > 7 ? 0xA0B6B8C9 : 0xE0E6E8F4;
+			g.rect(Math.round(px), Math.round(py), 1, 2, c);
 		}
 	}
 
@@ -869,6 +1943,54 @@ public final class Boss extends Enemy {
 		for (int i = 0; i < steps; i++) {
 			double a = i * Math.PI * 2 / steps;
 			g.rect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * ry), 1, 1, color);
+		}
+	}
+
+	/** Narrows a row's span {lo, hi} to the side of an edge (normal nx, ny) where the slice is. */
+	private static void clip(float[] lohi, float nx, float ny, float fy) {
+		if (Math.abs(nx) < 1e-5f) {
+			if (ny * fy < 0) {
+				lohi[0] = 1;
+				lohi[1] = 0;
+			}
+		} else if (nx > 0) {
+			lohi[0] = Math.max(lohi[0], -ny * fy / nx);
+		} else {
+			lohi[1] = Math.min(lohi[1], -ny * fy / nx);
+		}
+	}
+
+	/**
+	 * A filled slice of a floor circle facing "aim" (an angle on the unsquashed floor), as
+	 * wide as twice "half". Each pixel row is one strip: the slice is the circle cut by two
+	 * half-planes, so every row is a single span.
+	 */
+	static void wedge(Canvas g, float cx, float cy, float r, float aim, float half, int color) {
+		if (r < 1) {
+			return;
+		}
+		double a1 = aim - half;
+		double a2 = aim + half;
+		// inward normals of the two edges
+		float n1x = (float) -Math.sin(a1);
+		float n1y = (float) Math.cos(a1);
+		float n2x = (float) Math.sin(a2);
+		float n2y = (float) -Math.cos(a2);
+		int rows = (int) Math.ceil(r * 0.72f);
+		for (int i = -rows; i <= rows; i++) {
+			float fy = i / 0.72f;
+			if (fy * fy > r * r) {
+				continue;
+			}
+			float span = (float) Math.sqrt(r * r - fy * fy);
+			float[] lohi = {-span, span};
+			clip(lohi, n1x, n1y, fy);
+			clip(lohi, n2x, n2y, fy);
+			float lo = lohi[0];
+			float hi = lohi[1];
+			if (lo <= hi) {
+				g.rect(Math.round(cx + lo), Math.round(cy + i), Math.max(1, Math.round(hi - lo)), 1, color);
+			}
 		}
 	}
 }

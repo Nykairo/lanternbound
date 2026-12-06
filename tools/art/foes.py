@@ -657,6 +657,10 @@ BOSSES = {
 
 
 def build(sprites, enemies, bosses):
+    import nightfoes  # the Night Road's foes live in their own file; it borrows the body plans here
+    import nightbosses
+    FOES.update(nightfoes.FOES)
+    BOSSES.update(nightbosses.BOSSES)
     for eid in enemies:
         if eid not in FOES:
             raise KeyError("no art for foe " + eid)

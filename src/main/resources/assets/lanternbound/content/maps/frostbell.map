@@ -40,7 +40,7 @@ things
 patrol 33 21
 sign 36 6 Frostbell | Only awake in winter. Please knock loudly.
 chest fb_gift 5 26 frost_crystal 3
-npc tinsel 21 12 down mark:!side.frost_given mark:boss.winterjaw,!side.frost_done
+npc tinsel 21 12 down mark:!side.frost_given mark:done.st_frost,!boss.winterjaw mark:boss.winterjaw,!side.frost_done
 spawn start 38 4
 spawn from_hearthstead 38 4
 exit 41 1 41 4 hearthstead from_frostbell

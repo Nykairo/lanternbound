@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import dev.softwarevault.lanternbound.game.arena.Arena;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.arena.PatrolArena;
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
@@ -113,7 +114,7 @@ class AutoCombatTest {
 				progress += o.progress() / RUNS;
 				wins += o.won() ? 1 : 0;
 			}
-			int strong = Math.min(50, gate + 6);
+			int strong = Math.min(HeroStats.MAX_LEVEL, gate + 6);
 			GameBot bot = hero(Files.createTempDirectory("lb-auto-boss"), 9100 + boss.hashCode(), strong);
 			Outcome big = handsOff(bot, new BossArena(boss, ""), 360);
 			table.append(String.format("  %-13s lv%2d: %d/%d wins, %3.0f%% taken | lv%2d: %s in %3.0fs%n", boss, gate, wins, RUNS,

@@ -34,6 +34,9 @@ def sounds():
     # footsteps per terrain
     terrain = open(os.path.join(JAVA, "world/Terrain.java"), encoding="utf-8").read()
     ids.update(re.findall(r'"(step_[a-z]+)"', terrain))
+    # what lamps, levers, bubbles and note stones sound like
+    lamps = open(os.path.join(JAVA, "world/Lamps.java"), encoding="utf-8").read()
+    ids.update(re.findall(r'new Kind\("[^"]*", "[^"]*", "[^"]*", "([a-z0-9_]+)"', lamps))
     # voice blips and barks from the people table
     npcs = open(os.path.join(JAVA, "data/Npcs.java"), encoding="utf-8").read()
     ids.update(re.findall(r'"(blip_[a-z]+)"', npcs))
@@ -74,7 +77,7 @@ def music():
         tracks.update(re.findall(r'music\(\s*[^;]*?"([a-z_]+)"\s*:\s*null\)', src))
     regions = open(os.path.join(JAVA, "data/Regions.java"), encoding="utf-8").read()
     bosses = open(os.path.join(JAVA, "data/Bosses.java"), encoding="utf-8").read()
-    tracks.update(re.findall(r'"(boss(?:_final)?)"', bosses))
+    tracks.update(re.findall(r'"(boss(?:_[a-z]+)?)"', bosses))
     for m in re.finditer(r'add\("[a-z]+", "[^"]+", "[^"]+", EnumSet[^)]*\),\s*\n?\s*\d+, List\.of\([^)]*\), "[a-z_]*", "([a-z_]+)"', regions):
         tracks.add(m.group(1))
     return sorted(t for t in tracks if t)

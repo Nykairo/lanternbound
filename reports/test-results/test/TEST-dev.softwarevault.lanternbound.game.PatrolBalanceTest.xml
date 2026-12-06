@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.PatrolBalanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T11:41:07.883Z" hostname="runnervm5g69j" time="3.581">
+  <properties/>
+  <testcase name="patrolsAreBeatableAtTheSuggestedLevel()" classname="dev.softwarevault.lanternbound.game.PatrolBalanceTest" time="3.58"/>
+  <system-out><![CDATA[  lanternvale  lv 4: 4/4 patrols,  52s,    3 exp | nightwatch at lv10: won 103s
+  haybarrow    lv 7: 3/4 patrols,  46s,    3 exp | nightwatch at lv13: won  87s
+  whisperwood  lv11: 4/4 patrols,  72s,    7 exp | nightwatch at lv17: won 108s
+  lunewild     lv15: 4/4 patrols,  64s,   10 exp | nightwatch at lv21: lost 128s
+  silkthorn    lv15: 4/4 patrols,  73s,   10 exp | nightwatch at lv21: lost 125s
+  anvilheart   lv19: 4/4 patrols,  59s,   13 exp | nightwatch at lv25: won  82s
+  prismdeep    lv24: 4/4 patrols,  69s,   18 exp | nightwatch at lv30: lost 105s
+  mirefen      lv23: 4/4 patrols,  73s,   17 exp | nightwatch at lv29: won 120s
+  cinder       lv27: 3/4 patrols,  69s,   15 exp | nightwatch at lv33: lost 114s
+  ossuary      lv31: 4/4 patrols,  64s,   25 exp | nightwatch at lv37: won 125s
+  starfall     lv35: 4/4 patrols,  63s,   30 exp | nightwatch at lv41: won 134s
+  seam         lv39: 2/4 patrols, 113s,   17 exp | nightwatch at lv45: lost 128s
+  frostbell    lv12: 4/4 patrols,  45s,    7 exp | nightwatch at lv18: lost  73s
+  gloaming     lv44: 4/4 patrols,  50s,   41 exp | nightwatch at lv50: won  74s
+  longtable    lv47: 4/4 patrols,  54s,   45 exp | nightwatch at lv53: won 108s
+  storybook    lv50: 4/4 patrols,  62s,   49 exp | nightwatch at lv56: won 111s
+  dreamsea     lv53: 4/4 patrols,  60s,   53 exp | nightwatch at lv59: won 105s
+  owlwood      lv55: 4/4 patrols,  56s,   56 exp | nightwatch at lv61: won  95s
+  midnight     lv58: 4/4 patrols,  65s,   60 exp | nightwatch at lv64: won 158s
+  gulf         lv60: 4/4 patrols,  76s,   63 exp | nightwatch at lv66: won 118s
+  belly        lv61: 4/4 patrols,  66s,   65 exp | nightwatch at lv67: won 104s
+  nightmill    lv63: 4/4 patrols,  98s,   68 exp | nightwatch at lv69: lost 135s
+  wolfhour     lv65: 4/4 patrols,  61s,   71 exp | nightwatch at lv71: won 121s
+  rimeglass    lv68: 4/4 patrols,  66s,   75 exp | nightwatch at lv74: won 112s
+  choir        lv70: 4/4 patrols,  69s,   78 exp | nightwatch at lv76: won 108s
+  daybreak     lv73: 4/4 patrols,  81s,   83 exp | nightwatch at lv79: lost 135s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

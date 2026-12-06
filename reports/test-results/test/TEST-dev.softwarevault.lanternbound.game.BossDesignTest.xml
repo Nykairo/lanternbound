@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.BossDesignTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T11:41:06.945Z" hostname="runnervm5g69j" time="0.937">
+  <properties/>
+  <testcase name="everyMoveRuns()" classname="dev.softwarevault.lanternbound.game.BossDesignTest" time="0.934"/>
+  <testcase name="everyBossIsItsOwn()" classname="dev.softwarevault.lanternbound.game.BossDesignTest" time="0.002"/>
+  <system-out><![CDATA[  sexton: [FAN, SLAM, SUMMON, TELEPORT, TOLL]
+  thresher: [FAN, RAIN, CHARGE, SUMMON, REAP]
+  hollowbark: [RING, FAN, RAIN, SUMMON, NOVA, ROOTS]
+  vey: [FAN, LEAP, SUMMON, WAVE, WEB]
+  cold_forge: [RING, FAN, SLAM, RAIN, SUMMON, SWEEP, NOVA, PLATES]
+  drowned_bell: [SPIRAL, RAIN, SUMMON, WAVE, DIVE]
+  qorrath: [SPIRAL, FAN, SLAM, SWEEP, NOVA, WAVE, MAGMA]
+  warden: [FAN, SLAM, CHARGE, LEAP, SUMMON, GUARD]
+  seraph: [SPIRAL, FAN, RAIN, CHARGE, LEAP, SUMMON, GALE]
+  unwound: [SPIRAL, TELEPORT, SWEEP, NOVA, REWIND]
+  vigil: [SPIRAL, FAN, SLAM, RAIN, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, LAMPS]
+  moonhart: [RING, SPIRAL, FAN, CHARGE, LEAP, SUMMON, MIRAGE]
+  prism_heart: [RAIN, SUMMON, SWEEP, NOVA, REFRACT]
+  winterjaw: [SPIRAL, FAN, LEAP, SHARDS, HOWL]
+  old_hinge: [FAN, RAIN, SUMMON, SWEEP, CURTAIN, KEYS]
+  gobbler: [SPIRAL, FAN, CHARGE, LEAP, FEAST]
+  ink_wolf: [FAN, RAIN, CHARGE, SUMMON, CURTAIN, SCRIBBLE]
+  night_mare: [RING, FAN, CHARGE, SUMMON, WAVE, DARK, STAMPEDE]
+  lady_talon: [SPIRAL, FAN, RAIN, SUMMON, TELEPORT, SWEEP, GAZE]
+  lot_thirteen: [SPIRAL, FAN, RAIN, SUMMON, SWEEP, NOVA, WAVE, CURTAIN, SOLD]
+  gulp: [RING, RAIN, SUMMON, NOVA, WAVE, CURTAIN, DARK, SWALLOW]
+  dawnmaker: [SPIRAL, FAN, RAIN, SUMMON, SWEEP, NOVA, CURTAIN, COGS]
+  wolf_at_three: [RING, SPIRAL, FAN, CHARGE, LEAP, SUMMON, TELEPORT, DARK, FOOTSTEPS]
+  hoarwing: [SPIRAL, FAN, RAIN, SUMMON, CURTAIN, RIME]
+  the_hush: [SPIRAL, FAN, RAIN, SUMMON, TELEPORT, SWEEP, WAVE, CURTAIN, DARK, SILENCE]
+  nocturne: [RING, SPIRAL, FAN, RAIN, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, CURTAIN, SUNSPOT, MIDNIGHT]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

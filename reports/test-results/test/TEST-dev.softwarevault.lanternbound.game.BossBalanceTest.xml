@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.BossBalanceTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T11:40:51.686Z" hostname="runnervm5g69j" time="15.258">
+  <properties/>
+  <testcase name="everyBossIsFairAtItsGate()" classname="dev.softwarevault.lanternbound.game.BossBalanceTest" time="15.258"/>
+  <system-out><![CDATA[  sexton        lv 5:  6/6 wins, 100% of the boss taken,  69s | lv11: 3/3,  36s | floor 2% minion 10% other 27% shot 14% touch 46%
+  thresher      lv 8:  6/6 wins, 100% of the boss taken,  89s | lv14: 3/3,  46s | floor 8% minion 21% shot 44% touch 26%
+  hollowbark    lv12:  3/6 wins,  92% of the boss taken, 111s | lv18: 3/3,  76s | floor 2% minion 23% shot 63% touch 11%
+  moonhart      lv15:  2/6 wins,  90% of the boss taken, 104s | lv21: 3/3,  71s | floor 2% minion 24% shot 64% touch 10%
+  vey           lv16:  2/6 wins,  99% of the boss taken, 100s | lv22: 3/3, 100s | floor 2% minion 13% shot 69% touch 17%
+  cold_forge    lv20:  5/6 wins,  94% of the boss taken, 165s | lv26: 3/3, 149s | floor 34% minion 17% shot 33% touch 17%
+  drowned_bell  lv24:  5/6 wins,  93% of the boss taken, 136s | lv30: 3/3,  95s | floor 2% minion 30% shot 53% touch 15%
+  prism_heart   lv25:  6/6 wins, 100% of the boss taken, 130s | lv31: 3/3,  85s | floor 6% minion 23% shot 60% touch 11%
+  qorrath       lv28:  5/6 wins,  97% of the boss taken, 196s | lv34: 3/3, 226s | floor 10% minion 0% other 3% shot 80% touch 7%
+  warden        lv32:  6/6 wins, 100% of the boss taken, 126s | lv38: 3/3,  98s | floor 1% minion 0% shot 72% touch 26%
+  seraph        lv36:  2/6 wins,  90% of the boss taken, 143s | lv42: 3/3, 120s | floor 1% minion 10% shot 73% touch 17%
+  unwound       lv40:  5/6 wins, 100% of the boss taken, 151s | lv46: 3/3, 127s | minion 14% shot 67% touch 19%
+  vigil         lv42:  3/6 wins,  95% of the boss taken, 200s | lv48: 3/3, 174s | floor 5% minion 13% shot 66% touch 16%
+  winterjaw     lv 7:  4/6 wins,  92% of the boss taken,  78s | lv13: 3/3,  60s | floor 10% minion 11% shot 69% touch 10%
+  old_hinge     lv45:  6/6 wins, 100% of the boss taken, 149s | lv51: 3/3, 114s | floor 3% minion 36% shot 43% touch 18%
+  gobbler       lv48:  4/6 wins,  89% of the boss taken, 193s | lv54: 3/3, 166s | floor 7% minion 5% shot 73% touch 16%
+  ink_wolf      lv51:  6/6 wins, 100% of the boss taken,  93s | lv57: 3/3,  84s | floor 2% minion 19% shot 50% touch 29%
+  night_mare    lv54:  6/6 wins, 100% of the boss taken, 189s | lv60: 3/3, 146s | floor 11% minion 30% shot 46% touch 14%
+  lady_talon    lv56:  6/6 wins, 100% of the boss taken, 173s | lv62: 3/3, 124s | floor 2% minion 13% shot 70% touch 15%
+  lot_thirteen  lv59:  6/6 wins, 100% of the boss taken, 121s | lv65: 3/3, 115s | floor 1% minion 4% shot 82% touch 13%
+  gulp          lv61:  4/6 wins,  91% of the boss taken, 228s | lv67: 3/3, 176s | floor 2% minion 65% shot 19% touch 14%
+  dawnmaker     lv64:  5/6 wins,  94% of the boss taken, 218s | lv70: 3/3, 203s | floor 7% minion 23% shot 54% touch 16%
+  wolf_at_three lv66:  6/6 wins, 100% of the boss taken, 183s | lv72: 3/3, 156s | floor 12% minion 11% shot 56% touch 22%
+  hoarwing      lv69:  4/6 wins,  96% of the boss taken, 184s | lv75: 3/3, 181s | floor 2% minion 25% shot 53% touch 20%
+  the_hush      lv71:  1/6 wins,  86% of the boss taken, 229s | lv77: 3/3, 190s | floor 2% minion 37% other 4% shot 46% touch 11%
+  nocturne      lv75:  3/6 wins,  91% of the boss taken, 233s | lv80: 3/3, 170s | floor 16% minion 13% shot 55% touch 16%
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

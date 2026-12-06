@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.UiTourTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T11:41:15.856Z" hostname="runnervm5g69j" time="10.408">
+  <properties/>
+  <testcase name="everyScreenFitsEveryWindowSize()" classname="dev.softwarevault.lanternbound.game.UiTourTest" time="10.408"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

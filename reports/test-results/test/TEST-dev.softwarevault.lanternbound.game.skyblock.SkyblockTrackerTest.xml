@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T11:41:27.325Z" hostname="runnervm5g69j" time="0.018">
+  <properties/>
+  <testcase name="percentAndAbbreviatedForms()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.004"/>
+  <testcase name="puddleJumperMessageWithLongDash()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="romanNumerals()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="mergedGainsAreSplitIntoKills()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="slayerKillUsesScoreboardTierAndDedupes()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="actionBarSkillGainCountsOnceDespiteRepeats()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="islandNames()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="detectsSkyblockAndIsland()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="playerChatCannotFakeEvents()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="manyChatEvents()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="dungeonRunWithFloorAndScore()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="maxedSkillShowsZeroNeeded()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="islandChangeEmitsEnterAndLeavingSkyblockStops()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="sameLineAfterTimeoutIsANewGain()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

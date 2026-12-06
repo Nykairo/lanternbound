@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.arena.ArenaTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T11:41:26.265Z" hostname="runnervm5g69j" time="0.664">
+  <properties/>
+  <testcase name="arenasAlwaysLeaveRoomToFight()" classname="dev.softwarevault.lanternbound.game.arena.ArenaTest" time="0.664"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -324,6 +324,16 @@
    "lanternbound:sfx/lever"
   ]
  },
+ "lucky": {
+  "sounds": [
+   "lanternbound:sfx/lucky"
+  ]
+ },
+ "lucky_big": {
+  "sounds": [
+   "lanternbound:sfx/lucky_big"
+  ]
+ },
  "lunge": {
   "sounds": [
    "lanternbound:sfx/lunge"
@@ -724,6 +734,11 @@
  "scribble": {
   "sounds": [
    "lanternbound:sfx/scribble"
+  ]
+ },
+ "secret": {
+  "sounds": [
+   "lanternbound:sfx/secret"
   ]
  },
  "select": {

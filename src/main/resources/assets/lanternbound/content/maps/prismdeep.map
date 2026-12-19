@@ -45,6 +45,7 @@ spawn start 3 4
 spawn from_anvilheart 3 4
 exit 1 0 4 0 anvilheart from_prismdeep
 trigger pd_heart 18 5 22 7 pd_heart if:done.st_prism,!boss.prism_heart
+use secret_pd_crystal 19 12 secret_pd_crystal Hum if:!secret.pd_crystal
 prop tree_crystal 19 24
 prop crystal_l 32 15
 prop tree_crystal 30 12

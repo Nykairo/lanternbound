@@ -30,6 +30,8 @@ public final class SaveGame {
 	public QuestLog quests = new QuestLog();
 	public final Stats stats = new Stats();
 	public final List<Reward> pending = new ArrayList<>();
+	/** What the shadow did up in SkyBlock lately, a page a day. */
+	public final Diary diary = new Diary();
 
 	public boolean retired;
 	public long retiredAt;
@@ -160,6 +162,13 @@ public final class SaveGame {
 		public final Map<String, String> choices = new LinkedHashMap<>();
 		public long patrolDay;
 		public int patrolsToday;
+		/** Lucky chests that came down with golden echoes and haven't been opened, by how rare the drop was. */
+		public final List<Integer> lucky = new ArrayList<>();
+		/**
+		 * Things done once a day or once a festival, by what was done and when: "daily.foxy" holds
+		 * the day of the last gift, "fest.spooky" the last festival whose notice was taken.
+		 */
+		public final Map<String, String> marks = new LinkedHashMap<>();
 
 		Map<String, Object> toJson() {
 			Map<String, Object> m = new LinkedHashMap<>();
@@ -174,6 +183,8 @@ public final class SaveGame {
 			m.put("choices", new LinkedHashMap<String, Object>(choices));
 			m.put("patrolDay", patrolDay);
 			m.put("patrolsToday", patrolsToday);
+			m.put("lucky", new ArrayList<Object>(lucky));
+			m.put("marks", new LinkedHashMap<String, Object>(marks));
 			return m;
 		}
 
@@ -193,6 +204,14 @@ public final class SaveGame {
 			Json.obj(m, "choices").forEach((k, v) -> choices.put(k, String.valueOf(v)));
 			patrolDay = Json.num(m, "patrolDay", 0);
 			patrolsToday = (int) Json.num(m, "patrolsToday", 0);
+			lucky.clear();
+			for (Object o : Json.arr(m, "lucky")) {
+				if (o instanceof Number n && n.intValue() >= 1 && n.intValue() <= 4) {
+					lucky.add(n.intValue());
+				}
+			}
+			marks.clear();
+			Json.obj(m, "marks").forEach((k, v) -> marks.put(k, String.valueOf(v)));
 		}
 	}
 
@@ -230,6 +249,8 @@ public final class SaveGame {
 		public long exp;
 		public long glimmers;
 		public final Map<String, Integer> items = new LinkedHashMap<>();
+		/** 1 to 4 for a golden echo from a rare drop (how rare), 0 for a quest's echo. */
+		public int lucky;
 
 		Map<String, Object> toJson() {
 			Map<String, Object> m = new LinkedHashMap<>();
@@ -239,6 +260,9 @@ public final class SaveGame {
 			m.put("exp", exp);
 			m.put("glimmers", glimmers);
 			m.put("items", new LinkedHashMap<String, Object>(items));
+			if (lucky > 0) {
+				m.put("lucky", lucky);
+			}
 			return m;
 		}
 
@@ -249,6 +273,7 @@ public final class SaveGame {
 			r.rank = (int) Json.num(m, "rank", 0);
 			r.exp = Math.max(0, Json.num(m, "exp", 0));
 			r.glimmers = Math.max(0, Json.num(m, "glimmers", 0));
+			r.lucky = (int) Math.max(0, Math.min(4, Json.num(m, "lucky", 0)));
 			Json.obj(m, "items").forEach((k, v) -> {
 				if (v instanceof Number n && n.intValue() > 0) {
 					r.items.put(k, n.intValue());
@@ -319,6 +344,7 @@ public final class SaveGame {
 			rewards.add(r.toJson());
 		}
 		m.put("pending", rewards);
+		m.put("diary", diary.toJson());
 		m.put("retired", retired);
 		m.put("retiredAt", retiredAt);
 		m.put("epitaph", epitaph);
@@ -350,6 +376,7 @@ public final class SaveGame {
 				s.pending.add(Reward.read((Map<String, Object>) o));
 			}
 		}
+		s.diary.read(Json.arr(m, "diary"));
 		s.retired = Json.bool(m, "retired", false);
 		s.retiredAt = Json.num(m, "retiredAt", 0);
 		s.epitaph = Json.str(m, "epitaph", "");

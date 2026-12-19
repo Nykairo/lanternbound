@@ -26,6 +26,10 @@ public final class TitleScene extends Scene {
 	private final float[] ly = new float[LANTERNS];
 	private final float[] ls = new float[LANTERNS];
 	private int index;
+	/** The last few arrows pressed, newest last, to catch the old code. */
+	private final StringBuilder arrows = new StringBuilder();
+	private static final String OLD_CODE = "UUDDLRLR";
+	private float codeFlash;
 
 	public TitleScene(Game game) {
 		super(game);
@@ -63,6 +67,8 @@ public final class TitleScene extends Scene {
 			}
 		}
 		Input in = game.input();
+		codeFlash = Math.max(0, codeFlash - dt);
+		listenForCode(in);
 		int n = entries();
 		if (in.repeat(Button.UP)) {
 			index = (index + n - 1) % n;
@@ -84,6 +90,24 @@ public final class TitleScene extends Scene {
 		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
 			game.audio().play("select", 0.5f, 1f);
 			activate(index);
+		}
+	}
+
+	/** Up, up, down, down, left, right, left, right: the lanterns wink, and a secret waits in the game. */
+	private void listenForCode(Input in) {
+		char c = in.pressed(Button.UP) ? 'U' : in.pressed(Button.DOWN) ? 'D' : in.pressed(Button.LEFT) ? 'L' : in.pressed(Button.RIGHT) ? 'R' : 0;
+		if (c == 0) {
+			return;
+		}
+		arrows.append(c);
+		if (arrows.length() > OLD_CODE.length()) {
+			arrows.deleteCharAt(0);
+		}
+		if (arrows.toString().equals(OLD_CODE)) {
+			arrows.setLength(0);
+			game.oldCode = true;
+			codeFlash = 1.2f;
+			game.audio().play("relight", 0.7f, 1.2f);
 		}
 	}
 
@@ -159,6 +183,9 @@ public final class TitleScene extends Scene {
 	@Override
 	public void render(Canvas g, float alpha) {
 		drawSky(g, game, game.time(), lx, ly, ls);
+		if (codeFlash > 0) {
+			g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(Colors.GOLD_LIGHT, codeFlash * 0.22f));
+		}
 		Font f = game.font();
 		Ui ui = game.ui();
 		Sprite logo = game.atlas().get("title.logo");
@@ -178,7 +205,7 @@ public final class TitleScene extends Scene {
 		if (!status.isEmpty()) {
 			f.draw(g, status, 6, g.height() - 22, Colors.TEAL);
 		}
-		String version = "v1.1.0";
+		String version = "v1.2.0";
 		f.draw(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT);
 	}
 

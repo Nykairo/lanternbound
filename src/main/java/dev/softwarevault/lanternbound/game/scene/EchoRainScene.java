@@ -7,6 +7,7 @@ import java.util.Map;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Lucky;
 import dev.softwarevault.lanternbound.game.coop.PartnerCard;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Npcs;
@@ -43,6 +44,8 @@ public final class EchoRainScene extends Scene {
 	private final long totalExp;
 	private final long totalGlimmers;
 	private final List<String> items = new ArrayList<>();
+	/** Golden echoes in this rain, each with a chest to open afterwards. */
+	private final int luckyCount;
 	private float clock;
 	private int landed;
 	private float speed = 1;
@@ -82,6 +85,11 @@ public final class EchoRainScene extends Scene {
 		}
 		totalExp = sumExp;
 		totalGlimmers = sumGlim;
+		int golden = 0;
+		for (SaveGame.Reward r : rewards) {
+			golden += r.lucky > 0 ? 1 : 0;
+		}
+		luckyCount = golden;
 		game.giveExp(totalExp);
 		PartnerCard.keepUp(s);
 		game.core.saveActive(false);
@@ -125,6 +133,7 @@ public final class EchoRainScene extends Scene {
 					if (w.level() != null && w.level().hero != null) {
 						w.level().hero.refresh();
 					}
+					w.placeLucky();
 					thanks(w);
 				}
 			} else if (speed < 4) {
@@ -158,8 +167,16 @@ public final class EchoRainScene extends Scene {
 	private void land(int i) {
 		SaveGame.Reward r = rewards.get(i);
 		Rank rank = Rank.values()[Math.max(0, Math.min(Rank.values().length - 1, r.rank))];
-		flash = rank.ordinal() >= 3 ? 1 : 0.6f;
-		game.audio().play(rank.ordinal() >= 3 ? "echo_land_big" : "echo_land", 0.7f, game.rng.range(0.95f, 1.05f));
+		flash = rank.ordinal() >= 3 || r.lucky > 0 ? 1 : 0.6f;
+		if (r.lucky > 0) {
+			game.audio().play(r.lucky >= 3 ? "lucky_big" : "lucky", 0.8f, 1f);
+			WorldScene w = game.world();
+			if (w != null && w.level() != null && w.level().hero != null) {
+				w.level().fx.sparks(w.level().hero.x, w.level().hero.y - 12, 10 + r.lucky * 4, Colors.GOLD_LIGHT);
+			}
+		} else {
+			game.audio().play(rank.ordinal() >= 3 ? "echo_land_big" : "echo_land", 0.7f, game.rng.range(0.95f, 1.05f));
+		}
 		int before = i == 0 ? startLevel : levelAfter[i - 1];
 		if (levelAfter[i] > before) {
 			levelText = "Level " + levelAfter[i] + "!";
@@ -196,6 +213,7 @@ public final class EchoRainScene extends Scene {
 			}
 		}
 		Sprite orb = game.atlas().get("fx.echo_orb");
+		Sprite gold = game.atlas().get("fx.lucky_orb");
 		for (int i = landed; i < rewards.size(); i++) {
 			float t = (clock - 0.6f - i * GAP) / FALL;
 			if (t < 0 || t > 1) {
@@ -204,18 +222,27 @@ public final class EchoRainScene extends Scene {
 			float e = t * t;
 			float sx = Mth.lerp(startX[i] * g.width(), hx, e);
 			float sy = Mth.lerp(-12, hy, e);
-			Rank rank = Rank.values()[Math.max(0, Math.min(4, rewards.get(i).rank))];
-			for (int k = 1; k <= 5; k++) {
+			boolean lucky = rewards.get(i).lucky > 0;
+			int color = lucky ? Colors.GOLD_LIGHT : Rank.values()[Math.max(0, Math.min(4, rewards.get(i).rank))].color;
+			int tail = lucky ? 9 : 5;
+			for (int k = 1; k <= tail; k++) {
 				float tt = Math.max(0, t - k * 0.035f);
 				float ee = tt * tt;
 				float px = Mth.lerp(startX[i] * g.width(), hx, ee);
 				float py = Mth.lerp(-12, hy, ee);
-				g.rect(Math.round(px), Math.round(py), 2, 2, Mth.withAlpha(rank.color, 0.5f - k * 0.08f));
+				g.rect(Math.round(px), Math.round(py), 2, 2, Mth.withAlpha(color, 0.55f - k * 0.055f));
+				if (lucky && k % 3 == 0) {
+					// golden ones shed sparkles that drift off to the side
+					float side = (float) Math.sin(age * 9 + k + i) * (4 + k);
+					g.rect(Math.round(px + side), Math.round(py - 2), 1, 1, Mth.withAlpha(0xFFFFFFFF, 0.8f - k * 0.07f));
+				}
 			}
-			g.sprite(orb, Math.round(sx - orb.w() / 2f), Math.round(sy - orb.h() / 2f), 1, Canvas.WHITE);
+			Sprite s = lucky ? gold : orb;
+			g.sprite(s, Math.round(sx - s.w() / 2f), Math.round(sy - s.h() / 2f), 1, Canvas.WHITE);
 		}
 
-		String head = rewards.size() == 1 ? "An echo from the sky" : rewards.size() + " echoes from the sky";
+		String head = rewards.size() == 1 ? (luckyCount == 1 ? "A lucky echo!" : "An echo from the sky")
+				: rewards.size() + " echoes from the sky";
 		f.big(g, head, g.width() / 2f - f.bigWidth(head, 2) / 2f, 12, 2, Colors.GOLD_LIGHT, 0xFF120D1C);
 
 		int listX = 10;
@@ -230,8 +257,14 @@ public final class EchoRainScene extends Scene {
 			int y = listY + i * 20;
 			g.rect(x, y, 150, 18, (a * 2 / 3 << 24) | 0x120D1C);
 			g.rect(x, y, 2, 18, (a << 24) | (rank.color & 0xFFFFFF));
-			f.draw(g, Hud.clip(f, r.title, 138), x + 6, y + 2, (a << 24) | (Colors.TEXT & 0xFFFFFF));
-			f.draw(g, rank.starString() + "  +" + r.exp + " exp", x + 6, y + 10, (a << 24) | (rank.color & 0xFFFFFF));
+			if (r.lucky > 0) {
+				g.rect(x, y, 2, 18, (a << 24) | (Colors.GOLD_LIGHT & 0xFFFFFF));
+				f.draw(g, Hud.clip(f, "Lucky! " + r.title, 138), x + 6, y + 1, (a << 24) | (Colors.GOLD_LIGHT & 0xFFFFFF));
+				f.draw(g, Lucky.NAMES[r.lucky] + "  +" + r.exp + " exp", x + 6, y + 10, (a << 24) | (Colors.GOLD & 0xFFFFFF));
+			} else {
+				f.draw(g, Hud.clip(f, r.title, 138), x + 6, y + 1, (a << 24) | (Colors.TEXT & 0xFFFFFF));
+				f.draw(g, rank.starString() + "  +" + r.exp + " exp", x + 6, y + 10, (a << 24) | (rank.color & 0xFFFFFF));
+			}
 		}
 
 		int lvl;
@@ -253,15 +286,29 @@ public final class EchoRainScene extends Scene {
 			f.centered(g, levelText, g.width() / 2f, by - 16, Mth.lerpColor(Colors.GOLD, Colors.GOLD_LIGHT, p));
 		}
 		if (finished) {
+			// one line each for what came in, leaving out anything that came to nothing
+			List<String> lines = new ArrayList<>();
+			if (totalGlimmers > 0) {
+				lines.add("+" + totalGlimmers + " glimmers");
+			}
+			if (luckyCount > 0) {
+				lines.add("+" + luckyCount + (luckyCount == 1 ? " lucky chest beside you" : " lucky chests beside you"));
+			}
 			int pw = 170;
-			int ph = 44 + Math.min(4, items.size()) * 10;
+			int shownItems = Math.min(4, items.size());
+			int ph = 22 + lines.size() * 10 + shownItems * 10 + (shownItems > 0 ? 2 : 0);
 			int px = g.width() - pw - 10;
 			int py = 44;
 			ui.panel(g, px, py, pw, ph, Ui.Style.GOLD);
 			f.shadow(g, "+" + totalExp + " experience", px + 10, py + 8, Colors.GOLD_LIGHT);
-			f.draw(g, "+" + totalGlimmers + " glimmers", px + 10, py + 20, Colors.GOLD);
-			for (int i = 0; i < Math.min(4, items.size()); i++) {
-				f.draw(g, "+" + items.get(i), px + 10, py + 32 + i * 10, Colors.TEXT);
+			int ly = py + 20;
+			for (String l : lines) {
+				f.draw(g, l, px + 10, ly, l.contains("lucky") ? Colors.GOLD_LIGHT : Colors.GOLD);
+				ly += 10;
+			}
+			ly += 2;
+			for (int i = 0; i < shownItems; i++) {
+				f.draw(g, "+" + items.get(i), px + 10, ly + i * 10, Colors.TEXT);
 			}
 			String key = game.input().key(Button.CONFIRM);
 			ui.hint(g, px + pw - ui.hintWidth(key, "Continue") - 6, py + ph + 4, key, "Continue");

@@ -76,6 +76,18 @@ final class TestPlatform implements Platform {
 		clipboard = text;
 	}
 
+	/** What a download of the SkyBlock election hands back; null for no answer at all, like being offline. */
+	String election;
+	int fetches;
+
+	@Override
+	public void fetch(String url, java.util.function.Consumer<String> done) {
+		fetches++;
+		if (election != null) {
+			done.accept(election);
+		}
+	}
+
 	@Override
 	public void loadSkin(String known, BiConsumer<String, SkinImage> done) {
 		skinReads++;

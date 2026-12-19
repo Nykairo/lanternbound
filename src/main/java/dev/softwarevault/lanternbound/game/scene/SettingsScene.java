@@ -34,7 +34,8 @@ public final class SettingsScene extends Scene {
 				new String[] {"Tracker corner", s.hudCorner.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')},
 				new String[] {"Tracker size", s.hudScale + "x"},
 				new String[] {"Echo pop-ups", s.toasts ? "On" : "Off"},
-				new String[] {"Chat messages", s.chatNotices ? "On" : "Off"}));
+				new String[] {"Chat messages", s.chatNotices ? "On" : "Off"},
+				new String[] {"Mayor news from Hypixel", s.mayorNews ? "On" : "Off"}));
 		// this one belongs to the hero being played, so it only shows while there is one
 		SaveGame save = game.save();
 		if (save != null && !save.retired) {
@@ -102,6 +103,7 @@ public final class SettingsScene extends Scene {
 			case "Tracker size" -> s.hudScale = Math.floorMod(s.hudScale - 1 + dir, 3) + 1;
 			case "Echo pop-ups" -> s.toasts = !s.toasts;
 			case "Chat messages" -> s.chatNotices = !s.chatNotices;
+			case "Mayor news from Hypixel" -> s.mayorNews = !s.mayorNews;
 			case HERO_WEARS -> {
 				SaveGame.Look look = game.save().hero.look;
 				look.ownSkin = !look.ownSkin;

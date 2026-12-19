@@ -289,7 +289,7 @@ public final class Hud {
 			wy = s.y() - 26;
 			label = switch (s.type()) {
 				case "sign" -> "Read";
-				case "chest" -> "Open";
+				case "chest", "lucky" -> "Open";
 				case "board" -> "Quest board";
 				case "patrol" -> "Patrols";
 				case "lamp" -> Lamps.kind(s.data().split(" ")[0]).prompt();

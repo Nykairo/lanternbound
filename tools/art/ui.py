@@ -252,9 +252,12 @@ def material(mid):
 
 
 def items(sprites, table):
+    import isles
     import nightitems
     for iid, (kind, effect) in table.items():
-        night = nightitems.icon(iid, kind)
+        night = isles.icon(iid, kind)
+        if night is None:
+            night = nightitems.icon(iid, kind)
         if night is not None:
             img = night
         elif kind == "WEAPON":
@@ -373,6 +376,8 @@ def interface(sprites):
                 if inside:
                     p.set(x, y, c)
         icons["rank%d" % i] = done(p)
+    import isles
+    isles.ui_icons(icons)
     for name, pix in icons.items():
         sprites["ui.icon." + name] = (pix.img, 0, 0)
     emotes(sprites)
@@ -573,8 +578,10 @@ def effects(sprites, bullets):
             p.ellipse(cx, cy, rx, ry, col)
         sprites[name] = (p.img, 24, 8)
     projectiles(sprites, bullets)
+    import isles
     import nightfx
     nightfx.effects(sprites)
+    isles.effects(sprites)
 
 
 PROJ = {

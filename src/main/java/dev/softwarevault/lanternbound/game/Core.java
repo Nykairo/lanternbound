@@ -1,19 +1,34 @@
 package dev.softwarevault.lanternbound.game;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Lucky;
+import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.QuestTable;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.quest.Quests;
+import dev.softwarevault.lanternbound.game.save.Diary;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.save.SaveStore;
+import dev.softwarevault.lanternbound.game.skyblock.Election;
+import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
+import dev.softwarevault.lanternbound.game.util.Json;
 
 /**
  * The part of Lanternbound that runs all the time, even with the game window closed:
@@ -22,6 +37,10 @@ import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
  */
 public final class Core {
 	private static final long AUTOSAVE_MS = 30_000;
+	/** The mayor only changes once a SkyBlock year, so a look every few hours is plenty. */
+	private static final long ELECTION_REFRESH = 6 * 3_600_000L;
+	private static final long ELECTION_RETRY = 15 * 60_000L;
+	private static final int GOLD = 0xFFFFE07A;
 
 	public record Notice(String title, String detail, int color, String sound) {
 	}
@@ -45,11 +64,21 @@ public final class Core {
 	private record ReadSkin(UUID account, String key, int[] tones) {
 	}
 
+	/** Who runs SkyBlock, as last read from the Hypixel API; null until it has been read once. */
+	private Election election;
+	private long nextElectionFetch;
+	/** A fresh reply from the API, handed over by the download thread. */
+	private volatile String electionReply;
+	private boolean electionWarned;
+	/** When the time spent on SkyBlock was last written in the diary. */
+	private long skyMinute;
+
 	public Core(Platform platform) {
 		this.platform = platform;
 		this.settings = Settings.load(platform.dataDir());
 		this.quests = QuestTable.build();
 		this.tracker = new SkyblockTracker(this::onEvent);
+		loadElection();
 	}
 
 	/** Makes sure saves belong to the account that is signed in right now. */
@@ -165,6 +194,91 @@ public final class Core {
 			accountData.save(store.folder());
 			lastAccountSave = now;
 		}
+		String reply = electionReply;
+		if (reply != null) {
+			electionReply = null;
+			electionArrived(reply, now);
+		}
+		if (settings.mayorNews && now >= nextElectionFetch) {
+			nextElectionFetch = now + ELECTION_RETRY;
+			platform.fetch(Election.URL, text -> electionReply = text);
+		}
+		if (now - skyMinute >= 60_000) {
+			skyMinute = now;
+			SaveGame save = active;
+			if (save != null && !save.retired && tracker.onSkyblock()) {
+				save.diary.day(today(now)).add("minutes", 1);
+				markDirty();
+			}
+		}
+	}
+
+	// --- the SkyBlock mayor -------------------------------------------------------------
+
+	private Path electionFile() {
+		return platform.dataDir().resolve("mayor.json");
+	}
+
+	private void loadElection() {
+		try {
+			Path f = electionFile();
+			if (Files.exists(f)) {
+				election = Election.fromJson(Json.parseObject(Files.readString(f, StandardCharsets.UTF_8)));
+			}
+		} catch (IOException | RuntimeException e) {
+			election = null;
+		}
+		long now = platform.now();
+		if (election != null && election.serving(now)) {
+			nextElectionFetch = Math.min(election.fetched() + ELECTION_REFRESH, election.termEnd() + 60_000);
+		}
+	}
+
+	private void electionArrived(String reply, long now) {
+		try {
+			election = Election.parse(reply, now);
+		} catch (IllegalArgumentException e) {
+			if (!electionWarned) {
+				electionWarned = true;
+				platform.warn("Lanternbound could not read the SkyBlock election", e);
+			}
+			return;
+		}
+		// look again after a while, and right after the next election ends
+		nextElectionFetch = Math.max(now + 60_000, Math.min(now + ELECTION_REFRESH, election.termEnd() + 60_000));
+		try {
+			Files.createDirectories(platform.dataDir());
+			Files.writeString(electionFile(), Json.writePretty(election.toJson()), StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			// it will simply be read again next time
+		}
+	}
+
+	/** The mayor in office right now, or null when unknown, out of date or switched off in the settings. */
+	public Election election() {
+		Election e = election;
+		return settings.mayorNews && e != null && e.serving(platform.now()) ? e : null;
+	}
+
+	/** The office whose perk counts right now (for Jerry, whoever's turn it is), or null. */
+	public Mayors.Office office() {
+		Election e = election();
+		return e == null ? null : Mayors.acting(e, platform.now());
+	}
+
+	public Mayors.Perk perk() {
+		Mayors.Office o = office();
+		return o == null ? Mayors.Perk.NONE : o.perk();
+	}
+
+	/** Lets tests hand in an election as if it had just been downloaded. */
+	public void electionReply(String json) {
+		electionArrived(json, platform.now());
+	}
+
+	/** Today's date as a day number in the player's own time zone. */
+	public static long today(long now) {
+		return Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay();
 	}
 
 	public void shutdown() {
@@ -186,12 +300,99 @@ public final class Core {
 		}
 		long now = platform.now();
 		if (e instanceof SbEvent.SkillXp xp) {
-			save.stats.add("sb.xp." + xp.skill().name().toLowerCase(java.util.Locale.ROOT), Math.round(xp.amount()));
+			save.stats.add("sb.xp." + xp.skill().name().toLowerCase(Locale.ROOT), Math.round(xp.amount()));
 		} else if (!(e instanceof SbEvent.AreaEnter)) {
-			save.stats.add("sb." + e.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT), 1);
+			save.stats.add("sb." + e.getClass().getSimpleName().toLowerCase(Locale.ROOT), 1);
 		}
-		reward(save, save.quests.onEvent(e, quests, now));
+		write(save.diary.day(today(now)), e);
+		List<QuestState> finished = save.quests.onEvent(e, quests, now);
+		if (Mayors.doubles(perk(), e)) {
+			// the mayor's perk: this sort of thing counts twice this year
+			List<QuestState> more = save.quests.onEvent(e, quests, now);
+			if (!more.isEmpty()) {
+				finished = new ArrayList<>(finished);
+				finished.addAll(more);
+			}
+		}
+		reward(save, finished);
+		if (e instanceof SbEvent.RareDrop drop) {
+			lucky(save, drop, now);
+		}
 		markDirty();
+	}
+
+	/** Notes the event on today's page of the shadow's diary. */
+	private static void write(Diary.Day d, SbEvent e) {
+		switch (e) {
+			case SbEvent.SkillXp x -> d.add("hits." + x.skill().name().toLowerCase(Locale.ROOT), x.count());
+			case SbEvent.SkillLevelUp l -> d.levels.add(l.skill().label);
+			case SbEvent.SeaCreature c -> {
+				d.add("sea", 1);
+				if (c.rarity().ordinal() >= SbEvent.Rarity.LEGENDARY.ordinal()) {
+					d.add("sea.big", 1);
+				}
+			}
+			case SbEvent.TrophyFish t -> d.add("trophy", 1);
+			case SbEvent.RareDrop r -> {
+				d.add("drops", 1);
+				int tier = Lucky.tier(r);
+				if (tier >= d.dropTier) {
+					d.drop = Lucky.dropName(r.text());
+					d.dropTier = tier;
+				}
+			}
+			case SbEvent.SlayerKill k -> d.add("slayer", 1);
+			case SbEvent.DungeonClear c -> d.add("dungeon", 1);
+			case SbEvent.DungeonScore s -> {
+				if (s.rank().startsWith("S")) {
+					d.add("dungeon.s", 1);
+				}
+			}
+			case SbEvent.Commission c -> d.add("commission", 1);
+			case SbEvent.Visitor v -> d.add("visitor", 1);
+			case SbEvent.PestKill p -> d.add("pest", 1);
+			case SbEvent.GoldenGoblin g -> d.add("goblin", 1);
+			case SbEvent.Burrow b -> d.add("burrow", 1);
+			case SbEvent.DragonKill k -> d.add("dragon", 1);
+			case SbEvent.KuudraKill k -> d.add("kuudra", 1);
+			case SbEvent.SoulFound f -> d.add("soul", 1);
+			case SbEvent.IslandEnter i -> {
+				if (i.island() != Island.UNKNOWN) {
+					d.islands.add(i.island().label);
+				}
+			}
+			case SbEvent.AreaEnter a -> {
+			}
+		}
+	}
+
+	/**
+	 * A rare drop up there comes down as a golden echo with a chest of its own. Plain rare
+	 * drops are common in some grinds, so only the first few a day turn golden.
+	 */
+	private void lucky(SaveGame save, SbEvent.RareDrop drop, long now) {
+		int tier = Lucky.tier(drop);
+		long day = today(now);
+		if (save.stats.get("lucky.day") != day) {
+			save.stats.counters.put("lucky.day", day);
+			save.stats.counters.put("lucky.today", 0L);
+			save.stats.counters.put("lucky.rare", 0L);
+		}
+		if (save.stats.get("lucky.today") >= Lucky.PER_DAY || tier == 1 && save.stats.get("lucky.rare") >= Lucky.RARE_PER_DAY) {
+			return;
+		}
+		save.stats.add("lucky.today", 1);
+		save.stats.add("lucky", 1);
+		if (tier == 1) {
+			save.stats.add("lucky.rare", 1);
+		}
+		SaveGame.Reward r = new SaveGame.Reward();
+		r.title = Lucky.dropName(drop.text());
+		r.lucky = tier;
+		r.rank = Math.min(4, tier);
+		r.exp = Mayors.echoExp(perk(), Lucky.exp(tier, save.hero.level));
+		save.pending.add(r);
+		notice(new Notice("Lucky echo!", Lucky.NAMES[tier] + ": " + r.title, GOLD, tier >= 3 ? "lucky_big" : "lucky"));
 	}
 
 	/**
@@ -221,8 +422,16 @@ public final class Core {
 			r.quest = def.id;
 			r.title = def.title;
 			r.rank = def.rank.ordinal();
-			r.exp = def.exp;
-			r.glimmers = def.glimmers;
+			Mayors.Perk perk = perk();
+			long exp = def.exp;
+			long glimmers = def.glimmers;
+			if (def.type == QuestDef.Type.FESTIVAL) {
+				// a festival comes round for everyone, so its notice grows with the hero
+				exp = Math.max(exp, Math.round(HeroStats.expToNext(Math.min(save.hero.level, HeroStats.MAX_LEVEL - 1)) * 0.15));
+				glimmers = Math.max(glimmers, save.hero.level * 12L);
+			}
+			r.exp = Mayors.echoExp(perk, exp);
+			r.glimmers = Mayors.glimmers(perk, glimmers);
 			r.items.putAll(def.items);
 			save.pending.add(r);
 			String head = def.deedsOnly() ? "Quest done!" : "Echo gathered!";
@@ -250,7 +459,7 @@ public final class Core {
 		if (!tracker.onSkyblock()) {
 			return;
 		}
-		if (tracker.island() != dev.softwarevault.lanternbound.game.skyblock.Island.UNKNOWN) {
+		if (tracker.island() != Island.UNKNOWN) {
 			onEvent(new SbEvent.IslandEnter(tracker.island()));
 		}
 		if (!tracker.area().isEmpty()) {

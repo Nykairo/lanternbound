@@ -66,6 +66,7 @@ spawn from_daybreak 37 6
 exit 0 24 0 27 rimeglass from_choir
 trigger ch_arrive 0 23 4 28 ch_arrive if:!h11.arrived
 trigger ch_hush 20 12 28 17 ch_hush if:done.st2_rehearse,!boss.the_hush
+use secret_ch_baton 24 11 secret_ch_baton Pick_up if:!secret.ch_baton
 prop podium 24 11
 prop bird_perch 9 20
 prop bird_perch 14 24

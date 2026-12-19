@@ -50,6 +50,7 @@ spawn from_well 21 19
 use well 21 17 hs_well Look_down
 exit 43 13 43 16 lanternvale from_hearthstead
 exit 3 29 6 29 frostbell from_hearthstead
+use secret_hs_hive 5 10 secret_hs_hive Listen if:!secret.hs_hive
 prop hearth_house 16 9
 prop great_lantern 27 8
 prop garden_bed 9 12

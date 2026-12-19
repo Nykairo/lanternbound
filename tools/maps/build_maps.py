@@ -8,6 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import mapkit
+import isle_extras
 import night_maps
 from mapkit import Map
 
@@ -55,7 +56,7 @@ def hearthstead():
           "mark:quest.t_recipe_2,!recipe.odile", "mark:quest.t_sparks_2,!spark.kettle", "if:!away.odile")
     m.npc("pip", 24, 13, "down", "if:!pip_gone,!pip.down")
     # Hollis comes home with you from the Gulp and never quite leaves again
-    m.npc("hollis", 15, 13, "right", "if:hollis.home", "mark:quest.t_sparks_4,!spark.hollis")
+    m.npc("hollis", 15, 13, "right", "if:hollis.home", "mark:!hollis.home_talked", "mark:quest.t_sparks_4,!spark.hollis")
     m.spawn("start", 19, 14)
     m.spawn("from_lanternvale", 40, 15)
     m.spawn("from_frostbell", 5, 26)
@@ -201,7 +202,8 @@ def haybarrow():
     m.chest("hb_barrel", 4, 12, "straw_twine", 3)
     m.npc("tuck", 14, 11, "down", "mark:!ch2.seasons_given", "mark:done.st_seasons,!ch2.burlap_given",
           "mark:done.st_burlap,!boss.thresher", "mark:boss.thresher,!ch2.done")
-    m.npc("burlap", 12, 18, "down", "mark:done.st_seasons,!ch2.burlap_given", "mark:ch2.burlap_thanked,!tale.burlap",
+    m.npc("burlap", 12, 18, "down", "mark:done.st_seasons,!ch2.burlap_given", "mark:boss.thresher,!ch2.burlap_thanked",
+          "mark:ch2.burlap_thanked,!tale.burlap",
           "mark:done.t_burlap_1,!tale.burlap2", "mark:done.t_burlap_2,!tale.burlap_done")
     m.npc("fenn", 33, 21, "left", "mark:ch2.done,!unlock.whisperwood")
     m.npc("townsfolk_b", 25, 15, "down")
@@ -610,7 +612,7 @@ def frostbell():
     m.reserve_rect(30, 19, 36, 22)
     m.sign(36, 5, "Frostbell | Only awake in winter. Please knock loudly.")
     m.chest("fb_gift", 5, 26, "frost_crystal", 3)
-    m.npc("tinsel", 21, 12, "down", "mark:!side.frost_given", "mark:boss.winterjaw,!side.frost_done")
+    m.npc("tinsel", 21, 12, "down", "mark:!side.frost_given", "mark:done.st_frost,!boss.winterjaw", "mark:boss.winterjaw,!side.frost_done")
     m.spawn("start", 38, 4)
     m.spawn("from_hearthstead", 38, 4)
     m.exit(41, 1, 41, 4, "hearthstead", "from_frostbell")
@@ -661,6 +663,7 @@ def main():
         m = b()
         for line in m.tidy():
             print(f"{m.id}: {line}")
+        isle_extras.apply(m)
         problems = m.check()
         for p in problems:
             print(f"{m.id}: {p}")

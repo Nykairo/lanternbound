@@ -63,6 +63,7 @@ spawn from_nightmill 41 29
 exit 0 5 0 8 midnight from_gulf
 trigger gf_arrive 0 5 3 8 gf_arrive if:!h7.arrived
 trigger gf_maw 22 20 26 24 gf_maw if:done.st2_deep,!h7.swallowed
+use secret_gf_sock 27 24 secret_gf_sock Look if:!secret.gf_sock
 prop gulf_tooth 10 5
 prop gulf_tooth 14 11
 prop gulf_tooth 7 20

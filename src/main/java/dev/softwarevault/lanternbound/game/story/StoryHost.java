@@ -1,12 +1,17 @@
 package dev.softwarevault.lanternbound.game.story;
 
+import java.time.ZoneId;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Festivities;
+import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Actor;
@@ -22,6 +27,9 @@ import dev.softwarevault.lanternbound.game.scene.SmithScene;
 import dev.softwarevault.lanternbound.game.scene.TitleCardScene;
 import dev.softwarevault.lanternbound.game.scene.VisionScene;
 import dev.softwarevault.lanternbound.game.scene.WorldScene;
+import dev.softwarevault.lanternbound.game.skyblock.Election;
+import dev.softwarevault.lanternbound.game.skyblock.Festival;
+import dev.softwarevault.lanternbound.game.skyblock.SkyCalendar;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /** Carries out story commands and answers story conditions against the current save. */
@@ -48,7 +56,78 @@ public final class StoryHost implements ScriptRunner.Host {
 	 */
 	public boolean flag(String name) {
 		SaveGame s = save();
-		return s != null && s.world.flags.contains(name);
+		if (s == null) {
+			return false;
+		}
+		int dot = name.indexOf('.');
+		if (dot > 0) {
+			String rest = name.substring(dot + 1);
+			switch (name.substring(0, dot)) {
+				case "mayor" -> {
+					return mayor(rest);
+				}
+				case "perk" -> {
+					return game.core.perk().name().toLowerCase(Locale.ROOT).equals(rest);
+				}
+				case "fest" -> {
+					return festival(rest);
+				}
+				case "daily" -> {
+					return String.valueOf(game.day()).equals(s.world.marks.get(name));
+				}
+				default -> {
+				}
+			}
+		}
+		return s.world.flags.contains(name);
+	}
+
+	// --- things that come from the sky rather than the save: the mayor and the calendar ---
+
+	/**
+	 * "known", "new" (not greeted yet this year), "voting" (an election is open up there), "off"
+	 * (mayor news switched off in the settings), or the id of whoever is in office, like "diana".
+	 */
+	private boolean mayor(String what) {
+		if (what.equals("off")) {
+			return !game.settings().mayorNews;
+		}
+		Election e = game.core.election();
+		if (e == null) {
+			return false;
+		}
+		return switch (what) {
+			case "known" -> true;
+			case "new" -> !String.valueOf(e.year()).equals(save().world.marks.get("mayor.met"));
+			case "voting" -> !e.candidates().isEmpty();
+			default -> Mayors.of(e).id().equals(what);
+		};
+	}
+
+	/** "any", "open" (a notice not yet taken), or a festival id like "spooky". */
+	private boolean festival(String what) {
+		List<Festival> on = Festival.active(game.now(), ZoneId.systemDefault());
+		return switch (what) {
+			case "any" -> !on.isEmpty();
+			case "open" -> openFestival() != null;
+			default -> {
+				Festival f = Festival.byId(what);
+				yield f != null && on.contains(f);
+			}
+		};
+	}
+
+	/** The first festival on right now whose notice hasn't been taken this time round. */
+	public Festival openFestival() {
+		SaveGame s = save();
+		for (Festival f : Festival.active(game.now(), ZoneId.systemDefault())) {
+			String occ = f.occurrence(game.now(), ZoneId.systemDefault());
+			boolean taking = s.quests.isActive(Festivities.first(f)) || s.quests.isActive(Festivities.again(f));
+			if (!taking && !occ.equals(s.world.marks.get("fest." + f.id))) {
+				return f;
+			}
+		}
+		return null;
 	}
 
 	/** "a,!b,c" style lists: every entry must hold. "quest.ID" holds while that quest is open. */
@@ -105,7 +184,7 @@ public final class StoryHost implements ScriptRunner.Host {
 
 	/** Commands that move a story along. A talk that reaches one of them is worth a '!'. */
 	private static final Set<String> NEWS = Set.of("quest", "flag", "unflag", "give", "take", "unlock", "boss", "chapter",
-			"deed", "choice", "travel", "slots", "glimmers", "hide");
+			"deed", "choice", "travel", "slots", "glimmers", "hide", "fest", "daily", "secret", "greet", "allowance");
 
 	/**
 	 * Whether talking from this label on would move anything along. It follows the script's
@@ -210,12 +289,53 @@ public final class StoryHost implements ScriptRunner.Host {
 				.replace("{sun}", sunName(s))
 				.replace("{partner}", partner)
 				.replace("{skyfolk}", game.core.platform.accountName());
+		if (out.indexOf('{') >= 0) {
+			out = expandSky(out);
+		}
 		if (out.contains("{key:")) {
 			for (dev.softwarevault.lanternbound.game.input.Input.Button b : dev.softwarevault.lanternbound.game.input.Input.Button.values()) {
 				out = out.replace("{key:" + b.name().toLowerCase(java.util.Locale.ROOT) + "}", "{gold}" + game.input().key(b) + "{/}");
 			}
 		}
 		return out;
+	}
+
+	/** Names and dates from SkyBlock: who is mayor, what the perk is, what day it is up there. */
+	private String expandSky(String text) {
+		Election e = game.core.election();
+		Mayors.Office acting = game.core.office();
+		String out = text.replace("{skydate}", SkyCalendar.at(game.now()).label());
+		if (e != null) {
+			out = out.replace("{mayor}", e.name())
+					.replace("{minister}", e.minister().isEmpty() ? "nobody in particular" : e.minister())
+					.replace("{ministerperk}", e.ministerPerk().isEmpty() ? "nothing much" : e.ministerPerk())
+					.replace("{candidates}", list(e.candidates()))
+					.replace("{nextshift}", SkyCalendar.until(game.now(), Mayors.nextShift(e, game.now())));
+		}
+		if (acting != null) {
+			String guest = acting.id().substring(0, 1).toUpperCase(Locale.ROOT) + acting.id().substring(1);
+			out = out.replace("{perk}", acting.title()).replace("{perktext}", acting.text()).replace("{guest}", guest);
+		}
+		Festival f = openFestival();
+		if (f == null) {
+			List<Festival> on = Festival.active(game.now(), ZoneId.systemDefault());
+			f = on.isEmpty() ? null : on.get(0);
+		}
+		if (f != null) {
+			out = out.replace("{festival}", f.title);
+		}
+		return out;
+	}
+
+	/** "A", "A and B", "A, B and C". */
+	private static String list(List<String> names) {
+		if (names.isEmpty()) {
+			return "nobody yet";
+		}
+		if (names.size() == 1) {
+			return names.get(0);
+		}
+		return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.get(names.size() - 1);
 	}
 
 	// --- commands ---------------------------------------------------------------------
@@ -240,6 +360,15 @@ public final class StoryHost implements ScriptRunner.Host {
 			}
 			case "take" -> game.giveItem(a[0], -(a.length > 1 ? Integer.parseInt(a[1]) : 1));
 			case "glimmers" -> game.giveItem("glimmers", Integer.parseInt(a[0]));
+			case "allowance" -> {
+				// a little something that grows with the hero, for the daily gifts by the town hall
+				int n = 30 + s.hero.level * 6;
+				game.giveItem("glimmers", n);
+				game.audio().play("coin", 0.6f, 1f);
+				if (level != null && level.hero != null) {
+					level.fx.text(level.hero.x, level.hero.y - 26, "+" + n + " glimmers", 0xFFFFE07A, 1.6f);
+				}
+			}
 			case "exp" -> {
 				int levels = game.giveExp(Long.parseLong(a[0]));
 				if (levels > 0) {
@@ -408,6 +537,25 @@ public final class StoryHost implements ScriptRunner.Host {
 			}
 			case "refresh" -> world.refreshNpcs();
 			case "banner" -> world.banner(a[0].replace('_', ' '), Script.rest(a, 1));
+			case "secret" -> game.findSecret(a[0]);
+			case "daily" -> s.world.marks.put("daily." + a[0], String.valueOf(game.day()));
+			case "greet" -> {
+				Election e = game.core.election();
+				if (e != null) {
+					s.world.marks.put("mayor.met", String.valueOf(e.year()));
+				}
+			}
+			case "fest" -> {
+				Festival f = openFestival();
+				if (f != null && s.quests.hasFreeSlot(game.core.quests)) {
+					QuestDef def = game.core.quests.get(Festivities.noticeFor(f, s.quests));
+					s.quests.accept(def, game.core::skillLevel, game.now());
+					s.world.marks.put("fest." + f.id, f.occurrence(game.now(), ZoneId.systemDefault()));
+					game.core.locateNow();
+					game.audio().play("quest_new", 0.6f, 1f);
+					world.banner("Festival notice", def.title);
+				}
+			}
 			default -> throw new IllegalStateException("unknown story command !" + cmd.name());
 		}
 		world.refreshNpcs();

@@ -3,6 +3,7 @@ package dev.softwarevault.lanternbound.game;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import dev.softwarevault.lanternbound.game.look.SkinImage;
 
@@ -47,5 +48,13 @@ public interface Platform {
 	 * null). Hosts without skins never call back.
 	 */
 	default void loadSkin(String known, BiConsumer<String, SkinImage> done) {
+	}
+
+	/**
+	 * Downloads a small text file (the SkyBlock election, say) in the background and hands it
+	 * over from any thread. Nothing comes back if it can't be read; hosts without a network
+	 * never call back at all.
+	 */
+	default void fetch(String url, Consumer<String> done) {
 	}
 }

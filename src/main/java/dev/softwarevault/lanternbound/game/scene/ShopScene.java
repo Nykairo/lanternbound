@@ -7,6 +7,7 @@ import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Shops;
@@ -109,12 +110,13 @@ public final class ShopScene extends Scene {
 			game.audio().play("coin", 0.5f, 1.05f);
 			say("Sold " + d.name() + " for " + d.sellPrice() + ".");
 		} else {
-			if (h.glimmers < d.price()) {
+			int price = price(d);
+			if (h.glimmers < price) {
 				say("Not enough glimmers.");
 				game.audio().play("deny", 0.4f, 1f);
 				return;
 			}
-			h.glimmers -= d.price();
+			h.glimmers -= price;
 			h.give(id, 1);
 			game.audio().play("buy", 0.6f, 1f);
 			say("Bought " + d.name() + ".");
@@ -125,6 +127,11 @@ public final class ShopScene extends Scene {
 	private void say(String text) {
 		message = text;
 		messageTime = 2f;
+	}
+
+	/** What it costs today: the mayor up in the sky has a say in that. */
+	private int price(ItemDef d) {
+		return Mayors.price(game.core.perk(), d.price());
 	}
 
 	private int[] rect() {
@@ -146,6 +153,11 @@ public final class ShopScene extends Scene {
 		f.draw(g, money, r[0] + r[2] - 10 - f.width(money), r[1] + 8, Colors.GOLD);
 		ui.button(g, r[0] + 8, r[1] + 21, 60, 14, "Buy", !selling, true);
 		ui.button(g, r[0] + 72, r[1] + 21, 60, 14, "Sell", selling, true);
+		Mayors.Perk perk = game.core.perk();
+		if (!selling && (perk == Mayors.Perk.SHOPS || perk == Mayors.Perk.DERPY)) {
+			String note = perk == Mayors.Perk.SHOPS ? "A fifth off, by order of the mayor" : "Prices doubled, by order of the mayor";
+			f.draw(g, Hud.clip(f, note, r[2] - 150), r[0] + 140, r[1] + 24, perk == Mayors.Perk.SHOPS ? Colors.GREEN_LIGHT : Colors.RED_LIGHT);
+		}
 		List<String> items = list();
 		if (items.isEmpty()) {
 			f.draw(g, selling ? "Nothing to sell." : "Sold out.", r[0] + 14, r[1] + 44, Colors.TEXT_FAINT);
@@ -160,7 +172,7 @@ public final class ShopScene extends Scene {
 				g.rect(r[0] + 8, y, 172, 12, 0x40F6B93B);
 			}
 			g.sprite(game.atlas().get(d.icon()), r[0] + 10, y - 2, 1, Canvas.WHITE);
-			int price = selling ? d.sellPrice() : d.price();
+			int price = selling ? d.sellPrice() : price(d);
 			boolean afford = selling || h.glimmers >= price;
 			f.shadow(g, Hud.clip(f, d.name(), 110), r[0] + 28, y + 2, sel ? Colors.GOLD_LIGHT : afford ? Colors.TEXT : Colors.TEXT_FAINT);
 			String p = "" + price;

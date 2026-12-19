@@ -158,6 +158,20 @@ public final class Items {
 		charm("hoar_brush", "Hoar's Brush", 20, 0, 0, 10, 0, 0, Effect.NONE, 0, 0, "Paints frost on whatever it touches. Attack +20, crit +10%.");
 		charm("dawn_whistle", "Dawn Whistle", 0, 0, 0, 0, 0, 30, Effect.COOLDOWN, 0.3f, 0, "Plays the first note of the chorus. Skills come round faster.");
 		charm("sun_locket", "Sun Locket", 16, 16, 160, 8, 8, 60, Effect.REGEN, 3f, 0, "A little of every spark you brought home. Sun in your pocket.");
+		// lucky chests: only a rare drop up in the sky brings one of these down
+		charm("golden_horseshoe", "Golden Horseshoe", 0, 0, 0, 4, 0, 0, Effect.FORTUNE, 0.3f, 0, "Hung the right way up, so the luck can't fall out. Crit +4%, patrols pay 30% more.");
+		charm("wishbone", "Wishbone", 0, 0, 0, 10, 5, 0, Effect.NONE, 0, 0, "Still waiting to be pulled. You'd win. Crit +10%, speed +5%.");
+		charm("loaded_die", "Loaded Die", 10, 0, 0, 6, 0, 0, Effect.NONE, 0, 0, "Always lands on six. Nobody asks how. Attack +10, crit +6%.");
+		charm("rainbow_thread", "Rainbow Thread", 0, 0, 0, 0, 8, 0, Effect.DODGE, 0.25f, 0, "Pulled off the end of a rainbow. Speed +8%, rolls come round sooner.");
+		charm("shooting_star", "Shooting Star", 0, 0, 0, 0, 0, 40, Effect.COOLDOWN, 0.15f, 0, "Caught in a jar on its way down. Spark +40, skills a little faster.");
+		// festival keepsakes, from the crier's first notice of each festival
+		charm("jack_lantern", "Jack's Lantern", 6, 0, 0, 0, 0, 0, Effect.BURN, 0.12f, 0, "Carved with a grin that won't come off. Attack +6, hits make foes smoulder.");
+		charm("snow_globe", "Snow Globe", 0, 8, 40, 0, 0, 0, Effect.NONE, 0, 0, "Shake it and somewhere a town gets snow. Defense +8, Max HP +40.");
+		charm("zoo_whistle", "Zookeeper's Whistle", 0, 0, 0, 0, 10, 0, Effect.MAGNET, 1.5f, 0, "Everything comes when it's called, loot included. Speed +10%.");
+		// for finding secrets
+		charm("odd_compass", "Odd Compass", 0, 0, 0, 5, 5, 0, Effect.NONE, 0, 0, "Points at whatever's hidden nearby, so secrets glint from further off. Crit and speed +5%.");
+		charm("keepers_key", "Keeper's Key", 8, 8, 50, 0, 0, 0, Effect.NONE, 0, 0, "Opens nothing in particular. Feels as if it could. Attack and Defense +8, Max HP +50.");
+		charm("small_lantern", "Lantern of Small Things", 0, 0, 100, 0, 0, 50, Effect.REGEN, 3f, 0, "Lit by everything you found that nobody asked you to. Max HP +100, Spark +50, mends you.");
 
 		consumable("honey_bread", "Honey Bread", Effect.HEAL, 0.35f, 0, 30, "Restores 35% HP. Still warm from Hearthstead.");
 		consumable("hearty_stew", "Hearty Stew", Effect.HEAL, 0.7f, 0, 95, "Restores 70% HP. Mostly potatoes, mostly love.");
@@ -172,6 +186,7 @@ public final class Items {
 		consumable("moonmilk", "Moonmilk", Effect.DEF_UP, 0.55f, 75, 170, "Defense +55% for 75 seconds.");
 		consumable("ladle_pie", "Ladle's Pie", Effect.HEAL, 1f, 0, 0, "Restores all HP. From the first page of the new book.");
 		consumable("dawn_feather", "Dawn Feather", Effect.REVIVE, 1f, 0, 1100, "If you fall, get back up with all your HP. Used up.");
+		consumable("year_cake", "New Year Cake", Effect.HEAL, 1f, 0, 0, "Restores all HP. One slice has a coin baked in. Never yours.");
 		ALL.put("echo_crate", new ItemDef("echo_crate", "Echo Crate", Type.CRATE, 1, 0, 0, 0, 0, 0, 0, Effect.OPEN, 0, 0, 0, "A box of condensed echoes. Open it from your bag."));
 
 		material("wisp_dust", "Wisp Dust", 6, "Glitters, then forgets to. Found on Hush Hill.");

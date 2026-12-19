@@ -1,5 +1,7 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -9,6 +11,7 @@ import java.util.Map;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.arena.Arena;
+import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
@@ -23,8 +26,10 @@ import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.skyblock.Festival;
 import dev.softwarevault.lanternbound.game.story.ScriptRunner;
 import dev.softwarevault.lanternbound.game.story.StoryHost;
+import dev.softwarevault.lanternbound.game.world.Festoons;
 import dev.softwarevault.lanternbound.game.world.Lamps;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
@@ -93,6 +98,15 @@ public final class WorldScene extends Scene {
 	private String pendingScript;
 	/** Triggers the hero is standing in; they fire on the way in, not every tick. */
 	private final java.util.Set<String> insideTriggers = new java.util.HashSet<>();
+	/** Lucky chests standing beside the hero, waiting to be opened. */
+	private final List<Spot> luckySpots = new ArrayList<>();
+	private float glintClock;
+	private float secretClock;
+	/** How long the hero has stood still, for the bench. */
+	private float stillTime;
+	/** How far round the nearest great lantern the hero has walked, in radians, and from where. */
+	private float spin;
+	private float spinAngle = Float.NaN;
 
 	public WorldScene(Game game) {
 		super(game);
@@ -213,12 +227,154 @@ public final class WorldScene extends Scene {
 		save.world.region = regionId;
 		save.world.visited.add(regionId);
 		save.world.unlocked.add(regionId);
+		luckySpots.clear();
+		List<Festival> festivals = Festival.active(game.now(), ZoneId.systemDefault());
+		Festival festival = Festoons.dress(level, game.atlas(), regionId, festivals, game.core.perk() == Mayors.Perk.FAIR);
 		level.tick(0);
 		level.snapCamera();
+		placeLucky();
+		spin = 0;
+		spinAngle = Float.NaN;
+		stillTime = 0;
 		game.audio().music(game.settings().music ? tune(data) : null);
-		banner(data.name, region.tagline());
+		banner(data.name, festival != null ? festival.title + "! " + festival.sub : region.tagline());
 		exitCooldown = 0.6f;
 		game.core.markDirty();
+	}
+
+	// --- lucky chests ---------------------------------------------------------------------
+
+	/** Sets the lucky chests that are waiting down beside the hero, three at most at a time. */
+	public void placeLucky() {
+		SaveGame save = game.save();
+		if (arena != null || level == null || level.hero == null || save == null) {
+			return;
+		}
+		int want = Math.min(3, save.world.lucky.size());
+		Hero h = level.hero;
+		for (int k = 0; luckySpots.size() < want && k < 24; k++) {
+			// round the hero in a loose spiral, so they come down in a little ring
+			double ang = k * 2.39996 + 0.6;
+			float r = 22 + k * 2f;
+			float x = h.x + (float) Math.cos(ang) * r;
+			float y = h.y + (float) Math.sin(ang) * r * 0.75f;
+			if (x < 24 || y < 24 || x > level.pw - 24 || y > level.ph - 24 || level.blocked(x, y - 2, 7, false) || crowded(x, y)) {
+				continue;
+			}
+			int tier = save.world.lucky.get(luckySpots.size());
+			level.addProp(game.atlas(), Props.get("lucky_chest"), x, y);
+			Spot spot = new Spot("lucky", x, y, "lucky", String.valueOf(tier));
+			spots.add(spot);
+			luckySpots.add(spot);
+			level.fx.poof(x, y - 6, 0xFFFFE07A);
+			level.fx.sparks(x, y - 8, 6, 0xFFFFE07A);
+		}
+	}
+
+	private boolean crowded(float x, float y) {
+		for (Spot s : spots) {
+			if (Math.hypot(s.x() - x, s.y() - y) < 18) {
+				return true;
+			}
+		}
+		for (Entity e : level.entities) {
+			if (e instanceof Npc n && !n.hidden && n.distTo(x, y) < 16) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private void openLucky(Spot s) {
+		SaveGame save = game.save();
+		int tier = Integer.parseInt(s.data());
+		spots.remove(s);
+		luckySpots.remove(s);
+		PropInstance closed = level.propNear("lucky_chest", s.x(), s.y(), 4);
+		if (closed != null) {
+			level.removeProp(closed);
+			level.addProp(game.atlas(), Props.get("lucky_chest_open"), closed.x, closed.y);
+		}
+		if (save.world.lucky.remove(Integer.valueOf(tier))) {
+			game.push(new LuckyChestScene(game, this, tier, s.x(), s.y()));
+		}
+	}
+
+	/** Every spot on the map right now, for tests. */
+	public List<Spot> spotsForTest() {
+		return List.copyOf(spots);
+	}
+
+	/** The lucky chests standing beside the hero right now (for tests and the bot). */
+	public List<Spot> luckyChests() {
+		return List.copyOf(luckySpots);
+	}
+
+	// --- secrets ---------------------------------------------------------------------------
+
+	/**
+	 * Hidden things give themselves away with a glint now and then, more often with the Odd
+	 * Compass on. The odd-behaviour secrets are watched for here too.
+	 */
+	private boolean secretsTick(float dt, Hero hero) {
+		SaveGame save = game.save();
+		boolean compass = save.hero.charm1.equals("odd_compass") || save.hero.charm2.equals("odd_compass");
+		glintClock -= dt;
+		if (glintClock <= 0) {
+			glintClock = compass ? 0.7f : 1.5f;
+			float reach = compass ? 420 : 84;
+			for (Spot s : spots) {
+				if (s.type().equals("use") && s.data().startsWith("secret_") && Math.hypot(s.x() - hero.x, s.y() - hero.y) < reach
+						&& (compass || level.rng.chance(0.45))) {
+					level.fx.sparks(s.x() + level.rng.range(-4f, 4f), s.y() - 10, 1, 0xFFFFF2B0);
+				}
+			}
+		}
+		boolean still = Math.abs(hero.x - hero.prevX) < 0.01f && Math.abs(hero.y - hero.prevY) < 0.01f;
+		stillTime = still ? stillTime + dt : 0;
+		if (stillTime > 20 && !story.flag("secret.bench") && level.propNear("bench", hero.x, hero.y, 20) != null) {
+			stillTime = 0;
+			runScript("secret_bench");
+			return true;
+		}
+		PropInstance lantern = story.flag("secret.dizzy") ? null : level.propNear("great_lantern", hero.x, hero.y, 72);
+		if (lantern == null) {
+			spin = 0;
+			spinAngle = Float.NaN;
+		} else {
+			float a = (float) Math.atan2(hero.y - lantern.y, hero.x - lantern.x);
+			if (!Float.isNaN(spinAngle)) {
+				float d = a - spinAngle;
+				d -= (float) (Math.PI * 2 * Math.round(d / (Math.PI * 2)));
+				spin += d;
+			}
+			spinAngle = a;
+			if (Math.abs(spin) > Math.PI * 6) {
+				spin = 0;
+				runScript("secret_dizzy");
+				return true;
+			}
+		}
+		secretClock -= dt;
+		if (secretClock > 0) {
+			return false;
+		}
+		secretClock = 1f;
+		int hour = Instant.ofEpochMilli(game.now()).atZone(ZoneId.systemDefault()).getHour();
+		String label = null;
+		if (hour < 4 && !story.flag("secret.owl_hours")) {
+			label = "secret_owl";
+		} else if (game.oldCode && !story.flag("secret.old_code")) {
+			game.oldCode = false;
+			label = "secret_code";
+		} else if (save.stats.get("echoes") >= 100 && !story.flag("secret.hundred")) {
+			label = "secret_hundred";
+		}
+		if (label != null) {
+			runScript(label);
+			return true;
+		}
+		return false;
 	}
 
 	/** The map's music, or another tune for it once the story has moved on. */
@@ -605,6 +761,9 @@ public final class WorldScene extends Scene {
 		} else if (in.pressed(Button.MAP)) {
 			game.push(new MapScene(game, this));
 		}
+		if (secretsTick(dt, hero)) {
+			return;
+		}
 		checkExits(hero);
 		checkTriggers(hero);
 		if (hero.down()) {
@@ -664,6 +823,7 @@ public final class WorldScene extends Scene {
 				game.push(new SignScene(game, s.data()));
 			}
 			case "chest" -> openChest(s);
+			case "lucky" -> openLucky(s);
 			case "lamp" -> lightLamp(s);
 			case "use" -> runScript(s.data().split(" ")[0]);
 			case "board" -> game.push(new BoardScene(game, this, region.id()));

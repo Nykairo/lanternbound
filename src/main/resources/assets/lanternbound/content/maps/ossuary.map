@@ -58,6 +58,7 @@ spawn from_starfall 40 15
 exit 20 31 23 31 lanternvale from_ossuary
 exit 43 13 43 16 starfall from_ossuary
 trigger os_arrive 19 25 25 29 os_arrive if:!ch8.arrived
+use secret_os_box 34 21 secret_os_box Read if:!secret.os_box
 prop crypt_gate 22 5
 prop pillar 18 10
 prop pillar 26 10

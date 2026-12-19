@@ -48,6 +48,7 @@ spawn start 40 26
 spawn from_seam 40 26
 exit 43 25 43 28 seam from_stillcourt
 trigger sc_arrive 37 24 41 29 sc_arrive if:!ch11.arrived
+use secret_sc_tick 36 14 secret_sc_tick Listen if:!secret.sc_tick
 prop still_gate 22 21
 prop great_lantern 22 5
 prop pillar 16 5

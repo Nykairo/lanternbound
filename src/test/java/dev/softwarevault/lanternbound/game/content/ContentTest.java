@@ -27,6 +27,7 @@ import dev.softwarevault.lanternbound.game.data.Shops;
 import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.Quests;
+import dev.softwarevault.lanternbound.game.skyblock.Festival;
 import dev.softwarevault.lanternbound.game.skyblock.Zones;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.world.MapData;
@@ -36,7 +37,7 @@ class ContentTest {
 	private static final Set<String> COMMANDS = Set.of("flag", "unflag", "chapter", "give", "take", "glimmers", "exp", "quest",
 			"unlock", "slots", "choice", "travel", "boss", "sound", "music", "bark", "wait", "face", "heroface", "emote", "walk",
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
-			"retire", "refresh", "banner", "end", "image", "deed");
+			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
 	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
@@ -95,6 +96,60 @@ class ContentTest {
 		finish();
 	}
 
+	@Test
+	void everySecretCanBeFound() {
+		Map<String, Integer> placed = new java.util.HashMap<>();
+		for (RegionDef r : Regions.all()) {
+			String region = r.id();
+			MapData m = MapData.load(region);
+			for (MapData.Thing t : m.things) {
+				if (t.type().equals("use") && t.target().startsWith("secret_")) {
+					String id = t.target().substring("secret_".length());
+					placed.merge(id, 1, Integer::sum);
+					Secrets.Secret sec = Secrets.get(id);
+					check(sec != null, region + ": a secret spot for an unknown secret " + id);
+					check(sec == null || sec.region().equals(region), region + ": secret " + id + " belongs to " + (sec == null ? "?" : sec.region()));
+					check(t.extra().endsWith("if:!secret." + id), region + ": secret spot " + id + " should go once it's found");
+				}
+			}
+		}
+		Map<String, String> actions = Map.of("bench", "secret_bench", "owl_hours", "secret_owl", "old_code", "secret_code",
+				"dizzy", "secret_dizzy", "hundred", "secret_hundred");
+		for (Secrets.Secret sec : Secrets.all()) {
+			String label = sec.region().isEmpty() ? actions.get(sec.id()) : "secret_" + sec.id();
+			check(label != null && script.has(label), "secret " + sec.id() + " has no scene");
+			if (!sec.region().isEmpty()) {
+				check(Regions.exists(sec.region()), "secret " + sec.id() + " is in an unknown place");
+				check(placed.getOrDefault(sec.id(), 0) == 1, "secret " + sec.id() + " should be in its map exactly once");
+			}
+			if (label != null && script.has(label)) {
+				boolean counts = script.all().get(label).stream()
+						.anyMatch(l -> l instanceof Script.Cmd c && c.name().equals("secret") && c.args().length == 1 && c.args()[0].equals(sec.id()));
+				check(counts, label + " never says ! secret " + sec.id());
+			}
+		}
+		for (Secrets.Milestone m : Secrets.MILESTONES) {
+			check(Items.exists(m.item()), "a milestone gives an unknown item " + m.item());
+		}
+		finish();
+	}
+
+	@Test
+	void everyMayorHasAStandIn() {
+		MapData vale = MapData.load("lanternvale");
+		for (Mayors.Office o : Mayors.all()) {
+			check(Npcs.exists(o.npc()), "no npc " + o.npc() + " for " + o.id());
+			check(script.has("talk_" + o.npc()), "the stand-in " + o.npc() + " has nothing to say");
+			boolean onStage = vale.things.stream().anyMatch(t -> t.type().equals("npc") && t.id().equals(o.npc())
+					&& t.target().contains("if:mayor." + o.id()));
+			check(onStage, o.npc() + " never takes the podium for " + o.id());
+		}
+		for (Festival f : Festival.values()) {
+			check(quests.get(Festivities.first(f)) != null && quests.get(Festivities.again(f)) != null, "festival " + f.id + " has no notices");
+		}
+		finish();
+	}
+
 	/** Visions run on their own little host that only knows pictures, sounds and pauses. */
 	private static final Set<String> VISION_COMMANDS = Set.of("image", "sound", "wait", "end");
 
@@ -130,6 +185,8 @@ class ContentTest {
 			case "face", "emote", "walk", "hide", "show" -> check(a.length >= 1 && Npcs.exists(a[0]), where + ": unknown npc in !" + cmd.name());
 			case "title" -> check(a.length >= 2, where + ": !title needs a title and a subtitle");
 			case "choice" -> check(a.length == 2, where + ": !choice KEY VALUE");
+			case "secret" -> check(a.length == 1 && Secrets.exists(a[0]), where + ": !secret with no such secret");
+			case "daily" -> check(a.length == 1 && a[0].matches("[a-z_]+"), where + ": !daily KEY");
 			case "chapter", "slots", "exp", "glimmers" -> {
 				try {
 					Long.parseLong(a[0]);

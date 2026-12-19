@@ -1,0 +1,222 @@
+# The isles and the sky: the town crier who turns up for festivals, and the stand-ins who take
+# the podium by the town hall for whoever SkyBlock elects. None of this is part of the story;
+# it follows the real SkyBlock calendar and the real election.
+
+# --- the crier, out only while a festival is on ----------------------------------------------
+
+=== talk_crier
+?flag fest.open -> crier_open
+?flag fest.new_year -> crier_new_year
+?flag fest.spooky -> crier_spooky
+?flag fest.winter -> crier_winter
+?flag fest.zoo -> crier_zoo
+crier: Hear ye. Nothing to hear just now. I'm resting my voice for the next festival.
+
+=== crier_open
+! sound bell_toll
+crier(happy): HEAR YE! HEAR YE! {gold}{festival}{/}! Up in the sky, and down here as well, because I said so!
+?slots -> crier_give
+crier(worried): I've a festival notice with your name on it, but your quest log is stuffed full. Make a little room and come back!
+
+=== crier_give
+crier: One festival, one notice. Here you are, while the ink's still wet.
+! fest
+crier(happy): Finish it whenever you like. The festival won't mind you being late. I mind, a bit. But the festival doesn't.
+! refresh
+
+=== crier_spooky
+crier: Pumpkins on every lamp! Mind the bats. They're festive bats, but they're still bats.
+crier(worried): Up in the sky it's the Spooky Festival proper on Autumn the 29th to the 31st. Down here we keep it the whole month. I'm not scared. I'm just loud.
+
+=== crier_winter
+crier: Snow on the isles! Up in the sky Jerry's Workshop is open, and down here, mostly, I'm cold.
+crier(happy): Somebody has been leaving presents by the street lamps. It wasn't me. It was me.
+
+=== crier_new_year
+crier(happy): A new year in the sky! There's cake at the stall in the square. One slice each. I'm counting.
+crier: Fireworks after dark, if the sky over the town is dark enough. In Lanternvale it nearly always is.
+
+=== crier_zoo
+crier: The Traveling Zoo is in town! The wagon's at the east end of the square.
+crier(worried): Do not feed the animals. Unless it's for your notice. Then please, I beg you, feed the animals.
+
+# --- the podium by the town hall --------------------------------------------------------------
+
+=== mayor_none
+~: A little stage with bunting on it, and a board: {gold}THE SKY'S MAYOR: NEWS TO FOLLOW{/}.
+?flag mayor.off -> mayor_none_off
+~: Somebody has drawn a very careful question mark underneath. When the isles hear from the sky who runs SkyBlock this year, their stand-in will be up here.
+
+=== mayor_none_off
+~: In smaller letters: "Mayor news is switched off in the settings." Switch it back on and the isles will ask Hypixel who won.
+
+=== mayor_more
+?flag mayor.voting -> mayor_voting
+~: Their minister up there is {minister}, who brings {ministerperk}.
+
+=== mayor_voting
+~: Up in the sky the next election is already on. Running: {candidates}.
+
+# --- the stand-ins, one for each mayor SkyBlock can elect --------------------------------------
+
+=== talk_vask
+?flag mayor.new -> vask_hello
+vask: Still hunting. Still {gold}{perk}{/}. {perktext}
+-> mayor_more
+
+=== vask_hello
+! greet
+vask: Up in the sky they elected {mayor}, so somebody down here had to take the hunting seriously. That's me. Vask.
+vask(angry): {gold}{perk}{/}! {perktext} Slay something. Then slay its cousin.
+-> mayor_more
+
+=== talk_hobb
+?flag mayor.new -> hobb_hello
+hobb(happy): Fiesta's still on! {perktext}
+-> mayor_more
+
+=== hobb_hello
+! greet
+hobb(happy): {mayor} won! {mayor} likes a good dig, and so do I, so I've come up from Anvilheart to stand on this little box.
+hobb: {gold}{perk}{/}, all year long. {perktext} Bring a pickaxe. Bring two. Bring snacks.
+-> mayor_more
+
+=== talk_briar
+?flag mayor.new -> briar_hello
+briar: The beasts are restless this year. {perktext} Keep your lantern high on patrol.
+-> mayor_more
+
+=== briar_hello
+! greet
+briar: {mayor} runs the sky now, so the beasts get a season of their own. I keep them. Well. I keep an eye on them.
+briar(happy): {gold}{perk}{/}! {perktext} Big ones, with bounties on their heads. You'll love it, or you'll run. Both are fine.
+-> mayor_more
+
+=== talk_ledger
+?flag mayor.new -> ledger_hello
+ledger: {gold}{perk}{/}, darling. {perktext} Spend wisely. Or spend lots. I'm not fussy.
+-> mayor_more
+
+=== ledger_hello
+! greet
+ledger(happy): {mayor} has the keys to the sky this year, which means the books are mine down here. Madame Ledger. Charmed.
+ledger: {gold}{perk}{/}. {perktext} Every merchant in the isles has agreed. Some of them even agreed willingly.
+-> mayor_more
+
+=== talk_gus
+?flag mayor.new -> gus_hello
+gus: Rows to hoe, rows to hoe. {gold}{perk}{/} still on. {perktext}
+-> mayor_more
+
+=== gus_hello
+! greet
+gus(happy): They voted in {mayor} up yonder! A farmer's mayor! So I left the turnips with my wife and came to stand on a box.
+gus: {gold}{perk}{/}. {perktext} Plant something up there. Anything. The isles notice.
+-> mayor_more
+
+=== talk_twirl
+?flag mayor.new -> twirl_hello
+?flag daily.twirl -> twirl_after
+-> twirl_gift
+
+=== twirl_hello
+! greet
+twirl(happy): {mayor} won up in the sky, and do you know what {mayor} loves? Parties! So here's {gold}{perk}{/}! All year!
+twirl: Bunting on the lamps, confetti in the square, and a little present for you every single day. Come and get it!
+-> twirl_gift
+
+=== twirl_gift
+! daily twirl
+! give swiftleaf
+! allowance
+twirl(happy): Today's present! Same time tomorrow? I'll have the bow tied by then. Probably.
+
+=== twirl_after
+twirl(happy): You've had today's present, greedy! I like it. Come back tomorrow, there's always tomorrow at a fair.
+-> mayor_more
+
+=== talk_kelp
+?flag mayor.new -> kelp_hello
+kelp: {gold}{perk}{/} still running. {perktext} The fish don't know it yet. Don't tell them.
+-> mayor_more
+
+=== kelp_hello
+! greet
+kelp(happy): Ahoy! {mayor} took the sky's helm this year, and I'm the nearest thing to a sea captain this town has got.
+kelp: {gold}{perk}{/}! {perktext} Every catch up there lands twice in your quest log. Cast off!
+-> mayor_more
+
+=== talk_dunn
+?flag mayor.new -> dunn_hello
+dunn: Down and back again. {gold}{perk}{/}. {perktext}
+-> mayor_more
+
+=== dunn_hello
+! greet
+dunn: {mayor} is mayor up there. Means somebody down here ought to know their way round a crypt. Dunn. I know my way round several.
+dunn(happy): {gold}{perk}{/}. {perktext} Go in. Come out. That's the trick of it, mostly.
+-> mayor_more
+
+=== talk_bumble
+?flag mayor.new -> bumble_hello
+bumble(happy): Taxes are FOUR TIMES as fun this year! I mean double. {perktext}
+-> mayor_more
+
+=== bumble_hello
+! greet
+bumble(happy): They elected {mayor}!! Up in the sky!! So now I'm in charge down here and I've made some decisions!!
+bumble: {gold}{perk}{/}! {perktext} The shops are very cross. The echoes are very happy. I am both!
+-> mayor_more
+
+=== talk_jem
+?flag mayor.new -> jem_hello
+jem(happy): Right now I'm being {guest}! {gold}{perk}{/}: {perktext} In {nextshift} I'll be somebody else. Probably.
+-> mayor_more
+
+=== jem_hello
+! greet
+jem(happy): They elected {mayor} up there! {mayor}! So down here I get to be everybody!
+jem: Every six hours I borrow another mayor's perk. Just now I'm being {guest}. {gold}{perk}{/}: {perktext}
+-> mayor_more
+
+=== talk_sting
+?flag mayor.new -> sting_hello
+?flag daily.sting -> sting_after
+-> sting_pouch
+
+=== sting_hello
+! greet
+sting: {mayor}. Yes. Up there they voted for the gentleman who runs the Dark Auction, and nobody was more surprised than I was.
+sting: Down here, things are simple. You visit me, I hand you a small pouch, you say nothing to Mayor Bramble. Everybody wins.
+-> sting_pouch
+
+=== sting_pouch
+! daily sting
+! allowance
+sting: A small consideration. Don't mention it. I mean that. Do not mention it.
+
+=== sting_after
+sting: You've had today's pouch. Tomorrow. Quietly.
+-> mayor_more
+
+=== talk_aurel
+?flag mayor.new -> aurel_hello
+aurel: {gold}{perk}{/}. {perktext} Little by little, everyone a bit better off. That's the whole idea.
+-> mayor_more
+
+=== aurel_hello
+! greet
+aurel(happy): The sky chose {mayor} this year. I'm Aurel. I came because somebody ought to share things out fairly down here too.
+aurel: {gold}{perk}{/}. {perktext} It isn't much. It adds up.
+-> mayor_more
+
+=== talk_newcomer
+?flag mayor.new -> newcomer_hello
+newcomer: Still settling in. {gold}{perk}{/}. {perktext}
+-> mayor_more
+
+=== newcomer_hello
+! greet
+newcomer: The sky elected {mayor}. Nobody down here had ever heard of them, so the isles sent for somebody nobody had ever heard of either. Me.
+newcomer(happy): {gold}{perk}{/}. {perktext} Fresh ideas. That's what new faces are for.
+-> mayor_more

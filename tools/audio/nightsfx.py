@@ -6,9 +6,9 @@ recipes land in the same RECIPES table.
 """
 import numpy as np
 
-from synth import (RATE, adsr, at, axis, bandpass, decay, drive, echo, env, fm, glide, highpass, layer,
+from synth import (RATE, adsr, at, axis, bandpass, decay, drive, echo, env, fm, glide, highpass, hz, layer,
                    lowpass, n_of, noise, reverb, rng, saw, sine, triangle, vibrato)
-from sfx import _clang, bell, chime, click, growl, knock, rumble, sound, sparkle, thump, whoosh
+from sfx import _clang, arpeggio, bell, chime, click, growl, knock, rumble, sound, sparkle, thump, whoosh
 
 
 # --- little things ---------------------------------------------------------------------------------
@@ -285,3 +285,35 @@ def _note():
     voice = lowpass(voice, 3200) * env(d, [(0, 0), (0.12, 0.9), (0.5, 1), (d, 0)])
     ring = chime(1568, 1.0, 0.4, 0.5) * 0.25
     return reverb(layer(voice * 0.5, ring), 2.4, 0.38)
+
+
+# --- the sky's gifts: lucky echoes and secrets -----------------------------------------------------
+
+@sound("lucky")
+def _lucky():
+    """A golden echo: bright bells running up a major chord, a fistful of glitter, and one warm ring left hanging."""
+    run = arpeggio([72, 76, 79, 84, 88], 0.05, chime, 0.95, dur=0.8, tau=0.22)
+    ring = layer(chime(hz(96), 1.3, 0.55, 0.8) * 0.3, chime(hz(91), 1.3, 0.5, 0.6) * 0.22)
+    glitter = sparkle(0.9, 10, 3200, 7200, 0.08)
+    return reverb(layer(run * 0.55, at(ring, 0.24), at(glitter * 0.22, 0.12)), 1.8, 0.3)
+
+
+@sound("lucky_big")
+def _lucky_big():
+    """A crazy rare drop: the golden run twice over, a shimmer that keeps climbing, and a low gong so it feels like treasure."""
+    first = arpeggio([67, 71, 74, 79, 83, 86], 0.045, chime, 0.96, dur=0.9, tau=0.24)
+    second = arpeggio([72, 76, 79, 84, 88, 91, 96], 0.045, chime, 0.96, dur=1.1, tau=0.3)
+    gong = bell(hz(43), 2.6, 1.1, 1.4, 1.6) * 0.22
+    climb = highpass(noise(1.8), 5500) * env(1.8, [(0, 0), (1.2, 0.3), (1.8, 0)])
+    crown = layer(*[chime(hz(m), 1.8, 0.7, 0.7) for m in (84, 88, 91, 96)]) * 0.26
+    return reverb(layer(first * 0.5, at(second * 0.5, 0.32), gong, at(climb, 0.1), at(crown, 0.72),
+                        at(sparkle(1.4, 14, 3000, 7500, 0.09) * 0.25, 0.3)), 2.4, 0.33)
+
+
+@sound("secret")
+def _secret():
+    """Something hidden, found: three soft notes climbing in a minor key, then the turn to major, rung like glass."""
+    climb = arpeggio([69, 72, 76], 0.11, chime, 0.9, dur=0.6, tau=0.2, bright=0.6)
+    found = layer(*[chime(hz(m), 1.4, 0.55, 0.9) for m in (73, 76, 81)]) * 0.32
+    air = highpass(noise(0.8), 4000) * env(0.8, [(0, 0), (0.25, 0.12), (0.8, 0)])
+    return reverb(layer(climb * 0.5, at(found, 0.34), at(air, 0.3), at(sparkle(0.6, 5, 3500, 6500, 0.08) * 0.18, 0.4)), 2.0, 0.34)

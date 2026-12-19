@@ -12,7 +12,27 @@ final class Ambience {
 	private Ambience() {
 	}
 
+	/** Confetti colours: lantern gold, berry, sky, leaf, lilac. */
+	private static final int[] CONFETTI = {0xFFFFD15A, 0xFFE8506A, 0xFF5AB8F0, 0xFF8ED46A, 0xFFC49AF0};
+	private static final int[] FIREWORKS = {0xFFFFE07A, 0xFFFF7A8A, 0xFF8AD8FF, 0xFFB8F08A, 0xFFE0A0FF};
+
 	static void draw(Canvas g, Atlas atlas, String kind, float time, float camX, float camY, float dark) {
+		switch (kind) {
+			case "bats" -> {
+				bats(g, atlas, time);
+				return;
+			}
+			case "fireworks" -> {
+				fireworks(g, atlas, time);
+				return;
+			}
+			case "confetti" -> {
+				confetti(g, atlas, time, camX, camY);
+				return;
+			}
+			default -> {
+			}
+		}
 		int count;
 		String sprite;
 		int color;
@@ -61,6 +81,13 @@ final class Ambience {
 				fall = -3;
 				sway = 9;
 			}
+			case "leaves" -> {
+				count = 18;
+				sprite = "fx.leaf";
+				color = 0xFFE58A3C;
+				fall = 13;
+				sway = 18;
+			}
 			default -> {
 				return;
 			}
@@ -81,6 +108,72 @@ final class Ambience {
 			int a = (int) (pulse * (kind.equals("fireflies") ? 230 : 190) * (kind.equals("fireflies") ? 0.6f + dark : 1f));
 			a = Math.max(0, Math.min(255, a));
 			g.sprite(s, px, py, 1, (a << 24) | (color & 0xFFFFFF));
+		}
+	}
+
+	private static float hash(float seed) {
+		return (float) (((Math.sin(seed) * 43758.5453) % 1 + 1) % 1);
+	}
+
+	/** A few bats crossing the sky, each on its own lazy loop, wings going. */
+	private static void bats(Canvas g, Atlas atlas, float time) {
+		Sprite[] wings = {atlas.get("fx.bat.0"), atlas.get("fx.bat.1")};
+		int w = g.width() + 60;
+		for (int i = 0; i < 5; i++) {
+			float speed = 22 + hash(i * 3.1f) * 20;
+			float x = (hash(i * 7.7f) * w + time * speed * (i % 2 == 0 ? 1 : -1)) % w;
+			if (x < 0) {
+				x += w;
+			}
+			float y = 12 + hash(i * 5.3f) * g.height() * 0.45f + (float) Math.sin(time * 1.7 + i * 2) * 8;
+			Sprite s = wings[(int) (time * 8 + i) % 2];
+			g.sprite(s, x - 30, y, 1, 0xE0FFFFFF);
+		}
+	}
+
+	/** Paper confetti in the party colours, tumbling down. */
+	private static void confetti(Canvas g, Atlas atlas, float time, float camX, float camY) {
+		Sprite s = atlas.get("fx.confetti");
+		int w = g.width() + 40;
+		int h = g.height() + 40;
+		for (int i = 0; i < 34; i++) {
+			float seed = i * 12.9898f;
+			float px = hash(seed) * w + (float) Math.sin(time * 1.3 + i) * 10 - camX * 0.6f;
+			float py = hash(seed * 1.7f) * h + time * (12 + i % 5 * 3) - camY * 0.6f;
+			px = Math.floorMod((int) px, w) - 20;
+			py = Math.floorMod((int) py, h) - 20;
+			// the flutter: every bit flips between its face and its edge
+			int alpha = (int) (time * 6 + i) % 3 == 0 ? 0x90 : 0xE8;
+			g.sprite(s, px, py, 1, (alpha << 24) | (CONFETTI[i % CONFETTI.length] & 0xFFFFFF));
+		}
+	}
+
+	/** Bursts of light high over the town, one after another, never quite in the same place. */
+	private static void fireworks(Canvas g, Atlas atlas, float time) {
+		Sprite dot = atlas.get("fx.mote");
+		float period = 2.6f;
+		for (int k = 0; k < 3; k++) {
+			float t = time + k * period / 3;
+			int n = (int) Math.floor(t / period);
+			float age = (t - n * period) / period;
+			float cx = 40 + hash(n * 9.1f + k) * (g.width() - 80);
+			float cy = 20 + hash(n * 4.3f + k * 2) * g.height() * 0.35f;
+			int color = FIREWORKS[Math.floorMod(n + k, FIREWORKS.length)];
+			if (age < 0.18f) {
+				// the rocket going up
+				float rise = age / 0.18f;
+				g.sprite(dot, cx, cy + (1 - rise) * 40, 1, 0xC0FFF4D0);
+				continue;
+			}
+			float burst = (age - 0.18f) / 0.82f;
+			float r = 6 + burst * 30;
+			int a = (int) (255 * (1 - burst) * (1 - burst));
+			for (int i = 0; i < 14; i++) {
+				double ang = i * Math.PI * 2 / 14 + n;
+				float x = cx + (float) Math.cos(ang) * r;
+				float y = cy + (float) Math.sin(ang) * r + burst * burst * 10;
+				g.sprite(dot, x, y, 1, (a << 24) | (color & 0xFFFFFF));
+			}
 		}
 	}
 }

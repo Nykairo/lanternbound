@@ -54,6 +54,7 @@ spawn from_owlwood 1 15
 spawn from_gulf 46 17
 exit 0 12 0 18 owlwood from_midnight
 trigger mm_arrive 0 12 4 18 mm_arrive if:!h6.arrived
+use secret_mm_tent 12 22 secret_mm_tent Peek_in if:!secret.mm_tent
 prop auction_stage 25 6
 prop night_stall 5 12
 prop night_stall 8 19

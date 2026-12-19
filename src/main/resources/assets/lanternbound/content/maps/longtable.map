@@ -56,6 +56,7 @@ spawn from_gloaming 2 15
 spawn from_storybook 44 6
 exit 0 14 0 17 gloaming from_longtable
 trigger lt_arrive 1 13 5 18 lt_arrive if:!h2.arrived
+use secret_lt_soup 6 6 secret_lt_soup Taste if:!secret.lt_soup
 prop long_table 9 12
 prop table_chair 8 10
 prop table_chair 10 13

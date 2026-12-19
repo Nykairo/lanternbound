@@ -851,12 +851,15 @@ def hero_extra_frames(sprites):
 
 def build(sprites, npcs):
     import nightfolk  # the Night Road folk live in their own file; it imports this one
+    import isles  # and so do the crier and the mayor's stand-ins
     for nid, (name, has_portrait) in npcs.items():
         night = None
         if nid in SPECIAL:
             frames = special_frames(nid)
         elif nid in NPC:
             frames = human_frames(NPC[nid])
+        elif nid in isles.LOOKS:
+            frames = isles.frames(nid)
         else:
             night = frames = nightfolk.specials(nid)
             if frames is None:
@@ -867,7 +870,9 @@ def build(sprites, npcs):
             sprites["npc.%s.%s" % (nid, key)] = (pix.img, ox, oy)
         if has_portrait:
             for mood in MOODS:
-                if night is not None:
+                if nid in isles.LOOKS:
+                    pt = isles.portrait(nid, mood)
+                elif night is not None:
                     pt = nightfolk.portrait(nid, mood)
                     if pt is None:
                         raise KeyError("no portrait for npc " + nid)

@@ -19,7 +19,12 @@ public final class QuestDef {
 		 * Part of someone's own story, handed out when you talk to them, once per save. Tales
 		 * don't take a board slot, and they can't be given up, the same as story quests.
 		 */
-		TALE
+		TALE,
+		/**
+		 * A festival's notice, handed out by the town crier while the festival is on, once per
+		 * festival. It takes a slot like a board notice and can be given up like one.
+		 */
+		FESTIVAL
 	}
 
 	public final String id;
@@ -100,6 +105,10 @@ public final class QuestDef {
 
 	public static Builder tale(String id, String region, Rank rank, String title) {
 		return new Builder(id, Type.TALE, region, rank, title);
+	}
+
+	public static Builder festival(String id, String region, Rank rank, String title) {
+		return new Builder(id, Type.FESTIVAL, region, rank, title);
 	}
 
 	public static final class Builder {

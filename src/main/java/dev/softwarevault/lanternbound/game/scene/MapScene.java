@@ -5,6 +5,7 @@ import java.util.List;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.content.Secrets;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -352,6 +353,18 @@ public final class MapScene extends Scene {
 
 		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
 		f.draw(g, lvl, right - f.width(lvl), y + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);
+		int used = f.width(lvl) + 10;
+		// once you've been somewhere, the card owns up to the secret hidden there
+		List<Secrets.Secret> secrets = Secrets.in(sel.id());
+		if (!secrets.isEmpty() && s.world.visited.contains(sel.id())) {
+			int got = 0;
+			for (Secrets.Secret sec : secrets) {
+				got += s.world.flags.contains(sec.flag()) ? 1 : 0;
+			}
+			String mark = (got == secrets.size() ? "\u2605" : "\u2606") + " secret" + (secrets.size() > 1 ? " " + got + "/" + secrets.size() : "");
+			f.draw(g, mark, right - used - f.width(mark), y + 30, got == secrets.size() ? Colors.GOLD : Colors.TEXT_FAINT);
+			used += f.width(mark) + 10;
+		}
 		StringBuilder isl = new StringBuilder();
 		for (Island island : sel.islands()) {
 			if (isl.length() > 0) {
@@ -360,7 +373,7 @@ public final class MapScene extends Scene {
 			isl.append(island.label);
 		}
 		if (isl.length() > 0) {
-			f.draw(g, Hud.clip(f, "Echoes of: " + isl, right - left - f.width(lvl) - 10), left, y + 30, Colors.TEAL);
+			f.draw(g, Hud.clip(f, "Echoes of: " + isl, right - left - used), left, y + 30, Colors.TEAL);
 		}
 	}
 

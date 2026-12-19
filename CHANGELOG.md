@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.2.0: News From the Sky
+
+What happens up in SkyBlock now spills down into the isles.
+
+- **Lucky echoes.** A rare drop in SkyBlock comes down as a golden echo, with sparks and
+  a fanfare, and leaves a lucky chest beside you: glimmers, food, gear and, the rarer the
+  drop, better odds of one of five new lucky charms. Capped at three rare drops a day
+  (eight in all) so a lucky streak can't flood the game.
+- **The mayor comes down.** The mod asks the Hypixel API who the SkyBlock mayor is and
+  a stand-in for them sets up in the Lanternvale square: thirteen new people, one for
+  every mayor. Each one's perk changes the game while they're in office (Diana sends
+  wanted beasts twice as often, Marina makes fishing count double, Diaz cuts every
+  price, Jerry swaps perks every six hours, and so on). Can be switched off in Settings.
+- **Festival nights.** The Spooky Festival, Jerry's Workshop, the New Year and the
+  Traveling Zoo now reach the isles: pumpkins on the lamps and bats, snow and presents,
+  fireworks and a cake stall, a wagon of odd pets. Crier Pomfrey brings a festival
+  notice to Lanternvale, once per festival.
+- **Your shadow's diary.** A new Diary tab: one page per SkyBlock day, written by your
+  shadow ("Caught 312 fish. Argued with a Golden Goblin. Lost.").
+- **Secrets.** 33 to find: one in every place and five that need you to do something
+  odd. A Secrets tab with hints, and charms for finding 10, 20 and all of them.
+- **A SkyBlock tab** in the menu with the sky date, the mayor, the minister, their perk
+  and the next festival.
+- **Smaller things.** The reward screen no longer lists glimmers when there were none.
+  The menu tabs are a little narrower to make room for the new ones. Three new sounds.
+
 ## 1.1.0: The Night Road
 
 The game is twice as long now. After the sunset ends, the night has to happen too.

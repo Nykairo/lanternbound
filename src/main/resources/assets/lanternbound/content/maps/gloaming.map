@@ -66,6 +66,7 @@ exit 5 0 9 0 hearthstead from_well
 trigger gl_arrive 5 1 10 5 gl_arrive if:!h1.arrived
 trigger gl_find 29 23 33 28 gl_find_sun if:h1.met,!h1.found
 trigger gl_gate 35 27 39 28 gl_gate if:done.st2_hinge,h1.sun_named,!boss.old_hinge
+use secret_gl_post 6 16 secret_gl_post Look_closer if:!secret.gl_post
 prop pillar_broken 21 10
 prop rock_s 41 29
 prop pillar_broken 38 12

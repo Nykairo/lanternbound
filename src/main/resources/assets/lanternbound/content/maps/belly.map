@@ -42,6 +42,7 @@ npc tock 9 17 down if:!boss.gulp mark:h7.in,!h7.tock_in
 spawn start 5 4
 trigger bl_arrive 3 3 7 6 bl_arrive if:!h7.in
 trigger bl_heart 32 22 36 26 bl_heart if:h7.tock_in,!boss.gulp
+use secret_bl_log 24 6 secret_bl_log Read_log if:!secret.bl_log
 prop rib_arch 10 8
 prop rib_arch 18 12
 prop rib_arch 26 18

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.data.Bounties;
 import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.EnemyDef;
@@ -189,13 +190,15 @@ public final class PatrolArena extends Arena {
 			String id = region.foes().get(level.rng.nextInt(region.foes().size()));
 			spawn(Enemies.get(id), foeLevel + level.rng.nextInt(2));
 		}
-		if (wave == waves && !region.elite().isEmpty()) {
+		// Beast Season, while that perk is in office: elites and wanted beasts come out halfway too
+		boolean beasts = level.game.core.perk() == Mayors.Perk.BEASTS && wave == (waves + 1) / 2;
+		if ((wave == waves || beasts) && !region.elite().isEmpty()) {
 			spawn(Enemies.get(region.elite()), foeLevel + 1);
-			if (tier == 2) {
+			if (tier == 2 && !beasts) {
 				spawn(Enemies.get(region.elite()), foeLevel + 1);
 			}
 		}
-		if (wave == waves) {
+		if (wave == waves || beasts) {
 			wanted(world);
 		}
 		world.banner("Wave " + wave + " of " + waves, wave == waves ? "Something bigger is coming" : "");

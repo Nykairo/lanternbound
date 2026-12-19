@@ -56,6 +56,10 @@ public final class Level {
 	/** While the sun walks the Night Road, the sky isles above are dark too; this fades it in. */
 	public boolean night;
 	private float nightShown = -1;
+	/** Festival weather in place of the region's own air (snow, falling leaves), or empty. */
+	public String festAir = "";
+	/** A festival layer on top of the air (bats, confetti, fireworks), or empty. */
+	public String festExtra = "";
 	private static final float NIGHT_DARK = 0.66f;
 	private final List<Entity> pending = new ArrayList<>();
 	private final List<Object> drawList = new ArrayList<>();
@@ -624,7 +628,11 @@ public final class Level {
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}
-		Ambience.draw(g, game.atlas(), region == null ? "none" : region.ambience(), time, cx, cy, dark);
+		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : region.ambience();
+		Ambience.draw(g, game.atlas(), air, time, cx, cy, dark);
+		if (!festExtra.isEmpty() && (!festExtra.equals("fireworks") || nightShown > 0.5f || dark > 0.2f)) {
+			Ambience.draw(g, game.atlas(), festExtra, time, cx, cy, dark);
+		}
 	}
 
 	private int tint() {

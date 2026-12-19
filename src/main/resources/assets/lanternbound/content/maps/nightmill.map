@@ -61,6 +61,7 @@ spawn from_wolfhour 44 7
 exit 0 3 0 6 gulf from_nightmill
 trigger nm_arrive 1 2 5 7 nm_arrive if:!h8.arrived
 trigger nm_engine 22 26 26 30 nm_engine if:done.st2_shift,!boss.dawnmaker
+use secret_nm_press 32 10 secret_nm_press Press if:!secret.nm_press
 prop mill_wheel 8 21
 prop dawn_oven 18 10
 prop dew_press 32 10

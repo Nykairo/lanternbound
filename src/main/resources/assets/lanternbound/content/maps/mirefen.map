@@ -54,6 +54,7 @@ spawn from_cinder 44 22
 exit 0 25 0 28 lanternvale from_mirefen
 exit 47 21 47 24 cinder from_mirefen
 trigger mf_arrive 2 24 6 29 mf_arrive if:!ch6.arrived
+use secret_mf_frog 27 14 secret_mf_frog Stare if:!secret.mf_frog
 prop house_inn 13 19
 prop stilt_house 33 27
 prop stilt_house 40 12

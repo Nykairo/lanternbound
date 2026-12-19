@@ -70,7 +70,9 @@ def check(sprites):
         need += ["hero.%s.sit" % layer, "hero.%s.sleep" % layer]
     need += ["portrait.hero.%s" % l for l in ("skin", "hair", "cloak", "line", "scarf", "eyes", "beard")]
     need += ["skill.%d" % i for i in range(4)]
-    need += ["ui.icon." + n for n in ("heart", "spark", "lock", "empty", "glimmer", "mended", "rank0", "rank1", "rank2", "rank3", "rank4")]
+    need += ["ui.icon." + n for n in ("heart", "spark", "lock", "empty", "glimmer", "mended", "rank0", "rank1", "rank2", "rank3", "rank4",
+                                      "secret", "secret_dim")]
+    need += ["fx.bat.0", "fx.bat.1", "fx.confetti", "fx.leaf", "fx.lucky_orb"]
     need += ["ui.emote." + n for n in ("excl", "question", "heart", "music", "sweat", "dots", "anger", "spark")]
     need += ["ui.cursor", "ui.next", "ui.pin", "ui.mark", "ui.missing", "ui.marker_story", "ui.marker_quest",
              "ui.corner", "ui.corner.tr", "ui.corner.bl", "ui.corner.br", "ui.corner_light"]

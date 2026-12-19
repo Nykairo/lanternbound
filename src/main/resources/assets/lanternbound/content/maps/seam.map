@@ -50,6 +50,7 @@ exit 20 31 23 31 starfall from_seam
 exit 0 5 0 8 stillcourt from_seam
 trigger sm_arrive 19 26 24 30 sm_arrive if:!ch10.arrived
 trigger sm_tear 9 5 12 7 sm_tear if:done.st_stitch,!boss.unwound
+use secret_sm_mirror 28 10 secret_sm_mirror Look if:!secret.sm_mirror
 prop mirror_house 28 10
 prop rift_tear 10 4
 prop clock_shard 18 22

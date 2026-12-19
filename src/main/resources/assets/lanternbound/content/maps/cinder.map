@@ -54,6 +54,7 @@ exit 0 23 0 26 anvilheart from_cinder
 exit 2 0 5 0 mirefen from_cinder
 trigger cr_arrive 2 22 6 27 cr_arrive if:!ch7.arrived
 trigger cr_pit 23 9 27 11 cr_pit if:done.st_flame,!boss.qorrath
+use secret_cr_banner 16 15 secret_cr_banner Look_closer if:!secret.cr_banner
 prop tent_red 8 13
 prop tent_red 14 12
 prop campfire 11 16

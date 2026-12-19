@@ -57,6 +57,7 @@ exit 0 16 0 19 nightmill from_wolfhour
 trigger wh_arrive 1 15 5 20 wh_arrive if:!h9.arrived
 trigger wh_clock 29 10 35 13 wh_clock if:h9.clock_told,!h9.shadow_met
 trigger wh_wolf 18 24 24 27 wh_wolf if:done.st2_gift,!boss.wolf_at_three
+use secret_wh_clock 32 8 secret_wh_clock Nudge if:!secret.wh_clock
 prop crooked_house 13 9
 prop broken_clock 32 8
 prop fence_h 26 24

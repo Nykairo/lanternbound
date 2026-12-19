@@ -15,10 +15,13 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
+import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.look.SkinImage;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
+import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.RetireScene;
+import dev.softwarevault.lanternbound.game.skyblock.Election;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
@@ -291,6 +294,25 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		expect(ctx, "MapScene");
 		shot(ctx, "lanternbound-11-map");
 		shotFullHd(ctx, "lanternbound-11b-map-1080p");
+		press(ctx, InputConstants.KEY_ESCAPE, 10);
+
+		// the mayor, from the real Hypixel API: the runner is online, so this is the live reply.
+		// No answer (rate limit, outage) is not a failure, the mayor just stays up in the sky.
+		for (int i = 0; i < 40 && ctx.computeOnClient(mc -> LanternboundClient.core().election() == null); i++) {
+			ctx.waitTicks(10);
+		}
+		String mayor = ctx.computeOnClient(mc -> {
+			Election e = LanternboundClient.core().election();
+			return e == null ? "no answer" : e.name() + ", so " + Mayors.of(e).title() + " in the isles";
+		});
+		System.out.println("Lanternbound mayor from the Hypixel API: " + mayor);
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.push(new MenuScene(g, g.world(), MenuScene.Tab.SKYBLOCK));
+		});
+		ctx.waitTicks(15);
+		expect(ctx, "MenuScene");
+		shot(ctx, "lanternbound-11c-skyblock");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
 
 		// SkyBlock does its part: the first echo rains down

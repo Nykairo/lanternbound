@@ -50,6 +50,7 @@ spawn start 21 4
 spawn from_lanternvale 21 4
 exit 20 0 22 0 lanternvale from_silkthorn
 trigger sk_arrive 19 2 23 6 sk_arrive if:!ch4.arrived
+use secret_sk_cocoon 17 18 secret_sk_cocoon Listen if:!secret.sk_cocoon
 prop silk_hut 12 11
 prop silk_hut 31 9
 prop silk_hut 23 26

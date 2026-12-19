@@ -1,5 +1,8 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -9,6 +12,10 @@ import java.util.Map;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Mayors;
+import dev.softwarevault.lanternbound.game.content.Secrets;
+import dev.softwarevault.lanternbound.game.content.ShadowDiary;
+import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Loot;
@@ -23,18 +30,27 @@ import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.quest.Rank;
+import dev.softwarevault.lanternbound.game.save.Diary;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.skyblock.Election;
+import dev.softwarevault.lanternbound.game.skyblock.Festival;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.SkyCalendar;
 import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
-/** The big menu: hero and equipment, the bag, quests, and what the mod sees of SkyBlock. */
+/**
+ * The big menu: hero and equipment, the bag, quests, the shadow's diary, the secrets found so
+ * far, and what the mod sees of SkyBlock.
+ */
 public final class MenuScene extends Scene {
 	public enum Tab {
-		HERO, BAG, QUESTS, SKYBLOCK
+		HERO, BAG, QUESTS, DIARY, SECRETS, SKYBLOCK
 	}
 
-	private static final String[] TAB_NAMES = {"Hero", "Bag", "Quests", "SkyBlock"};
+	private static final String[] TAB_NAMES = {"Hero", "Bag", "Quests", "Diary", "Secrets", "SkyBlock"};
+	private static final int TAB_W = 56;
+	private static final int TAB_STEP = 60;
 	private static final String[] SLOT_NAMES = {"Weapon", "Armor", "Charm", "Charm", "Quick item"};
 
 	private final WorldScene world;
@@ -46,6 +62,8 @@ public final class MenuScene extends Scene {
 	private int pickerSlot;
 	private String message = "";
 	private float messageTime;
+	/** Which page of the diary is open: 0 is the newest. */
+	private int page;
 
 	public MenuScene(Game game, WorldScene world, Tab tab) {
 		super(game);
@@ -98,7 +116,7 @@ public final class MenuScene extends Scene {
 		}
 		int[] r = rect();
 		for (int i = 0; i < tabs; i++) {
-			if (in.clicked() && in.mouseIn(r[0] + 8 + i * 66, r[1] + 5, 62, 15)) {
+			if (in.clicked() && in.mouseIn(r[0] + 8 + i * TAB_STEP, r[1] + 5, TAB_W, 15)) {
 				newTab = i;
 			}
 		}
@@ -106,7 +124,19 @@ public final class MenuScene extends Scene {
 			tab = Tab.values()[newTab];
 			index = 0;
 			scroll = 0;
+			page = 0;
 			game.audio().play("tab", 0.4f, 1f);
+			return;
+		}
+		if (tab == Tab.DIARY) {
+			int pages = save().diary.pages().size();
+			if (in.repeat(Button.DOWN) && page < pages - 1) {
+				page++;
+				game.audio().play("page", 0.4f, 1.05f);
+			} else if (in.repeat(Button.UP) && page > 0) {
+				page--;
+				game.audio().play("page", 0.4f, 0.95f);
+			}
 			return;
 		}
 		int count = rows();
@@ -118,7 +148,7 @@ public final class MenuScene extends Scene {
 				index = (index + 1) % count;
 				game.audio().play("tick", 0.3f, 1.1f);
 			}
-			int top = r[1] + 30;
+			int top = listTop();
 			for (int i = 0; i < visibleRows(); i++) {
 				if (in.hover(r[0] + 10, top + i * 13, listWidth(), 13) && scroll + i < count) {
 					index = scroll + i;
@@ -132,7 +162,7 @@ public final class MenuScene extends Scene {
 			}
 		}
 		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)
-				|| in.clicked() && in.mouseIn(r[0] + 10, r[1] + 30, listWidth(), visibleRows() * 13);
+				|| in.clicked() && in.mouseIn(r[0] + 10, listTop(), listWidth(), visibleRows() * 13);
 		if (confirm && count > 0) {
 			activate();
 		}
@@ -149,7 +179,12 @@ public final class MenuScene extends Scene {
 	}
 
 	private int visibleRows() {
-		return Math.max(4, (rect()[3] - 44) / 13);
+		return Math.max(4, (rect()[3] - (tab == Tab.SECRETS ? 60 : 44)) / 13);
+	}
+
+	/** Where the rows of the list start; the secrets tab has its count above them. */
+	private int listTop() {
+		return rect()[1] + (tab == Tab.SECRETS ? 44 : 30);
 	}
 
 	private int rows() {
@@ -157,7 +192,8 @@ public final class MenuScene extends Scene {
 			case HERO -> SLOT_NAMES.length;
 			case BAG -> bagItems().size();
 			case QUESTS -> save().quests.active.size();
-			case SKYBLOCK -> 0;
+			case SECRETS -> Secrets.total();
+			case DIARY, SKYBLOCK -> 0;
 		};
 	}
 
@@ -351,15 +387,19 @@ public final class MenuScene extends Scene {
 		g.rect(0, 0, g.width(), g.height(), 0x88080612);
 		ui.panel(g, r[0], r[1], r[2], r[3], Ui.Style.NORMAL);
 		for (int i = 0; i < TAB_NAMES.length; i++) {
-			ui.button(g, r[0] + 8 + i * 66, r[1] + 5, 62, 15, TAB_NAMES[i], tab.ordinal() == i, true);
+			ui.button(g, r[0] + 8 + i * TAB_STEP, r[1] + 5, TAB_W, 15, TAB_NAMES[i], tab.ordinal() == i, true);
 		}
-		String hint = game.input().key(Button.BACK) + " to close";
-		f.draw(g, hint, r[0] + r[2] - 8 - f.width(hint), r[1] + 9, Colors.TEXT_FAINT);
 		switch (tab) {
 			case HERO -> renderHero(g, r);
 			case BAG -> renderBag(g, r);
 			case QUESTS -> renderQuests(g, r);
+			case DIARY -> renderDiary(g, r);
+			case SECRETS -> renderSecrets(g, r);
 			case SKYBLOCK -> renderSkyblock(g, r);
+		}
+		if (tab != Tab.DIARY && tab != Tab.SECRETS) {
+			String hint = game.input().key(Button.BACK) + " to close";
+			f.draw(g, hint, r[0] + r[2] - 8 - f.width(hint), r[1] + r[3] - 11, Colors.TEXT_FAINT);
 		}
 		if (messageTime > 0) {
 			float a = Math.min(1, messageTime);
@@ -653,15 +693,172 @@ public final class MenuScene extends Scene {
 				y += 11;
 			}
 		}
-		y += 16;
-		String[] tips = {
-				"Quests count what happens in SkyBlock: skill exp, kills, catches,",
-				"places you visit, commissions, dungeon runs and more. Targets",
-				"scale with your skill level, so they stay fair at every stage.",
-				"\"?\" means the mod hasn't seen that skill gain exp yet."};
-		for (String tip : tips) {
-			f.draw(g, tip, x, y, Colors.TEXT_FAINT);
-			y += 10;
+		y += 14;
+		f.draw(g, "Up in the sky", x, y, Colors.GOLD);
+		y += 12;
+		long now = game.now();
+		SkyCalendar.Date date = SkyCalendar.at(now);
+		f.draw(g, "Sky date: " + date.label(), x, y, Colors.TEXT);
+		y += 10;
+		int w = r[2] - 28;
+		Election e = game.core.election();
+		String mayor;
+		String perk;
+		if (e != null) {
+			Mayors.Office office = Mayors.of(e);
+			Mayors.Office acting = game.core.office();
+			mayor = "Mayor: " + e.name() + (e.minister().isEmpty() ? "" : ", with " + e.minister() + " as minister");
+			perk = office.id().equals("jerry")
+					? "In the isles: " + acting.title() + " for another " + SkyCalendar.until(now, Mayors.nextShift(e, now)) + ". " + acting.text()
+					: "In the isles: " + office.title() + ". " + office.text();
+		} else if (!game.settings().mayorNews) {
+			mayor = "Mayor: not asked (mayor news is off in the settings)";
+			perk = "";
+		} else {
+			mayor = "Mayor: waiting for word from the Hypixel API";
+			perk = "";
+		}
+		f.draw(g, Hud.clip(f, mayor, w), x, y, Colors.TEXT);
+		y += 10;
+		if (!perk.isEmpty()) {
+			for (String l : f.wrap(perk, w)) {
+				f.draw(g, l, x, y, Colors.GREEN_LIGHT);
+				y += 10;
+			}
+		}
+		List<Festival> festivals = Festival.active(now, ZoneId.systemDefault());
+		String fest;
+		if (!festivals.isEmpty()) {
+			fest = "Festival: " + festivals.get(0).title + (festivals.size() > 1 ? " and " + festivals.get(1).title : "");
+		} else {
+			Festival next = null;
+			long when = Long.MAX_VALUE;
+			for (Festival fe : Festival.values()) {
+				long at = fe.nextStart(now);
+				if (at < when) {
+					when = at;
+					next = fe;
+				}
+			}
+			fest = "Next festival: " + next.title + " in " + SkyCalendar.until(now, when);
+		}
+		f.draw(g, Hud.clip(f, fest, w), x, y, Colors.TEXT_DIM);
+	}
+
+	// --- the shadow's diary ------------------------------------------------------------------
+
+	private void renderDiary(Canvas g, int[] r) {
+		Font f = game.font();
+		List<Diary.Day> pages = save().diary.pages();
+		int px = r[0] + 10;
+		int py = r[1] + 26;
+		int pw = r[2] - 20;
+		int ph = r[3] - 34;
+		// a page torn from a little notebook
+		g.rect(px + 2, py + 2, pw, ph, 0x55000000);
+		g.rect(px, py, pw, ph, 0xFFF0E2C4);
+		g.rect(px, py, pw, 1, 0xFFFFF6DE);
+		g.frame(px, py, pw, ph, 0xFF8A6A50);
+		for (int ly = py + 22; ly < py + ph - 6; ly += 10) {
+			g.rect(px + 8, ly + 8, pw - 96, 1, 0x30A08060);
+		}
+		g.rect(px + 22, py + 1, 1, ph - 2, 0x40C05050);
+		int ink = 0xFF3A2618;
+		int textX = px + 28;
+		int textW = pw - 120;
+		// the shadow itself, in the margin, waving now and then
+		int sx = px + pw - 46;
+		int sy = py + ph - 22;
+		String frame = (int) (game.time() * 1.5f) % 4 == 0 ? "idled1" : "idled0";
+		dev.softwarevault.lanternbound.game.entity.Hero.paintShadow(g, game, save().hero.look, frame, sx, sy, 3, 200);
+		if (pages.isEmpty()) {
+			f.draw(g, "your shadow", sx - f.width("your shadow") / 2f, sy + 6, 0xFF8A6A50);
+			f.draw(g, "The Shadow's Diary", textX, py + 7, 0xFF8C5A10);
+			int y = py + 22;
+			for (String l : f.wrap("Nothing written yet. Go up to SkyBlock and do anything at all: your shadow keeps a page for every day.", textW)) {
+				f.draw(g, l, textX, y, ink);
+				y += 10;
+			}
+			return;
+		}
+		page = Math.max(0, Math.min(page, pages.size() - 1));
+		Diary.Day day = pages.get(page);
+		LocalDate date = LocalDate.ofEpochDay(day.day);
+		long today = game.day();
+		String when = day.day == today ? "Today" : day.day == today - 1 ? "Yesterday"
+				: date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+		String head = when + ", " + date.getDayOfMonth() + " " + date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+		f.draw(g, head, textX, py + 7, 0xFF8C5A10);
+		String count = (page + 1) + " / " + pages.size();
+		f.draw(g, count, px + pw - 10 - f.width(count), py + 7, 0xFF8A6A50);
+		List<String> lines = ShadowDiary.write(day);
+		int y = py + 22;
+		int bottom = py + ph - 16;
+		for (int i = 0; i < lines.size(); i++) {
+			boolean signature = i == lines.size() - 1;
+			List<String> wrapped = f.wrap(lines.get(i), textW);
+			if (y + wrapped.size() * 10 > bottom && !signature) {
+				continue;
+			}
+			for (String l : wrapped) {
+				f.draw(g, l, signature ? textX + textW - f.width(l) : textX, Math.min(y, bottom), signature ? 0xFF6A4A30 : ink);
+				y += 10;
+			}
+			y += 2;
+		}
+		String hint = pages.size() > 1 ? game.input().key(Button.UP) + "/" + game.input().key(Button.DOWN) + " turn the page" : "";
+		if (!hint.isEmpty()) {
+			f.draw(g, hint, textX, py + ph - 11, 0xFF8A6A50);
+		}
+	}
+
+	// --- secrets --------------------------------------------------------------------------------
+
+	private void renderSecrets(Canvas g, int[] r) {
+		Font f = game.font();
+		SaveGame s = save();
+		List<Secrets.Secret> all = Secrets.all();
+		int found = Secrets.found(s.world.flags);
+		int lx = r[0] + 10;
+		String head = "Secrets found: " + found + " of " + all.size();
+		f.shadow(g, head, lx, r[1] + 28, Colors.GOLD_LIGHT);
+		game.ui().bar(g, lx + f.width(head) + 8, r[1] + 31, 80, 3, found / (float) all.size(), Colors.GOLD, 0xFF241A12);
+		int top = listTop();
+		for (int i = 0; i < visibleRows() && scroll + i < all.size(); i++) {
+			Secrets.Secret sec = all.get(scroll + i);
+			boolean has = s.world.flags.contains(sec.flag());
+			String where = sec.region().isEmpty() ? "" : Regions.exists(sec.region()) ? Regions.get(sec.region()).name() : "";
+			String name = has ? sec.name() : "???";
+			row(g, lx, top + i * 13, listWidth(), scroll + i == index, has ? "ui.icon.secret" : "ui.icon.secret_dim", name,
+					"", has ? Colors.TEXT : Colors.TEXT_FAINT);
+		}
+		if (all.isEmpty()) {
+			return;
+		}
+		Secrets.Secret sel = all.get(Math.max(0, Math.min(index, all.size() - 1)));
+		boolean has = s.world.flags.contains(sel.flag());
+		int dx = lx + listWidth() + 14;
+		int dw = r[0] + r[2] - dx - 10;
+		int dy = top;
+		boolean somewhere = sel.region().isEmpty();
+		boolean been = somewhere || s.world.visited.contains(sel.region());
+		String place = somewhere ? "Anywhere at all" : been ? Regions.get(sel.region()).name() : "Somewhere you haven't been";
+		f.shadow(g, Hud.clip(f, has ? sel.name() : "Not found yet", dw), dx, dy, has ? Colors.GOLD_LIGHT : Colors.TEXT_DIM);
+		f.draw(g, Hud.clip(f, place, dw), dx, dy + 11, Colors.TEAL);
+		int ly = dy + 25;
+		String text = has ? sel.kept() : been ? sel.hint() : "Go and see the place first.";
+		for (String l : f.wrap(text, dw)) {
+			f.draw(g, l, dx, ly, has ? Colors.TEXT : Colors.TEXT_DIM);
+			ly += 10;
+		}
+		int my = r[1] + r[3] - 12 - Secrets.MILESTONES.size() * 10;
+		f.draw(g, "For finding them", dx, my - 11, Colors.GOLD);
+		for (Secrets.Milestone m : Secrets.MILESTONES) {
+			int need = m.count() < 0 ? all.size() : m.count();
+			boolean got = found >= need;
+			String label = (m.count() < 0 ? "All" : need + "") + ": " + Items.get(m.item()).name();
+			f.draw(g, Hud.clip(f, label, dw - 10), dx, my, got ? Colors.GREEN_LIGHT : Colors.TEXT_FAINT);
+			my += 10;
 		}
 	}
 

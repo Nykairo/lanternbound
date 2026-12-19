@@ -63,6 +63,7 @@ exit 20 0 23 0 wolfhour from_rimeglass
 trigger rg_arrive 19 1 24 4 rg_arrive if:!h10.arrived
 trigger rg_offer 23 14 29 18 rg_offer if:h10.warm,!h10.offer
 trigger rg_moth 38 21 42 24 rg_moth if:done.st2_frost,!boss.hoarwing
+use secret_rg_frost 8 28 secret_rg_frost Look if:!secret.rg_frost
 prop frozen_star 20 15
 prop frozen_star 26 20
 prop frozen_star 31 14

@@ -64,6 +64,7 @@ spawn from_dreamsea 22 27
 exit 0 6 0 9 longtable from_storybook
 trigger sb_arrive 1 5 5 10 sb_arrive if:!h3.arrived
 trigger sb_wolf 19 24 25 26 sb_wolf if:done.st2_bedtime,!boss.ink_wolf
+use secret_sb_book 38 18 secret_sb_book Read if:!secret.sb_book
 prop rocking_chair 21 12
 prop lantern_ground 19 12
 prop giant_book 8 20

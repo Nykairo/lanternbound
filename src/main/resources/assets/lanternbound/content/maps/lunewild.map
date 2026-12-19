@@ -47,6 +47,7 @@ spawn start 40 4
 spawn from_whisperwood 40 4
 exit 43 1 43 4 whisperwood from_lunewild
 trigger lw_glade 18 5 22 7 lw_glade if:done.st_moon,!boss.moonhart
+use secret_lw_camp 20 17 secret_lw_camp Rake_ashes if:!secret.lw_camp
 prop campfire 20 17
 prop tent_red 25 16
 prop rock_l 36 20

@@ -63,6 +63,7 @@ spawn dawn 30 14
 exit 0 12 0 16 choir from_daybreak
 trigger db_arrive 0 11 4 17 db_arrive if:!h12.arrived
 trigger db_gate 28 12 33 17 db_gate if:done.st2_last,!boss.nocturne
+use secret_db_scratch 8 19 secret_db_scratch Look_closer if:!secret.db_scratch
 prop sun_obelisk 8 10
 prop sun_obelisk 8 19
 prop sun_obelisk 18 10

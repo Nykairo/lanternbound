@@ -55,6 +55,22 @@ public final class Npcs {
 		add("townsfolk_a", "Lamplighter", false, "blip_soft", 1.0f, 0, true);
 		add("townsfolk_b", "Baker", false, "blip_round", 1.05f, 0, true);
 		add("townsfolk_c", "Watch Guard", false, "blip_firm", 0.95f, 0, false);
+		// only out while a festival is on
+		add("crier", "Crier Pomfrey", true, "blip_bright", 1.0f, 0, false);
+		// whoever SkyBlock elects, one of these stands in for them by the town hall
+		add("vask", "Hunter Vask", true, "blip_firm", 0.8f, 0, false);
+		add("hobb", "Digger Hobb", true, "blip_low", 0.75f, 0, false);
+		add("briar", "Keeper Briar", true, "blip_soft", 1.1f, 0, false);
+		add("ledger", "Madame Ledger", true, "blip_firm", 1.05f, 0, false);
+		add("gus", "Farmer Gus", true, "blip_round", 0.85f, 0, false);
+		add("twirl", "Fairmaker Twirl", true, "blip_bright", 1.3f, 0, false);
+		add("kelp", "Captain Kelp", true, "blip_low", 0.9f, 0, false);
+		add("dunn", "Delver Dunn", true, "blip_firm", 0.95f, 0, false);
+		add("bumble", "Bumble", true, "blip_tiny", 1.45f, 0, false);
+		add("jem", "Little Jem", true, "blip_tiny", 1.6f, 0, false);
+		add("sting", "Mister Sting", true, "blip_soft", 0.7f, 0, false);
+		add("aurel", "Sister Aurel", true, "blip_soft", 1.15f, 0, false);
+		add("newcomer", "The Newcomer", true, "blip_soft", 1.0f, 0, false);
 		// Haybarrow
 		add("tuck", "Farmer Tuck", true, "blip_round", 0.95f, 3, false);
 		add("burlap", "Burlap", true, "blip_low", 0.6f, 2, false);

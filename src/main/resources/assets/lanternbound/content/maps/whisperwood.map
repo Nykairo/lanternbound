@@ -55,6 +55,7 @@ exit 45 25 45 28 haybarrow from_whisperwood
 exit 0 28 0 31 lunewild from_whisperwood
 trigger ww_arrive 39 24 43 28 ww_arrive if:!ch3.arrived
 trigger ww_hollow 38 6 42 9 ww_hollow if:done.st_memory,!boss.hollowbark
+use secret_ww_stump 21 24 secret_ww_stump Knock if:!secret.ww_stump
 prop tree_grandmother 23 9
 prop house_cottage 9 20
 prop tent_red 35 20

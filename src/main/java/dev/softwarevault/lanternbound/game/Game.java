@@ -6,6 +6,9 @@ import java.util.Locale;
 
 import dev.softwarevault.lanternbound.game.audio.Audio;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Lucky;
+import dev.softwarevault.lanternbound.game.content.Mayors;
+import dev.softwarevault.lanternbound.game.content.Secrets;
 import dev.softwarevault.lanternbound.game.data.EnemyDef;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
@@ -457,10 +460,49 @@ public final class Game {
 			for (var e : r.items.entrySet()) {
 				s.hero.give(e.getKey(), e.getValue());
 			}
+			if (r.lucky > 0) {
+				// the chest lands beside the hero; if too many are already waiting, it pays in glimmers
+				if (s.world.lucky.size() < Lucky.MAX_WAITING) {
+					s.world.lucky.add(r.lucky);
+				} else {
+					s.hero.glimmers += Lucky.chestValue(r.lucky, s.hero.level);
+				}
+			}
+		}
+		if (!out.isEmpty()) {
+			s.stats.add("echoes", out.size());
+			s.diary.day(day()).add("lb.echoes", out.size());
 		}
 		core.markDirty();
 		return out;
 	}
+
+	/**
+	 * Remembers a secret as found, says so, and hands over a charm at the milestones. Returns
+	 * false when it had been found before.
+	 */
+	public boolean findSecret(String id) {
+		SaveGame s = save();
+		Secrets.Secret secret = Secrets.get(id);
+		if (s == null || secret == null || !s.world.flags.add(secret.flag())) {
+			return false;
+		}
+		int found = Secrets.found(s.world.flags);
+		audio.play("secret", 0.8f, 1f);
+		String reward = Secrets.rewardAt(found);
+		if (reward != null) {
+			giveItem(reward, 1);
+		}
+		if (world != null) {
+			String sub = secret.name() + "  (" + found + " of " + Secrets.total() + ")";
+			world.banner("Secret found!", reward == null ? sub : sub + "  +" + Items.get(reward).name());
+		}
+		core.markDirty();
+		return true;
+	}
+
+	/** Set on the title screen by the old code, and turned into a secret once a save is loaded. */
+	public boolean oldCode;
 
 	public void onEnemyKilled(Enemy e, dev.softwarevault.lanternbound.game.world.Level level) {
 		SaveGame s = save();
@@ -469,6 +511,7 @@ public final class Game {
 		}
 		s.stats.add("kills", 1);
 		s.stats.add("kills." + e.def.id(), 1);
+		s.diary.day(day()).add("lb.kills", 1);
 		if (world != null) {
 			world.enemyKilled(e);
 		}
@@ -480,7 +523,7 @@ public final class Game {
 				e.bounty.isEmpty() ? "" : "bounty:" + e.bounty);
 		Hero h = level.hero;
 		float fortune = h == null ? 0 : h.stats.fortune;
-		int glimmers = Math.max(1, Math.round((2 + e.lvl * 0.9f) * (e.def.elite() ? 4 : 1) * (1 + fortune)));
+		int glimmers = (int) Mayors.glimmers(core.perk(), Math.max(1, Math.round((2 + e.lvl * 0.9f) * (e.def.elite() ? 4 : 1) * (1 + fortune))));
 		int coins = Math.min(5, 1 + glimmers / 12);
 		for (int i = 0; i < coins; i++) {
 			int part = glimmers / coins + (i < glimmers % coins ? 1 : 0);

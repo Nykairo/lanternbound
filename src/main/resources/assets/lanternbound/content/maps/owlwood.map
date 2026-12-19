@@ -59,6 +59,7 @@ exit 0 22 0 25 dreamsea from_owlwood
 trigger ow_arrive 1 21 5 26 ow_arrive if:!h5.arrived
 trigger ow_trail1 17 14 21 18 ow_trail1 if:h5.arrived,!h5.trail1
 trigger ow_trail2 28 16 32 20 ow_trail2 if:h5.trail1,!h5.met
+use secret_ow_tree 26 6 secret_ow_tree Look_up if:!secret.ow_tree
 prop campfire 22 11
 prop tent_red 17 8
 prop tree_big 26 6

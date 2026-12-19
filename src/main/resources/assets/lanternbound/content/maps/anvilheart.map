@@ -58,6 +58,7 @@ exit 0 16 0 19 lanternvale from_anvilheart
 exit 49 15 49 18 cinder from_anvilheart
 exit 43 35 46 35 prismdeep from_anvilheart
 trigger ah_arrive 2 15 6 20 ah_arrive if:!ch5.arrived
+use secret_ah_statue 31 5 secret_ah_statue Nose if:!secret.ah_statue
 prop forge 25 6
 prop anvil 22 8
 prop anvil 28 8

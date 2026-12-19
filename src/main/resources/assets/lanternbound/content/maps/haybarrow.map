@@ -55,6 +55,7 @@ spawn from_whisperwood 3 4
 exit 47 27 47 30 lanternvale from_haybarrow
 exit 2 0 4 0 whisperwood from_haybarrow
 trigger hb_arrive 41 26 45 30 hb_arrive if:!ch2.arrived
+use secret_hb_scarecrow 10 18 secret_hb_scarecrow Pockets if:!secret.hb_scarecrow
 prop wheat 5 15
 prop wheat 7 15
 prop wheat 9 15

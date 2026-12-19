@@ -65,6 +65,7 @@ spawn from_owlwood 40 7
 exit 19 0 24 0 storybook from_dreamsea
 trigger ds_arrive 19 1 24 4 ds_arrive if:!h4.arrived
 trigger ds_sleep 36 19 40 22 ds_sleep if:done.st2_lullaby,!boss.night_mare
+use secret_ds_whale 27 16 secret_ds_whale Listen if:!secret.ds_whale
 prop lull_whale 30 11
 prop rock_mossy 25 31
 prop lily 17 3

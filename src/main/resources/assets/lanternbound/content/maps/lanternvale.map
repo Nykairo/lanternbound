@@ -81,6 +81,24 @@ exit 57 8 57 10 mirefen from_lanternvale
 exit 57 20 57 22 anvilheart from_lanternvale
 exit 24 41 26 41 silkthorn from_lanternvale
 trigger lv_arrive 2 17 6 22 lv_arrive if:!ch1.arrived
+use secret_lv_fountain 28 18 secret_lv_fountain Look_in if:!secret.lv_fountain
+use mayor_podium 25 10 mayor_none Read if:!mayor.known
+npc vask 25 10 down if:mayor.aatrox mark:mayor.new
+npc hobb 25 10 down if:mayor.cole mark:mayor.new
+npc briar 25 10 down if:mayor.diana mark:mayor.new
+npc ledger 25 10 down if:mayor.diaz mark:mayor.new
+npc gus 25 10 down if:mayor.finnegan mark:mayor.new
+npc twirl 25 10 down if:mayor.foxy mark:mayor.new mark:!daily.twirl
+npc kelp 25 10 down if:mayor.marina mark:mayor.new
+npc dunn 25 10 down if:mayor.paul mark:mayor.new
+npc bumble 25 10 down if:mayor.derpy mark:mayor.new
+npc jem 25 10 down if:mayor.jerry mark:mayor.new
+npc sting 25 10 down if:mayor.scorpius mark:mayor.new mark:!daily.sting
+npc aurel 25 10 down if:mayor.aura mark:mayor.new
+npc newcomer 25 10 down if:mayor.stranger mark:mayor.new
+npc crier 31 14 down if:fest.any mark:fest.open
+propif zoo_wagon 49 24 fest.zoo
+propif cake_stall 46 23 fest.new_year
 prop great_lantern 28 13
 prop fountain 28 18
 prop town_hall 21 8
@@ -173,3 +191,4 @@ prop leaves 50 35
 prop pebbles 9 35
 prop flowers_b 43 9
 prop flowers_b 49 25
+prop mayor_board 25 9

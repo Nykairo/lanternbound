@@ -25,6 +25,8 @@ public final class Settings {
 	public boolean music = true;
 	/** Fights play themselves; manual by default. */
 	public boolean autoCombat = false;
+	/** Asks the public Hypixel API who the SkyBlock mayor is, now and then; nothing else is sent. */
+	public boolean mayorNews = true;
 	public String coopServer = "";
 
 	private transient Path file;
@@ -48,6 +50,7 @@ public final class Settings {
 				s.textSpeed = (int) Math.max(0, Math.min(3, Json.num(m, "textSpeed", 2)));
 				s.music = Json.bool(m, "music", true);
 				s.autoCombat = Json.bool(m, "autoCombat", false);
+				s.mayorNews = Json.bool(m, "mayorNews", true);
 				s.coopServer = Json.str(m, "coopServer", "");
 			} catch (IOException | RuntimeException e) {
 				// a broken settings file just means defaults
@@ -67,6 +70,7 @@ public final class Settings {
 		m.put("textSpeed", textSpeed);
 		m.put("music", music);
 		m.put("autoCombat", autoCombat);
+		m.put("mayorNews", mayorNews);
 		m.put("coopServer", coopServer);
 		try {
 			Files.createDirectories(file.getParent());

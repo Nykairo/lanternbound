@@ -67,7 +67,9 @@ public final class Script {
 			"cinder", "ossuary", "starfall", "seam", "stillcourt", "side", "people", "tales",
 			// Act II: the Night Road, one file per hour, then the tales told along it
 			"night", "gloaming", "longtable", "storybook", "dreamsea", "owlwood", "midnight", "gulf",
-			"nightmill", "wolfhour", "rimeglass", "choir", "daybreak", "nighttales"};
+			"nightmill", "wolfhour", "rimeglass", "choir", "daybreak", "nighttales",
+			// the sky's festivals and mayors, and the secrets hidden all over
+			"isles", "secrets"};
 
 	public static Script loadAll() {
 		Script s = new Script();

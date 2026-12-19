@@ -50,6 +50,7 @@ exit 0 14 0 17 ossuary from_starfall
 exit 20 0 23 0 seam from_starfall
 trigger sf_arrive 2 13 6 18 sf_arrive if:!ch9.arrived
 trigger sf_rim 34 7 37 9 sf_rim if:done.st_rim,!boss.seraph
+use secret_sf_obelisk 36 6 secret_sf_obelisk Read if:!secret.sf_obelisk
 prop tent_red 15 12
 prop end_pillar 10 8
 prop end_pillar 30 20

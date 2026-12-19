@@ -45,10 +45,12 @@ import dev.softwarevault.lanternbound.game.scene.SignScene;
 import dev.softwarevault.lanternbound.game.scene.SmithScene;
 import dev.softwarevault.lanternbound.game.scene.TitleCardScene;
 import dev.softwarevault.lanternbound.game.scene.TitleScene;
+import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.scene.VisionScene;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.SkyCalendar;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /**
@@ -154,6 +156,91 @@ class UiTourTest {
 			bot.ticks(2);
 		}
 
+		/**
+		 * The things that follow the sky: the mayor's stand-in, each festival's dressing, the
+		 * diary with a day written in it, golden echoes and their chests, and the secrets tab.
+		 */
+		/** Hands the game an election whose winner is in office at the platform's current time. */
+		void elect(Game g, String name, String key) {
+			SkyCalendar.Date d = SkyCalendar.at(((TestPlatform) g.core.platform).clock);
+			int elected = d.dayOfYear() >= SkyCalendar.LATE_SPRING * SkyCalendar.MONTH_DAYS + 26 ? d.year() - 1 : d.year() - 2;
+			g.core.electionReply("""
+					{"success":true,"mayor":{"key":"%s","name":"%s","perks":[{"name":"Extra Event"}],
+					 "minister":{"key":"fishing","name":"Marina","perk":{"name":"Fishing Festival"}},"election":{"year":%d}},
+					 "current":{"year":%d,"candidates":[{"name":"Paul","votes":9},{"name":"Diana","votes":7},{"name":"Cole","votes":3}]}}
+					""".formatted(key, name, elected, elected + 1));
+		}
+
+		/**
+		 * The things that follow the sky: the mayor's stand-in, each festival's dressing, the
+		 * diary with a day written in it, golden echoes and their chests, and the secrets tab.
+		 */
+		void isles(Game g, SaveGame save) {
+			TestPlatform p = (TestPlatform) g.core.platform;
+			long start = p.clock;
+			elect(g, "Foxy", "events");
+			show(new MenuScene(g, bot.world(), MenuScene.Tab.SKYBLOCK), "45-menu-skyblock-mayor", 20);
+			for (String[] when : new String[][] {{"autumn", "46-spooky", "Foxy", "events"}, {"zoo", "47-zoo", "Marina", "fishing"},
+					{"newyear", "48-new-year", "Jerry", "jerry"}}) {
+				int y = SkyCalendar.at(p.clock).year() + 1;
+				p.clock = switch (when[0]) {
+					case "autumn" -> SkyCalendar.start(y, SkyCalendar.AUTUMN, 20);
+					case "zoo" -> SkyCalendar.start(y, SkyCalendar.EARLY_SUMMER, 2);
+					default -> SkyCalendar.start(y, SkyCalendar.LATE_WINTER, 30);
+				};
+				elect(g, when[2], when[3]);
+				for (String region : List.of("lanternvale", "hearthstead")) {
+					bot.world().travel(region, "start");
+					bot.ticks(5);
+					bot.settle();
+					if (region.equals("lanternvale")) {
+						// stand by the podium so the stand-in, the crier and the stalls are all in shot
+						bot.place(26 * 16, 13 * 16, dev.softwarevault.lanternbound.game.entity.Actor.UP);
+					}
+					bot.ticks(40);
+					snap(when[1] + "-" + region);
+					if (region.equals("lanternvale")) {
+						wholeMap("lanternvale-" + when[1]);
+					}
+				}
+			}
+			p.clock = start;
+			elect(g, "Foxy", "events");
+			bot.world().travel("hearthstead", "start");
+			bot.ticks(5);
+			bot.settle();
+			// a day up in the sky, written down by the shadow
+			for (int i = 0; i < 40; i++) {
+				bot.core.inject(new SbEvent.SkillXp(Island.HUB, Skill.FISHING, 25, 8, 10));
+			}
+			bot.core.inject(new SbEvent.GoldenGoblin(Island.DWARVEN_MINES));
+			bot.core.inject(new SbEvent.SkillLevelUp(Island.HUB, Skill.FISHING, 31));
+			bot.core.inject(new SbEvent.SlayerKill(Island.HUB, "Revenant Horror", 3));
+			bot.core.inject(new SbEvent.RareDrop(Island.DUNGEON, 3, "CRAZY RARE DROP! (Necron's Handle) (+300% \u272F Magic Find)"));
+			waitFor(() -> bot.top() instanceof EchoRainScene, 900);
+			bot.ticks(170);
+			snap("49-lucky-rain");
+			bot.settle();
+			bot.ticks(20);
+			snap("50-lucky-chests");
+			List<WorldScene.Spot> chests = bot.world().luckyChests();
+			if (!chests.isEmpty()) {
+				WorldScene.Spot c = chests.get(0);
+				bot.place(c.x(), c.y() + 12, dev.softwarevault.lanternbound.game.entity.Actor.UP);
+				bot.tick();
+				bot.press(Button.INTERACT);
+				bot.ticks(200);
+				snap("51-lucky-open");
+				bot.settle();
+			}
+			show(new MenuScene(g, bot.world(), MenuScene.Tab.DIARY), "52-menu-diary", 20);
+			for (int i = 0; i < 7; i++) {
+				g.findSecret(dev.softwarevault.lanternbound.game.content.Secrets.all().get(i * 3).id());
+			}
+			bot.settle();
+			show(new MenuScene(g, bot.world(), MenuScene.Tab.SECRETS), "53-menu-secrets", 20);
+		}
+
 		List<String> run() {
 			Game g = bot.game;
 			bot.ticks(30);
@@ -232,6 +319,7 @@ class UiTourTest {
 				}
 			}
 			show(new MapScene(g, bot.world()), "41-map-all", 30);
+			isles(g, save);
 
 			// notices with several parts, choices and material rewards, then the quest log
 			pin("lanternvale", "lv_market", "lv_wizard", "lv_longnight", "lv_graveshift");

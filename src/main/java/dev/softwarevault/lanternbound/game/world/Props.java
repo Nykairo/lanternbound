@@ -260,6 +260,18 @@ public final class Props {
 		add(solid("candle_cold", -5, -3, 10, 3));
 		add(standing("minute_shard").lit(22, PALE).animated(3, 0.3f));
 		add(standing("spark_glint").lit(26, WARM).animated(3, 0.2f));
+		// festivals: dressed up beside the street lamps, never in anyone's way
+		add(standing("pumpkin_lantern").lit(30, EMBER).animated(2, 0.35f));
+		add(standing("gift_small"));
+		add(standing("snowman_small"));
+		add(standing("bunting").animated(2, 0.5f));
+		add(solid("cake_stall", -22, -10, 44, 10).lit(30, WARM));
+		add(solid("zoo_wagon", -22, -9, 44, 9));
+		// the stand by the town hall where the sky's mayor has their say
+		add(solid("mayor_board", -15, -6, 30, 6));
+		// lucky chests come down next to the hero, so they mustn't box anyone in
+		add(standing("lucky_chest").lit(28, 0xFFFFE07A).animated(4, 0.16f));
+		add(standing("lucky_chest_open").lit(18, 0xFFFFE07A));
 	}
 
 	private Props() {

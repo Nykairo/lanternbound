@@ -33,6 +33,7 @@ import dev.softwarevault.lanternbound.game.scene.DefeatScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
 import dev.softwarevault.lanternbound.game.scene.FadeScene;
+import dev.softwarevault.lanternbound.game.scene.LuckyChestScene;
 import dev.softwarevault.lanternbound.game.scene.MemorialScene;
 import dev.softwarevault.lanternbound.game.scene.PatrolMenuScene;
 import dev.softwarevault.lanternbound.game.scene.ResultsScene;
@@ -264,7 +265,7 @@ final class GameBot {
 		} else if (top instanceof FadeScene) {
 			tick();
 		} else if (top instanceof TitleCardScene || top instanceof VisionScene || top instanceof EchoRainScene
-				|| top instanceof ResultsScene || top instanceof SignScene) {
+				|| top instanceof ResultsScene || top instanceof SignScene || top instanceof LuckyChestScene) {
 			press(Button.CONFIRM);
 		} else if (top instanceof DefeatScene) {
 			defeats++;

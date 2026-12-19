@@ -3,6 +3,7 @@ package dev.softwarevault.lanternbound.client;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -72,6 +73,11 @@ final class McPlatform implements Platform {
 	@Override
 	public void loadSkin(String known, BiConsumer<String, SkinImage> done) {
 		McSkins.load(known, done);
+	}
+
+	@Override
+	public void fetch(String url, Consumer<String> done) {
+		McFetch.fetch(url, done);
 	}
 
 	@Override

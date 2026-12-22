@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-22T16:10:53.318Z" hostname="runnervmee2he" time="0.035">
+  <properties/>
+  <testcase name="percentAndAbbreviatedForms()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.007"/>
+  <testcase name="anotherProfileHasAnotherPurse()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="petsComeAndGo()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.002"/>
+  <testcase name="puddleJumperMessageWithLongDash()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="theTabListKnowsThePetToo()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="romanNumerals()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="mergedGainsAreSplitIntoKills()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="slayerKillUsesScoreboardTierAndDedupes()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="actionBarSkillGainCountsOnceDespiteRepeats()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="islandNames()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="detectsSkyblockAndIsland()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="playerChatCannotFakeEvents()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="manyChatEvents()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.002"/>
+  <testcase name="onlyYourOwnFallsCount()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="dungeonRunWithFloorAndScore()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.002"/>
+  <testcase name="maxedSkillShowsZeroNeeded()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.001"/>
+  <testcase name="purseAndBankAddUp()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <testcase name="islandChangeEmitsEnterAndLeavingSkyblockStops()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.002"/>
+  <testcase name="sameLineAfterTimeoutIsANewGain()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyblockTrackerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

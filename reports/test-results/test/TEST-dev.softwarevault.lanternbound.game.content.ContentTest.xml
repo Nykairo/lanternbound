@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.content.ContentTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-22T16:10:52.982Z" hostname="runnervmee2he" time="0.185">
+  <properties/>
+  <testcase name="mapsAreWiredUp()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.011"/>
+  <testcase name="questsAndBossesMakeSense()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.046"/>
+  <testcase name="noTypographicDashesAnywhere()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.028"/>
+  <testcase name="everySecretCanBeFound()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.006"/>
+  <testcase name="theVersionIsTheSameEverywhere()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.002"/>
+  <testcase name="everyMayorHasAStandIn()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.001"/>
+  <testcase name="storyLinesPointSomewhereReal()" classname="dev.softwarevault.lanternbound.game.content.ContentTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

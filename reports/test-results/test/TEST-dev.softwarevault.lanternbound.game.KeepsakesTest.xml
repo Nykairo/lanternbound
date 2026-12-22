@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.KeepsakesTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-22T16:10:28.044Z" hostname="runnervmee2he" time="1.934">
+  <properties/>
+  <testcase name="everyFoeHasALineAndAPicture()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.005"/>
+  <testcase name="aPostcardShowsTheViewAndNothingElse()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.928"/>
+  <testcase name="largeLettersLoseNoWords()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.033"/>
+  <testcase name="songsAreHeardThenPlayedBack()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.038"/>
+  <testcase name="hatsAreBoughtOnceAndWornAnywhere()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.037"/>
+  <testcase name="birthdaysComeOnceAYear()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.001"/>
+  <testcase name="thereIsCake()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.026"/>
+  <testcase name="theSongbookKnowsEveryTune()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.001"/>
+  <testcase name="theHouseHasADoorBothWays()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.022"/>
+  <testcase name="fullPagesPayOnceAndTeachYouSomething()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.042"/>
+  <testcase name="olderSavesKnowNothingOfAllThis()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.001"/>
+  <testcase name="theBellCallsThemBack()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.076"/>
+  <testcase name="bigMomentsEarnOneTrophyEach()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.027"/>
+  <testcase name="everyHatFitsEveryPicture()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.006"/>
+  <testcase name="everyFallGetsAStone()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.022"/>
+  <testcase name="theHeroFindsSomethingToDo()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.07"/>
+  <testcase name="theTownTalksAboutYourDay()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.115"/>
+  <testcase name="everyPetHasAPictureAndAVoice()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.007"/>
+  <testcase name="pngsComeBackTheWayTheyWent()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.366"/>
+  <testcase name="aCalmScreenHoldsStill()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.017"/>
+  <testcase name="theStatueGrowsAndNeverShrinks()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.019"/>
+  <testcase name="thePetTagsAlong()" classname="dev.softwarevault.lanternbound.game.KeepsakesTest" time="0.064"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

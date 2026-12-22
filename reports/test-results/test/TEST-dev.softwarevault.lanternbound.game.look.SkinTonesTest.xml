@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.look.SkinTonesTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-22T16:10:53.168Z" hostname="runnervmee2he" time="0.043">
+  <properties/>
+  <testcase name="shadesOfOneShirtStayOneColourAndReadLit()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.004"/>
+  <testcase name="aStripeOnTheShirtBecomesTheScarf()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="aBaldHeadWithABigBeardKeepsItsSkin()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="everySkinFormatReadsTheSame()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.004"/>
+  <testcase name="aFringeOverTheEyesDoesNotFoolIt()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.0"/>
+  <testcase name="aGoldShirtGetsADifferentScarf()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="longHairOverTheBackIsNotTheShirt()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="noShoesOfTheirOwnMeansDarkerTrousers()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="eyesStandOutEvenWhenCloseToTheSkin()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="coloursSurviveBeingWrittenDown()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="anOldSkinWithASolidHatAreaIgnoresIt()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="aCapAndShadesDoNotBecomeTheSkin()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="lipsAndAFringeFramingTheFaceAreNotABeard()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="aBeardIsFound()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="readsEveryPartOfAPlainOutfit()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.0"/>
+  <testcase name="readingIsQuick()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.013"/>
+  <testcase name="anEmptySkinStillGivesEveryColour()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.001"/>
+  <testcase name="aShirtTheColourOfTheHairStaysThatColour()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.002"/>
+  <testcase name="eachLookWearsTheRightColours()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.0"/>
+  <testcase name="theWhitesOfTheEyesAreNotTheEyeColour()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.0"/>
+  <testcase name="hatsAndJacketsOnTheSecondLayerCount()" classname="dev.softwarevault.lanternbound.game.look.SkinTonesTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

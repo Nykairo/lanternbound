@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.IslesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-22T16:10:27.924Z" hostname="runnervmee2he" time="0.118">
+  <properties/>
+  <testcase name="calendarMatchesTheSky()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.003"/>
+  <testcase name="theShadowWritesItAllDown()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.023"/>
+  <testcase name="readsTheDropOutOfTheChatLine()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.005"/>
+  <testcase name="secretsCountUpToTheirCharms()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.026"/>
+  <testcase name="readsTheElection()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.004"/>
+  <testcase name="everyMayorHasAnOffice()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.001"/>
+  <testcase name="theCrierHandsOutOneNoticePerFestival()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.022"/>
+  <testcase name="aRareDropRainsGoldAndLeavesAChest()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.012"/>
+  <testcase name="festivalsFollowTheCalendar()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.001"/>
+  <testcase name="theMayorComesDownToLanternvale()" classname="dev.softwarevault.lanternbound.game.IslesTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -197,7 +197,7 @@ class KeepsakesTest {
 		go(bot, "home");
 		pet = bot.world().pet();
 		assertNotNull(pet);
-		bot.place(12 * 16, 9 * 16, Actor.DOWN);
+		bot.place(12 * 16, 11 * 16, Actor.DOWN);
 		bot.ticks(60 * 16);
 		var basket = WorldScene.map("home").things.stream().filter(t -> t.id().equals("basket")).findFirst().orElseThrow();
 		assertTrue(pet.distTo(basket.x() * 16 + 8, basket.y() * 16 + 13) < 6, "asleep in the basket");
@@ -279,6 +279,10 @@ class KeepsakesTest {
 			}
 		}
 		assertEquals(s.trophies.subList(6, 30), shown);
+		// the first few stand beside the hearth, not in the corner under the hero's plate
+		TrophyShelf first = bot.level().entities.stream().filter(e -> e instanceof TrophyShelf t && t.trophies.contains(s.trophies.get(6)))
+				.map(e -> (TrophyShelf) e).findFirst().orElseThrow();
+		assertTrue(first.x > 5 * 16, "at " + first.x);
 		use(bot, spot(bot, "shelf"));
 		assertTrue(bot.top() instanceof TrophyScene);
 		assertEquals("30", s.world.marks.get("shelf.seen"));
@@ -314,7 +318,8 @@ class KeepsakesTest {
 			}
 		}
 		// and out again
-		bot.place(12 * 16 + 8, 11 * 16 + 4, Actor.DOWN);
+		var way = WorldScene.map("home").things("exit").get(0);
+		bot.place(way.x() * 16 + 24, way.y() * 16 - 12, Actor.DOWN);
 		bot.ticks(60);
 		bot.game.input().setHeld(Button.DOWN, true);
 		bot.ticks(60);

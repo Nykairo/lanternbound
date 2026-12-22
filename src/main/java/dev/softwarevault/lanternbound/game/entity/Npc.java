@@ -39,6 +39,7 @@ public final class Npc extends Entity {
 	private String said = "";
 	private List<String> saidLines;
 	private int saidScale = 1;
+	private boolean saidBelow;
 	private float saidTime;
 	private float saidAge;
 	private static final int BUBBLE_W = 118;
@@ -226,7 +227,8 @@ public final class Npc extends Entity {
 			return;
 		}
 		Font f = level.game.font();
-		if (saidLines == null) {
+		boolean fresh = saidLines == null;
+		if (fresh) {
 			saidLines = f.wrap(said, BUBBLE_W);
 			saidScale = level.game.settings().bigText ? 2 : 1;
 		}
@@ -241,23 +243,36 @@ public final class Npc extends Entity {
 		int tip = Math.round(lerpX(alpha) - camX);
 		// the bubble keeps inside the window, its tail stays over the speaker
 		int x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
-		int y = Math.round(lerpY(alpha) - camY) - 34 - h + Math.round((1 - a) * 4);
+		int feet = Math.round(lerpY(alpha) - camY);
+		if (fresh) {
+			// with the hero right behind the speaker it would hide them, so then it hangs under the feet;
+			// settled once per bubble, or it would jump about as the hero walks past
+			Hero h2 = level.hero;
+			float hx = h2 == null ? -999 : h2.lerpX(alpha) - camX;
+			float hy = h2 == null ? -999 : h2.lerpY(alpha) - camY;
+			saidBelow = hx + 9 > x && hx - 9 < x + w && hy > feet - 34 - h && hy - 26 < feet - 31 && feet + 10 + h < g.height() - 30;
+		}
+		int slide = Math.round((1 - a) * 4);
+		int y = saidBelow ? feet + 9 - slide : feet - 34 - h + slide;
 		int ink = Mth.withAlpha(0xFF1B1426, a * 0.92f);
 		int paper = Mth.withAlpha(0xFFF7F0DE, a * 0.96f);
 		g.rect(x + 1, y, w - 2, h, ink);
 		g.rect(x, y + 1, w, h - 2, ink);
 		g.rect(x + 1, y + 1, w - 2, h - 2, paper);
 		tip = Math.max(x + 5, Math.min(x + w - 6, tip));
-		g.rect(tip - 2, y + h - 1, 5, 1, paper);
-		g.rect(tip - 1, y + h, 3, 1, paper);
-		g.rect(tip, y + h + 1, 1, 1, paper);
-		g.rect(tip - 3, y + h - 1, 1, 1, ink);
-		g.rect(tip + 3, y + h - 1, 1, 1, ink);
-		g.rect(tip - 2, y + h, 1, 1, ink);
-		g.rect(tip + 2, y + h, 1, 1, ink);
-		g.rect(tip - 1, y + h + 1, 1, 1, ink);
-		g.rect(tip + 1, y + h + 1, 1, 1, ink);
-		g.rect(tip, y + h + 2, 1, 1, ink);
+		// the tail grows out of the edge that is nearer to the speaker
+		int edge = saidBelow ? y : y + h - 1;
+		int out = saidBelow ? -1 : 1;
+		g.rect(tip - 2, edge, 5, 1, paper);
+		g.rect(tip - 1, edge + out, 3, 1, paper);
+		g.rect(tip, edge + out * 2, 1, 1, paper);
+		g.rect(tip - 3, edge, 1, 1, ink);
+		g.rect(tip + 3, edge, 1, 1, ink);
+		g.rect(tip - 2, edge + out, 1, 1, ink);
+		g.rect(tip + 2, edge + out, 1, 1, ink);
+		g.rect(tip - 1, edge + out * 2, 1, 1, ink);
+		g.rect(tip + 1, edge + out * 2, 1, 1, ink);
+		g.rect(tip, edge + out * 3, 1, 1, ink);
 		int ly = y + 4;
 		for (String l : saidLines) {
 			f.rich(g, l, x + 5, ly, k, Mth.withAlpha(0xFF3A2618, a), Integer.MAX_VALUE, 0, false);

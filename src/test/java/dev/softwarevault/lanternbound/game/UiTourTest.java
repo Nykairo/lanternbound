@@ -303,8 +303,8 @@ class UiTourTest {
 			go("home", -1, -1, up);
 			snap("54-home");
 			wholeMap("home");
-			bot.place(6 * 16 + 8, 5 * 16 + 4, up);
-			bot.ticks(4);
+			bot.place(6 * 16 + 8, 7 * 16 + 4, up);
+			bot.ticks(30);
 			snap("55-home-shelf");
 			TrophyScene ledger = new TrophyScene(g, 0);
 			g.push(ledger);

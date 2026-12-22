@@ -1844,7 +1844,7 @@ public final class Boss extends Enemy {
 		};
 		String name = "boss." + bd.id() + "." + frame;
 		Sprite s = level.game.atlas().get(name);
-		float jitter = state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
+		float jitter = level.calm() ? 0 : state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
 		float hover = bd.style() == BossDef.Style.HOVER ? (float) Math.sin(level.time * 2.2f) * 2 + 4 : 0;
 		float sx = Math.round(ix + jitter) - s.ox();
 		float sy = Math.round(iy - z - hover) - s.oy();
@@ -1855,10 +1855,10 @@ public final class Boss extends Enemy {
 			alpha = Math.round(255 * Math.min(1, stateTime / 0.8f));
 		}
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
-		boolean blink = state == State.DYING && (int) (stateTime * 16) % 2 == 0;
-		boolean tell = state == State.WINDUP && (int) (stateTime * 14) % 2 == 0;
+		boolean blink = state == State.DYING && !level.calm() && (int) (stateTime * 16) % 2 == 0;
+		boolean tell = state == State.WINDUP && level.blink(stateTime, 14);
 		if (flash > 0 || blink || tell) {
-			int c = flash > 0 || blink ? 0xD0FFFFFF : 0x80FF5040;
+			int c = level.soften(flash > 0 || blink ? 0xD0FFFFFF : 0x80FF5040);
 			g.sprite(level.game.atlas().get(name + ".flash"), sx, sy, 1, (Math.min(alpha, c >>> 24) << 24) | (c & 0xFFFFFF));
 		}
 		if (guarding()) {
@@ -1901,7 +1901,7 @@ public final class Boss extends Enemy {
 		} else if (state == State.INTRO) {
 			alpha = Math.round(255 * Math.min(1, stateTime / 0.8f));
 		}
-		float jitter = state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
+		float jitter = level.calm() ? 0 : state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
 		float sx = Math.round(ix + jitter);
 		float sy = Math.round(iy - z);
 		Hero.paintShadow(g, level.game, level.game.save().hero.look, frame, sx, sy, 2, alpha);
@@ -1913,10 +1913,10 @@ public final class Boss extends Enemy {
 			g.rect(sx + ex, sy - 36, 2, 2, eye);
 			g.rect(sx + ex + ew, sy - 36, 2, 2, eye);
 		}
-		boolean blink = state == State.DYING && (int) (stateTime * 16) % 2 == 0;
-		boolean tell = state == State.WINDUP && (int) (stateTime * 14) % 2 == 0;
+		boolean blink = state == State.DYING && !level.calm() && (int) (stateTime * 16) % 2 == 0;
+		boolean tell = state == State.WINDUP && level.blink(stateTime, 14);
 		if (flash > 0 || blink || tell) {
-			Hero.paintFlash(g, level.game, frame, sx, sy, 2, flash > 0 || blink ? 0xB0FFFFFF : 0x80FF5040);
+			Hero.paintFlash(g, level.game, frame, sx, sy, 2, level.soften(flash > 0 || blink ? 0xB0FFFFFF : 0x80FF5040));
 		}
 	}
 

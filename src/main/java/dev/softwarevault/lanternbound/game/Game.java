@@ -6,6 +6,7 @@ import java.util.Locale;
 
 import dev.softwarevault.lanternbound.game.audio.Audio;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Bestiary;
 import dev.softwarevault.lanternbound.game.content.Lucky;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.Secrets;
@@ -89,6 +90,19 @@ public final class Game {
 
 	public void setAudio(Audio audio) {
 		this.audio = audio == null ? Audio.SILENT : audio;
+	}
+
+	/**
+	 * Starts a piece of music, or stops it for null. All music goes through here, so a song is
+	 * noted in the songbook the first time it plays and the music setting always counts.
+	 */
+	public void music(String track) {
+		if (track == null || !settings().music) {
+			audio.music(null);
+			return;
+		}
+		core.heard(track);
+		audio.music(track);
 	}
 
 	public Script script() {
@@ -254,6 +268,7 @@ public final class Game {
 
 	public void tick() {
 		flushAdds();
+		font.steady = settings().calm;
 		input.beginTick(TICK);
 		time += TICK;
 		// tick from the top down until a scene pauses what's beneath it
@@ -501,6 +516,44 @@ public final class Game {
 		return true;
 	}
 
+	/**
+	 * Pays out every bestiary page that is full and hasn't been paid for: glimmers, the page's own
+	 * charm (its foes take more from you from then on), and something to wear at the milestones.
+	 * Returns how many pages that was.
+	 */
+	public int fillPages() {
+		SaveGame s = save();
+		if (s == null) {
+			return 0;
+		}
+		int filled = 0;
+		String last = "";
+		String extra = "";
+		int total = Bestiary.pages().size();
+		for (Bestiary.Page p : Bestiary.pages()) {
+			if (Bestiary.full(s, p) && s.world.flags.add(Bestiary.flag(p.region().id()))) {
+				filled++;
+				last = p.region().name();
+				giveItem("glimmers", Bestiary.PAGE_GLIMMERS);
+				String charm = Bestiary.charmAt(Bestiary.fullPages(s), total);
+				if (charm != null) {
+					giveItem(charm, 1);
+					extra += " +" + Items.get(charm).name();
+				}
+			}
+		}
+		if (filled > 0) {
+			core.markDirty();
+			audio.play("page_full", 0.7f, 1f);
+			if (world != null) {
+				world.banner("Bestiary page full!", filled == 1
+						? last + ": +" + Bestiary.PAGE_GLIMMERS + " glimmers, and its foes take 10% more from you." + extra
+						: filled + " pages at once: +" + filled * Bestiary.PAGE_GLIMMERS + " glimmers." + extra);
+			}
+		}
+		return filled;
+	}
+
 	/** Set on the title screen by the old code, and turned into a secret once a save is loaded. */
 	public boolean oldCode;
 
@@ -512,6 +565,9 @@ public final class Game {
 		s.stats.add("kills", 1);
 		s.stats.add("kills." + e.def.id(), 1);
 		s.diary.day(day()).add("lb.kills", 1);
+		if (s.stats.get("kills." + e.def.id()) == 1) {
+			fillPages();
+		}
 		if (world != null) {
 			world.enemyKilled(e);
 		}

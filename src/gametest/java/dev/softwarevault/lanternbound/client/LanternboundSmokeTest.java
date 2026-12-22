@@ -14,13 +14,17 @@ import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.look.SkinImage;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
+import dev.softwarevault.lanternbound.game.scene.HatScene;
 import dev.softwarevault.lanternbound.game.scene.MenuScene;
+import dev.softwarevault.lanternbound.game.scene.RematchScene;
 import dev.softwarevault.lanternbound.game.scene.RetireScene;
+import dev.softwarevault.lanternbound.game.scene.TrophyScene;
 import dev.softwarevault.lanternbound.game.skyblock.Election;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
@@ -228,6 +232,124 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		}
 	}
 
+	/** Puts a scene up, waits a little, takes its picture and leaves it again with Escape. */
+	private static void look(ClientGameTestContext ctx, String name, java.util.function.Function<Game, Scene> scene) {
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.push(scene.apply(g));
+		});
+		ctx.waitTicks(15);
+		shot(ctx, name);
+		press(ctx, InputConstants.KEY_ESCAPE, 10);
+		expect(ctx, "WorldScene");
+	}
+
+	private static void go(ClientGameTestContext ctx, String region) {
+		ctx.runOnClient(mc -> LanternboundClient.core().game().world().travel(region, "start"));
+		ctx.waitTicks(40);
+		enterUntil(ctx, "WorldScene", 60);
+		if (!ctx.computeOnClient(mc -> region.equals(LanternboundClient.core().game().world().region().id()))) {
+			throw new AssertionError("could not get to " + region);
+		}
+	}
+
+	/**
+	 * The keepsakes: a pet at the hero's heels, trophies on the shelf at home, the hats, the bell
+	 * and the two books, and a postcard that has to turn up in the real screenshots folder.
+	 */
+	private static void keepsakes(ClientGameTestContext ctx) {
+		ctx.runOnClient(mc -> {
+			var core = LanternboundClient.core();
+			core.inject(new SbEvent.PetOut(Island.HUB, "Golden Dragon"));
+			core.inject(new SbEvent.DragonKill(Island.END, "SUPERIOR"));
+			core.inject(new SbEvent.KuudraKill(Island.KUUDRA, 5));
+			core.inject(new SbEvent.SkillLevelUp(Island.GARDEN, Skill.FARMING, 60));
+			core.inject(new SbEvent.Coins(Island.HUB, 25_000_000));
+			core.inject(new SbEvent.Death(Island.DUNGEON, "were killed by Zombie Villager."));
+			var save = core.game().save();
+			save.hero.look.hat = "wizard";
+			save.world.flags.add("boss.sexton");
+			save.world.flags.add("boss.vey");
+			save.stats.counters.put("best.sexton", 38_400L);
+			save.stats.counters.put("kills.dimwisp", 12L);
+		});
+		go(ctx, "home");
+		ctx.getInput().holdKeyFor(InputConstants.KEY_W, 20);
+		ctx.waitTicks(40);
+		shot(ctx, "lanternbound-20-home");
+		shotFullHd(ctx, "lanternbound-20b-home-1080p");
+		look(ctx, "lanternbound-21-trophies", g -> new TrophyScene(g, 0));
+		look(ctx, "lanternbound-22-hats", g -> new HatScene(g, true));
+		look(ctx, "lanternbound-23-rematch", g -> new RematchScene(g, g.world(), "sexton"));
+		look(ctx, "lanternbound-24-bestiary", g -> new MenuScene(g, g.world(), MenuScene.Tab.BEASTS));
+
+		// a song from the songbook plays, and is really Minecraft's music while it does
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.push(new MenuScene(g, g.world(), MenuScene.Tab.SONGS));
+		});
+		ctx.waitTicks(10);
+		press(ctx, InputConstants.KEY_RETURN, 30);
+		shot(ctx, "lanternbound-25-songbook");
+		if (!ourMusicPlaying(ctx)) {
+			System.out.println("[lanternbound-smoke] the songbook's song is not playing (no sound device here?)");
+		}
+		press(ctx, InputConstants.KEY_ESCAPE, 10);
+
+		// the statue on the square, then a postcard of it
+		go(ctx, "lanternvale");
+		ctx.waitTicks(100);
+		shot(ctx, "lanternbound-26-lanternvale");
+		java.nio.file.Path folder = ctx.computeOnClient(mc -> mc.gameDirectory.toPath().resolve("screenshots"));
+		press(ctx, InputConstants.KEY_P, 2);
+		java.nio.file.Path card = null;
+		for (int i = 0; i < 60 && card == null; i++) {
+			ctx.waitTicks(5);
+			String said = ctx.computeOnClient(mc -> LanternboundClient.core().game().world().cardNote);
+			if (!said.isEmpty()) {
+				if (!said.contains("saved with")) {
+					throw new AssertionError("the postcard went wrong: " + said);
+				}
+				try (var files = java.nio.file.Files.list(folder)) {
+					card = files.filter(f -> f.getFileName().toString().startsWith("postcard_lanternvale_")).findFirst()
+							.orElseThrow(() -> new AssertionError("no postcard in " + folder));
+				} catch (java.io.IOException e) {
+					throw new java.io.UncheckedIOException(e);
+				}
+			}
+		}
+		if (card == null) {
+			throw new AssertionError("the postcard never arrived");
+		}
+		shot(ctx, "lanternbound-27-postcard-note");
+		try {
+			var picture = javax.imageio.ImageIO.read(card.toFile());
+			System.out.println("[lanternbound-smoke] postcard " + card.getFileName() + " " + picture.getWidth() + "x" + picture.getHeight());
+			java.nio.file.Files.copy(card, java.nio.file.Path.of("lanternbound-28-postcard.png"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+
+		// large letters and a calm screen
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.settings().bigText = true;
+			g.settings().calm = true;
+			g.world().runScript("talk_toque");
+		});
+		ctx.waitTicks(120);
+		expect(ctx, "DialogScene");
+		shot(ctx, "lanternbound-29-large-letters");
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.settings().bigText = false;
+			g.settings().calm = false;
+			g.pop(g.top());
+			g.save().hero.look.hat = "";
+		});
+		go(ctx, "hearthstead");
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(TitleScreen.class);
@@ -320,6 +442,8 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		ctx.waitTicks(60);
 		shot(ctx, "lanternbound-12-echo-rain");
 		enterUntil(ctx, "WorldScene", 40);
+
+		keepsakes(ctx);
 
 		// a boss fight, straight in
 		ctx.runOnClient(mc -> {

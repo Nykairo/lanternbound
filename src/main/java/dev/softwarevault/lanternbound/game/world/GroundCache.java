@@ -43,7 +43,8 @@ final class GroundCache {
 						}
 					}
 					case WALL -> {
-						boolean face = map.at(x, y + 1) != t;
+						// past the last row the wall just carries on, so there it has no front to show
+						boolean face = y + 1 < h && map.at(x, y + 1) != t;
 						base[i] = find(atlas, set, t.sprite + (face ? "_face" : "_top"), v);
 					}
 					case WATER -> {

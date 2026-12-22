@@ -171,6 +171,11 @@ public final class Items {
 		// for finding secrets
 		charm("odd_compass", "Odd Compass", 0, 0, 0, 5, 5, 0, Effect.NONE, 0, 0, "Points at whatever's hidden nearby, so secrets glint from further off. Crit and speed +5%.");
 		charm("keepers_key", "Keeper's Key", 8, 8, 50, 0, 0, 0, Effect.NONE, 0, 0, "Opens nothing in particular. Feels as if it could. Attack and Defense +8, Max HP +50.");
+		// earned by filling the bestiary, and once by being a year older
+		charm("field_journal", "Field Journal", 0, 0, 0, 5, 4, 0, Effect.NONE, 0, 0, "Full of sketches, mostly of things running at you. Crit +5%, speed +4%.");
+		charm("beast_whistle", "Beast Whistle", 12, 0, 0, 6, 0, 0, Effect.NONE, 0, 0, "Only beasts can hear it. They all come over at once. Attack +12, crit +6%.");
+		charm("naturalist_lens", "Naturalist's Lens", 18, 12, 0, 8, 0, 0, Effect.NONE, 0, 0, "Everything looks smaller through it, except you. Attack +18, Defense +12, crit +8%.");
+		charm("story_candle", "Story Candle", 0, 0, 60, 0, 0, 30, Effect.REGEN, 2f, 0, "Off your own birthday cake. Burns a year at a time. Max HP +60, Spark +30, mends you.");
 		charm("small_lantern", "Lantern of Small Things", 0, 0, 100, 0, 0, 50, Effect.REGEN, 3f, 0, "Lit by everything you found that nobody asked you to. Max HP +100, Spark +50, mends you.");
 
 		consumable("honey_bread", "Honey Bread", Effect.HEAL, 0.35f, 0, 30, "Restores 35% HP. Still warm from Hearthstead.");

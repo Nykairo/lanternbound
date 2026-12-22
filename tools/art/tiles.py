@@ -87,6 +87,8 @@ SET_RAMPS = {
     ("endstone", "dawn"): ramp("6a3a4a", "8a4e5e", "aa6a76", "c88a90", "e8b0b0"),
     ("stone", "dawn"): ramp("5a4a5a", "76607a", "947a96", "b298b2", "d0b8ce"),
     ("path", "dawn"): ramp("8a6a38", "a8844a", "c8a25c", "e2c070", "f6dc94"),
+    # indoors, at Hearth House
+    ("planks", "home"): ramp("54321e", "7a4a2a", "94603a", "ab744a", "c28c5c"),
 }
 
 # water with a colour of its own in some of the night's places (three frames each)
@@ -128,6 +130,7 @@ SET_WALLS = {
     ("hedge", "rime"): (ramp("2c4a5a", "3c6070", "52788a", "c8dcec", "f2f8ff"), None),
     ("rockwall", "choir"): (ramp("2e2e3a", "40404e", "545466", "6c6c80", "88889c"), None),
     ("rockwall", "dawn"): (ramp("3a2232", "502e44", "683c58", "824c6e", "a06488"), None),
+    ("rockwall", "home"): (ramp("1e1218", "2a1a1c", "3b2422", "4e302a", "643f34"), None),
 }
 
 
@@ -414,6 +417,19 @@ def wall(name, kind, variant, tileset=None):
     rock = rock or base_rock
     top = top or (rock if name != "cliff" else base_top)
     p = Pix(T, T)
+    if tileset == "home":
+        # indoors a wall is just dark timber, seen from above
+        for y in range(T):
+            for x in range(T):
+                grain = (x * 3 + y // 5 + variant * 5) % 9 == 0
+                c = rock[1] if kind == "top" else rock[2]
+                p.set(x, y, darker(c, 0.2) if grain else c)
+        if kind == "face":
+            for x in range(T):
+                p.set(x, 0, rock[4])
+                p.set(x, 1, rock[3])
+                p.set(x, T - 1, rock[0])
+        return p
     if kind == "top":
         for y in range(T):
             for x in range(T):

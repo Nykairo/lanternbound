@@ -37,7 +37,8 @@ class ContentTest {
 	private static final Set<String> COMMANDS = Set.of("flag", "unflag", "chapter", "give", "take", "glimmers", "exp", "quest",
 			"unlock", "slots", "choice", "travel", "boss", "sound", "music", "bark", "wait", "face", "heroface", "emote", "walk",
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
-			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance");
+			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
+			"hats", "rematch", "menu");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
 	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
@@ -187,6 +188,15 @@ class ContentTest {
 			case "choice" -> check(a.length == 2, where + ": !choice KEY VALUE");
 			case "secret" -> check(a.length == 1 && Secrets.exists(a[0]), where + ": !secret with no such secret");
 			case "daily" -> check(a.length == 1 && a[0].matches("[a-z_]+"), where + ": !daily KEY");
+			case "hats" -> check(a.length == 0 || a.length == 1 && a[0].equals("mine"), where + ": !hats or !hats mine");
+			case "rematch" -> check(a.length == 0, where + ": !rematch takes nothing");
+			case "menu" -> {
+				Set<String> tabs = new HashSet<>();
+				for (dev.softwarevault.lanternbound.game.scene.MenuScene.Tab t : dev.softwarevault.lanternbound.game.scene.MenuScene.Tab.values()) {
+					tabs.add(t.name().toLowerCase(java.util.Locale.ROOT));
+				}
+				check(a.length == 1 && tabs.contains(a[0]), where + ": !menu with no such tab");
+			}
 			case "chapter", "slots", "exp", "glimmers" -> {
 				try {
 					Long.parseLong(a[0]);
@@ -199,17 +209,52 @@ class ContentTest {
 		}
 	}
 
+	/** The version is written down in a few places people read; none of them may lag behind. */
+	@Test
+	void theVersionIsTheSameEverywhere() throws IOException {
+		String props = Files.readString(Path.of("gradle.properties"));
+		var m = java.util.regex.Pattern.compile("(?m)^mod_version=(\\S+)$").matcher(props);
+		check(m.find(), "gradle.properties has no mod_version");
+		String v = m.group(1);
+		check(dev.softwarevault.lanternbound.game.scene.TitleScene.VERSION.equals(v), "the title screen says "
+				+ dev.softwarevault.lanternbound.game.scene.TitleScene.VERSION + ", the build says " + v);
+		String readme = Files.readString(Path.of("README.md"));
+		for (String file : List.of("Lanternbound-" + v + "-Setup.exe", "Lanternbound-" + v + ".zip", "lanternbound-" + v + "+")) {
+			check(readme.contains(file), "the README doesn't mention " + file);
+		}
+		check(Files.readString(Path.of("CHANGELOG.md")).startsWith("# Changelog\n\n## " + v + ":"), "the changelog doesn't start with " + v);
+		finish();
+	}
+
 	@Test
 	void mapsAreWiredUp() {
 		Set<String> regions = new HashSet<>();
 		for (RegionDef r : Regions.all()) {
 			regions.add(r.id());
 		}
+		for (RegionDef r : Regions.rooms()) {
+			regions.add(r.id());
+			check(Regions.all().stream().anyMatch(x -> x.id().equals(r.shownAs())), r.id() + ": a room has to be inside a region");
+		}
+		// spots the code itself puts things on; each has to be somewhere, and only once
+		Set<String> wanted = new HashSet<>(Set.of("statue", "graves", "party", "balloons1", "balloons2", "basket", "shelf1", "shelf2", "shelf3"));
+		for (int i = 1; i <= Graves.KEPT; i++) {
+			wanted.add("grave" + i);
+		}
+		for (int i = 1; i <= Birthday.MAX_GUESTS; i++) {
+			wanted.add("guest" + i);
+		}
+		Set<String> places = new HashSet<>();
 		for (String id : regions) {
 			MapData m = MapData.load(id);
 			check(m.spawns.containsKey("start"), id + ": no start spawn");
 			for (MapData.Thing t : m.things) {
 				switch (t.type()) {
+					case "place" -> {
+						check(wanted.contains(t.id()), id + ": nothing ever stands on place " + t.id());
+						check(places.add(t.id()), id + ": place " + t.id() + " is there twice");
+						check(t.x() >= 0 && t.y() >= 0 && t.x() < m.width && t.y() < m.height, id + ": place " + t.id() + " is off the map");
+					}
 					case "npc" -> {
 						check(Npcs.exists(t.id()), id + ": unknown npc " + t.id());
 						boolean talk = script.has("talk_" + t.id()) || script.has("talk_" + t.id() + "_" + id);
@@ -231,6 +276,9 @@ class ContentTest {
 					}
 				}
 			}
+		}
+		for (String p : wanted) {
+			check(places.contains(p), "no map has a place for " + p);
 		}
 		finish();
 	}

@@ -23,7 +23,12 @@ final class Ambience {
 				return;
 			}
 			case "fireworks" -> {
-				fireworks(g, atlas, time);
+				fireworks(g, atlas, time, 2.6f, 3, 255);
+				return;
+			}
+			case "calm_fireworks" -> {
+				// one at a time, slow and faint
+				fireworks(g, atlas, time, 7f, 1, 130);
 				return;
 			}
 			case "confetti" -> {
@@ -149,11 +154,10 @@ final class Ambience {
 	}
 
 	/** Bursts of light high over the town, one after another, never quite in the same place. */
-	private static void fireworks(Canvas g, Atlas atlas, float time) {
+	private static void fireworks(Canvas g, Atlas atlas, float time, float period, int count, int bright) {
 		Sprite dot = atlas.get("fx.mote");
-		float period = 2.6f;
-		for (int k = 0; k < 3; k++) {
-			float t = time + k * period / 3;
+		for (int k = 0; k < count; k++) {
+			float t = time + k * period / count;
 			int n = (int) Math.floor(t / period);
 			float age = (t - n * period) / period;
 			float cx = 40 + hash(n * 9.1f + k) * (g.width() - 80);
@@ -162,12 +166,12 @@ final class Ambience {
 			if (age < 0.18f) {
 				// the rocket going up
 				float rise = age / 0.18f;
-				g.sprite(dot, cx, cy + (1 - rise) * 40, 1, 0xC0FFF4D0);
+				g.sprite(dot, cx, cy + (1 - rise) * 40, 1, bright * 3 / 4 << 24 | 0xFFF4D0);
 				continue;
 			}
 			float burst = (age - 0.18f) / 0.82f;
 			float r = 6 + burst * 30;
-			int a = (int) (255 * (1 - burst) * (1 - burst));
+			int a = (int) (bright * (1 - burst) * (1 - burst));
 			for (int i = 0; i < 14; i++) {
 				double ang = i * Math.PI * 2 / 14 + n;
 				float x = cx + (float) Math.cos(ang) * r;

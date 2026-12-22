@@ -69,7 +69,9 @@ public final class Script {
 			"night", "gloaming", "longtable", "storybook", "dreamsea", "owlwood", "midnight", "gulf",
 			"nightmill", "wolfhour", "rimeglass", "choir", "daybreak", "nighttales",
 			// the sky's festivals and mayors, and the secrets hidden all over
-			"isles", "secrets"};
+			"isles", "secrets",
+			// the house, the hat stall and the rematch bell
+			"keepsakes"};
 
 	public static Script loadAll() {
 		Script s = new Script();

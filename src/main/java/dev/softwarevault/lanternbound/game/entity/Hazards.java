@@ -640,7 +640,7 @@ final class Hazards {
 		@Override
 		void floor(Canvas g, Level level, float cx, float cy, float alpha) {
 			float warn = Math.min(1, t / delay);
-			float pulse = 0.5f + 0.5f * (float) Math.sin(t * 14);
+			float pulse = level.calm() ? 0.6f : 0.5f + 0.5f * (float) Math.sin(t * 14);
 			for (int lane = 0; lane < trample.length; lane++) {
 				if (!trample[lane]) {
 					continue;
@@ -1013,13 +1013,13 @@ final class Hazards {
 				done = true;
 				if (hushed && !boss.dying()) {
 					// the music comes back in when the silence ends
-					level.game.audio().music(boss.bd.music());
+					level.game.music(boss.bd.music());
 				}
 				return;
 			}
 			if (!hushed && t >= WARN) {
 				hushed = true;
-				level.game.audio().music(null);
+				level.game.music(null);
 			}
 			for (Entity e : level.entities) {
 				if (e instanceof Hero h && !h.down()) {

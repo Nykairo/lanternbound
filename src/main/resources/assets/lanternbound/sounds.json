@@ -14,6 +14,11 @@
    "lanternbound:sfx/begin"
   ]
  },
+ "bell_ring": {
+  "sounds": [
+   "lanternbound:sfx/bell_ring"
+  ]
+ },
  "bell_toll": {
   "sounds": [
    "lanternbound:sfx/bell_toll"
@@ -262,6 +267,11 @@
  "hammer": {
   "sounds": [
    "lanternbound:sfx/hammer"
+  ]
+ },
+ "hat": {
+  "sounds": [
+   "lanternbound:sfx/hat"
   ]
  },
  "heal": {
@@ -636,6 +646,16 @@
    "lanternbound:sfx/page"
   ]
  },
+ "page_full": {
+  "sounds": [
+   "lanternbound:sfx/page_full"
+  ]
+ },
+ "party_horn": {
+  "sounds": [
+   "lanternbound:sfx/party_horn"
+  ]
+ },
  "patrol_start": {
   "sounds": [
    "lanternbound:sfx/patrol_start"
@@ -644,6 +664,21 @@
  "pause": {
   "sounds": [
    "lanternbound:sfx/pause"
+  ]
+ },
+ "pet_boop": {
+  "sounds": [
+   "lanternbound:sfx/pet_boop"
+  ]
+ },
+ "pet_chirp": {
+  "sounds": [
+   "lanternbound:sfx/pet_chirp"
+  ]
+ },
+ "pet_purr": {
+  "sounds": [
+   "lanternbound:sfx/pet_purr"
   ]
  },
  "pickup": {
@@ -771,6 +806,11 @@
    "lanternbound:sfx/shop_bell"
   ]
  },
+ "shutter": {
+  "sounds": [
+   "lanternbound:sfx/shutter"
+  ]
+ },
  "slam": {
   "sounds": [
    "lanternbound:sfx/slam"
@@ -876,6 +916,11 @@
    "lanternbound:sfx/travel"
   ]
  },
+ "trophy": {
+  "sounds": [
+   "lanternbound:sfx/trophy"
+  ]
+ },
  "type": {
   "sounds": [
    "lanternbound:sfx/type"
@@ -884,6 +929,11 @@
  "unlock": {
   "sounds": [
    "lanternbound:sfx/unlock"
+  ]
+ },
+ "unveil": {
+  "sounds": [
+   "lanternbound:sfx/unveil"
   ]
  },
  "unwound_tick": {
@@ -934,6 +984,11 @@
  "wolf_howl": {
   "sounds": [
    "lanternbound:sfx/wolf_howl"
+  ]
+ },
+ "yawn": {
+  "sounds": [
+   "lanternbound:sfx/yawn"
   ]
  }
 }

@@ -143,12 +143,12 @@ final class Decoy extends Enemy {
 		float shimmer = 0.78f + 0.12f * (float) Math.sin(level.time * 9 + x);
 		float a = step == Step.FADE ? Math.max(0, 1 - t / 0.4f) : Math.min(1, t / 0.3f + (step == Step.AIM ? 0 : 1));
 		int alpha = Math.round(255 * shimmer * a);
-		float jitter = step == Step.AIM ? (float) Math.sin(t * 50) * 0.8f : 0;
+		float jitter = step == Step.AIM && !level.calm() ? (float) Math.sin(t * 50) * 0.8f : 0;
 		float sx = Math.round(ix + jitter) - s.ox();
 		float sy = Math.round(iy) - s.oy();
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xD8E6FF);
-		if (flash > 0 || step == Step.AIM && ((int) (t * 14) & 1) == 0) {
-			g.sprite(level.sprite(name + ".flash"), sx, sy, 1, flash > 0 ? 0xD0FFFFFF : 0x80FF5040);
+		if (flash > 0 || step == Step.AIM && level.blink(t, 14)) {
+			g.sprite(level.sprite(name + ".flash"), sx, sy, 1, level.soften(flash > 0 ? 0xD0FFFFFF : 0x80FF5040));
 		}
 	}
 }

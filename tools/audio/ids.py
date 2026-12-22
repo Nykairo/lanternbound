@@ -28,7 +28,8 @@ def sounds():
                 depth += {"(": 1, ")": -1}.get(src[i], 0)
                 i += 1
             ids.update(re.findall(r'"([a-z0-9_]+)"', src[m.end():i]))
-        ids.update(re.findall(r'"(quest_done_big|quest_done|blip_[a-z]+|step_[a-z]+)"', src))
+        # handed over by name: notices, voices, footsteps and what a pet says
+        ids.update(re.findall(r'"(quest_done_big|quest_done|trophy|blip_[a-z]+|step_[a-z]+|pet_(?:chirp|purr|boop))"', src))
     ids.discard("bark_")
     ids.discard("_")  # the joiner in "bark_" + id + "_" + n
     # footsteps per terrain
@@ -74,7 +75,7 @@ def music():
                     tracks.add(m.group(1))
     for path in _java_files():
         src = open(path, encoding="utf-8").read()
-        tracks.update(re.findall(r'music\(\s*[^;]*?"([a-z_]+)"\s*:\s*null\)', src))
+        tracks.update(re.findall(r'game\.music\("([a-z_]+)"\)', src))
     regions = open(os.path.join(JAVA, "data/Regions.java"), encoding="utf-8").read()
     bosses = open(os.path.join(JAVA, "data/Bosses.java"), encoding="utf-8").read()
     tracks.update(re.findall(r'"(boss(?:_[a-z]+)?)"', bosses))

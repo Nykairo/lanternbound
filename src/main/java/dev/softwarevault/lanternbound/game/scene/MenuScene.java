@@ -12,9 +12,12 @@ import java.util.Map;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Bestiary;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.Secrets;
 import dev.softwarevault.lanternbound.game.content.ShadowDiary;
+import dev.softwarevault.lanternbound.game.content.Songs;
+import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
@@ -41,16 +44,25 @@ import dev.softwarevault.lanternbound.game.util.Mth;
 
 /**
  * The big menu: hero and equipment, the bag, quests, the shadow's diary, the secrets found so
- * far, and what the mod sees of SkyBlock.
+ * far, the bestiary, the songbook, and what the mod sees of SkyBlock. The tabs are little
+ * pictures, with a name on the one that is open.
  */
 public final class MenuScene extends Scene {
 	public enum Tab {
-		HERO, BAG, QUESTS, DIARY, SECRETS, SKYBLOCK
+		HERO("Hero"), BAG("Bag"), QUESTS("Quests"), DIARY("Diary"), SECRETS("Secrets"), BEASTS("Bestiary"), SONGS("Songbook"),
+		SKYBLOCK("SkyBlock");
+
+		final String label;
+
+		Tab(String label) {
+			this.label = label;
+		}
 	}
 
-	private static final String[] TAB_NAMES = {"Hero", "Bag", "Quests", "Diary", "Secrets", "SkyBlock"};
-	private static final int TAB_W = 56;
-	private static final int TAB_STEP = 60;
+	/** A closed tab is just its picture. */
+	private static final int TAB_W = 24;
+	private static final int TAB_H = 15;
+	private static final int CARD_H = 42;
 	private static final String[] SLOT_NAMES = {"Weapon", "Armor", "Charm", "Charm", "Quick item"};
 
 	private final WorldScene world;
@@ -87,6 +99,25 @@ public final class MenuScene extends Scene {
 	@Override
 	public void enter() {
 		game.audio().play("menu_open", 0.4f, 1f);
+		opened();
+	}
+
+	/** Some tabs have something to do when they are turned to. */
+	private void opened() {
+		if (tab == Tab.BEASTS) {
+			// pages that were already full before there was a bestiary
+			int n = game.fillPages();
+			if (n > 0) {
+				say((n == 1 ? "A page was" : n + " pages were") + " full already! +" + n * Bestiary.PAGE_GLIMMERS + " glimmers");
+			}
+		} else if (tab == Tab.SONGS) {
+			known = Songs.known(game.core.songs(), save());
+			for (int i = 0; i < Songs.all().size(); i++) {
+				if (Songs.all().get(i).track().equals(world.songbookSong())) {
+					index = i;
+				}
+			}
+		}
 	}
 
 	// --- input ----------------------------------------------------------------------
@@ -116,7 +147,8 @@ public final class MenuScene extends Scene {
 		}
 		int[] r = rect();
 		for (int i = 0; i < tabs; i++) {
-			if (in.clicked() && in.mouseIn(r[0] + 8 + i * TAB_STEP, r[1] + 5, TAB_W, 15)) {
+			int[] t = tabRect(i);
+			if (in.clicked() && in.mouseIn(t[0], t[1], t[2], t[3])) {
 				newTab = i;
 			}
 		}
@@ -126,6 +158,7 @@ public final class MenuScene extends Scene {
 			scroll = 0;
 			page = 0;
 			game.audio().play("tab", 0.4f, 1f);
+			opened();
 			return;
 		}
 		if (tab == Tab.DIARY) {
@@ -174,17 +207,35 @@ public final class MenuScene extends Scene {
 		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
 	}
 
+	/** Where a tab sits: closed ones in a row, the open one wide enough for its name. */
+	private int[] tabRect(int i) {
+		int x = rect()[0] + 8;
+		for (int k = 0; k < i; k++) {
+			x += tabWidth(k) + 3;
+		}
+		return new int[] {x, rect()[1] + 5, tabWidth(i), TAB_H};
+	}
+
+	private int tabWidth(int i) {
+		return i == tab.ordinal() ? TAB_W + game.font().width(tab.label) + 6 : TAB_W;
+	}
+
 	private int listWidth() {
 		return 150;
 	}
 
 	private int visibleRows() {
-		return Math.max(4, (rect()[3] - (tab == Tab.SECRETS ? 60 : 44)) / 13);
+		int spare = switch (tab) {
+			case SECRETS, SONGS -> 60;
+			case BEASTS -> 62 + Bestiary.MILESTONES.length * 10 + 11;
+			default -> 44;
+		};
+		return Math.max(4, (rect()[3] - spare) / 13);
 	}
 
-	/** Where the rows of the list start; the secrets tab has its count above them. */
+	/** Where the rows of the list start; some tabs have a count above them. */
 	private int listTop() {
-		return rect()[1] + (tab == Tab.SECRETS ? 44 : 30);
+		return rect()[1] + (tab == Tab.SECRETS || tab == Tab.BEASTS || tab == Tab.SONGS ? 44 : 30);
 	}
 
 	private int rows() {
@@ -193,6 +244,8 @@ public final class MenuScene extends Scene {
 			case BAG -> bagItems().size();
 			case QUESTS -> save().quests.active.size();
 			case SECRETS -> Secrets.total();
+			case BEASTS -> Bestiary.pages().size();
+			case SONGS -> Songs.all().size();
 			case DIARY, SKYBLOCK -> 0;
 		};
 	}
@@ -201,6 +254,7 @@ public final class MenuScene extends Scene {
 		switch (tab) {
 			case HERO -> openPicker(index);
 			case BAG -> useBagItem(bagItems().get(index));
+			case SONGS -> playSong(Songs.all().get(index).track());
 			case QUESTS -> {
 				QuestState q = save().quests.active.get(index);
 				QuestDef def = game.core.quests.get(q.id);
@@ -386,29 +440,58 @@ public final class MenuScene extends Scene {
 		int[] r = rect();
 		g.rect(0, 0, g.width(), g.height(), 0x88080612);
 		ui.panel(g, r[0], r[1], r[2], r[3], Ui.Style.NORMAL);
-		for (int i = 0; i < TAB_NAMES.length; i++) {
-			ui.button(g, r[0] + 8 + i * TAB_STEP, r[1] + 5, TAB_W, 15, TAB_NAMES[i], tab.ordinal() == i, true);
-		}
 		switch (tab) {
 			case HERO -> renderHero(g, r);
 			case BAG -> renderBag(g, r);
 			case QUESTS -> renderQuests(g, r);
 			case DIARY -> renderDiary(g, r);
 			case SECRETS -> renderSecrets(g, r);
+			case BEASTS -> renderBeasts(g, r);
+			case SONGS -> renderSongs(g, r);
 			case SKYBLOCK -> renderSkyblock(g, r);
 		}
-		if (tab != Tab.DIARY && tab != Tab.SECRETS) {
+		renderTabs(g);
+		if (tab != Tab.DIARY && tab != Tab.SECRETS && tab != Tab.BEASTS) {
 			String hint = game.input().key(Button.BACK) + " to close";
 			f.draw(g, hint, r[0] + r[2] - 8 - f.width(hint), r[1] + r[3] - 11, Colors.TEXT_FAINT);
 		}
 		if (messageTime > 0) {
-			float a = Math.min(1, messageTime);
-			int mw = f.width(message) + 16;
-			g.rect(g.width() / 2f - mw / 2f, r[1] + r[3] - 18, mw, 13, Mth.withAlpha(0xFF120D1C, a * 0.9f));
-			f.centered(g, message, g.width() / 2f, r[1] + r[3] - 16, Mth.withAlpha(Colors.GOLD_LIGHT, a));
+			// a tag that opens on the lower edge of the panel, where no tab has anything to read
+			float wide = Mth.easeOutCubic(Math.min(1, Math.min((2.5f - messageTime) * 6, messageTime * 6)));
+			int mw = Math.max(12, Math.round((f.width(message) + 18) * wide));
+			ui.panel(g, (g.width() - mw) / 2, r[1] + r[3] - 7, mw, 15, Ui.Style.GOLD);
+			if (wide > 0.98f) {
+				f.centered(g, message, g.width() / 2f, r[1] + r[3] - 3, Colors.GOLD_LIGHT);
+			}
 		}
 		if (picker != null) {
 			renderPicker(g);
+		}
+	}
+
+	private void renderTabs(Canvas g) {
+		Font f = game.font();
+		String under = null;
+		int[] at = null;
+		for (Tab t : Tab.values()) {
+			int[] b = tabRect(t.ordinal());
+			boolean open = t == tab;
+			game.ui().panel(g, b[0], b[1], b[2], b[3], open ? Ui.Style.SELECTED : Ui.Style.NORMAL);
+			g.sprite(game.atlas().get("ui.tab." + t.name().toLowerCase(Locale.ROOT)), b[0] + 6, b[1] + 2, 1, open ? Canvas.WHITE : 0xFFB8AED0);
+			if (open) {
+				f.shadow(g, t.label, b[0] + TAB_W - 1, b[1] + 4, Colors.GOLD_LIGHT);
+			} else if (picker == null && game.input().mouseIn(b[0], b[1], b[2], b[3])) {
+				under = t.label;
+				at = b;
+			}
+		}
+		if (under != null) {
+			// the name of whatever the mouse is over, on a little tag
+			int w = f.width(under) + 8;
+			int x = at[0] + at[2] / 2 - w / 2;
+			g.rect(x, at[1] + TAB_H + 1, w, 12, 0xFF120D1C);
+			g.frame(x, at[1] + TAB_H + 1, w, 12, 0xFF6E5A96);
+			f.draw(g, under, x + 4, at[1] + TAB_H + 3, Colors.TEXT);
 		}
 	}
 
@@ -422,6 +505,19 @@ public final class MenuScene extends Scene {
 		}
 		f.shadow(g, Hud.clip(f, text, w - 22 - (right.isEmpty() ? 0 : f.width(right) + 4)), x + 20, y + 2, sel ? Colors.GOLD_LIGHT : color);
 		if (!right.isEmpty()) {
+			f.draw(g, right, x + w - 3 - f.width(right), y + 2, Colors.TEXT_DIM);
+		}
+	}
+
+	/** A row without a picture, for the longer lists. */
+	private void plainRow(Canvas g, int x, int y, int w, boolean sel, String text, String right, int color) {
+		Font f = game.font();
+		if (sel) {
+			g.rect(x, y, w, 12, 0x40F6B93B);
+		}
+		int rw = right.isBlank() ? right.length() * 3 : f.width(right) + 6;
+		f.shadow(g, Hud.clip(f, text, w - 6 - rw), x + 4, y + 2, sel ? Colors.GOLD_LIGHT : color);
+		if (!right.isBlank()) {
 			f.draw(g, right, x + w - 3 - f.width(right), y + 2, Colors.TEXT_DIM);
 		}
 	}
@@ -444,10 +540,10 @@ public final class MenuScene extends Scene {
 			f.draw(g, SLOT_NAMES[i], lx + 20, y, Colors.TEXT_FAINT);
 			row(g, lx, y + 9, listWidth(), index == i, d == null ? "ui.icon.empty" : d.icon(), label, "", d == null ? Colors.TEXT_FAINT : Colors.TEXT);
 		}
-		// the hero, big
+		// the hero, big, with room over the head for a hat
 		int px = r[0] + 190;
-		int py = r[1] + 96;
-		g.rect(px - 30, py - 62, 60, 70, 0x60120D1C);
+		int py = r[1] + 106;
+		g.rect(px - 30, r[1] + 26, 60, 88, 0x60120D1C);
 		String frame = "idled" + ((int) (game.time() * 2) % 2);
 		Hero.paint(g, game, s.hero.look, frame, px, py, 3, 255, 0);
 		f.centered(g, s.hero.name, px, py + 10, Colors.TEXT);
@@ -859,6 +955,168 @@ public final class MenuScene extends Scene {
 			String label = (m.count() < 0 ? "All" : need + "") + ": " + Items.get(m.item()).name();
 			f.draw(g, Hud.clip(f, label, dw - 10), dx, my, got ? Colors.GREEN_LIGHT : Colors.TEXT_FAINT);
 			my += 10;
+		}
+	}
+
+	// --- the bestiary ----------------------------------------------------------------------------
+
+	private void renderBeasts(Canvas g, int[] r) {
+		Font f = game.font();
+		SaveGame s = save();
+		List<Bestiary.Page> pages = Bestiary.pages();
+		int full = Bestiary.fullPages(s);
+		int lx = r[0] + 10;
+		String head = "Full pages: " + full + " of " + pages.size();
+		f.shadow(g, head, lx, r[1] + 28, Colors.GOLD_LIGHT);
+		int top = listTop();
+		for (int i = 0; i < visibleRows() && scroll + i < pages.size(); i++) {
+			Bestiary.Page p = pages.get(scroll + i);
+			int met = 0;
+			for (String foe : p.foes()) {
+				if (Bestiary.kills(s, foe) > 0) {
+					met++;
+				}
+			}
+			boolean been = met > 0 || s.world.visited.contains(p.region().id());
+			boolean done = met == p.foes().size();
+			plainRow(g, lx, top + i * 13, listWidth(), scroll + i == index, been ? p.region().name() : "???",
+					met + "/" + p.foes().size(), done ? Colors.GREEN_LIGHT : been ? Colors.TEXT : Colors.TEXT_FAINT);
+		}
+		int my = r[1] + r[3] - 9 - Bestiary.MILESTONES.length * 10;
+		f.draw(g, "For full pages", lx, my - 11, Colors.GOLD);
+		for (int[] m : Bestiary.MILESTONES) {
+			int need = m[0] < 0 ? pages.size() : m[0];
+			String label = (m[0] < 0 ? "All" : need + "") + ": " + Items.get(Bestiary.CHARMS[m[1]]).name();
+			f.draw(g, Hud.clip(f, label, listWidth()), lx, my, full >= need ? Colors.GREEN_LIGHT : Colors.TEXT_FAINT);
+			my += 10;
+		}
+		Bestiary.Page p = pages.get(Math.max(0, Math.min(index, pages.size() - 1)));
+		int dx = lx + listWidth() + 12;
+		int dw = r[0] + r[2] - dx - 10;
+		int dy = r[1] + 28;
+		boolean charm = s.world.flags.contains(Bestiary.flag(p.region().id()));
+		String note = charm ? "Page charm: +10% damage" : "Beat them all once";
+		int nw = f.width(note);
+		boolean been = s.world.visited.contains(p.region().id());
+		f.shadow(g, Hud.clip(f, been ? p.region().name() : "Not been there", dw - nw - 6), dx, dy, Colors.TEAL);
+		f.draw(g, note, dx + dw - nw, dy, charm ? Colors.GREEN_LIGHT : Colors.TEXT_FAINT);
+		dy += 13;
+		for (String foe : p.foes()) {
+			beast(g, dx, dy, dw, foe, Bestiary.kills(s, foe));
+			dy += CARD_H;
+		}
+	}
+
+	/** One foe's card: its picture (a shape until it has been beaten), its name, the count and a line about it. */
+	private void beast(Canvas g, int x, int y, int w, String foe, long kills) {
+		Font f = game.font();
+		boolean met = kills > 0;
+		// a foe not met yet is a dark shape against a little light
+		g.rect(x, y, 44, CARD_H - 3, met ? 0xFF150F22 : 0xFF2C2440);
+		g.rect(x, y + CARD_H - 11, 44, 8, met ? 0xFF241A36 : 0xFF3A3052);
+		g.frame(x, y, 44, CARD_H - 3, met ? 0xFF6E5A96 : 0xFF3D2F57);
+		int beat = met ? (int) (game.time() / 0.4f + foe.length()) % 2 : 0;
+		g.draw(game.atlas().get(Enemies.get(foe).sprite() + ".l." + beat), x + 22, y + CARD_H - 6, met ? Canvas.WHITE : 0xFF100A18);
+		int tx = x + 50;
+		String count = met ? "x " + kills : "";
+		f.shadow(g, Hud.clip(f, met ? Enemies.get(foe).name() : "???", w - 54 - f.width(count)), tx, y + 2,
+				met ? Enemies.get(foe).elite() ? Colors.ORANGE : Colors.TEXT : Colors.TEXT_FAINT);
+		f.draw(g, count, x + w - f.width(count), y + 2, Colors.GOLD);
+		int ly = y + 14;
+		for (String l : f.wrap(met ? Bestiary.line(foe) : "Not beaten yet.", w - 50)) {
+			f.draw(g, l, tx, ly, met ? Colors.TEXT_DIM : Colors.TEXT_FAINT);
+			ly += 10;
+		}
+	}
+
+	// --- the songbook ------------------------------------------------------------------------------
+
+	private java.util.Set<String> known = java.util.Set.of();
+
+	private void playSong(String track) {
+		if (!known.contains(track)) {
+			say("You haven't heard this one yet.");
+			game.audio().play("deny", 0.4f, 1f);
+		} else if (!game.settings().music) {
+			say("The music is off in the settings.");
+			game.audio().play("deny", 0.4f, 1f);
+		} else if (track.equals(world.songbookSong())) {
+			world.playSong(null);
+			say("Back to what this place plays.");
+		} else {
+			world.playSong(track);
+		}
+	}
+
+	private void renderSongs(Canvas g, int[] r) {
+		Font f = game.font();
+		List<Songs.Song> all = Songs.all();
+		int have = 0;
+		for (Songs.Song s : all) {
+			if (known.contains(s.track())) {
+				have++;
+			}
+		}
+		int lx = r[0] + 10;
+		f.shadow(g, "Songs heard: " + have + " of " + all.size(), lx, r[1] + 28, Colors.GOLD_LIGHT);
+		String on = world.songbookSong();
+		int top = listTop();
+		for (int i = 0; i < visibleRows() && scroll + i < all.size(); i++) {
+			Songs.Song s = all.get(scroll + i);
+			boolean has = known.contains(s.track());
+			boolean plays = s.track().equals(on);
+			plainRow(g, lx, top + i * 13, listWidth(), scroll + i == index, has ? s.title() : "???", plays ? "    " : "",
+					plays ? Colors.GREEN_LIGHT : has ? Colors.TEXT : Colors.TEXT_FAINT);
+			if (plays) {
+				bars(g, lx + listWidth() - 10, top + i * 13 + 9, 6, Colors.GREEN_LIGHT);
+			}
+		}
+		Songs.Song sel = all.get(Math.max(0, Math.min(index, all.size() - 1)));
+		boolean has = known.contains(sel.track());
+		boolean plays = sel.track().equals(on);
+		int dx = lx + listWidth() + 14;
+		int dw = r[0] + r[2] - dx - 10;
+		int cx = dx + dw / 2;
+		int by = top + 82;
+		// the music box from home, on a shelf, with the notes coming out of it while it plays
+		g.rect(dx, top, dw, 84, 0xFF150F22);
+		g.frame(dx, top, dw, 84, 0xFF3D2F57);
+		g.rect(dx + 1, by - 8, dw - 2, 9, 0xFF3A2620);
+		g.rect(dx + 1, by - 8, dw - 2, 1, 0xFF7C4A2C);
+		var box = game.atlas().get("p.music_box");
+		int hop = plays && (int) (game.time() * 4) % 2 == 0 ? 1 : 0;
+		g.sprite(box, cx - box.w(), by - 2 - box.h() * 2 + hop, 2, has ? Canvas.WHITE : 0xFF4A3E5E);
+		if (plays) {
+			for (int i = 0; i < 4; i++) {
+				float t = (game.time() * 0.45f + i * 0.25f) % 1f;
+				int a = (int) (230 * (1 - t));
+				g.sprite(game.atlas().get("ui.emote.music"), cx + 14 + t * 30 + (float) Math.sin(t * 9 + i) * 4, by - 60 - t * 16, 1,
+						a << 24 | new int[] {0xFFE07A, 0xB4D86B, 0x62B6DF, 0xE486AD}[i]);
+			}
+			bars(g, dx + 8, by - 12, 22, Colors.GREEN_LIGHT);
+			bars(g, dx + 20, by - 12, 16, Colors.TEAL);
+		}
+		int y = top + 90;
+		f.shadow(g, Hud.clip(f, has ? sel.title() : "Not heard yet", dw), dx, y, has ? Colors.GOLD_LIGHT : Colors.TEXT_DIM);
+		y += 12;
+		for (String l : f.wrap(has ? sel.where() : "It's out there somewhere. Keep walking.", dw)) {
+			f.draw(g, l, dx, y, has ? Colors.TEAL : Colors.TEXT_FAINT);
+			y += 10;
+		}
+		if (has) {
+			String key = game.input().key(Button.CONFIRM);
+			f.draw(g, plays ? key + " to stop" : key + " to play", dx, y + 4, Colors.TEXT_DIM);
+			if (plays) {
+				f.draw(g, Hud.clip(f, "Stays on till you travel", dw), dx, y + 15, Colors.TEXT_FAINT);
+			}
+		}
+	}
+
+	/** Four little bars that jump about while a song is on. */
+	private void bars(Canvas g, int x, int bottom, int tall, int color) {
+		for (int i = 0; i < 4; i++) {
+			int h = 1 + Math.round((tall - 1) * (0.5f + 0.5f * (float) Math.sin(game.time() * (5 + i * 1.7f) + i * 2)));
+			g.rect(x + i * 2, bottom - h, 1, h, color);
 		}
 	}
 

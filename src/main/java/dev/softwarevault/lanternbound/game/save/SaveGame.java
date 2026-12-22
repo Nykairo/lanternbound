@@ -32,6 +32,10 @@ public final class SaveGame {
 	public final List<Reward> pending = new ArrayList<>();
 	/** What the shadow did up in SkyBlock lately, a page a day. */
 	public final Diary diary = new Diary();
+	/** The big moments up in SkyBlock, kept on the shelf at home, oldest first. */
+	public final List<Trophy> trophies = new ArrayList<>();
+	/** The latest falls up in SkyBlock, each with a little stone in the Ossuary, oldest first. */
+	public final List<Grave> graves = new ArrayList<>();
 
 	public boolean retired;
 	public long retiredAt;
@@ -48,6 +52,8 @@ public final class SaveGame {
 		public boolean ownSkin;
 		/** Colours kept from a skin: a partner's, or the player's own when the hero retired. Null if none. */
 		public int[] tones;
+		/** The hat from the stall in Lanternvale the hero has on, or "" for none. */
+		public String hat = "";
 
 		public void copy(Look other) {
 			skin = other.skin;
@@ -55,6 +61,7 @@ public final class SaveGame {
 			cloak = other.cloak;
 			ownSkin = other.ownSkin;
 			tones = other.tones == null ? null : other.tones.clone();
+			hat = other.hat;
 		}
 
 		Map<String, Object> toJson() {
@@ -66,6 +73,9 @@ public final class SaveGame {
 			if (tones != null) {
 				m.put("tones", HeroLook.write(tones));
 			}
+			if (!hat.isEmpty()) {
+				m.put("hat", hat);
+			}
 			return m;
 		}
 
@@ -75,6 +85,7 @@ public final class SaveGame {
 			cloak = (int) Json.num(m, "cloak", 0);
 			ownSkin = Json.bool(m, "ownSkin", ownSkinUnlessSaid);
 			tones = HeroLook.read(Json.str(m, "tones", ""));
+			hat = Json.str(m, "hat", "");
 		}
 	}
 
@@ -283,6 +294,53 @@ public final class SaveGame {
 		}
 	}
 
+	/**
+	 * A keepsake on the shelf at home.
+	 *
+	 * @param key   what it was for, so the same thing never gets two ("drop.necron's handle")
+	 * @param title what the little card under it says
+	 * @param icon  which trophy stands there: cup_gold, gem, egg, medal, ribbon, fish, skull...
+	 * @param where the SkyBlock island it happened on
+	 * @param when  epoch millis
+	 */
+	public record Trophy(String key, String title, String icon, String where, long when) {
+		Map<String, Object> toJson() {
+			Map<String, Object> m = new LinkedHashMap<>();
+			m.put("key", key);
+			m.put("title", title);
+			m.put("icon", icon);
+			m.put("where", where);
+			m.put("when", when);
+			return m;
+		}
+
+		static Trophy read(Map<String, Object> m) {
+			return new Trophy(Json.str(m, "key", ""), Json.str(m, "title", ""), Json.str(m, "icon", "cup_bronze"),
+					Json.str(m, "where", ""), Json.num(m, "when", 0));
+		}
+	}
+
+	/**
+	 * A little stone for a fall up in SkyBlock.
+	 *
+	 * @param cause the line after "You", like "fell into the void."
+	 * @param where the SkyBlock island it happened on
+	 * @param when  epoch millis
+	 */
+	public record Grave(String cause, String where, long when) {
+		Map<String, Object> toJson() {
+			Map<String, Object> m = new LinkedHashMap<>();
+			m.put("cause", cause);
+			m.put("where", where);
+			m.put("when", when);
+			return m;
+		}
+
+		static Grave read(Map<String, Object> m) {
+			return new Grave(Json.str(m, "cause", "died."), Json.str(m, "where", ""), Json.num(m, "when", 0));
+		}
+	}
+
 	/** Co-op link data. The partner's hero is a read-only copy from the last sync. */
 	public static final class Coop {
 		public String server = "";
@@ -345,6 +403,16 @@ public final class SaveGame {
 		}
 		m.put("pending", rewards);
 		m.put("diary", diary.toJson());
+		List<Object> shelf = new ArrayList<>();
+		for (Trophy t : trophies) {
+			shelf.add(t.toJson());
+		}
+		m.put("trophies", shelf);
+		List<Object> stones = new ArrayList<>();
+		for (Grave g : graves) {
+			stones.add(g.toJson());
+		}
+		m.put("graves", stones);
 		m.put("retired", retired);
 		m.put("retiredAt", retiredAt);
 		m.put("epitaph", epitaph);
@@ -377,6 +445,19 @@ public final class SaveGame {
 			}
 		}
 		s.diary.read(Json.arr(m, "diary"));
+		for (Object o : Json.arr(m, "trophies")) {
+			if (o instanceof Map) {
+				Trophy t = Trophy.read((Map<String, Object>) o);
+				if (!t.key().isEmpty()) {
+					s.trophies.add(t);
+				}
+			}
+		}
+		for (Object o : Json.arr(m, "graves")) {
+			if (o instanceof Map) {
+				s.graves.add(Grave.read((Map<String, Object>) o));
+			}
+		}
 		s.retired = Json.bool(m, "retired", false);
 		s.retiredAt = Json.num(m, "retiredAt", 0);
 		s.epitaph = Json.str(m, "epitaph", "");

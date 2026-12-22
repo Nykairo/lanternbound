@@ -1,0 +1,113 @@
+# Keepsakes: the inside of Hearth House, Milliner Toque and the hat stall, and the bell that
+# calls old enemies back. None of it is part of the story; the story never asks for it either.
+
+# --- Hearth House ----------------------------------------------------------------------------
+
+=== home_door
+?flag home.seen -> home_in
+~: The door sticks, then gives. It smells of woodsmoke and honey in there, the way it always has.
+! flag home.seen
+-> home_in
+
+=== home_in
+! travel home start
+
+=== home_desk
+~: Odile's writing desk. Two books lie open on it: one full of foes, one full of your shadow's handwriting.
+* Open the bestiary. -> home_bestiary
+* Read the shadow's diary. -> home_diary
+* Leave them be. -> end_talk
+
+=== home_bestiary
+! menu beasts
+
+=== home_diary
+! menu diary
+
+=== home_music
+! menu songs
+
+=== home_hats
+! hats mine
+
+=== home_tea
+?flag tea.two -> home_tea_three
+?flag tea.one -> home_tea_two
+! flag tea.one
+~: The pot is still warm. It is, in fact, always still warm. Odile says it's a good pot. You have learned not to ask.
+! heal
+! sound drink 0.6
+
+=== home_tea_two
+! flag tea.two
+~: You take the chair that doesn't wobble. The other one wobbles on purpose, so guests feel useful when they fold up a bit of paper for it.
+! heal
+! sound drink 0.6
+
+=== home_tea_three
+~: Tea. Outside, the great lantern hums. In here, nothing needs doing for as long as the cup lasts.
+! heal
+! sound drink 0.6
+
+=== home_bed
+~: Your own bed, with the good blanket on it.
+* Lie down for a bit. -> home_sleep
+* Not now. -> end_talk
+
+=== home_sleep
+! inn
+~: You close your eyes for a moment. The moment turns out to be a long one. You wake up rested, with a crease from the pillow on your cheek.
+
+# --- hats --------------------------------------------------------------------------------------
+
+=== hat_stall
+?flag met.toque -> hat_stall_open
+~: Hats, stacked on hats, stacked on a small table that has given up. A sign says: {gold}LOOKS ONLY. NO REFUNDS. NO NEED.{/}
+! hats
+
+=== hat_stall_open
+! hats
+
+=== talk_toque
+?flag met.toque -> talk_toque_again
+! flag met.toque
+toque(happy): Stop! Don't move! There. Now I've measured you. Twenty-two and a quarter, with a little bump. Lovely bump.
+toque: Milliner Toque. I make hats. They won't make you stronger, faster or cleverer. They'll make you look as if you already were.
+toque(happy): Try on anything you like. The mirror's free, and it's kinder than most.
+* Show me the hats. -> hat_stall_open
+* Which one are you wearing? -> toque_wearing
+* Another time. -> toque_bye
+
+=== talk_toque_again
+?flag fest.any -> talk_toque_fest
+toque: Back again! Your head hasn't changed. I checked from over here.
+* Show me the hats. -> hat_stall_open
+* Which one are you wearing? -> toque_wearing
+* Just passing. -> toque_bye
+
+=== talk_toque_fest
+toque(happy): Perfect timing! It's festival time, and I've got something on the stall that only comes out on days like this.
+* Show me the hats. -> hat_stall_open
+* Which one are you wearing? -> toque_wearing
+* Just passing. -> toque_bye
+
+=== toque_wearing
+toque: Which one? All of them, dear. If I put one down, somebody buys it, and then where would I be?
+toque(happy): Bareheaded. In public. No.
+* Show me the hats, then. -> hat_stall_open
+* Fair enough. -> toque_bye
+
+=== toque_bye
+toque: Mind your head. I mean it as a compliment.
+
+# --- the rematch bell ----------------------------------------------------------------------------
+
+=== rematch_bell
+?flag bell.known -> rematch_ring
+~: A brass bell on a frame, with a rope for everyone you've ever beaten. The plate on it reads: {gold}RING FOR A REMATCH{/}.
+~: Under that, in Captain Brin's square handwriting: "They come if they feel like it. They usually feel like it. They've been practising. So should you."
+! flag bell.known
+-> rematch_ring
+
+=== rematch_ring
+! rematch

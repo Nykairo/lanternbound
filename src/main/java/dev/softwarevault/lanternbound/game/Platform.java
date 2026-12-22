@@ -21,6 +21,11 @@ public interface Platform {
 		return System.currentTimeMillis();
 	}
 
+	/** Where the player's own pictures go, e.g. .minecraft/screenshots. */
+	default Path pictureDir() {
+		return dataDir().resolve("postcards");
+	}
+
 	void log(String message);
 
 	void warn(String message, Throwable error);

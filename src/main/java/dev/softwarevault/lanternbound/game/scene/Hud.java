@@ -9,6 +9,7 @@ import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.entity.Companion;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Npc;
+import dev.softwarevault.lanternbound.game.entity.Pet;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -56,12 +57,33 @@ public final class Hud {
 			return; // a dialog box or a popup owns the middle and the bottom of the screen
 		}
 		if (!world.inArena()) {
-			prompt(g, level, alpha);
+			prompt(g, level, alpha, bannerBox(g, bannerTime, title, sub));
 			hints(g);
 		}
 		skills(g, hero, save, 4, g.height() - 26);
 		banner(g, bannerTime, title, sub);
 		autoNote(g);
+		postcard(g);
+	}
+
+	/** The click of the shutter, then a little card sliding in to say where the picture went. */
+	private void postcard(Canvas g) {
+		if (world.shutter > 0) {
+			float bright = game.settings().calm ? 0.12f : 0.55f;
+			g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFFFFF6E0, bright * Math.min(1, world.shutter / 0.6f)));
+		}
+		if (world.cardTime <= 0) {
+			return;
+		}
+		Font f = game.font();
+		float in = Mth.easeOutCubic(Math.min(1, (3.4f - world.cardTime) * 4)) * Math.min(1, world.cardTime * 3);
+		int w = f.width(world.cardNote) + 46;
+		int x = g.width() - Math.round((w + 4) * in);
+		int y = g.height() - 48;
+		g.rect(x, y, w, 26, 0xE0120D1C);
+		g.frame(x, y, w, 26, 0xFFF6B93B);
+		g.sprite(game.atlas().get("ui.postcard"), x + 4, y + 2, 1, Canvas.WHITE);
+		f.shadow(g, world.cardNote, x + 38, y + 9, Colors.TEXT);
 	}
 
 	// --- fighting by hand or by itself ---------------------------------------------------
@@ -108,7 +130,9 @@ public final class Hud {
 	private void heroPlate(Canvas g, Hero hero, SaveGame save, int x, int y) {
 		Ui ui = game.ui();
 		Font f = game.font();
-		int w = 118;
+		// the plate grows with the numbers on it, which get long later on
+		String health = hero.hp + "/" + hero.maxHp;
+		int w = Math.max(118, 81 + f.width(hero.maxHp + "/" + hero.maxHp) + 6);
 		ui.panel(g, x, y, w, 40, Ui.Style.DARK);
 		f.shadow(g, save.hero.name, x + 6, y + 4, Colors.TEXT);
 		String lv = "Lv " + save.hero.level;
@@ -127,11 +151,11 @@ public final class Hud {
 		ui.bar(g, barX, y + 16, barW, 4, hpLag, 0xFFFFF1E0, 0xFF2A1426);
 		if (hpShown > 0) {
 			int fw = Math.round(barW * hpShown);
-			int col = hpShown < 0.3f && (game.time() * 3 % 1) < 0.5f ? 0xFFFF7A7A : Colors.RED;
+			int col = hpShown < 0.3f && (game.settings().calm || (game.time() * 3 % 1) < 0.5f) ? 0xFFFF7A7A : Colors.RED;
 			g.rect(barX, y + 16, fw, 4, col);
 			g.rect(barX, y + 16, fw, 1, Mth.lerpColor(col, 0xFFFFFFFF, 0.35f));
 		}
-		f.draw(g, hero.hp + "/" + hero.maxHp, barX + barW + 4, y + 14, Colors.TEXT_DIM);
+		f.draw(g, health, barX + barW + 4, y + 14, Colors.TEXT_DIM);
 
 		float sp = hero.stats.maxSpark <= 0 ? 0 : hero.spark / hero.stats.maxSpark;
 		ui.icon(g, "spark", x + 5, y + 23);
@@ -261,7 +285,8 @@ public final class Hud {
 		Ui ui = game.ui();
 		var in = game.input();
 		int y = g.height() - 12;
-		String[][] list = {{in.key(Button.MENU), "Menu"}, {in.key(Button.MAP), "Map"}, {in.key(Button.QUESTS), "Quests"}};
+		String[][] list = {{in.key(Button.MENU), "Menu"}, {in.key(Button.MAP), "Map"}, {in.key(Button.QUESTS), "Quests"},
+				{in.key(Button.PHOTO), "Postcard"}};
 		int x = g.width() - 4;
 		for (int i = list.length - 1; i >= 0; i--) {
 			x -= ui.hintWidth(list[i][0], list[i][1]);
@@ -272,7 +297,7 @@ public final class Hud {
 
 	// --- prompts and banners --------------------------------------------------------------
 
-	private void prompt(Canvas g, Level level, float alpha) {
+	private void prompt(Canvas g, Level level, float alpha, int[] banner) {
 		Object focus = world.focus();
 		if (focus == null) {
 			return;
@@ -285,9 +310,10 @@ public final class Hud {
 			wy = n.lerpY(alpha) - 30;
 			label = "Talk";
 		} else if (focus instanceof WorldScene.Spot s) {
-			wx = s.x();
-			wy = s.y() - 26;
-			label = switch (s.type()) {
+			wx = s.x() + Sideshow.promptSide(s);
+			wy = s.y() - Sideshow.promptHeight(s);
+			String extra = Sideshow.label(s);
+			label = extra != null ? extra : switch (s.type()) {
 				case "sign" -> "Read";
 				case "chest", "lucky" -> "Open";
 				case "board" -> "Quest board";
@@ -296,6 +322,10 @@ public final class Hud {
 				case "use" -> s.data().split(" ")[1].replace('_', ' ');
 				default -> "Look";
 			};
+		} else if (focus instanceof Pet p) {
+			wx = p.lerpX(alpha);
+			wy = p.lerpY(alpha) - 38;
+			label = "Pat";
 		} else {
 			return;
 		}
@@ -304,8 +334,43 @@ public final class Hud {
 		int w = ui.hintWidth(key, label);
 		float sx = Math.round(level.screenX(wx, alpha) - w / 2f);
 		float sy = Math.round(level.screenY(wy, alpha) + (float) Math.sin(game.time() * 4) * 1.2f);
+		if (banner != null && sx - 3 < banner[2] && sx + w + 3 > banner[0] && sy - 2 < banner[3] && sy + 11 > banner[1]) {
+			// a place's name is in the way up there, so the prompt waits at the hero's feet
+			sy = Math.max(banner[3] + 3, Math.round(level.screenY(level.hero.lerpY(alpha), alpha)) + 6);
+		}
 		g.rect(sx - 3, sy - 2, w + 6, 13, 0xB0120D1C);
 		ui.hint(g, sx, sy, key, label);
+	}
+
+	/** Where the banner is on the screen right now: left, top, right, bottom. Null while there is none. */
+	private int[] bannerBox(Canvas g, float time, String title, String sub) {
+		if (time <= 0 || title == null || title.isEmpty()) {
+			return null;
+		}
+		Font f = game.font();
+		int cx = g.width() / 2;
+		int scale = bannerScale(f, title, cx);
+		int wide = f.bigWidth(title, scale);
+		int bottom = 30 + (scale == 2 ? 19 : 11) + 2;
+		for (String l : bannerLines(f, sub, g.width())) {
+			wide = Math.max(wide, f.width(l));
+			bottom += Font.LINE;
+		}
+		int half = wide / 2 + 12;
+		return new int[] {cx - half, 24, cx + half, bottom};
+	}
+
+	/**
+	 * The hero's plate sits on the left and the quest list on the right: on a small window a long
+	 * name like "The Midnight Market" would run into them, so it comes down to plain size.
+	 */
+	private static int bannerScale(Font f, String title, int cx) {
+		return f.bigWidth(title, 2) <= 2 * (cx - 128) ? 2 : 1;
+	}
+
+	/** A long second line is broken in two rather than run off the sides. */
+	private static List<String> bannerLines(Font f, String sub, int viewW) {
+		return sub == null || sub.isEmpty() ? List.of() : f.wrap(sub, Math.min(380, viewW - 28));
 	}
 
 	private void banner(Canvas g, float time, String title, String sub) {
@@ -320,17 +385,21 @@ public final class Hud {
 		Font f = game.font();
 		int cx = g.width() / 2;
 		int y = 30 - Math.round((1 - Mth.easeOutCubic(Math.min(1, shown / 0.45f))) * 6);
-		// the hero's plate sits on the left and the quest list on the right: on a small window a
-		// long name like "The Midnight Market" would run into them, so it comes down to plain size
-		int room = 2 * (cx - 128);
-		int scale = f.bigWidth(title, 2) <= room ? 2 : 1;
+		int scale = bannerScale(f, title, cx);
 		int tw = f.bigWidth(title, scale);
 		int under = scale == 2 ? 19 : 11;
-		int lineW = Math.max(tw, f.width(sub)) + 24;
+		List<String> under2 = bannerLines(f, sub, g.width());
+		int subW = 0;
+		for (String l : under2) {
+			subW = Math.max(subW, f.width(l));
+		}
+		int lineW = Math.max(tw, subW) + 24;
 		g.rect(cx - lineW / 2f, y + under, lineW, 1, Mth.withAlpha(Colors.GOLD, a * 0.8f));
 		f.big(g, title, cx - tw / 2f, y, scale, Mth.withAlpha(Colors.GOLD_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));
-		if (!sub.isEmpty()) {
-			f.outline(g, sub, cx - f.width(sub) / 2f, y + under + 4, Mth.withAlpha(Colors.TEXT, a), Mth.withAlpha(0xFF120D1C, a));
+		int ly = y + under + 4;
+		for (String l : under2) {
+			f.outline(g, l, cx - f.width(l) / 2f, ly, Mth.withAlpha(Colors.TEXT, a), Mth.withAlpha(0xFF120D1C, a));
+			ly += Font.LINE;
 		}
 	}
 }

@@ -17,10 +17,20 @@ import org.junit.jupiter.api.Test;
 
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.arena.PatrolArena;
+import dev.softwarevault.lanternbound.game.content.Bestiary;
+import dev.softwarevault.lanternbound.game.content.Hats;
+import dev.softwarevault.lanternbound.game.content.Songs;
+import dev.softwarevault.lanternbound.game.content.Statue;
+import dev.softwarevault.lanternbound.game.data.BossDef;
+import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.entity.Actor;
+import dev.softwarevault.lanternbound.game.entity.Boss;
+import dev.softwarevault.lanternbound.game.entity.Entity;
+import dev.softwarevault.lanternbound.game.entity.Pet;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.look.SkinPainter;
@@ -30,13 +40,16 @@ import dev.softwarevault.lanternbound.game.scene.BoardScene;
 import dev.softwarevault.lanternbound.game.scene.ChoiceScene;
 import dev.softwarevault.lanternbound.game.scene.ConfirmScene;
 import dev.softwarevault.lanternbound.game.scene.DefeatScene;
+import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
+import dev.softwarevault.lanternbound.game.scene.HatScene;
 import dev.softwarevault.lanternbound.game.scene.MapScene;
 import dev.softwarevault.lanternbound.game.scene.MemorialScene;
 import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.PartnerScene;
 import dev.softwarevault.lanternbound.game.scene.PatrolMenuScene;
 import dev.softwarevault.lanternbound.game.scene.PauseScene;
+import dev.softwarevault.lanternbound.game.scene.RematchScene;
 import dev.softwarevault.lanternbound.game.scene.ResultsScene;
 import dev.softwarevault.lanternbound.game.scene.RetireScene;
 import dev.softwarevault.lanternbound.game.scene.SettingsScene;
@@ -45,6 +58,7 @@ import dev.softwarevault.lanternbound.game.scene.SignScene;
 import dev.softwarevault.lanternbound.game.scene.SmithScene;
 import dev.softwarevault.lanternbound.game.scene.TitleCardScene;
 import dev.softwarevault.lanternbound.game.scene.TitleScene;
+import dev.softwarevault.lanternbound.game.scene.TrophyScene;
 import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.scene.VisionScene;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
@@ -97,6 +111,10 @@ class UiTourTest {
 		}
 
 		void snap(String name) {
+			snap(name, true);
+		}
+
+		void snap(String name, boolean keep) {
 			audit.begin();
 			ImageCanvas c = new ImageCanvas(bot.game.atlas(), w, h);
 			LayoutProbe.listener = audit;
@@ -109,7 +127,28 @@ class UiTourTest {
 			for (String p : audit.problems(w, h)) {
 				problems.add(name + " (" + scene + "): " + p);
 			}
-			c.save(SHOTS.resolve(w + "x" + h).resolve(name + ".png"), 1);
+			if (keep) {
+				c.save(SHOTS.resolve(w + "x" + h).resolve(name + ".png"), 1);
+			}
+		}
+
+		void go(String region, float tx, float ty, int facing) {
+			bot.world().travel(region, "start");
+			bot.ticks(5);
+			bot.settle();
+			if (tx >= 0) {
+				bot.place(tx * 16 + 8, ty * 16 + 12, facing);
+			}
+			bot.ticks(20);
+		}
+
+		/** Steps through a list with DOWN, checking every row and keeping a picture of the last. */
+		void scroll(String name, int rows) {
+			for (int i = 0; i < rows; i++) {
+				bot.press(Button.DOWN);
+				bot.ticks(2);
+				snap(name, i == rows - 1);
+			}
 		}
 
 		/** The whole region in one picture, to check by eye that nothing stands somewhere silly. */
@@ -241,6 +280,176 @@ class UiTourTest {
 			show(new MenuScene(g, bot.world(), MenuScene.Tab.SECRETS), "53-menu-secrets", 20);
 		}
 
+		/** Hearth House and its shelf, the hats, the bell, the two books, the party, and large letters. */
+		void keepsakes(Game g, SaveGame save) {
+			TestPlatform p = (TestPlatform) g.core.platform;
+			long day = 86_400_000L;
+			int up = Actor.UP;
+			for (SbEvent e : List.of(new SbEvent.RareDrop(Island.HUB, 4, "INSANE DROP! (Enchanted Book (Ultimate Soul Eater V)) (+300% \u272F Magic Find)"),
+					new SbEvent.DragonKill(Island.END, "PROTECTOR"), new SbEvent.KuudraKill(Island.KUUDRA, 5),
+					new SbEvent.DungeonScore(Island.DUNGEON, "M7", 317, "S+"), new SbEvent.SlayerKill(Island.HUB, "Voidgloom Seraph", 5),
+					new SbEvent.SeaCreature(Island.CRIMSON_ISLE, "Lord Jawbus", SbEvent.Rarity.MYTHIC),
+					new SbEvent.TrophyFish(Island.CRIMSON_ISLE, "Obfuscated 3", "DIAMOND"), new SbEvent.SkillLevelUp(Island.GARDEN, Skill.FORAGING, 60),
+					new SbEvent.Death(Island.HUB, "were killed by Zombie Villager."), new SbEvent.Death(Island.DUNGEON, "fell into the void."),
+					new SbEvent.PetOut(Island.HUB, "Golden Dragon"))) {
+				bot.core.inject(e);
+				p.advance(day / 4);
+			}
+			for (int i = 0; i < 20; i++) {
+				save.trophies.add(new SaveGame.Trophy("t" + i, "Trophy number " + i, new String[] {"cup_gold", "egg", "gem", "fish"}[i % 4], "Hub", p.clock));
+			}
+			bot.settle();
+			save.world.lucky.clear();
+			go("home", -1, -1, up);
+			snap("54-home");
+			wholeMap("home");
+			bot.place(6 * 16 + 8, 5 * 16 + 4, up);
+			bot.ticks(4);
+			snap("55-home-shelf");
+			TrophyScene ledger = new TrophyScene(g, 0);
+			g.push(ledger);
+			bot.ticks(20);
+			snap("56-trophies");
+			scroll("56-trophies-end", save.trophies.size() - 1);
+			g.pop(ledger);
+			go("ossuary", 18, 7, up);
+			snap("57-graves");
+			bot.core.inject(new SbEvent.Coins(Island.HUB, 1_200_000_000L));
+			go("lanternvale", 33, 14, up);
+			bot.ticks(20);
+			snap("58-statue");
+			for (int i = 1; i <= 4; i++) {
+				show(new SignScene(g, Statue.plaque(i, save.hero.name)), "58-statue-plaque-" + i, 10);
+			}
+
+			// hats, with a festival one on the stall
+			save.hero.glimmers = 123_456;
+			HatScene stall = new HatScene(g, true);
+			g.push(stall);
+			bot.ticks(20);
+			snap("59-hats");
+			scroll("59-hats-end", Hats.onSale(save, g.now(), java.time.ZoneId.systemDefault()).size() - 1);
+			bot.press(Button.CONFIRM);
+			bot.ticks(20);
+			snap("59-hats-bought");
+			g.pop(stall);
+			show(new HatScene(g, false), "60-hats-mine", 20);
+
+			// everybody beaten at least once, some with a time
+			int n = 0;
+			for (BossDef b : Bosses.all()) {
+				save.world.flags.add("boss." + b.id());
+				if (n++ % 2 == 0) {
+					save.stats.counters.put("best." + b.id(), 40_000L + n * 9_700);
+				}
+			}
+			save.world.flags.add("bell.known");
+			RematchScene bell = new RematchScene(g, bot.world(), "");
+			g.push(bell);
+			bot.ticks(20);
+			snap("61-rematch");
+			scroll("61-rematch-end", Bosses.all().size() - 1);
+			g.pop(bell);
+			g.settings().autoCombat = true;
+			bot.world().startArena(BossArena.rematch("drowned_bell"));
+			waitFor(() -> bot.world().inArena(), 600);
+			bot.ticks(360);
+			snap("62-rematch-fight");
+			for (Entity e : bot.level().entities) {
+				if (e instanceof Boss b) {
+					b.hp = Math.min(b.hp, 1); // the clock is what we came to see, not the fight
+				}
+			}
+			waitFor(() -> {
+				bot.level().hero.hp = bot.level().hero.maxHp;
+				return bot.top() instanceof ResultsScene;
+			}, 60 * 60);
+			bot.ticks(120);
+			snap("63-rematch-result");
+			while (bot.top() != bot.world()) {
+				bot.press(Button.BACK);
+				bot.press(Button.CONFIRM);
+				if (bot.top() instanceof RematchScene r) {
+					g.pop(r);
+				}
+				bot.ticks(5);
+			}
+			g.settings().autoCombat = false;
+
+			// the two books, every page of them
+			n = 0;
+			for (Bestiary.Page page : Bestiary.pages()) {
+				for (String foe : page.foes()) {
+					if (n % 3 != 2) {
+						save.stats.counters.put("kills." + foe, n % 2 == 0 ? 1L : 123_456L);
+					}
+				}
+				n++;
+			}
+			MenuScene beasts = new MenuScene(g, bot.world(), MenuScene.Tab.BEASTS);
+			g.push(beasts);
+			bot.ticks(20);
+			snap("64-bestiary");
+			scroll("64-bestiary-end", Bestiary.pages().size() - 1);
+			g.pop(beasts);
+			bot.ticks(20);
+			for (Songs.Song song : Songs.all()) {
+				g.core.heard(song.track());
+			}
+			MenuScene songs = new MenuScene(g, bot.world(), MenuScene.Tab.SONGS);
+			g.push(songs);
+			bot.ticks(5);
+			bot.press(Button.CONFIRM);
+			bot.ticks(20);
+			snap("65-songbook");
+			scroll("65-songbook-end", Songs.all().size() - 1);
+			g.pop(songs);
+			bot.world().playSong(null);
+
+			// a card in the post, the pet asking for a pat, and the birthday
+			go("hearthstead", 27, 15, Actor.RIGHT);
+			bot.world().cardNote = "Postcard saved to your screenshots folder";
+			bot.world().cardTime = 3;
+			bot.ticks(20);
+			snap("66-postcard-note");
+			Pet pet = bot.world().pet();
+			if (pet != null) {
+				bot.place(pet.x + 14, pet.y, Actor.LEFT);
+				bot.ticks(3);
+				snap("67-pet");
+			}
+			long now = p.clock;
+			p.clock = java.time.Instant.ofEpochMilli(save.created).atZone(java.time.ZoneId.systemDefault()).plusYears(3).withHour(15).toInstant().toEpochMilli();
+			go("hearthstead", 18, 21.6f, up);
+			bot.ticks(200);
+			snap("68-birthday");
+			bot.press(Button.INTERACT);
+			bot.ticks(30);
+			snap("69-birthday-present");
+			bot.settle();
+			p.clock = now;
+
+			// large letters, on the busiest places
+			g.settings().bigText = true;
+			g.settings().calm = true;
+			show(new SettingsScene(g), "70-settings-large", 10);
+			go("lanternvale", 24, 20, up);
+			save.world.flags.remove("met.toque");
+			bot.world().runScript("talk_toque");
+			bot.ticks(400);
+			snap("71-large-talk");
+			for (int i = 0; i < 20 && bot.top() instanceof DialogScene d && d.options().isEmpty(); i++) {
+				bot.press(Button.CONFIRM);
+				bot.ticks(3);
+			}
+			snap("72-large-choices");
+			bot.settle();
+			show(new SignScene(g, Statue.plaque(4, save.hero.name)), "73-large-sign", 10);
+			show(new VisionScene(g, "journal"), "74-large-vision", 200);
+			g.settings().bigText = false;
+			g.settings().calm = false;
+		}
+
 		List<String> run() {
 			Game g = bot.game;
 			bot.ticks(30);
@@ -320,6 +529,7 @@ class UiTourTest {
 			}
 			show(new MapScene(g, bot.world()), "41-map-all", 30);
 			isles(g, save);
+			keepsakes(g, save);
 
 			// notices with several parts, choices and material rewards, then the quest log
 			pin("lanternvale", "lv_market", "lv_wizard", "lv_longnight", "lv_graveshift");

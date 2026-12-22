@@ -1116,6 +1116,7 @@ def _gate(w, h, ramp, glow):
 # --- the table ------------------------------------------------------------------------
 
 def build(sprites, wanted):
+    import home
     import isles
     import nightprops
     made = {}
@@ -1190,6 +1191,7 @@ def build(sprites, wanted):
     made.update(houses())
     made.update(nightprops.made())
     made.update(isles.props_made())
+    made.update(home.props_made())
     animated = {
         "lamp": lambda f: lamp(f), "lamp_hang": lambda f: lamp(f, True), "great_lantern": great_lantern, "fountain": fountain,
         "windmill": windmill, "forge": forge, "campfire": lambda f: fire_frames(f, "campfire"),
@@ -1197,6 +1199,7 @@ def build(sprites, wanted):
     }
     animated.update(nightprops.animated())
     animated.update(isles.props_animated())
+    animated.update(home.props_animated())
     for name, frames in wanted.items():
         if name in animated:
             for f in range(frames):

@@ -647,7 +647,7 @@ public class Enemy extends Actor {
 		Sprite shadow = level.sprite(radius > 8 ? "fx.shadow_l" : "fx.shadow");
 		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x55000000);
 		if (phase == Phase.WINDUP) {
-			float pulse = 0.5f + 0.5f * (float) Math.sin(phaseTime * 22);
+			float pulse = level.calm() ? 0.6f : 0.5f + 0.5f * (float) Math.sin(phaseTime * 22);
 			int a = (int) (90 + 120 * pulse);
 			switch (def.ai()) {
 				case TANK -> warn(g, level, actX - (x - ix), actY - (y - iy), slamRadius(), a);
@@ -682,14 +682,14 @@ public class Enemy extends Actor {
 			alpha = (int) (255 * Math.max(0, 1 - phaseTime / 0.3f));
 			sink = phaseTime * 10;
 		}
-		float shakeX = phase == Phase.WINDUP && def.ai() != Ai.FLYER ? (float) Math.sin(phaseTime * 60) : 0;
+		float shakeX = phase == Phase.WINDUP && def.ai() != Ai.FLYER && !level.calm() ? (float) Math.sin(phaseTime * 60) : 0;
 		float sx = Math.round(ix + shakeX) - s.ox();
 		float sy = Math.round(iy - z + sink) - s.oy();
 		g.sprite(s, sx, sy, 1, (alpha << 24) | (tint & 0xFFFFFF));
-		boolean tell = phase == Phase.WINDUP && ((int) (phaseTime * 14) & 1) == 0;
+		boolean tell = phase == Phase.WINDUP && level.blink(phaseTime, 14);
 		if (flash > 0 || tell) {
 			Sprite f = level.game.atlas().get(name + ".flash");
-			g.sprite(f, sx, sy, 1, flash > 0 ? 0xE0FFFFFF : 0x90FF5040);
+			g.sprite(f, sx, sy, 1, level.soften(flash > 0 ? 0xE0FFFFFF : 0x90FF5040));
 		}
 		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
 			level.fx.ember(x + level.rng.range(-4f, 4f), y - 6 - z);

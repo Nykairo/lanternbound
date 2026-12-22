@@ -11,10 +11,13 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import font
 import foes
+import hats
 import hero
+import home
 import javadata
 import pack
 import people
+import pets
 import props
 import scenes
 import tiles
@@ -35,6 +38,8 @@ def main():
     tiles.build(sprites, javadata.terrains(), javadata.tilesets())
     props.build(sprites, javadata.props())
     people.build(sprites, javadata.npcs())
+    pets.build(sprites)
+    hats.build(sprites)
     foes.build(sprites, javadata.enemies(), javadata.bosses())
     ui.build(sprites, javadata.items(), javadata.boss_bullets())
     scenes.build(sprites)
@@ -68,6 +73,14 @@ def check(sprites):
         need += ["fx.%s.0" % proj, "fx.%s.1" % proj]
     for layer in hero.LAYERS:
         need += ["hero.%s.sit" % layer, "hero.%s.sleep" % layer]
+        need += ["hero.%s.%s" % (layer, f) for f in ("yawnd0", "yawnd1", "sitd0", "sitd1", "dozed0", "dozed1")]
+    need += ["pet.%s.%s.%s%s" % (k, d, pose, o) for k in javadata.pet_kinds() for d in "lr"
+             for pose in pets.POSES + ("rest",) for o in ("", ".o")]
+    need += ["hat.%s.%s%d" % (h, d, f) for h in javadata.hats() for d in "dulr" for f in (0, 1)]
+    need += ["hat.%s.%s" % (h, v) for h in javadata.hats() for v in ("icon", "big")]
+    need += ["trophy." + t for t in javadata.trophy_icons()]
+    need += ["ui.tab." + t for t in home.TABS] + ["ui.medal.%d" % t for t in range(4)]
+    need += ["fx.zed.0", "fx.zed.1", "fx.zed.2", "fx.firefly.0", "fx.firefly.1", "fx.heart.0", "fx.heart.1"]
     need += ["portrait.hero.%s" % l for l in ("skin", "hair", "cloak", "line", "scarf", "eyes", "beard")]
     need += ["skill.%d" % i for i in range(4)]
     need += ["ui.icon." + n for n in ("heart", "spark", "lock", "empty", "glimmer", "mended", "rank0", "rank1", "rank2", "rank3", "rank4",

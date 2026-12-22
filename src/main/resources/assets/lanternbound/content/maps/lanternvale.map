@@ -99,6 +99,10 @@ npc newcomer 25 10 down if:mayor.stranger mark:mayor.new
 npc crier 31 14 down if:fest.any mark:fest.open
 propif zoo_wagon 49 24 fest.zoo
 propif cake_stall 46 23 fest.new_year
+place statue 33 12
+use hat_stall 17 22 hat_stall Hats
+npc toque 19 23 down mark:!met.toque
+use rematch_bell 51 17 rematch_bell Ring
 prop great_lantern 28 13
 prop fountain 28 18
 prop town_hall 21 8
@@ -192,3 +196,5 @@ prop pebbles 9 35
 prop flowers_b 43 9
 prop flowers_b 49 25
 prop mayor_board 25 9
+prop stall_hats 17 22
+prop rematch_bell 51 17

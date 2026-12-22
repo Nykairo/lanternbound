@@ -224,6 +224,7 @@ public final class MapData {
 	 *                    keeps it cold until)
 	 * propif NAME X Y FLAGS
 	 *                    (a prop that is only there once the story says so, like an open gate)
+	 * place NAME X Y     (a tile the code keeps something on: the statue, the graves, the party)
 	 * prop NAME X Y      (a prop that has no legend letter)
 	 * </pre>
 	 */
@@ -248,6 +249,7 @@ public final class MapData {
 					p.length > 7 && p[7].startsWith("if:") ? p[7].substring(3) : ""));
 			case "lamp" -> things.add(new Thing("lamp", p[1], i(p[2]), i(p[3]), 0, 0, p[4], p.length > 5 ? p[5] : ""));
 			case "use" -> things.add(new Thing("use", p[1], i(p[2]), i(p[3]), 0, 0, p[4], p[5] + (p.length > 6 ? " " + p[6] : "")));
+			case "place" -> things.add(new Thing("place", p[1], i(p[2]), i(p[3]), 0, 0, "", ""));
 			case "propif" -> {
 				if (!Props.exists(p[1])) {
 					throw new IllegalStateException(id + ": unknown prop " + p[1]);

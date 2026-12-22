@@ -70,6 +70,7 @@ public final class Npcs {
 		add("jem", "Little Jem", true, "blip_tiny", 1.6f, 0, false);
 		add("sting", "Mister Sting", true, "blip_soft", 0.7f, 0, false);
 		add("aurel", "Sister Aurel", true, "blip_soft", 1.15f, 0, false);
+		add("toque", "Milliner Toque", true, "blip_round", 1.15f, 0, false);
 		add("newcomer", "The Newcomer", true, "blip_soft", 1.0f, 0, false);
 		// Haybarrow
 		add("tuck", "Farmer Tuck", true, "blip_round", 0.95f, 3, false);

@@ -1188,12 +1188,42 @@ final class GameBot {
 		return any;
 	}
 
+	private boolean beenHome;
+
+	/**
+	 * Goes into Hearth House once, tries everything in it, and walks out through the door again
+	 * the way a player does. Leaves the hero where they came from.
+	 */
+	private void visitHome(MapData.Thing door) {
+		beenHome = true;
+		String map = region();
+		useSpot(door, "use");
+		if (!region().equals("home")) {
+			throw stuck("the door of Hearth House led to " + region());
+		}
+		useThings();
+		MapData.Thing out = things("exit").get(0);
+		ticks(130);
+		place(out.x() * Level.T + Level.T * 1.5f, out.y() * Level.T + 4, Actor.DOWN);
+		hold(Button.DOWN, 40);
+		settle();
+		if (!region().equals(map)) {
+			throw stuck("walking out of Hearth House led to " + region());
+		}
+	}
+
 	/** Uses things like an old lantern on the stairs, but never climbs down the well by itself. */
 	void useThings() {
 		String map = region();
 		for (MapData.Thing t : things("use")) {
 			String[] u = t.extra().split(" ", 2);
 			if (t.target().equals("hs_well") || u.length > 1 && !world().story().allFlags(u[1].substring(3))) {
+				continue;
+			}
+			if (t.target().equals("home_door")) {
+				if (!beenHome) {
+					visitHome(t);
+				}
 				continue;
 			}
 			useSpot(t, "use");

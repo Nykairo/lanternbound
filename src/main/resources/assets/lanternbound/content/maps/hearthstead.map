@@ -51,6 +51,19 @@ use well 21 17 hs_well Look_down
 exit 43 13 43 16 lanternvale from_hearthstead
 exit 3 29 6 29 frostbell from_hearthstead
 use secret_hs_hive 5 10 secret_hs_hive Listen if:!secret.hs_hive
+use home_door 16 10 home_door Go_in
+spawn from_home 16 11
+place party 18 20
+place guest1 16 22
+place guest2 20 22
+place guest3 16 18
+place guest4 20 18
+place guest5 23 21
+place guest6 18 16
+place guest7 23 19
+place guest8 12 20
+place balloons1 16 20
+place balloons2 21 20
 prop hearth_house 16 9
 prop great_lantern 27 8
 prop garden_bed 9 12

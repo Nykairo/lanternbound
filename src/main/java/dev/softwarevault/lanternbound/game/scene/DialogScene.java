@@ -6,6 +6,7 @@ import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.content.Hats;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
@@ -23,7 +24,10 @@ import dev.softwarevault.lanternbound.game.util.Mth;
 
 /** The talking box: portrait, name, typewriter text with voice blips, and choices. */
 public final class DialogScene extends Scene {
-	private static final int LINES_PER_PAGE = 4;
+	/** Lines in the box at once, and how tall it is: with normal letters, then with large ones. */
+	private static final int[] LINES_PER_PAGE = {4, 3};
+	private static final int[] BOX_H = {62, 82};
+	private static final int[] BOX_W = {312, 430};
 
 	private final WorldScene world;
 	private final ScriptRunner runner;
@@ -38,7 +42,8 @@ public final class DialogScene extends Scene {
 	private int lastBlip = -1;
 	private int choice;
 	private float open;
-	private int boxW;
+	/** 1, or 2 for the large dialogue text from the settings. Only changes between lines. */
+	private int scale = 1;
 
 	public DialogScene(Game game, WorldScene world, ScriptRunner runner) {
 		super(game);
@@ -67,6 +72,15 @@ public final class DialogScene extends Scene {
 		return line;
 	}
 
+	/** The part of it that is on the page right now, line by line, without the markup. */
+	public List<String> shownLines() {
+		List<String> out = new java.util.ArrayList<>();
+		for (String l : pageLines()) {
+			out.add(l.replaceAll("\\{[^}]*\\}", ""));
+		}
+		return out;
+	}
+
 	@Override
 	public boolean pausesBelow() {
 		// the world keeps animating (and cutscene walks keep walking) under the box
@@ -91,9 +105,9 @@ public final class DialogScene extends Scene {
 			}
 			return;
 		}
-		boxW = Math.min(312, game.viewWidth() - 12);
-		int textW = boxW - (hasPortrait(line.speaker()) ? 66 : 18);
-		wrapped = game.font().wrap(line.text(), textW);
+		scale = game.settings().bigText ? 2 : 1;
+		int textW = boxWidth(game.viewWidth()) - (hasPortrait(line.speaker()) ? 66 : 18);
+		wrapped = game.font().wrap(line.text(), textW / scale);
 		page = 0;
 		startPage();
 		choice = 0;
@@ -110,13 +124,21 @@ public final class DialogScene extends Scene {
 		}
 	}
 
+	private int perPage() {
+		return LINES_PER_PAGE[scale - 1];
+	}
+
+	private int boxWidth(int viewW) {
+		return Math.min(BOX_W[scale - 1], viewW - 12);
+	}
+
 	private List<String> pageLines() {
-		int from = page * LINES_PER_PAGE;
-		return wrapped.subList(Math.min(from, wrapped.size()), Math.min(from + LINES_PER_PAGE, wrapped.size()));
+		int from = page * perPage();
+		return wrapped.subList(Math.min(from, wrapped.size()), Math.min(from + perPage(), wrapped.size()));
 	}
 
 	private boolean lastPage() {
-		return (page + 1) * LINES_PER_PAGE >= wrapped.size();
+		return (page + 1) * perPage() >= wrapped.size();
 	}
 
 	private void speakerSound(Script.Say say) {
@@ -171,7 +193,7 @@ public final class DialogScene extends Scene {
 				choice = (choice + 1) % options.size();
 				game.audio().play("tick", 0.3f, 1.1f);
 			}
-			int hovered = hoveredOption(options.size());
+			int hovered = hoveredOption();
 			if (hovered >= 0) {
 				if (hovered != choice) {
 					game.audio().play("tick", 0.25f, 1.1f);
@@ -249,13 +271,15 @@ public final class DialogScene extends Scene {
 		game.audio().play(sound, 0.32f, pitch * game.rng.range(0.94f, 1.06f));
 	}
 
-	private int hoveredOption(int count) {
+	private int hoveredOption() {
 		Input in = game.input();
-		int[] r = optionsRect(count);
-		for (int i = 0; i < count; i++) {
-			if (in.hover(r[0], r[1] + 4 + i * 12, r[2], 12)) {
+		Choices c = choices();
+		int y = c.y + 4;
+		for (int i = 0; i < c.text.size(); i++) {
+			if (in.hover(c.x, y, c.w, c.rowH(i))) {
 				return i;
 			}
+			y += c.rowH(i);
 		}
 		return -1;
 	}
@@ -282,23 +306,47 @@ public final class DialogScene extends Scene {
 	}
 
 	private int[] boxRect(Canvas g) {
-		int w = Math.min(312, g.width() - 12);
-		int h = 62;
+		int w = boxWidth(g.width());
+		int h = BOX_H[scale - 1];
 		int x = (g.width() - w) / 2;
 		int y = g.height() - h - 6 + Math.round((1 - Mth.easeOutCubic(open)) * 20);
 		return new int[] {x, y, w, h};
 	}
 
-	private int[] optionsRect(int count) {
-		int w = 150;
-		for (Script.Option o : line.options()) {
-			w = Math.max(w, game.font().width(o.text()) + 26);
+	/** The choices as they are drawn: long ones wrapped, all of them in one box over the talking box. */
+	private record Choices(int scale, List<List<String>> text, int x, int y, int w, int h) {
+		int rowH(int i) {
+			return text.get(i).size() * 10 * scale + 2 * scale;
 		}
-		int bw = Math.min(312, game.viewWidth() - 12);
-		int x = (game.viewWidth() + bw) / 2 - w;
-		int h = 8 + count * 12;
-		int y = game.viewHeight() - 62 - 6 - h - 4;
-		return new int[] {x, y, w, h};
+	}
+
+	private Choices choices() {
+		Font f = game.font();
+		int bw = boxWidth(game.viewWidth());
+		for (int s = scale;; s--) {
+			List<List<String>> text = new java.util.ArrayList<>();
+			int inner = 0;
+			int h = 8;
+			for (Script.Option o : line.options()) {
+				List<String> lines = f.wrap(o.text(), (bw - 28) / s);
+				text.add(lines);
+				for (String l : lines) {
+					inner = Math.max(inner, f.width(l) * s);
+				}
+				h += lines.size() * 10 * s + 2 * s;
+			}
+			int w = Math.max(150, inner + 26);
+			int y = game.viewHeight() - BOX_H[scale - 1] - 6 - h - 4;
+			// wide choices sit above the name plate instead of on it
+			int plate = (game.viewWidth() - bw) / 2 + 6 + f.width(speakerName(line.speaker())) * scale + 14;
+			if ((game.viewWidth() + bw) / 2 - w < plate + 2) {
+				y -= scale > 1 ? 13 : 7;
+			}
+			// if the large letters would run off the top, the choices go back to normal ones
+			if (y >= 4 || s == 1) {
+				return new Choices(s, text, (game.viewWidth() + bw) / 2 - w, y, w, h);
+			}
+		}
 	}
 
 	@Override
@@ -314,28 +362,30 @@ public final class DialogScene extends Scene {
 
 		int textX = r[0] + 10;
 		if (hasPortrait(line.speaker())) {
-			drawPortrait(g, line.speaker(), line.mood(), r[0] + 8, r[1] + 9);
+			drawPortrait(g, line.speaker(), line.mood(), r[0] + 8, r[1] + (scale > 1 ? 24 : 9));
 			textX = r[0] + 58;
 		}
 		String name = speakerName(line.speaker());
 		if (!name.isEmpty()) {
-			int nw = f.width(name) + 14;
-			ui.panel(g, r[0] + 6, r[1] - 9, nw, 15, Ui.Style.GOLD);
-			f.shadow(g, name, r[0] + 13, r[1] - 5, Colors.GOLD_LIGHT);
+			int nw = f.width(name) * scale + 14;
+			int nh = 7 * scale + 8;
+			int ny = r[1] - (scale > 1 ? 15 : 9);
+			ui.panel(g, r[0] + 6, ny, nw, nh, Ui.Style.GOLD);
+			f.rich(g, name, r[0] + 13, ny + 4, scale, Colors.GOLD_LIGHT, Integer.MAX_VALUE, 0, true);
 		}
 		int baseColor = narration ? 0xFFCFC4E6 : Colors.TEXT;
 		int left = (int) reveal;
-		int y = r[1] + 8;
+		int y = r[1] + (scale > 1 ? 11 : 8);
 		for (String l : pageLines()) {
 			int len = Font.visibleLength(l);
-			f.rich(g, l, textX, y, baseColor, Math.max(0, left), game.time(), true);
+			f.rich(g, l, textX, y, scale, baseColor, Math.max(0, left), game.time(), true);
 			left -= len;
-			y += Font.LINE;
+			y += Font.LINE * scale;
 		}
 		boolean revealed = reveal >= pageLength;
 		if (revealed && (line.options().isEmpty() || !lastPage())) {
 			float bob = (float) Math.sin(game.time() * 5) * 1.5f;
-			g.sprite(game.atlas().get("ui.next"), r[0] + r[2] - 13, r[1] + r[3] - 11 + Math.round(bob), 1, Canvas.WHITE);
+			g.sprite(game.atlas().get("ui.next"), r[0] + r[2] - 13, r[1] + r[3] - (scale > 1 ? 8 : 11) + Math.round(bob), 1, Canvas.WHITE);
 		}
 		if (revealed && lastPage() && !line.options().isEmpty()) {
 			drawOptions(g);
@@ -343,19 +393,23 @@ public final class DialogScene extends Scene {
 	}
 
 	private void drawOptions(Canvas g) {
-		List<Script.Option> options = line.options();
-		int[] r = optionsRect(options.size());
+		Choices c = choices();
 		Ui ui = game.ui();
 		Font f = game.font();
-		ui.panel(g, r[0], r[1], r[2], r[3], Ui.Style.NORMAL);
-		for (int i = 0; i < options.size(); i++) {
-			int oy = r[1] + 5 + i * 12;
+		ui.panel(g, c.x, c.y, c.w, c.h, Ui.Style.NORMAL);
+		int oy = c.y + 5;
+		for (int i = 0; i < c.text.size(); i++) {
 			boolean sel = i == choice;
 			if (sel) {
-				g.rect(r[0] + 3, oy - 1, r[2] - 6, 11, 0x40F6B93B);
-				ui.cursor(g, r[0] + 5, oy, game.time());
+				g.rect(c.x + 3, oy - 1, c.w - 6, c.rowH(i) - 1, 0x40F6B93B);
+				ui.cursor(g, c.x + 5, oy + (c.scale - 1) * 4, game.time());
 			}
-			f.shadow(g, options.get(i).text(), r[0] + 16, oy, sel ? Colors.GOLD_LIGHT : Colors.TEXT);
+			int ly = oy;
+			for (String l : c.text.get(i)) {
+				f.rich(g, l, c.x + 16, ly, c.scale, sel ? Colors.GOLD_LIGHT : Colors.TEXT, Integer.MAX_VALUE, game.time(), true);
+				ly += 10 * c.scale;
+			}
+			oy += c.rowH(i);
 		}
 	}
 
@@ -399,6 +453,10 @@ public final class DialogScene extends Scene {
 			}
 		}
 		g.sprite(game.atlas().get("portrait.hero.line"), x, y + bob, 1, shadow ? 0xFF6A5C86 : Canvas.WHITE);
+		if (Hats.exists(look.hat)) {
+			// cut to the whole card, two pixels out on every side
+			g.sprite(game.atlas().get("hat." + look.hat + ".big"), x - 2, y - 2 + bob, 1, shadow ? 0xFF4A3E5E : Canvas.WHITE);
+		}
 	}
 
 	private static final int[] PORTRAIT_PARTS = {HeroLook.CLOAK, HeroLook.SKIN, HeroLook.HAIR, HeroLook.SCARF, HeroLook.EYES, HeroLook.BEARD};

@@ -1,5 +1,6 @@
 """What came after the story: the podium by Lanternvale's town hall, the town crier and the
-festival stalls, and one secret hidden in every map.
+festival stalls, one secret hidden in every map, and the keepsakes: the way into Hearth House, the
+birthday party, the statue, the hat stall, the rematch bell and the little graves.
 
 Applied after tidy(), so nothing here nudges a single existing prop, and each secret finds its
 prop wherever tidy left it. The checks that follow still make sure every new spot can be
@@ -54,6 +55,10 @@ def apply(m):
         m.use("secret_" + sid, x, y, "secret_" + sid, verb, "!secret." + sid)
     if m.id == "lanternvale":
         lanternvale(m)
+    if m.id == "hearthstead":
+        hearthstead(m)
+    if m.id == "ossuary":
+        ossuary(m)
 
 
 def nearest(m, name, near):
@@ -81,3 +86,30 @@ def lanternvale(m):
     # stalls that only stand while their festival is on
     m.prop_if("zoo_wagon", 49, 24, "fest.zoo")
     m.prop_if("cake_stall", 46, 23, "fest.new_year")
+    # an empty plinth beside the lantern, until the purse up in the sky fills one
+    m.place("statue", 33, 12)
+    # hats, west of the fruit stall
+    m.prop("stall_hats", 17, 22)
+    m.use("hat_stall", 17, 22, "hat_stall", "Hats")
+    m.npc("toque", 19, 23, "down", "mark:!met.toque")
+    # and a bell that calls old enemies back, next to the patrol post
+    m.prop("rematch_bell", 51, 17)
+    m.use("rematch_bell", 51, 17, "rematch_bell", "Ring")
+
+
+def hearthstead(m):
+    m.use("home_door", 16, 10, "home_door", "Go in")
+    m.spawn("from_home", 16, 11)
+    # where everything goes on the story's birthday
+    m.place("party", 18, 20)
+    for i, (x, y) in enumerate([(16, 22), (20, 22), (16, 18), (20, 18), (23, 21), (18, 16), (23, 19), (12, 20)]):
+        m.place(f"guest{i + 1}", x, y)
+    m.place("balloons1", 16, 20)
+    m.place("balloons2", 21, 20)
+
+
+def ossuary(m):
+    # a dozen little plots in the quiet corner by the old gate
+    m.place("graves", 18, 6)
+    for i in range(12):
+        m.place(f"grave{i + 1}", 7 + i % 6 * 2, 5 + i // 6 * 2)

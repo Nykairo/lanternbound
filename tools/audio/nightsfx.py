@@ -317,3 +317,132 @@ def _secret():
     found = layer(*[chime(hz(m), 1.4, 0.55, 0.9) for m in (73, 76, 81)]) * 0.32
     air = highpass(noise(0.8), 4000) * env(0.8, [(0, 0), (0.25, 0.12), (0.8, 0)])
     return reverb(layer(climb * 0.5, at(found, 0.34), at(air, 0.3), at(sparkle(0.6, 5, 3500, 6500, 0.08) * 0.18, 0.4)), 2.0, 0.34)
+
+
+# --- keepsakes: the pet, the house, the hats, the bell -----------------------------------------------
+
+@sound("pet_chirp")
+def _pet_chirp():
+    """A small winged thing being pleased: three quick chirrups, each with a little curl at the end."""
+    def chirrup(f, d=0.085):
+        up = glide(f, f * 1.38, d * 0.6, 0.7)
+        down = glide(f * 1.38, f * 1.16, d * 0.4)
+        curve = np.concatenate([up, down])[: n_of(d)]
+        return (sine(curve, d) + 0.22 * sine(curve * 2, d)) * env(d, [(0, 0), (0.012, 1), (d * 0.7, 0.7), (d, 0)])
+    return reverb(layer(chirrup(1750), at(chirrup(1980) * 0.9, 0.11), at(chirrup(2240, 0.11) * 0.8, 0.21)) * 0.7, 0.5, 0.14)
+
+
+@sound("pet_purr")
+def _pet_purr():
+    """Something furry leaning into the hand: a questioning little trill that settles into a purr."""
+    d = 0.24
+    rise = glide(430, 690, d, 0.8)
+    flutter = 0.72 + 0.28 * np.sin(2 * np.pi * 26 * axis(d))
+    trill = lowpass(sine(rise, d) + 0.35 * sine(rise * 2, d) + 0.12 * sine(rise * 3, d), 2600) * flutter
+    trill *= env(d, [(0, 0), (0.03, 1), (0.17, 0.8), (d, 0)])
+    pd = 0.62
+    beat = np.clip(np.sin(2 * np.pi * 23 * axis(pd)), 0, 1) ** 1.5
+    purr = lowpass(noise(pd), 420) * beat * env(pd, [(0, 0), (0.12, 1), (0.42, 0.8), (pd, 0)]) * 2.4
+    hum = sine(92, pd) * beat * env(pd, [(0, 0), (0.12, 0.5), (pd, 0)])
+    return reverb(layer(trill * 0.6, at(purr + hum * 0.6, 0.18)), 0.4, 0.1)
+
+
+@sound("pet_boop")
+def _pet_boop():
+    """A blob, a golem or a ghost, patted: two round notes, like a finger on a bubble."""
+    def boop(f, d=0.15):
+        c = glide(f * 0.86, f, d, 0.35)
+        return (sine(c, d) + 0.18 * triangle(c * 2, d)) * env(d, [(0, 0), (0.008, 1), (0.06, 0.55), (d, 0)])
+    return reverb(layer(boop(520), at(boop(780, 0.2) * 0.9, 0.12)) * 0.75, 0.7, 0.2)
+
+
+@sound("yawn")
+def _yawn():
+    """The hero, with nothing to do: a sleepy breath in, and a long soft sigh coming down."""
+    a = 0.55
+    b = 0.95
+    into = bandpass(noise(a), 500, 2200) * env(a, [(0, 0), (0.35, 0.8), (a, 0.1)]) * 0.5
+    fall = glide(330, 165, b, 0.8) * (1 + 0.006 * np.sin(2 * np.pi * 5 * axis(b)))
+    voice = saw(fall, b)
+    ah = bandpass(voice, 420, 900) * 1.1 + bandpass(voice, 1000, 1500) * 0.35
+    ah = ah * env(b, [(0, 0), (0.12, 1), (0.45, 0.7), (b, 0)])
+    breath = bandpass(noise(b), 700, 3000) * env(b, [(0, 0), (0.1, 0.5), (b, 0)]) * 0.35
+    return reverb(layer(into, at(ah * 0.55 + breath, 0.42)), 0.5, 0.12)
+
+
+@sound("hat")
+def _hat():
+    """A hat going on: a soft puff of felt and a small, satisfied tap."""
+    puff = bandpass(noise(0.16), 250, 1500) * env(0.16, [(0, 0), (0.03, 1), (0.16, 0)]) * 0.9
+    tap = layer(knock(260, 0.07), sine(glide(240, 150, 0.09), 0.09) * decay(0.09, 0.03) * 0.5)
+    tick = chime(1980, 0.35, 0.09, 0.5) * 0.16
+    return reverb(layer(puff, at(tap * 0.7, 0.1), at(tick, 0.15)), 0.4, 0.12)
+
+
+@sound("shutter")
+def _shutter():
+    """A brass box camera: the lever, the blade out and back, and the little spring settling."""
+    out = click(0.012, 1800, 8000) * 0.9
+    back = layer(click(0.01, 1200, 6000) * 0.8, knock(520, 0.05) * 0.5)
+    whirr = bandpass(noise(0.09), 2500, 7000) * env(0.09, [(0, 0), (0.02, 0.35), (0.09, 0)])
+    spring = _clang(2900, 0.2, 0.4) * 0.07
+    return reverb(layer(knock(340, 0.05) * 0.4, at(out, 0.03), at(whirr, 0.035), at(back, 0.11), at(spring, 0.12)), 0.35, 0.1)
+
+
+@sound("page_full")
+def _page_full():
+    """A page of the bestiary filled: a quick scratch of the pen, a stamp coming down, and a bright note of approval."""
+    pen = bandpass(noise(0.3), 2600, 7000) * (0.4 + 0.6 * np.clip(np.sin(2 * np.pi * 15 * axis(0.3)), 0, 1)) * env(0.3, [(0, 0), (0.04, 0.5), (0.3, 0)])
+    press = layer(thump(170, 70, 0.16, 0.05), knock(240, 0.09)) * 0.9
+    note = arpeggio([76, 83, 88], 0.06, chime, 0.95, dur=0.9, tau=0.28)
+    return reverb(layer(pen * 0.7, at(press, 0.32), at(note * 0.45, 0.42)), 1.4, 0.24)
+
+
+@sound("trophy")
+def _trophy():
+    """One for the shelf: a small brass fanfare, two short and one long, with a polish of glitter."""
+    def horn(midi, d):
+        f = vibrato(hz(midi), d, rate=5.4, depth=0.004, delay=0.2)
+        x = saw(f, d) * 0.6 + saw(f * 1.004, d) * 0.4
+        body = lowpass(x, 900) + bandpass(x, 900, 2600) * env(d, [(0, 0), (0.05, 0.9), (d, 0.35)])
+        return body * adsr(d, 0.018, 0.08, 0.75, 0.09)
+    line = layer(horn(67, 0.13), at(horn(67, 0.13), 0.15), at(horn(74, 0.75), 0.3), at(horn(71, 0.75) * 0.6, 0.3), at(horn(62, 0.75) * 0.5, 0.3))
+    ring = layer(chime(hz(86), 1.2, 0.45, 0.7), chime(hz(91), 1.2, 0.4, 0.6) * 0.7) * 0.22
+    return reverb(layer(line * 0.4, at(ring, 0.32), at(sparkle(0.7, 7, 3400, 7000, 0.08) * 0.18, 0.4)), 1.6, 0.27)
+
+
+@sound("unveil")
+def _unveil():
+    """The sheet comes off the statue: a sweep of cloth, then the whole square going 'ooh' in brass and bells."""
+    cloth = whoosh(0.55, 500, 3600, peak_at=0.6, q=0.8) * 0.9
+    chord = np.zeros(n_of(1.9))
+    for k, m in enumerate((55, 62, 67, 71, 74, 79)):
+        f = vibrato(hz(m), 1.9, rate=4.8, depth=0.004, delay=0.3)
+        tone = lowpass(saw(f, 1.9), 1500) * env(1.9, [(0, 0), (0.09 + k * 0.015, 1), (0.9, 0.7), (1.9, 0)])
+        chord += tone * (0.3 - k * 0.025)
+    bells = arpeggio([79, 83, 86, 91], 0.07, chime, 0.95, dur=1.2, tau=0.4)
+    return reverb(layer(cloth, at(chord * 0.6, 0.36), at(bells * 0.35, 0.42), at(sparkle(1.0, 10, 3200, 7200, 0.09) * 0.2, 0.5)), 2.0, 0.3)
+
+
+@sound("party_horn")
+def _party_horn():
+    """Somebody unrolls a paper horn, the whole table claps, and the candles sparkle."""
+    d = 0.6
+    f = glide(330, 415, d, 0.3) * (1 + 0.02 * np.sin(2 * np.pi * 31 * axis(d)))
+    toot = bandpass(drive(saw(f, d), 3.0), 500, 2800) * env(d, [(0, 0), (0.03, 1), (0.45, 0.9), (d, 0)])
+    claps = np.zeros(n_of(1.1))
+    r = rng()
+    for i in range(26):
+        k = n_of(0.35 + r.random() * 0.68)
+        c = bandpass(noise(0.03), 900 + r.random() * 700, 3200) * decay(0.03, 0.008) * (0.4 + 0.6 * r.random())
+        claps[k: k + len(c)] += c[: len(claps) - k]
+    tune = arpeggio([72, 76, 79, 84], 0.09, chime, 0.95, dur=0.8, tau=0.24)
+    return reverb(layer(toot * 0.5, claps * 0.8, at(tune * 0.38, 0.5), at(sparkle(0.6, 7, 3400, 7200, 0.08) * 0.2, 0.7)), 1.0, 0.2)
+
+
+@sound("bell_ring")
+def _bell_ring():
+    """The rematch bell: the rope creaks, then two strokes of good brass, the second with somebody's name on it."""
+    creak = bandpass(saw(glide(120, 150, 0.16), 0.16), 300, 1400) * env(0.16, [(0, 0), (0.05, 0.4), (0.16, 0)]) * 0.3
+    stroke = layer(bell(392, 2.2, 0.8, 1.41, 1.8), bell(784, 1.6, 0.5, 2.0, 1.0) * 0.35, knock(500, 0.05) * 0.5)
+    return reverb(layer(creak, at(stroke * 0.75, 0.12), at(stroke * 0.9, 0.52)), 1.9, 0.27)

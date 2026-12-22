@@ -72,6 +72,18 @@ public sealed interface SbEvent {
 	record AreaEnter(Island island, String area) implements SbEvent {
 	}
 
+	/** A pet came out up there, like "Golden Dragon"; an empty name means it was put away. */
+	record PetOut(Island island, String name) implements SbEvent {
+	}
+
+	/** The player died up there. {@code cause} is the line after "You", like "fell into the void." */
+	record Death(Island island, String cause) implements SbEvent {
+	}
+
+	/** All the coins the game shows: the purse, plus the bank when the tab list has it. Sent now and then. */
+	record Coins(Island island, long total) implements SbEvent {
+	}
+
 	enum Rarity {
 		COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC
 	}

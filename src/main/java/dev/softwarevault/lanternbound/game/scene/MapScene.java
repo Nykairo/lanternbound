@@ -74,11 +74,11 @@ public final class MapScene extends Scene {
 	private void fill() {
 		known.clear();
 		index = 0;
-		String here = world.region().id();
+		String here = world.region().shownAs();
 		for (RegionDef r : Regions.onPage(page)) {
 			if (isKnown(r)) {
 				known.add(r);
-				if (r.id().equals(here) || world.region().page() < 0 && r.id().equals("gulf")) {
+				if (r.id().equals(here)) {
 					index = known.size() - 1;
 				}
 			}
@@ -250,7 +250,7 @@ public final class MapScene extends Scene {
 				float bob = (float) Math.sin(game.time() * 4) * scale;
 				g.sprite(game.atlas().get("ui.mark"), px + 3 * scale, py - 12 * scale + bob, scale, Canvas.WHITE);
 			}
-			if (r.id().equals(world.region().id()) || world.region().page() < 0 && r.id().equals("gulf")) {
+			if (r.id().equals(world.region().shownAs())) {
 				String frame = "idled" + ((int) (game.time() * 2) % 2);
 				// keep the little wanderer's head inside the painting, even on the top islands
 				float feet = Math.max(py + 2 * scale, o[1] + 25 * scale);

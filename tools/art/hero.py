@@ -23,7 +23,7 @@ BODY_GROUP = ("body", "legs", "boots", "scarf", "eyes")
 
 LAYER_OF = {
     "h": "hair", "H": "hair", "k": "hair",
-    "s": "skin", "S": "skin",
+    "s": "skin", "S": "skin", "z": "skin",
     "c": "cloak", "C": "cloak", "q": "cloak",
     "p": "legs", "P": "legs",
     "b": "boots", "B": "boots",
@@ -49,7 +49,8 @@ COLORS = {
     "g": P.GOLD[3],
     "L": P.LANTERN[4], "G": P.GOLD[1], "y": P.LANTERN[3],
     "h": G_HI, "H": G_MID, "k": G_LO,
-    "s": G_HI, "S": G_MID,
+    "s": G_HI, "S": G_MID, "z": rgba("8c8c8c"),  # z: the line of a closed eye
+    "M": rgba("5a2430"),                         # the inside of a yawn
     "c": G_HI, "C": G_MID, "q": G_LO,
     # shade steps close to the painted ones: 22243f is about 0.74 of 2e3152, 3b2320 about 0.66 of 5d3527
     "p": G_HI, "P": rgba("bdbdbd"),
@@ -194,6 +195,52 @@ LEGS_LEFT = {
 
 WALK_CYCLE = ["stepA", "stand", "stepB", "stand"]
 
+# --- idle moments: only ever seen from the front ---
+
+# eyes shut, for blinking off to sleep
+HEAD_SHUT = HEAD_DOWN[:9] + [
+    ".okssssSSssssko.",
+    ".okszzsSSszzsko.",
+    "..okrsssssrsko..",
+    "...oossmmssoo...",
+]
+
+HEAD_YAWN = HEAD_DOWN[:9] + [
+    ".okssssSSssssko.",
+    ".okszzsSSszzsko.",
+    "..okrssMMsrsko..",
+    "...oosMMMMsoo...",
+]
+
+# both arms up in a stretch, in front of everything
+ARMS_UP = [
+    ".oo..........oo.",
+    "osso........osso",
+    "osSo........oSso",
+    "occo........occo",
+    "oCco........ocCo",
+    ".oCco......ocCo.",
+    ".oCCo......oCCo.",
+    "..oCCo....oCCo..",
+]
+
+BODY_STRETCH = [
+    ".....oooooo.....",
+    "...ooffffffoo...",
+    "..ocfFffffFfco..",
+    "..ocCcFccccCco..",
+    "...oCllggllCo...",
+    "...oqcccccqqyGo.",
+    "...oqqqqqqqqLo..",
+]
+
+# sitting on the ground with the legs folded in front
+LEGS_SAT = [
+    "...oppppppppo...",
+    "..obbpPPPPpbbo..",
+    "..oBBooooooBBo..",
+]
+
 
 def _draw(rows, oy=0, ox=0):
     """Splits one grid into the layers."""
@@ -237,7 +284,7 @@ def flat_body(layers):
     return out
 
 
-def compose(head, body, legs, bob=0, head_dx=0, extra=None, beard=None):
+def compose(head, body, legs, bob=0, head_dx=0, extra=None, beard=None, front=None):
     out = {name: Pix(W, H) for name in LAYERS}
     # legs first, body over the hips, head on top
     _merge(out, _draw(legs, oy=19))
@@ -248,6 +295,28 @@ def compose(head, body, legs, bob=0, head_dx=0, extra=None, beard=None):
     if extra:
         for rows, ox, oy in extra:
             _merge(out, _draw(rows, oy=oy, ox=ox))
+    if front:
+        lay_over(out, *front)
+    return out
+
+
+def lay_over(out, rows, oy):
+    """Puts something in front of everything else, whichever layers either of them uses."""
+    top = _draw(rows, oy=oy)
+    for y in range(H):
+        for x in range(W):
+            if any(top[k].p[x, y][3] for k in top):
+                for k in out:
+                    out[k].p[x, y] = top[k].p[x, y]
+
+
+def seated(head, body, drop):
+    """Down on the ground: the body four pixels lower, the head as far as it has drooped, legs in front."""
+    out = {name: Pix(W, H) for name in LAYERS}
+    _merge(out, _draw(body, oy=16))
+    lay_over(out, head, drop)
+    out["beard"].paste(_draw(BEARD_DOWN, oy=drop)["beard"], 0, 0)
+    lay_over(out, LEGS_SAT, 20)
     return out
 
 
@@ -304,6 +373,13 @@ def frames():
         # roll: squashed, legs tucked
         out["roll%s0" % d] = compose(head, body, legs["stepA"], bob=2, beard=beard)
         out["roll%s1" % d] = compose(head, body, legs["stepB"], bob=3, beard=beard)
+    down = dirs["d"]
+    # a long stretch and a yawn
+    out["yawnd0"] = compose(HEAD_SHUT, down[1], down[2]["stand"], bob=0, beard=BEARD_DOWN)
+    out["yawnd1"] = compose(HEAD_YAWN, BODY_STRETCH, down[2]["stand"], bob=-1, beard=BEARD_DOWN, front=(ARMS_UP, 5))
+    # sat on the ground: awake, then nodding off
+    for name, head, drop in (("sitd0", down[0], 4), ("sitd1", down[0], 5), ("dozed0", HEAD_SHUT, 5), ("dozed1", HEAD_SHUT, 6)):
+        out[name] = seated(head, down[1], drop)
     # mirror left into right
     for name in list(out):
         if name[-2] == "l":

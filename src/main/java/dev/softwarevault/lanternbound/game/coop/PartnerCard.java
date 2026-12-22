@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.CRC32;
 
+import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Hats;
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.quest.Quests;
 import dev.softwarevault.lanternbound.game.data.Items;
@@ -40,6 +42,9 @@ public final class PartnerCard {
 		m.put("cloak", (long) save.hero.look.cloak);
 		if (save.hero.look.ownSkin && mine != null || save.hero.look.tones != null) {
 			m.put("tones", HeroLook.write(HeroLook.resolve(save.hero.look, mine)));
+		}
+		if (!save.hero.look.hat.isEmpty()) {
+			m.put("hat", save.hero.look.hat);
 		}
 		m.put("level", (long) save.hero.level);
 		m.put("weapon", save.hero.weapon);
@@ -101,6 +106,8 @@ public final class PartnerCard {
 			look.hair = (int) Json.num(m, "hair", 0);
 			look.cloak = (int) Json.num(m, "cloak", 0);
 			look.tones = HeroLook.read(Json.str(m, "tones", ""));
+			String hat = Json.str(m, "hat", "");
+			look.hat = Hats.exists(hat) ? hat : "";
 			Map<String, double[]> progress = new LinkedHashMap<>();
 			for (Map.Entry<String, Object> e : Json.obj(m, "progress").entrySet()) {
 				List<Object> values = (List<Object>) e.getValue();
@@ -118,7 +125,7 @@ public final class PartnerCard {
 			if (name.isBlank() || name.length() > 16) {
 				name = "Friend";
 			}
-			return new Card(name, look, (int) Math.max(1, Math.min(50, Json.num(m, "level", 1))),
+			return new Card(name, look, (int) Math.max(1, Math.min(HeroStats.MAX_LEVEL, Json.num(m, "level", 1))),
 					known(Json.str(m, "weapon", "twig_sword"), "twig_sword"), known(Json.str(m, "armor", "traveler_coat"), "traveler_coat"),
 					known(Json.str(m, "charm1", ""), ""), known(Json.str(m, "charm2", ""), ""),
 					Json.str(m, "coop", ""), Json.str(m, "player", ""), progress, flags);

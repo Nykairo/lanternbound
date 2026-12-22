@@ -178,6 +178,23 @@ public final class Fx {
 		p.color = 0xF0FFFFFF;
 	}
 
+	/** A small heart that drifts up, for a pat well given. */
+	public void heart(float x, float y) {
+		P p = make(Kind.SPRITE, x, y, rand(0.8f, 1.2f));
+		p.sprite = game.atlas().get("fx.heart." + (Math.random() < 0.4 ? 1 : 0));
+		p.vx = rand(-6, 6);
+		p.vy = rand(-20, -13);
+	}
+
+	/** A sleeper's Z, wandering off upward. */
+	public void zed(float x, float y) {
+		P p = make(Kind.SPRITE, x, y, rand(1.5f, 2.1f));
+		p.sprite = game.atlas().get("fx.zed." + (int) (Math.random() * 3));
+		p.vx = rand(3, 8);
+		p.vy = rand(-11, -7);
+		p.color = 0xFFE8E0FF;
+	}
+
 	/** Gold motes that rain onto the hero when echoes are collected. */
 	public void echo(float x, float y) {
 		P p = make(Kind.SPRITE, x + rand(-60, 60), y - rand(60, 110), rand(0.7f, 1.1f));

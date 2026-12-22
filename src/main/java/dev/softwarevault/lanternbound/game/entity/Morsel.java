@@ -67,7 +67,7 @@ final class Morsel extends Enemy {
 		float sy = Math.round(iy - hop) - s.oy();
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
 		if (flash > 0) {
-			g.sprite(level.sprite(def.sprite() + "." + (facing == LEFT ? "l" : "r") + "." + frame + ".flash"), sx, sy, 1, 0xE0FFFFFF);
+			g.sprite(level.sprite(def.sprite() + "." + (facing == LEFT ? "l" : "r") + "." + frame + ".flash"), sx, sy, 1, level.soften(0xE0FFFFFF));
 		}
 	}
 }

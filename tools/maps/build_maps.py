@@ -652,11 +652,54 @@ def stillcourt():
     return m
 
 
+def home():
+    """Hearth House from the inside: one warm room, everything in it looked at from the front."""
+    m = Map("home", "Hearth House", "home", 25, 14, "p", 0.18, "none", "home", seed=31)
+    m.rect(0, 0, 24, 2, "W")
+    m.rect(0, 0, 0, 13, "W")
+    m.rect(24, 0, 24, 13, "W")
+    m.rect(0, 12, 24, 13, "W")
+    m.rect(11, 12, 13, 12, "p")
+    m.prop("home_wall", 0, 2)
+    m.prop_if("window_day", 9, 2, "!night")
+    m.prop_if("window_night", 9, 2, "night,!morning")
+    m.prop_if("window_day", 9, 2, "morning")
+    m.prop_if("window_day", 15, 2, "!night")
+    m.prop_if("window_night", 15, 2, "night,!morning")
+    m.prop_if("window_day", 15, 2, "morning")
+    m.prop("wall_postcards", 22, 2)
+    m.prop("rug_home", 12, 7)
+    m.prop("door_mat", 12, 11)
+    m.prop("hearth", 12, 3)
+    for i, x in enumerate((2, 6, 18)):
+        m.prop("trophy_case", x, 3)
+        m.place(f"shelf{i + 1}", x, 3)
+    m.prop("desk_books", 22, 3)
+    m.use("desk", 22, 3, "home_desk", "Read")
+    m.prop("music_box", 21, 7)
+    m.use("music_box", 21, 7, "home_music", "Wind up")
+    m.prop("hat_stand", 16, 10)
+    m.use("hat_stand", 16, 10, "home_hats", "Hats")
+    m.prop("tea_table", 12, 7)
+    m.use("tea", 12, 7, "home_tea", "Have tea")
+    m.prop("bed_patch", 2, 9)
+    m.use("bed", 2, 9, "home_bed", "Rest")
+    m.prop("bed_wool", 5, 9)
+    m.prop("pet_basket", 9, 5)
+    m.place("basket", 9, 5)
+    m.prop("pot_plant", 1, 11)
+    m.prop("pot_plant", 23, 11)
+    m.prop("pot_plant", 20, 3)
+    m.spawn("start", 12, 10)
+    m.exit(11, 12, 13, 12, "hearthstead", "from_home")
+    return m
+
+
 def main():
     mapkit.load_solids(PROPS)
     os.makedirs(OUT, exist_ok=True)
     builders = [hearthstead, lanternvale, haybarrow, whisperwood, lunewild, silkthorn, anvilheart, prismdeep,
-                mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt] + night_maps.NIGHT
+                mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt] + night_maps.NIGHT + [home]
     bad = False
     maps = []
     for b in builders:

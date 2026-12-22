@@ -8,6 +8,8 @@ import java.util.Set;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.combat.Damage;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Bestiary;
+import dev.softwarevault.lanternbound.game.content.Hats;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
@@ -82,6 +84,10 @@ public class Hero extends Actor {
 	private float idleClock;
 	private float regenClock;
 	public float downTime;
+	/** A frame to stand in while nothing is going on (a yawn, sitting down), or null; see {@link Idle}. */
+	public String pose;
+	/** How far to the side the figure is drawn from where it stands, while it plays about in {@link Idle}. */
+	public float poseX;
 
 	// what the controller wants this tick
 	protected float moveX;
@@ -398,6 +404,10 @@ public class Hero extends Actor {
 	/** One blow against a foe: damage, knockback, effects and on-hit perks. */
 	public void strike(Level level, Enemy e, float mult, float knock) {
 		float atk = stats.atk * (1 + (atkBuffTime > 0 ? atkBuff : 0));
+		SaveGame save = level.game.save();
+		if (save != null && !(e instanceof Boss)) {
+			mult *= Bestiary.edge(save, e.def.id());
+		}
 		Damage.Hit hit = Damage.roll(atk, mult, e.defense(), level(), stats.crit, level.rng);
 		float dx = e.x - x;
 		float dy = e.y - y;
@@ -639,7 +649,7 @@ public class Hero extends Actor {
 			case ROLL -> "roll" + d + Math.min(1, (int) (stateTime / ROLL_TIME * 2));
 			case HURT, DOWN -> "hurt" + d + "0";
 			case CAST -> "atk" + d + "2";
-			default -> walkClock > 0
+			default -> pose != null && walkClock <= 0 ? pose : walkClock > 0
 					? "walk" + d + ((int) (walkClock / 9) % 4)
 					: "idle" + d + ((int) (idleClock / 0.55f) % 2);
 		};
@@ -648,16 +658,18 @@ public class Hero extends Actor {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x60000000);
+		g.sprite(shadow, Math.round(ix + poseX) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x60000000);
 	}
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
-		if (invulnerable > 0 && state != State.ROLL && sinceHurt < 1 && ((int) (invulnerable * 20) & 1) == 1) {
+		boolean shaken = invulnerable > 0 && state != State.ROLL && sinceHurt < 1;
+		if (shaken && !level.blink(invulnerable, 20)) {
 			return;
 		}
-		int alpha = state == State.DOWN ? 170 : 255;
-		draw(g, level.game, frameName(), Math.round(ix), Math.round(iy - z), alpha, flash > 0);
+		// see-through instead of blinking on a calm screen
+		int alpha = state == State.DOWN ? 170 : shaken && level.calm() ? 150 : 255;
+		draw(g, level.game, frameName(), Math.round(ix + poseX), Math.round(iy - z), alpha, flash > 0);
 		if (rooted > 0 && state != State.DOWN) {
 			drawHeld(g, Math.round(ix), Math.round(iy), rooted);
 		}
@@ -681,14 +693,15 @@ public class Hero extends Actor {
 	public void draw(Canvas g, Game game, String frame, float sx, float sy, int alpha, boolean flashing) {
 		paint(g, game, data.look, frame, sx, sy, 1, alpha, age);
 		if (flashing) {
-			Sprite f = layers(game, frame)[FLASH];
-			g.sprite(f, sx - f.ox(), sy - f.oy(), 1, 0xD0FFFFFF);
+			Sprite f = frame(game, frame).layers[FLASH];
+			g.sprite(f, sx - f.ox(), sy - f.oy(), 1, game.settings().calm ? 0x50FFFFFF : 0xD0FFFFFF);
 		}
 	}
 
 	/** Draws any look at any size, for menus and cutscenes. (sx, sy) is the feet position. */
 	public static void paint(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, int scale, int alpha, float age) {
-		Sprite[] layers = layers(game, frame);
+		Frame fr = frame(game, frame);
+		Sprite[] layers = fr.layers;
 		int[] mine = game.skinTones();
 		int a = alpha << 24;
 		for (int part : HeroLook.DRAW_ORDER) {
@@ -705,11 +718,23 @@ public class Hero extends Actor {
 		}
 		Sprite body = layers[BODY];
 		g.sprite(body, sx - body.ox() * scale, sy - body.oy() * scale, scale, a | 0xFFFFFF);
+		paintHat(g, game, look, fr, sx, sy, scale, a | 0xFFFFFF);
+	}
+
+	/** The hat from the stall, wherever this frame has the head. */
+	private static void paintHat(Canvas g, Game game, SaveGame.Look look, Frame fr, float sx, float sy, int scale, int argb) {
+		if (look.hat.isEmpty() || fr.view == 0 || !Hats.exists(look.hat)) {
+			return;
+		}
+		// two pictures of each, for the propeller and the candle; the others are the same twice
+		Sprite s = game.atlas().get("hat." + look.hat + "." + fr.view + ((int) (game.time() * 7) & 1));
+		g.sprite(s, sx + (fr.headX - s.ox()) * scale, sy + (fr.headY - s.oy()) * scale, scale, argb);
 	}
 
 	/** The same figure, darkened almost to nothing: the Wolf at Three borrows it. */
 	public static void paintShadow(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, int scale, int alpha) {
-		Sprite[] layers = layers(game, frame);
+		Frame fr = frame(game, frame);
+		Sprite[] layers = fr.layers;
 		int[] mine = game.skinTones();
 		int a = alpha << 24;
 		for (int part : HeroLook.DRAW_ORDER) {
@@ -723,36 +748,67 @@ public class Hero extends Actor {
 		}
 		Sprite body = layers[BODY];
 		g.sprite(body, sx - body.ox() * scale, sy - body.oy() * scale, scale, a | 0x2A2236);
+		paintHat(g, game, look, fr, sx, sy, scale, a | 0x4A3E5E);
 	}
 
 	/** The white (or red) flash over a hurt figure, at any size. */
 	public static void paintFlash(Canvas g, Game game, String frame, float sx, float sy, int scale, int argb) {
-		Sprite f = layers(game, frame)[FLASH];
+		Sprite f = frame(game, frame).layers[FLASH];
 		g.sprite(f, sx - f.ox() * scale, sy - f.oy() * scale, scale, argb);
 	}
 
 	private static final int BODY = HeroLook.PARTS;
 	private static final int FLASH = HeroLook.PARTS + 1;
-	/** Every layer of a frame, looked up once rather than on every draw. Render thread only. */
-	private static final Map<String, Sprite[]> FRAMES = new HashMap<>();
+	/** Every frame drawn so far, looked up once rather than on every draw. Render thread only. */
+	private static final Map<String, Frame> FRAMES = new HashMap<>();
 	private static Atlas framesFrom;
 
-	private static Sprite[] layers(Game game, String frame) {
+	/** One frame: its layers, which way it looks (0 when a hat would not sit on it) and where its head went. */
+	private record Frame(Sprite[] layers, char view, int headX, int headY) {
+	}
+
+	private static Frame frame(Game game, String name) {
 		Atlas atlas = game.atlas();
 		if (atlas != framesFrom) {
 			FRAMES.clear();
 			framesFrom = atlas;
 		}
-		Sprite[] layers = FRAMES.get(frame);
-		if (layers == null) {
-			layers = new Sprite[HeroLook.PARTS + 2];
+		Frame f = FRAMES.get(name);
+		if (f == null) {
+			Sprite[] layers = new Sprite[HeroLook.PARTS + 2];
 			for (int i = 0; i < HeroLook.PARTS; i++) {
-				layers[i] = atlas.get("hero." + HeroLook.LAYER[i] + "." + frame);
+				layers[i] = atlas.get("hero." + HeroLook.LAYER[i] + "." + name);
 			}
-			layers[BODY] = atlas.get("hero.body." + frame);
-			layers[FLASH] = atlas.get("hero.flash." + frame);
-			FRAMES.put(frame, layers);
+			layers[BODY] = atlas.get("hero.body." + name);
+			layers[FLASH] = atlas.get("hero.flash." + name);
+			f = headOf(name, layers);
+			FRAMES.put(name, f);
 		}
-		return layers;
+		return f;
+	}
+
+	/** How far each pose moves the head from where it is standing still; matches tools/art/hero.py. */
+	private static Frame headOf(String name, Sprite[] layers) {
+		if (name.equals("sit")) {
+			return new Frame(layers, 'd', 0, 3);
+		}
+		if (name.equals("sleep")) {
+			return new Frame(layers, (char) 0, 0, 0);
+		}
+		char view = name.charAt(name.length() - 2);
+		int n = name.charAt(name.length() - 1) - '0';
+		int dy = switch (name.substring(0, name.length() - 2)) {
+			case "idle" -> n;
+			case "walk" -> n % 2;
+			case "atk" -> n == 0 ? 1 : 0;
+			case "hurt" -> 1;
+			case "roll" -> 2 + n;
+			case "yawn" -> -n;
+			case "sit" -> 4 + n;
+			case "doze" -> 5 + n;
+			default -> 0;
+		};
+		int dx = name.startsWith("hurt") ? view == 'l' ? -1 : 1 : 0;
+		return new Frame(layers, view, dx, dy);
 	}
 }

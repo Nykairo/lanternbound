@@ -272,6 +272,36 @@ public final class Props {
 		// lucky chests come down next to the hero, so they mustn't box anyone in
 		add(standing("lucky_chest").lit(28, 0xFFFFE07A).animated(4, 0.16f));
 		add(standing("lucky_chest_open").lit(18, 0xFFFFE07A));
+		// inside Hearth House: what hangs on the wall is flat, the rest stands
+		add(decal("home_wall"));
+		add(decal("window_day"));
+		add(decal("window_night"));
+		add(decal("wall_postcards"));
+		add(decal("rug_home"));
+		add(decal("door_mat"));
+		add(solid("hearth", -26, -10, 52, 10).lit(74, WARM).animated(3, 0.16f));
+		add(solid("trophy_case", -26, -7, 52, 7).lit(20, WARM));
+		add(solid("music_box", -8, -5, 16, 5));
+		add(solid("hat_stand", -5, -4, 10, 4));
+		add(solid("desk_books", -20, -8, 40, 8));
+		add(solid("bed_patch", -14, -36, 28, 36));
+		add(solid("bed_wool", -14, -36, 28, 36));
+		add(solid("tea_table", -24, -7, 48, 7));
+		add(solid("pot_plant", -5, -5, 10, 5));
+		add(standing("pet_basket"));
+		// and what came of it outside
+		add(solid("stall_hats", -25, -10, 50, 10).lit(26, WARM));
+		add(solid("rematch_bell", -18, -5, 36, 5));
+		add(solid("spare_plinth", -15, -8, 30, 8));
+		add(solid("hero_statue_1", -14, -8, 28, 8).lit(18, WARM));
+		add(solid("hero_statue_2", -15, -9, 30, 9).lit(18, WARM));
+		add(solid("hero_statue_3", -17, -9, 34, 9).lit(22, WARM));
+		add(solid("hero_statue_4", -19, -10, 38, 10).lit(34, WARM));
+		add(solid("little_stone_a", -5, -4, 10, 4));
+		add(solid("little_stone_b", -4, -4, 8, 4));
+		add(solid("little_stone_c", -5, -4, 10, 4));
+		add(solid("birthday_table", -28, -12, 56, 12).lit(34, WARM).animated(2, 0.3f));
+		add(standing("balloons").animated(2, 0.7f));
 	}
 
 	private Props() {

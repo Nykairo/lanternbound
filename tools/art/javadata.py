@@ -55,6 +55,24 @@ def items():
     return out
 
 
+def pet_kinds():
+    src = _read("content/Pets.java")
+    body = src[src.index("public enum Kind {"):src.index("public final boolean floats")]
+    return [m.lower() for m in re.findall(r"([A-Z]+)\((?:true|false)\)", body)]
+
+
+def hats():
+    return re.findall(r'^\t\that\("([a-z]+)"', _read("content/Hats.java"), re.M)
+
+
+def trophy_icons():
+    """Every icon name Trophies.java can hand out."""
+    src = _read("content/Trophies.java")
+    names = {"cup_bronze"}
+    names.update(re.findall(r'"(cup_[a-z]+|gem|egg|scale|tooth|medal|skull|shell|fish|star|ribbon)"', src))
+    return sorted(names)
+
+
 def props():
     """name -> frames"""
     src = _read("world/Props.java")

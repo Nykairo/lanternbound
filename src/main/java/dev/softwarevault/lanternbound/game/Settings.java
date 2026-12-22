@@ -27,6 +27,12 @@ public final class Settings {
 	public boolean autoCombat = false;
 	/** Asks the public Hypixel API who the SkyBlock mayor is, now and then; nothing else is sent. */
 	public boolean mayorNews = true;
+	/** The SkyBlock pet that is out tags along in the isles. */
+	public boolean petFollows = true;
+	/** No shaking, no flashes, and light effects that move slowly. */
+	public boolean calm = false;
+	/** Dialogue, signs and story scenes in letters twice the size. */
+	public boolean bigText = false;
 	public String coopServer = "";
 
 	private transient Path file;
@@ -51,6 +57,9 @@ public final class Settings {
 				s.music = Json.bool(m, "music", true);
 				s.autoCombat = Json.bool(m, "autoCombat", false);
 				s.mayorNews = Json.bool(m, "mayorNews", true);
+				s.petFollows = Json.bool(m, "petFollows", true);
+				s.calm = Json.bool(m, "calm", false);
+				s.bigText = Json.bool(m, "bigText", false);
 				s.coopServer = Json.str(m, "coopServer", "");
 			} catch (IOException | RuntimeException e) {
 				// a broken settings file just means defaults
@@ -71,6 +80,9 @@ public final class Settings {
 		m.put("music", music);
 		m.put("autoCombat", autoCombat);
 		m.put("mayorNews", mayorNews);
+		m.put("petFollows", petFollows);
+		m.put("calm", calm);
+		m.put("bigText", bigText);
 		m.put("coopServer", coopServer);
 		try {
 			Files.createDirectories(file.getParent());

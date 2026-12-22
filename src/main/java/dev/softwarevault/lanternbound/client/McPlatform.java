@@ -40,6 +40,11 @@ final class McPlatform implements Platform {
 	}
 
 	@Override
+	public Path pictureDir() {
+		return FabricLoader.getInstance().getGameDir().resolve("screenshots");
+	}
+
+	@Override
 	public void log(String message) {
 		LOG.info(message);
 	}

@@ -129,6 +129,7 @@ final class GameScreen extends Screen {
 			case InputConstants.KEY_M -> new Button[] {Button.MAP};
 			case InputConstants.KEY_F -> new Button[] {Button.AUTO};
 			case InputConstants.KEY_L -> new Button[] {Button.QUESTS};
+			case InputConstants.KEY_P -> new Button[] {Button.PHOTO};
 			case InputConstants.KEY_ESCAPE, InputConstants.KEY_BACKSPACE -> new Button[] {Button.BACK};
 			default -> new Button[0];
 		};

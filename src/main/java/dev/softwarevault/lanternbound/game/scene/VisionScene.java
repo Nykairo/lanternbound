@@ -25,6 +25,7 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 	private float swap = 1;
 	private Script.Say line;
 	private List<String> lines = List.of();
+	private int scale = 1;
 	private float reveal;
 	private int length;
 	private float wait;
@@ -50,7 +51,13 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 			}
 			return;
 		}
-		lines = game.font().wrap(line.text(), Math.min(280, game.viewWidth() - 40));
+		// large letters from the settings, unless the words need more than four lines that way
+		scale = game.settings().bigText ? 2 : 1;
+		lines = game.font().wrap(line.text(), scale > 1 ? (game.viewWidth() - 24) / 2 : Math.min(280, game.viewWidth() - 40));
+		if (scale > 1 && lines.size() > 4) {
+			scale = 1;
+			lines = game.font().wrap(line.text(), Math.min(280, game.viewWidth() - 40));
+		}
 		reveal = 0;
 		length = 0;
 		for (String l : lines) {
@@ -133,11 +140,13 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		}
 		g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF0B0814, Math.min(1, a * 1.3f)));
 		int cx = g.width() / 2;
-		int scale = Math.max(1, Math.min((g.width() - 20) / 192, (g.height() - 70) / 108));
+		// room for the words underneath: three lines, or four large ones
+		int words = game.settings().bigText ? 104 : 70;
+		int scale = Math.max(1, Math.min((g.width() - 20) / 192, (g.height() - words) / 108));
 		int iw = 192 * scale;
 		int ih = 108 * scale;
 		int ix = cx - iw / 2;
-		int iy = Math.max(8, (g.height() - ih) / 2 - 22);
+		int iy = Math.max(8, (g.height() - ih) / 2 - (words - 26) / 2);
 		g.rect(ix - 2, iy - 2, iw + 4, ih + 4, Mth.withAlpha(0xFF3A2E56, a));
 		if (previous != null && swap < 1) {
 			g.sprite(previous, ix, iy, scale, Mth.withAlpha(0xFFFFFFFF, a * (1 - swap)));
@@ -156,9 +165,9 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 			int y = iy + ih + 10;
 			int left = (int) reveal;
 			for (String l : lines) {
-				f.rich(g, l, cx - f.width(l) / 2f, y, Mth.withAlpha(0xFFE8DDF8, a), Math.max(0, left), game.time(), true);
+				f.rich(g, l, cx - f.width(l) * this.scale / 2f, y, this.scale, Mth.withAlpha(0xFFE8DDF8, a), Math.max(0, left), game.time(), true);
 				left -= Font.visibleLength(l);
-				y += Font.LINE;
+				y += Font.LINE * this.scale;
 			}
 			if (reveal >= length) {
 				g.sprite(game.atlas().get("ui.next"), cx - 3, y + 2 + Math.round(Math.sin(game.time() * 5)), 1, Mth.withAlpha(0xFFFFFFFF, a));

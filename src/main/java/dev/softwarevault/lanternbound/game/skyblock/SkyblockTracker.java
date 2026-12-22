@@ -38,6 +38,16 @@ public final class SkyblockTracker {
 	static final Pattern TAB_AREA = Pattern.compile("(?:^|\\s)(?:Area|Dungeon): (?<name>.+)$");
 	static final Pattern TAB_PROFILE = Pattern.compile("(?:^|\\s)Profile: (?<name>[A-Za-z]+)");
 	static final Pattern TAB_SKILL = Pattern.compile("^(?<skill>" + SKILLS + ") (?<level>\\d+): ");
+	// "You summoned your Golden Dragon!", "You despawned your Bee!"; skinned pets carry a star
+	static final Pattern PET_CHAT = Pattern.compile("^You (?<what>summoned|despawned) your (?:\\[Lvl \\d+\\] )?(?<name>[^!]+?)(?: ✦)?!$");
+	static final Pattern AUTOPET = Pattern.compile("^Autopet equipped your \\[Lvl \\d+\\] (?<name>[^!]+?)(?: ✦)?! VIEW RULE$");
+	// the tab list's pet widget: "Pet:" and then "[Lvl 100] Golden Dragon", or both on one line
+	static final Pattern TAB_PET = Pattern.compile("^(?:Pet: )?(?:⭐ ?)?\\[Lvl \\d+\\] (?<name>[A-Za-z' -]+?)(?: ✦)?$");
+	// " ☠ You were killed by Zombie." and friends; other players' deaths start with their name
+	static final Pattern DEATH = Pattern.compile("^☠ You (?<cause>.+)$");
+	static final Pattern PURSE = Pattern.compile("^(?:Purse|Piggy): (?<coins>[0-9,]+)(?:\\.\\d+)?");
+	// "Bank: 249M", or "Bank: 12.5M / 300k" on a co-op: the shared account and the player's own
+	static final Pattern TAB_BANK = Pattern.compile("^Bank: (?<shared>[\\d,.]+[kKmMbB]?)(?: ?/ ?(?<own>[\\d,.]+[kKmMbB]?))?");
 
 	private static final char[] AREA_ICONS = {'', '', '⏣', 'ф'};
 	private static final long ACTIONBAR_REPEAT_MS = 4500;
@@ -54,6 +64,12 @@ public final class SkyblockTracker {
 	private String dungeonFloor = "";
 	private int kuudraTier;
 	private long lastSlayerKill = Long.MIN_VALUE / 4;
+	/** The pet that is out, "" for none, null until SkyBlock has said either way. */
+	private String pet;
+	private long purse = -1;
+	private long bank;
+	private long coinsSent = -1;
+	private long coinsSentAt = Long.MIN_VALUE / 4;
 	private String pendingDungeonFloor = "";
 	private final Map<Skill, Integer> levels = new EnumMap<>(Skill.class);
 	private final Map<Skill, Progress> lastProgress = new EnumMap<>(Skill.class);
@@ -101,6 +117,13 @@ public final class SkyblockTracker {
 		dungeonFloor = "";
 		kuudraTier = 0;
 		lastProgress.clear();
+		forgetCoins();
+	}
+
+	private void forgetCoins() {
+		purse = -1;
+		bank = 0;
+		coinsSent = -1;
 	}
 
 	// --- inputs -----------------------------------------------------------------
@@ -166,6 +189,18 @@ public final class SkyblockTracker {
 			return;
 		}
 
+		if ((m = PET_CHAT.matcher(text)).find()) {
+			setPet(m.group("what").equals("summoned") ? m.group("name") : "");
+			return;
+		}
+		if ((m = AUTOPET.matcher(text)).find()) {
+			setPet(m.group("name"));
+			return;
+		}
+		if ((m = DEATH.matcher(text)).find()) {
+			emit(new SbEvent.Death(island, m.group("cause").trim()));
+			return;
+		}
 		if (text.equals("NICE! SLAYER BOSS SLAIN!") || text.equals("SLAYER QUEST COMPLETE!")) {
 			if (now - lastSlayerKill > SLAYER_DEDUPE_MS) {
 				lastSlayerKill = now;
@@ -294,6 +329,11 @@ public final class SkyblockTracker {
 			}
 			if ((m = KUUDRA_TIER.matcher(line)).find()) {
 				kuudraTier = Integer.parseInt(m.group("tier"));
+				continue;
+			}
+			if ((m = PURSE.matcher(line)).find()) {
+				purse = (long) parseNumber(m.group("coins"));
+				tellCoins(now);
 			}
 		}
 		if (!slayerSeen && !slayerBoss.isEmpty() && now - lastSlayerKill > SLAYER_DEDUPE_MS) {
@@ -312,8 +352,21 @@ public final class SkyblockTracker {
 			return;
 		}
 		Island found = null;
+		boolean petNext = false;
 		for (String raw : lines) {
 			String line = strip(raw).trim();
+			if (line.equals("Pet:")) {
+				petNext = true;
+				continue;
+			}
+			if (petNext || line.startsWith("Pet: ")) {
+				petNext = false;
+				Matcher pm = TAB_PET.matcher(line);
+				if (pm.find()) {
+					setPet(pm.group("name"));
+					continue;
+				}
+			}
 			Matcher m = TAB_AREA.matcher(line);
 			if (m.find() && found == null) {
 				found = Island.fromAreaName(m.group("name"));
@@ -321,6 +374,11 @@ public final class SkyblockTracker {
 			}
 			if ((m = TAB_PROFILE.matcher(line)).find()) {
 				switchProfile(m.group("name"));
+				continue;
+			}
+			if ((m = TAB_BANK.matcher(line)).find()) {
+				String own = m.group("own");
+				bank = Math.max(0, parseAbbreviated(m.group("shared"))) + (own == null ? 0 : Math.max(0, parseAbbreviated(own)));
 				continue;
 			}
 			if ((m = TAB_SKILL.matcher(line)).find()) {
@@ -350,6 +408,34 @@ public final class SkyblockTracker {
 			profile = name;
 			levels.clear();
 			lastProgress.clear();
+			// another profile has another purse and other pets
+			forgetCoins();
+			pet = null;
+		}
+	}
+
+	private void setPet(String name) {
+		String clean = name.replace("⭐", "").replace("✦", "").replaceAll("\\s+", " ").trim();
+		if (!clean.equals(pet)) {
+			pet = clean;
+			emit(new SbEvent.PetOut(island, clean));
+		}
+	}
+
+	/**
+	 * The purse ticks up with every coin, so the total is only passed on every half minute or
+	 * so, and straight away when it gains a digit (that is when statues go up).
+	 */
+	private void tellCoins(long now) {
+		long total = purse + bank;
+		if (total == coinsSent) {
+			return;
+		}
+		boolean grew = coinsSent >= 0 && Long.toString(total).length() > Long.toString(coinsSent).length();
+		if (coinsSent < 0 || grew || now - coinsSentAt > 30_000) {
+			coinsSent = total;
+			coinsSentAt = now;
+			emit(new SbEvent.Coins(island, total));
 		}
 	}
 

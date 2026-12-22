@@ -4,8 +4,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
@@ -14,8 +17,9 @@ import dev.softwarevault.lanternbound.game.util.Json;
 
 /**
  * Small per-account notes: which slot is active, the SkyBlock skill levels last seen on each
- * profile (so quests can be sized before Hypixel shows the level again) and the colours read
- * from the player's skin (so the hero wears them from the first frame).
+ * profile (so quests can be sized before Hypixel shows the level again), the colours read
+ * from the player's skin (so the hero wears them from the first frame) and the music heard so
+ * far, for the songbook, which stays with the account from one story to the next.
  */
 final class AccountData {
 	/** The slot SkyBlock progress counts toward, or -1 for none. */
@@ -24,6 +28,7 @@ final class AccountData {
 	/** Which skin the colours were read from; null when they should be read again. */
 	private String skinKey;
 	private int[] skinTones;
+	private final Set<String> songs = new LinkedHashSet<>();
 	private boolean changed;
 
 	@SuppressWarnings("unchecked")
@@ -32,6 +37,7 @@ final class AccountData {
 		levels.clear();
 		skinKey = null;
 		skinTones = null;
+		songs.clear();
 		Path f = folder.resolve("account.json");
 		if (!Files.exists(f)) {
 			return;
@@ -43,6 +49,9 @@ final class AccountData {
 				if (e.getValue() instanceof Map) {
 					levels.put(e.getKey(), new LinkedHashMap<>((Map<String, Object>) e.getValue()));
 				}
+			}
+			for (Object o : Json.arr(m, "songs")) {
+				songs.add(String.valueOf(o));
 			}
 			Map<String, Object> skin = Json.obj(m, "skin");
 			skinTones = HeroLook.read(Json.str(skin, "tones", ""));
@@ -60,6 +69,7 @@ final class AccountData {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("activeSlot", activeSlot);
 		m.put("skillLevels", new LinkedHashMap<String, Object>(levels));
+		m.put("songs", new java.util.ArrayList<Object>(songs));
 		if (skinTones != null) {
 			Map<String, Object> skin = new LinkedHashMap<>();
 			skin.put("key", skinKey == null ? "" : skinKey);
@@ -108,6 +118,19 @@ final class AccountData {
 		skinKey = key;
 		skinTones = tones;
 		changed = true;
+	}
+
+	/** Notes a piece of music as heard; true the first time. */
+	boolean hear(String track) {
+		if (songs.add(track)) {
+			changed = true;
+			return true;
+		}
+		return false;
+	}
+
+	Set<String> songs() {
+		return Collections.unmodifiableSet(songs);
 	}
 
 	boolean changed() {

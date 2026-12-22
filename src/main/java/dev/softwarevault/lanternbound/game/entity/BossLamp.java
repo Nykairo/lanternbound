@@ -81,9 +81,9 @@ final class BossLamp extends Enemy {
 		float sy = Math.round(iy) - s.oy();
 		int alpha = Math.round(255 * Math.min(1, age / 0.4f));
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
-		boolean tell = telegraphing() && ((int) (clock * 14) & 1) == 0;
+		boolean tell = telegraphing() && level.blink(clock, 14);
 		if (flash > 0 || tell) {
-			g.sprite(level.sprite(def.sprite() + ".r." + frame + ".flash"), sx, sy, 1, flash > 0 ? 0xE0FFFFFF : 0x90FFE07A);
+			g.sprite(level.sprite(def.sprite() + ".r." + frame + ".flash"), sx, sy, 1, level.soften(flash > 0 ? 0xE0FFFFFF : 0x90FFE07A));
 		}
 		if (hp < maxHp) {
 			float bx = Math.round(ix) - 7;

@@ -252,10 +252,11 @@ def material(mid):
 
 
 def items(sprites, table):
+    import home
     import isles
     import nightitems
     for iid, (kind, effect) in table.items():
-        night = isles.icon(iid, kind)
+        night = home.icon(iid) or isles.icon(iid, kind)
         if night is None:
             night = nightitems.icon(iid, kind)
         if night is not None:
@@ -578,10 +579,12 @@ def effects(sprites, bullets):
             p.ellipse(cx, cy, rx, ry, col)
         sprites[name] = (p.img, 24, 8)
     projectiles(sprites, bullets)
+    import home
     import isles
     import nightfx
     nightfx.effects(sprites)
     isles.effects(sprites)
+    home.build_ui(sprites)
 
 
 PROJ = {

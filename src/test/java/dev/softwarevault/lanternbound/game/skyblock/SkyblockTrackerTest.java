@@ -158,6 +158,99 @@ class SkyblockTrackerTest {
 		assertEquals(0, events.size());
 	}
 
+	// --- pets, falls and coins ------------------------------------------------------------------
+
+	private List<String> pets() {
+		List<String> out = new ArrayList<>();
+		for (SbEvent e : events) {
+			if (e instanceof SbEvent.PetOut p) {
+				out.add(p.name());
+			}
+		}
+		return out;
+	}
+
+	@Test
+	void petsComeAndGo() {
+		tracker.onChat("\u00a7aYou summoned your \u00a76Golden Dragon\u00a7a!", 0);
+		tracker.onChat("\u00a7aYou summoned your \u00a76Golden Dragon\u00a7a!", 10);
+		tracker.onChat("\u00a7cAutopet \u00a7eequipped your \u00a77[Lvl 100] \u00a76Black Cat\u00a7d \u2726\u00a7e! \u00a7a\u00a7lVIEW RULE", 20);
+		tracker.onChat("\u00a7aYou despawned your \u00a76Black Cat\u00a7d \u2726\u00a7a!", 30);
+		assertEquals(List.of("Golden Dragon", "Black Cat", ""), pets(), "each change once, stars and colours gone");
+		// players can't make one up
+		tracker.onChat("[MVP+] Someone: You summoned your Bee!", 40);
+		tracker.onChat("Party > Bob: Autopet equipped your [Lvl 1] Bee! VIEW RULE", 50);
+		assertEquals(3, events.size());
+	}
+
+	@Test
+	void theTabListKnowsThePetToo() {
+		tracker.onTabList(List.of("Area: Hub", "Pet:", " \u00a77[Lvl 87] \u00a75Baby Yeti", " 1.2M/3.4M XP (12.3%)"));
+		tracker.onTabList(List.of("Area: Hub", "Pet:", " \u00a77[Lvl 88] \u00a75Baby Yeti", " MAX LEVEL"));
+		assertEquals(List.of("Baby Yeti"), pets(), "a level up is still the same pet");
+		// the widget is off, or says nothing: no news, so nothing changes
+		tracker.onTabList(List.of("Area: Hub"));
+		tracker.onTabList(List.of("Area: Hub", "Pet:", " No pet selected"));
+		assertEquals(List.of("Baby Yeti"), pets());
+		// other lines with a level in them are not pets
+		tracker.onTabList(List.of("Area: Hub", " [Lvl 100] Somebody"));
+		assertEquals(List.of("Baby Yeti"), pets());
+	}
+
+	@Test
+	void onlyYourOwnFallsCount() {
+		tracker.onChat("\u00a7c \u2620 \u00a7r\u00a77You were killed by \u00a7cZombie Villager\u00a77.", 0);
+		tracker.onChat(" \u2620 You fell into the void.", 1000);
+		tracker.onChat(" \u2620 Bob was killed by Zombie Villager.", 2000);
+		tracker.onChat(" \u2620 Bob fell into the void.", 3000);
+		tracker.onChat("[VIP] Bob: \u2620 You fell into the void.", 4000);
+		assertEquals(2, events.size());
+		assertTrue(events.get(0) instanceof SbEvent.Death d && d.cause().equals("were killed by Zombie Villager.") && d.island() == Island.HUB);
+		assertTrue(events.get(1) instanceof SbEvent.Death d && d.cause().equals("fell into the void."));
+	}
+
+	private List<Long> coins() {
+		List<Long> out = new ArrayList<>();
+		for (SbEvent e : events) {
+			if (e instanceof SbEvent.Coins c) {
+				out.add(c.total());
+			}
+		}
+		return out;
+	}
+
+	@Test
+	void purseAndBankAddUp() {
+		tracker.onTabList(List.of("Area: Hub", " Profile: Mango", " Bank: 12.5M"));
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 1,000,000"), 100_000);
+		assertEquals(List.of(13_500_000L), coins());
+		// a coin here and there is not news, half a minute later it is
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 1,000,005 (+5)"), 101_000);
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 1,000,009"), 110_000);
+		assertEquals(1, coins().size());
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 1,000,020"), 140_000);
+		assertEquals(List.of(13_500_020L), coins().subList(1, 2));
+		// a new digit is told at once, that is when a statue goes up
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 90,000,000"), 141_000);
+		assertEquals(List.of(102_500_000L), coins().subList(2, 3));
+		// the piggy bank reads the same, and a co-op has two accounts
+		tracker.onTabList(List.of("Area: Hub", " Profile: Mango", " Bank: 12.5M / 300k"));
+		tracker.onScoreboard("SKYBLOCK", List.of("Piggy: 20,000"), 200_000);
+		assertEquals(List.of(12_820_000L), coins().subList(3, 4));
+	}
+
+	@Test
+	void anotherProfileHasAnotherPurse() {
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 5,000,000"), 100_000);
+		tracker.onChat("You summoned your Bee!", 100_000);
+		events.clear();
+		tracker.onTabList(List.of("Area: Hub", " Profile: Coconut"));
+		tracker.onScoreboard("SKYBLOCK", List.of("Purse: 300"), 101_000);
+		assertEquals(List.of(300L), coins(), "told at once, and nothing carried over");
+		tracker.onChat("You summoned your Bee!", 101_000);
+		assertEquals(List.of("Bee"), pets(), "asked afresh");
+	}
+
 	@Test
 	void islandNames() {
 		assertEquals(Island.GALATEA, Island.fromAreaName("Moonglade Marsh"));

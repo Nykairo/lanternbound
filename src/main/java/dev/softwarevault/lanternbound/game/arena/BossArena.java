@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.content.Rematch;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -15,15 +16,24 @@ import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.DefeatScene;
+import dev.softwarevault.lanternbound.game.scene.RematchScene;
 import dev.softwarevault.lanternbound.game.scene.ResultsScene;
 import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
+import dev.softwarevault.lanternbound.game.world.MapData;
 
-/** A boss fight. Winning sets "boss.ID" and carries on with the story label it was given. */
+/**
+ * A boss fight. Winning sets "boss.ID" and carries on with the story label it was given. A
+ * rematch from the bell in Lanternvale does neither: it runs a stopwatch instead.
+ */
 public final class BossArena extends Arena {
 	private final String bossId;
 	private final String after;
+	private final boolean rematch;
+	/** Seconds since the boss woke up, for a rematch. */
+	private float watch;
+	private boolean stopped;
 	private BossDef def;
 	private Boss boss;
 	private float endClock = -1;
@@ -31,8 +41,22 @@ public final class BossArena extends Arena {
 	private float barShown = 1;
 
 	public BossArena(String bossId, String after) {
+		this(bossId, after, false);
+	}
+
+	private BossArena(String bossId, String after, boolean rematch) {
 		this.bossId = bossId;
 		this.after = after == null ? "" : after;
+		this.rematch = rematch;
+	}
+
+	/** Calls a beaten boss back for another go against the clock. */
+	public static BossArena rematch(String bossId) {
+		return new BossArena(bossId, "", true);
+	}
+
+	public boolean isRematch() {
+		return rematch;
 	}
 
 	@Override
@@ -57,8 +81,10 @@ public final class BossArena extends Arena {
 			case "qorrath" -> 'L';
 			default -> 0;
 		};
+		// a rematch rings from Lanternvale, but the fight still looks like the place it belongs to
+		MapData place = rematch ? WorldScene.map(def.region()) : world.level().map;
 		var map = ArenaMap.build("boss_" + bossId, def.name(), region.set(), def.music(),
-				def.id().equals("vigil") ? "dusk" : world.level().map.sky, Math.min(0.6f, world.level().map.dark),
+				def.id().equals("vigil") ? "dusk" : place.sky, Math.min(0.6f, place.dark),
 				28, 20, def.floor(), def.wall(), region.arenaProps(), water, seed);
 		level = new Level(game, map, region, seed);
 		int[] s = map.spawn("start");
@@ -70,14 +96,15 @@ public final class BossArena extends Arena {
 		level.add(hero);
 		int[] b = map.spawn("boss");
 		float[] p = level.nearestFree(b[0] * Level.T + Level.T / 2f, b[1] * Level.T + Level.T / 2f, def.radius());
-		boss = new Boss(def, levelFor(def, save.hero.level), p[0], p[1], save.coop != null);
+		int lvl = rematch ? Rematch.level(def, save.hero.level) : levelFor(def, save.hero.level);
+		boss = new Boss(def, lvl, p[0], p[1], save.coop != null);
 		level.add(boss);
 		return level;
 	}
 
 	@Override
 	public void start(WorldScene world) {
-		world.banner(def.name(), def.title());
+		world.banner(def.name(), rematch ? "Back for another go, at level " + boss.lvl : def.title());
 		level.game.audio().play("boss_intro", 0.8f, 1f);
 	}
 
@@ -85,6 +112,10 @@ public final class BossArena extends Arena {
 	public void tick(WorldScene world, float dt) {
 		super.tick(world, dt);
 		barShown = Mth.approach(barShown, boss.hp / (float) boss.maxHp, dt * 0.6f);
+		stopped |= boss.dying() || boss.finished;
+		if (boss.awake() && !stopped && endClock < 0) {
+			watch += dt;
+		}
 		if (endClock >= 0) {
 			endClock += dt;
 			if (endClock > (won ? 2.2f : 1.6f) && !over) {
@@ -96,7 +127,7 @@ public final class BossArena extends Arena {
 		if (boss.finished) {
 			won = true;
 			endClock = 0;
-			level.game.audio().music(null);
+			level.game.music(null);
 			level.game.audio().play("victory", 0.9f, 1f);
 			return;
 		}
@@ -112,13 +143,17 @@ public final class BossArena extends Arena {
 		SaveGame save = game.save();
 		if (!won) {
 			game.push(new DefeatScene(game, def.name(),
-					() -> world.startArena(new BossArena(bossId, after)),
+					() -> world.startArena(new BossArena(bossId, after, rematch)),
 					() -> {
 						world.leaveArena();
-						if (game.script().has(bossId + "_retreat")) {
+						if (!rematch && game.script().has(bossId + "_retreat")) {
 							world.afterTravel(bossId + "_retreat");
 						}
 					}));
+			return;
+		}
+		if (rematch) {
+			finishRematch(world, game, save);
 			return;
 		}
 		boolean first = !save.world.flags.contains("boss." + bossId);
@@ -138,6 +173,28 @@ public final class BossArena extends Arena {
 			if (!after.isEmpty()) {
 				world.afterTravel(after);
 			}
+		}));
+	}
+
+	/** The time, the medal, and a bit of pocket money; the story never hears about it. */
+	private void finishRematch(WorldScene world, Game game, SaveGame save) {
+		long millis = Math.round(watch * 1000.0);
+		long day = game.day();
+		long exp = Rematch.exp(save, day);
+		int glimmers = Rematch.glimmers(boss.lvl, save, day);
+		Rematch.count(save, day);
+		boolean best = Rematch.record(save, bossId, millis);
+		int medal = Rematch.medal(def, millis);
+		save.stats.add("bosses", 1);
+		game.core.deed(1, "boss:" + bossId, "boss");
+		game.giveItem("glimmers", glimmers);
+		Map<String, Integer> loot = new LinkedHashMap<>(world.loot());
+		loot.merge("glimmers", glimmers, Integer::sum);
+		String sub = Rematch.time(millis) + (medal > 0 ? ", " + Rematch.medalName(medal).toLowerCase(java.util.Locale.ROOT) + " medal" : "")
+				+ (best ? ". Best yet!" : ". Best: " + Rematch.time(Rematch.best(save, bossId)));
+		game.push(new ResultsScene(game, def.name() + ", again", sub, exp, loot, true, () -> {
+			world.leaveArena();
+			game.push(new RematchScene(game, world, bossId));
 		}));
 	}
 
@@ -174,6 +231,9 @@ public final class BossArena extends Arena {
 				f.outline(g, "shielded", x + w - f.width("shielded"), y - 10, glow, 0xFF120D1C);
 			}
 		}
+		if (rematch && boss.awake()) {
+			stopwatch(g, f);
+		}
 		if (endClock >= 0) {
 			float a = Math.min(1, endClock / 0.8f);
 			String big = won ? "Victory" : "Fallen";
@@ -182,5 +242,24 @@ public final class BossArena extends Arena {
 					Mth.withAlpha(won ? Colors.GOLD_LIGHT : Colors.RED_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));
 		}
 		drawRevive(g, alpha);
+	}
+
+	/** The clock over a rematch: the time so far, and which medal it is still good for. */
+	private void stopwatch(Canvas g, Font f) {
+		long now = Math.round(watch * 1000.0);
+		String t = Rematch.time(now);
+		int medal = Rematch.medal(def, Math.max(1, now));
+		int w = f.width("0:00.0") + 30;
+		int x = (g.width() - w) / 2;
+		int y = 6;
+		g.rect(x, y, w, 15, 0xC0120D1C);
+		g.frame(x, y, w, 15, stopped ? Colors.GOLD : 0xFF6E5A96);
+		g.sprite(level.sprite("ui.medal." + medal), x + 3, y, 1, Canvas.WHITE);
+		f.draw(g, t, x + 20, y + 4, stopped ? Colors.GOLD_LIGHT : Colors.TEXT);
+		long best = Rematch.best(level.game.save(), bossId);
+		if (best > 0) {
+			String b = "best " + Rematch.time(best);
+			f.outline(g, b, (g.width() - f.width(b)) / 2f, y + 18, Colors.TEXT_DIM, 0xFF120D1C);
+		}
 	}
 }

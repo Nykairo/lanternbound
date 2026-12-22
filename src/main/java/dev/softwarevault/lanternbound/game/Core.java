@@ -11,12 +11,17 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Graves;
 import dev.softwarevault.lanternbound.game.content.Lucky;
 import dev.softwarevault.lanternbound.game.content.Mayors;
+import dev.softwarevault.lanternbound.game.content.Pets;
 import dev.softwarevault.lanternbound.game.content.QuestTable;
+import dev.softwarevault.lanternbound.game.content.Statue;
+import dev.softwarevault.lanternbound.game.content.Trophies;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
@@ -128,6 +133,16 @@ public final class Core {
 				platform.warn("Lanternbound could not read the skin", e);
 			}
 		});
+	}
+
+	/** Notes a piece of music in the songbook; true when it was not in there yet. */
+	public boolean heard(String track) {
+		return account != null && accountData.hear(track);
+	}
+
+	/** Every piece of music this account has heard, by track name. */
+	public Set<String> songs() {
+		return accountData.songs();
 	}
 
 	public SaveStore store() {
@@ -299,6 +314,14 @@ public final class Core {
 			return;
 		}
 		long now = platform.now();
+		if (e instanceof SbEvent.PetOut p) {
+			petOut(save, p.name());
+			return;
+		}
+		if (e instanceof SbEvent.Coins c) {
+			coins(save, c.total());
+			return;
+		}
 		if (e instanceof SbEvent.SkillXp xp) {
 			save.stats.add("sb.xp." + xp.skill().name().toLowerCase(Locale.ROOT), Math.round(xp.amount()));
 		} else if (!(e instanceof SbEvent.AreaEnter)) {
@@ -318,7 +341,46 @@ public final class Core {
 		if (e instanceof SbEvent.RareDrop drop) {
 			lucky(save, drop, now);
 		}
+		if (e instanceof SbEvent.Death death) {
+			fell(save, death, now);
+		}
+		SaveGame.Trophy trophy = Trophies.earned(save, e, now);
+		if (trophy != null) {
+			save.trophies.add(trophy);
+			notice(new Notice("One for the shelf!", Lucky.shorten(trophy.title()), GOLD, "trophy"));
+		}
 		markDirty();
+	}
+
+	/** The pet that is out up there tags along down here, and goes when it is put away. */
+	private void petOut(SaveGame save, String name) {
+		if (name.isEmpty()) {
+			save.world.marks.remove("pet");
+		} else {
+			save.world.marks.put("pet", name);
+			if (save.world.flags.add("pet.first")) {
+				notice(new Notice("Somebody followed you down", "It's " + Pets.of(name).what() + "!", GOLD, "quest_done"));
+			}
+		}
+		markDirty();
+	}
+
+	/** Lanternvale puts up a statue once there are enough coins, and never takes it down again. */
+	private void coins(SaveGame save, long total) {
+		int tier = Statue.tier(total);
+		if (tier > Statue.standing(save)) {
+			save.world.marks.put("statue", Integer.toString(tier));
+			save.world.marks.remove("statue.seen");
+			notice(new Notice("News from Lanternvale", Statue.news(tier), GOLD, "quest_done_big"));
+			markDirty();
+		}
+	}
+
+	private void fell(SaveGame save, SbEvent.Death death, long now) {
+		Graves.dig(save, death.cause(), death.island() == Island.UNKNOWN ? "" : death.island().label, now);
+		if (save.world.visited.contains("ossuary") && save.world.flags.add("grave.first")) {
+			notice(new Notice("A small stone was laid", "The Ossuary keeps count of your falls now", 0xFFB9B4D0, "quest_done"));
+		}
 	}
 
 	/** Notes the event on today's page of the shadow's diary. */
@@ -361,7 +423,12 @@ public final class Core {
 					d.islands.add(i.island().label);
 				}
 			}
+			case SbEvent.Death x -> d.add("deaths", 1);
 			case SbEvent.AreaEnter a -> {
+			}
+			case SbEvent.PetOut p -> {
+			}
+			case SbEvent.Coins c -> {
 			}
 		}
 	}

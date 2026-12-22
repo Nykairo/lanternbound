@@ -11,9 +11,11 @@ import dev.softwarevault.lanternbound.game.skyblock.Island;
 /** The Underisles. Story order is the order they're declared in. */
 public final class Regions {
 	private static final Map<String, RegionDef> ALL = new LinkedHashMap<>();
+	/** Rooms inside a region: walked into through a door, and never on a map or a board. */
+	private static final Map<String, RegionDef> ROOMS = new LinkedHashMap<>();
 
 	public static RegionDef get(String id) {
-		RegionDef r = ALL.get(id);
+		RegionDef r = ALL.containsKey(id) ? ALL.get(id) : ROOMS.get(id);
 		if (r == null) {
 			throw new IllegalArgumentException("unknown region " + id);
 		}
@@ -21,9 +23,10 @@ public final class Regions {
 	}
 
 	public static boolean exists(String id) {
-		return ALL.containsKey(id);
+		return ALL.containsKey(id) || ROOMS.containsKey(id);
 	}
 
+	/** Every region proper; the rooms inside them are left out. */
 	public static List<RegionDef> all() {
 		return new ArrayList<>(ALL.values());
 	}
@@ -42,7 +45,7 @@ public final class Regions {
 			List<String> foes, String elite, String music, String ambience, int mx, int my,
 			char floor, char wall, List<String> obstacles, String set, boolean side) {
 		ALL.put(id, new RegionDef(id, name, tagline, islands, level, foes, elite, music, ambience, mx, my,
-				floor, wall, obstacles, set, side, 0));
+				floor, wall, obstacles, set, side, 0, id));
 	}
 
 	/**
@@ -60,7 +63,18 @@ public final class Regions {
 			my = (int) Math.round(94 - 70 * Math.cos(a));
 		}
 		ALL.put(id, new RegionDef(id, name, tagline, islands, level, foes, elite, music, ambience, mx, my,
-				floor, wall, obstacles, set, false, hour > 0 ? 1 : -1));
+				floor, wall, obstacles, set, false, hour > 0 ? 1 : -1, hour > 0 ? id : "gulf"));
+	}
+
+	/** Every room, like the inside of Hearth House. */
+	public static List<RegionDef> rooms() {
+		return new ArrayList<>(ROOMS.values());
+	}
+
+	private static void room(String id, String name, String tagline, String within, String music, char floor, String set) {
+		RegionDef out = ALL.get(within);
+		ROOMS.put(id, new RegionDef(id, name, tagline, EnumSet.noneOf(Island.class), out.level(), List.of(), "", music, "none",
+				out.mapX(), out.mapY(), floor, 'W', List.of(), set, false, out.page(), within));
 	}
 
 	/** The regions shown on one painting of the world map, in story order. */
@@ -160,6 +174,9 @@ public final class Regions {
 		hour(12, "daybreak", "Daybreak Rim", "The edge of the night, and a door to morning", EnumSet.noneOf(Island.class),
 				73, List.of("nightmoth", "dusk_knight", "falling_star"), "eclipse_guard", "daybreak", "motes",
 				'e', 'W', List.of("sun_obelisk", "rock_s", "pillar"), "dawn");
+
+		// --- indoors ---
+		room("home", "Hearth House", "Kettle's on. Mind the step.", "hearthstead", "home", 'p', "home");
 	}
 
 	private Regions() {

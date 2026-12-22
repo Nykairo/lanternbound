@@ -97,7 +97,7 @@ public final class RetireScene extends Scene {
 
 	@Override
 	public void enter() {
-		game.audio().music(game.settings().music ? "ending" : null);
+		game.music("ending");
 	}
 
 	@Override
@@ -142,7 +142,7 @@ public final class RetireScene extends Scene {
 			game.core.markDirty();
 			game.core.saveActive(true);
 		}
-		game.audio().music(null);
+		game.music(null);
 		if (replay) {
 			close();
 		} else {

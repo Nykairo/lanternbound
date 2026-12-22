@@ -44,6 +44,16 @@ public final class Lucky {
 	 * Feather!" gives "Griffin Feather". Anything unreadable becomes "something rare".
 	 */
 	public static String dropName(String text) {
+		return shorten(fullName(text));
+	}
+
+	/** At most thirty letters, for places with room for one line. */
+	public static String shorten(String s) {
+		return s.length() > 30 ? s.substring(0, 28).trim() + "..." : s;
+	}
+
+	/** The same name with nothing cut off, however long the enchanted book's is. */
+	public static String fullName(String text) {
 		if (text == null) {
 			return "something rare";
 		}
@@ -59,7 +69,7 @@ public final class Lucky {
 		if (s.isEmpty() || !s.matches(".*[A-Za-z].*")) {
 			return "something rare";
 		}
-		return s.length() > 30 ? s.substring(0, 28).trim() + "..." : s;
+		return s.length() > 60 ? s.substring(0, 58).trim() + "..." : s;
 	}
 
 	/** Experience a lucky echo carries: a slice of the hero's next level, bigger for rarer drops. */

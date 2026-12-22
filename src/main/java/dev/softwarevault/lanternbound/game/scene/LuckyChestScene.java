@@ -98,7 +98,7 @@ public final class LuckyChestScene extends Scene {
 		int scale = f.bigWidth(head, 2) <= g.width() - 20 ? 2 : 1;
 		f.big(g, head, cx - f.bigWidth(head, scale) / 2f, 12, scale, Colors.GOLD_LIGHT, 0xFF2A1A08);
 		Sprite chest = game.atlas().get(opened ? "p.lucky_chest_open" : "p.lucky_chest." + ((int) (age * 6) % 4));
-		float bob = opened ? 0 : (float) Math.sin(age * 30) * Math.min(2, age * 3);
+		float bob = opened || game.settings().calm ? 0 : (float) Math.sin(age * 30) * Math.min(2, age * 3);
 		g.sprite(chest, Math.round(cx - chest.w() * 1.5f + bob), Math.round(cy - chest.h() * 1.5f), 3, Canvas.WHITE);
 
 		// the prizes: each hops out of the chest and lands in the list underneath
@@ -138,13 +138,14 @@ public final class LuckyChestScene extends Scene {
 
 	/** Slow-turning rays of gold behind the open chest. */
 	private void rays(Canvas g, float cx, float cy) {
-		float spinT = age * 0.5f;
+		boolean calm = game.settings().calm;
+		float spinT = calm ? 0.2f : age * 0.5f;
 		int rays = 10 + tier * 2;
 		for (int i = 0; i < rays; i++) {
 			double a = spinT + i * Math.PI * 2 / rays;
 			for (int d = 14; d < 70 + tier * 10; d += 5) {
 				float fade = 1 - d / (80f + tier * 10);
-				int c = Mth.withAlpha(i % 2 == 0 ? Colors.GOLD_LIGHT : Colors.GOLD, 0.35f * fade);
+				int c = Mth.withAlpha(i % 2 == 0 ? Colors.GOLD_LIGHT : Colors.GOLD, (calm ? 0.12f : 0.35f) * fade);
 				g.rect(Math.round(cx + Math.cos(a) * d), Math.round(cy + Math.sin(a) * d * 0.8), 2, 2, c);
 			}
 		}

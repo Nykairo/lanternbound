@@ -20,6 +20,9 @@ import dev.softwarevault.lanternbound.game.util.Mth;
 
 /** The title screen: three story slots under a sky full of rising lanterns. */
 public final class TitleScene extends Scene {
+	/** The same as mod_version in gradle.properties; a test keeps the two together. */
+	public static final String VERSION = "1.3.0";
+
 	private static final int LANTERNS = 22;
 	private final SaveStore.Loaded[] slots = new SaveStore.Loaded[SaveStore.SLOTS];
 	private final float[] lx = new float[LANTERNS];
@@ -43,7 +46,7 @@ public final class TitleScene extends Scene {
 	@Override
 	public void enter() {
 		reload();
-		game.audio().music(game.settings().music ? "title" : null);
+		game.music("title");
 	}
 
 	void reload() {
@@ -183,7 +186,7 @@ public final class TitleScene extends Scene {
 	@Override
 	public void render(Canvas g, float alpha) {
 		drawSky(g, game, game.time(), lx, ly, ls);
-		if (codeFlash > 0) {
+		if (codeFlash > 0 && !game.settings().calm) {
 			g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(Colors.GOLD_LIGHT, codeFlash * 0.22f));
 		}
 		Font f = game.font();
@@ -205,7 +208,7 @@ public final class TitleScene extends Scene {
 		if (!status.isEmpty()) {
 			f.draw(g, status, 6, g.height() - 22, Colors.TEAL);
 		}
-		String version = "v1.2.0";
+		String version = "v" + VERSION;
 		f.draw(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT);
 	}
 

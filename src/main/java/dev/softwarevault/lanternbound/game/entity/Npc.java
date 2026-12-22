@@ -1,8 +1,12 @@
 package dev.softwarevault.lanternbound.game.entity;
 
+import java.util.List;
+
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /** A person (or tree, or moth) you can talk to. */
@@ -31,6 +35,13 @@ public final class Npc extends Entity {
 	/** A light it carries, drawn in dark places: colour and radius, 0 for none. */
 	public int glowColor;
 	public int glowRadius;
+	/** Something said in passing, floating over the head for a moment. */
+	private String said = "";
+	private List<String> saidLines;
+	private int saidScale = 1;
+	private float saidTime;
+	private float saidAge;
+	private static final int BUBBLE_W = 118;
 
 	public Npc(Npcs.NpcDef def, float x, float y, int facing) {
 		super(x, y);
@@ -59,11 +70,38 @@ public final class Npc extends Entity {
 		facing = Actor.facingOf(other.x - x, other.y - y, facing);
 	}
 
+	/** Says something out loud without stopping anyone: a bubble over the head, gone again in a moment. */
+	public void say(String text) {
+		said = text;
+		saidLines = null;
+		saidAge = 0;
+		// long enough to read it walking past
+		saidTime = 2.2f + text.length() * 0.055f;
+	}
+
+	public void hush() {
+		saidTime = 0;
+	}
+
+	/** Whether a bubble is up right now. */
+	public boolean saying() {
+		return saidTime > 0 && !hidden;
+	}
+
+	/** What the bubble says, or "" without one. */
+	public String said() {
+		return saying() ? said : "";
+	}
+
 	@Override
 	public void tick(Level level, float dt) {
 		clock += dt;
 		if (emoteTime > 0) {
 			emoteTime -= dt;
+		}
+		if (saidTime > 0) {
+			saidTime -= dt;
+			saidAge += dt;
 		}
 		if (talkLock > 0) {
 			talkLock -= dt;
@@ -168,6 +206,9 @@ public final class Npc extends Entity {
 		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
 				: def.id().equals("sun") ? (float) Math.sin(clock * 2.4f) * 2 - 4 : 0;
 		g.sprite(s, Math.round(ix) - s.ox(), Math.round(iy + bob) - s.oy(), 1, Canvas.WHITE);
+		if (level.posing) {
+			return;
+		}
 		float top = Math.round(iy + bob) - s.oy() - 4;
 		if (emoteTime > 0 && !emote.isEmpty()) {
 			Sprite e = level.sprite("ui.emote." + emote);
@@ -176,6 +217,51 @@ public final class Npc extends Entity {
 			Sprite m = level.sprite(marker.equals("!") ? "ui.marker_story" : "ui.marker_quest");
 			float hover = (float) Math.sin(clock * 3.2) * 1.5f;
 			g.sprite(m, Math.round(ix - m.w() / 2f), Math.round(top - m.h() + hover), 1, Canvas.WHITE);
+		}
+	}
+
+	@Override
+	public void renderLit(Canvas g, Level level, float camX, float camY, float alpha) {
+		if (!saying() || level.posing) {
+			return;
+		}
+		Font f = level.game.font();
+		if (saidLines == null) {
+			saidLines = f.wrap(said, BUBBLE_W);
+			saidScale = level.game.settings().bigText ? 2 : 1;
+		}
+		int k = saidScale;
+		int w = 0;
+		for (String l : saidLines) {
+			w = Math.max(w, f.width(l) * k);
+		}
+		w += 10;
+		int h = saidLines.size() * 10 * k + 6;
+		float a = Mth.clamp(Math.min(saidAge * 7, saidTime * 4), 0, 1);
+		int tip = Math.round(lerpX(alpha) - camX);
+		// the bubble keeps inside the window, its tail stays over the speaker
+		int x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
+		int y = Math.round(lerpY(alpha) - camY) - 34 - h + Math.round((1 - a) * 4);
+		int ink = Mth.withAlpha(0xFF1B1426, a * 0.92f);
+		int paper = Mth.withAlpha(0xFFF7F0DE, a * 0.96f);
+		g.rect(x + 1, y, w - 2, h, ink);
+		g.rect(x, y + 1, w, h - 2, ink);
+		g.rect(x + 1, y + 1, w - 2, h - 2, paper);
+		tip = Math.max(x + 5, Math.min(x + w - 6, tip));
+		g.rect(tip - 2, y + h - 1, 5, 1, paper);
+		g.rect(tip - 1, y + h, 3, 1, paper);
+		g.rect(tip, y + h + 1, 1, 1, paper);
+		g.rect(tip - 3, y + h - 1, 1, 1, ink);
+		g.rect(tip + 3, y + h - 1, 1, 1, ink);
+		g.rect(tip - 2, y + h, 1, 1, ink);
+		g.rect(tip + 2, y + h, 1, 1, ink);
+		g.rect(tip - 1, y + h + 1, 1, 1, ink);
+		g.rect(tip + 1, y + h + 1, 1, 1, ink);
+		g.rect(tip, y + h + 2, 1, 1, ink);
+		int ly = y + 4;
+		for (String l : saidLines) {
+			f.rich(g, l, x + 5, ly, k, Mth.withAlpha(0xFF3A2618, a), Integer.MAX_VALUE, 0, false);
+			ly += 10 * k;
 		}
 	}
 

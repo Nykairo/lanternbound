@@ -91,6 +91,9 @@ LOOKS = {
     # for Aura: white and gold, a circlet with a light in it
     "aurel": dict(skin="brown", hair=rgba("f2e8cc"), clothes=rgba("e4e2ee"), legs=rgba("b9b6c8"),
                   extra=["circlet", "stars"], hairstyle="long"),
+    # the milliner: three hats at once, because she could not choose, and a tape round her neck
+    "toque": dict(skin="brown", hair=rgba("cfcdd6"), clothes=rgba("8a3462"), legs=rgba("2a2440"),
+                  extra=["glasses", "hatstack", "tape"], hairstyle="bun", age=1),
     # for whoever nobody has heard of: travel-worn, hood up, pack on
     "newcomer": dict(skin="tan", hair=rgba("5a3428"), clothes=rgba("64627d"), legs=rgba("3a3444"),
                      extra=["hood", "scarf", "pack"], hairstyle="hood"),
@@ -117,6 +120,16 @@ def extras(p, look, d):
         put(3, 1, dark)
         put(12, 1, dark)
         hline(3, 12, 3, P.GOLD[3])
+    if "hatstack" in ex:
+        for y, (x0, x1, c) in enumerate(((6, 9, P.RED[3]), (5, 10, P.RED[1]), (5, 10, P.SAND[3]), (3, 12, P.SAND[1]),
+                                         (4, 11, P.TEAL[3]), (2, 13, P.TEAL[1]))):
+            hline(x0, x1, y, c)
+    if "tape" in ex and d != "u":
+        for y in range(13, 19):
+            c = P.LANTERN[4] if y % 2 else P.LANTERN[2]
+            put(5, y, c)
+            if not side:
+                put(10, y, c)
     if "partyhat" in ex:
         for y, (x0, x1) in enumerate(((8, 8), (7, 8), (6, 9), (5, 10))):
             for x in range(x0, x1 + 1):
@@ -244,6 +257,17 @@ def portrait_extras(p, look, mood):
         p.line(cx + 13, cy - 14, cx + 9, cy - 8, dark)
         p.hline(cx - 11, cx + 11, cy - 7, P.GOLD[3])
         p.ellipse(cx - 4, cy - 14, 3, 1, lighter(dark, 0.15))
+    if "hatstack" in ex:
+        for (dy, brim, half, tall, c) in ((-6, 14, 9, 4, P.TEAL), (-11, 11, 7, 3, P.SAND), (-15, 8, 5, 3, P.RED)):
+            p.rect(cx - half, cy + dy - tall, half * 2, tall, c[3])
+            p.rect(cx - half, cy + dy - tall, 3, tall, lighter(c[3], 0.25))
+            p.hline(cx - half, cx + half - 1, cy + dy - 1, P.LANTERN[3] if c is not P.RED else P.BONE[4])
+            p.ellipse(cx, cy + dy, brim, 1.6, c[1])
+    if "tape" in ex:
+        for y in range(29, 40):
+            c = P.LANTERN[4] if y % 3 else P.LANTERN[1]
+            p.rect(cx - 9, y, 2, 1, c)
+            p.rect(cx + 7, y, 2, 1, c)
     if "partyhat" in ex:
         for y in range(cy - 22, cy - 7):
             t = (y - (cy - 22)) / 15

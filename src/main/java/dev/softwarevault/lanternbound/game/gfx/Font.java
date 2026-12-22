@@ -18,6 +18,9 @@ public final class Font {
 	public static final int LINE = 11;
 	public static final int CAP = 7;
 
+	/** Letters marked {shake} stand still, for people who asked for a calm screen. */
+	public boolean steady;
+
 	private final Atlas atlas;
 	private final Map<Integer, Sprite> glyphs = new HashMap<>();
 	private final Sprite fallback;
@@ -204,8 +207,13 @@ public final class Font {
 	 * Integer.MAX_VALUE for all). {@code time} drives wave and shake.
 	 */
 	public void rich(Canvas g, String text, float x, float y, int baseColor, int reveal, float time, boolean shadow) {
+		rich(g, text, x, y, 1, baseColor, reveal, time, shadow);
+	}
+
+	/** The same, with every pixel of the letters drawn {@code scale} times as big. */
+	public void rich(Canvas g, String text, float x, float y, int scale, int baseColor, int reveal, float time, boolean shadow) {
 		if (LayoutProbe.listener != null) {
-			LayoutProbe.text(this, text.replaceAll("\\{[^}]*\\}", ""), x, y, 1, baseColor);
+			LayoutProbe.text(this, text.replaceAll("\\{[^}]*\\}", ""), x, y, scale, baseColor);
 		}
 		float cx = x;
 		int color = baseColor;
@@ -238,7 +246,7 @@ public final class Font {
 			shown++;
 			if (c == '\n') {
 				cx = x;
-				y += LINE;
+				y += LINE * scale;
 				continue;
 			}
 			if (c != ' ') {
@@ -246,18 +254,18 @@ public final class Font {
 				float oy = 0;
 				if (effect.equals("wave")) {
 					oy = (float) Math.round(Math.sin(time * 6 + shown * 0.7) * 1.5);
-				} else if (effect.equals("shake")) {
+				} else if (effect.equals("shake") && !steady) {
 					long seed = (long) (time * 30) * 31 + shown * 17L;
 					ox = (int) ((seed * 1103515245L >>> 16) % 3) - 1;
 					oy = (int) ((seed * 214013L >>> 16) % 3) - 1;
 				}
 				Sprite s = glyph(c);
 				if (shadow) {
-					g.sprite(s, cx + ox + 1, y + oy + 1, 1, ((color >>> 24) * 2 / 3 << 24) | (Colors.SHADOW & 0xFFFFFF));
+					g.sprite(s, cx + (ox + 1) * scale, y + (oy + 1) * scale, scale, ((color >>> 24) * 2 / 3 << 24) | (Colors.SHADOW & 0xFFFFFF));
 				}
-				g.sprite(s, cx + ox, y + oy, 1, color);
+				g.sprite(s, cx + ox * scale, y + oy * scale, scale, color);
 			}
-			cx += advance(c);
+			cx += advance(c) * scale;
 		}
 	}
 

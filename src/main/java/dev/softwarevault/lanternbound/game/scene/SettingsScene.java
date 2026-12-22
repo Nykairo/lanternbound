@@ -29,7 +29,10 @@ public final class SettingsScene extends Scene {
 				new String[] {"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
 				new String[] {"Fights", s.autoCombat ? "Auto" : "Manual"},
 				new String[] {"Music", s.music ? "On" : "Off"},
-				new String[] {"Screen shake", s.screenShake ? "On" : "Off"},
+				new String[] {"Dialogue text", s.bigText ? "Large" : "Normal"},
+				new String[] {"Screen shake", s.calm ? "Off (calm)" : s.screenShake ? "On" : "Off"},
+				new String[] {"Calm screen", s.calm ? "On" : "Off"},
+				new String[] {"SkyBlock pet follows you", s.petFollows ? "On" : "Off"},
 				new String[] {"Quest tracker in Minecraft", s.hud ? "On" : "Off"},
 				new String[] {"Tracker corner", s.hudCorner.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')},
 				new String[] {"Tracker size", s.hudScale + "x"},
@@ -62,7 +65,7 @@ public final class SettingsScene extends Scene {
 		int[] r = rect();
 		boolean hit = false;
 		for (int i = 0; i < n; i++) {
-			if (in.hover(r[0] + 6, r[1] + 24 + i * 14, r[2] - 12, 14)) {
+			if (in.hover(r[0] + 6, r[1] + 24 + i * rowH(), r[2] - 12, rowH())) {
 				index = i;
 				hit = true;
 			}
@@ -92,9 +95,16 @@ public final class SettingsScene extends Scene {
 			case "Music" -> {
 				s.music = !s.music;
 				var w = game.world();
-				game.audio().music(s.music && w != null && w.level() != null ? w.level().map.music : null);
+				if (w != null && w.level() != null) {
+					w.startMusic();
+				} else {
+					game.music("title");
+				}
 			}
+			case "Dialogue text" -> s.bigText = !s.bigText;
 			case "Screen shake" -> s.screenShake = !s.screenShake;
+			case "Calm screen" -> s.calm = !s.calm;
+			case "SkyBlock pet follows you" -> s.petFollows = !s.petFollows;
 			case "Quest tracker in Minecraft" -> s.hud = !s.hud;
 			case "Tracker corner" -> {
 				Settings.Corner[] all = Settings.Corner.values();
@@ -114,9 +124,13 @@ public final class SettingsScene extends Scene {
 		}
 	}
 
+	private int rowH() {
+		return Math.min(14, (game.viewHeight() - 12 - 30) / rows().length);
+	}
+
 	private int[] rect() {
-		int w = 230;
-		int h = 30 + rows().length * 14;
+		int w = 240;
+		int h = 30 + rows().length * rowH();
 		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
 	}
 
@@ -130,7 +144,7 @@ public final class SettingsScene extends Scene {
 		f.shadow(g, "Settings", r[0] + 10, r[1] + 8, Colors.GOLD_LIGHT);
 		String[][] rows = rows();
 		for (int i = 0; i < rows.length; i++) {
-			int y = r[1] + 24 + i * 14;
+			int y = r[1] + 24 + i * rowH();
 			boolean sel = i == index;
 			if (sel) {
 				g.rect(r[0] + 6, y, r[2] - 12, 12, 0x40F6B93B);

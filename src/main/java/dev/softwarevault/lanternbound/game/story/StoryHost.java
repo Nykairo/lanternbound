@@ -20,7 +20,10 @@ import dev.softwarevault.lanternbound.game.entity.Npc;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
+import dev.softwarevault.lanternbound.game.scene.HatScene;
+import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.PatrolMenuScene;
+import dev.softwarevault.lanternbound.game.scene.RematchScene;
 import dev.softwarevault.lanternbound.game.scene.RetireScene;
 import dev.softwarevault.lanternbound.game.scene.ShopScene;
 import dev.softwarevault.lanternbound.game.scene.SmithScene;
@@ -410,7 +413,7 @@ public final class StoryHost implements ScriptRunner.Host {
 				return false;
 			}
 			case "sound" -> game.audio().play(a[0], a.length > 1 ? Float.parseFloat(a[1]) : 0.8f, 1f);
-			case "music" -> game.audio().music(a[0].equals("none") || !game.settings().music ? null : a[0]);
+			case "music" -> game.music(a[0].equals("none") ? null : a[0]);
 			case "bark" -> game.audio().play("bark_" + a[0] + "_" + a[1], 0.9f, 1f);
 			case "wait" -> {
 				waitTimer = Float.parseFloat(a[0]);
@@ -479,9 +482,7 @@ public final class StoryHost implements ScriptRunner.Host {
 				world.refreshNpcs();
 			}
 			case "shake" -> {
-				if (game.settings().screenShake) {
-					level.camera.shake(a.length > 0 ? Float.parseFloat(a[0]) : 3f);
-				}
+				level.camera.shake(a.length > 0 ? Float.parseFloat(a[0]) : 3f);
 			}
 			case "title" -> {
 				game.push(new TitleCardScene(game, a[0].replace('_', ' '), Script.rest(a, 1)));
@@ -506,6 +507,22 @@ public final class StoryHost implements ScriptRunner.Host {
 			case "patrol" -> {
 				runner.stop();
 				game.push(new PatrolMenuScene(game, world));
+				return false;
+			}
+			case "hats" -> {
+				// "! hats" at the stall, "! hats mine" at the stand by the door
+				runner.stop();
+				game.push(new HatScene(game, a.length == 0));
+				return false;
+			}
+			case "rematch" -> {
+				runner.stop();
+				game.push(new RematchScene(game, world, ""));
+				return false;
+			}
+			case "menu" -> {
+				runner.stop();
+				game.push(new MenuScene(game, world, MenuScene.Tab.valueOf(a[0].toUpperCase(Locale.ROOT))));
 				return false;
 			}
 			case "smith" -> {

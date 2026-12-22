@@ -60,6 +60,8 @@ public final class Level {
 	public String festAir = "";
 	/** A festival layer on top of the air (bats, confetti, fireworks), or empty. */
 	public String festExtra = "";
+	/** True while a postcard is being taken: markers and speech bubbles step out of the picture. */
+	public boolean posing;
 	private static final float NIGHT_DARK = 0.66f;
 	private final List<Entity> pending = new ArrayList<>();
 	private final List<Object> drawList = new ArrayList<>();
@@ -146,6 +148,21 @@ public final class Level {
 
 	public void add(Entity e) {
 		pending.add(e);
+	}
+
+	/** Whether the player asked for a calm screen: nothing shakes, nothing flickers, flashes are soft. */
+	public boolean calm() {
+		return game.settings().calm;
+	}
+
+	/** The quick on and off of a warning, {@code rate} times a second; on a calm screen it just stays on. */
+	public boolean blink(float t, float rate) {
+		return calm() || ((int) (t * rate) & 1) == 0;
+	}
+
+	/** A flash over something, turned well down on a calm screen. */
+	public int soften(int argb) {
+		return calm() ? (argb >>> 24) * 2 / 5 << 24 | argb & 0xFFFFFF : argb;
 	}
 
 	public Terrain terrainAt(float px, float py) {
@@ -481,6 +498,7 @@ public final class Level {
 			pending.clear();
 		}
 		time += dt;
+		camera.steady = !game.settings().screenShake || calm();
 		tickInk(dt);
 		blackout = Math.max(0, blackout - dt);
 		blackoutShown += ((blackout > 0 ? 1 : 0) - blackoutShown) * Math.min(1, dt * 4);
@@ -604,6 +622,8 @@ public final class Level {
 		fx.render(g, this, cx, cy, alpha);
 
 		float dark = Math.max(Math.max(map.dark, NIGHT_DARK * Math.max(0, nightShown)), 0.82f * blackoutShown);
+		// lamps flicker like flames do; on a calm screen they only breathe
+		float glowTime = calm() ? time * 0.12f : time;
 		if (dark > 0.01f) {
 			lighting.begin(dark, tint());
 			if (hero != null) {
@@ -612,26 +632,26 @@ public final class Level {
 			lighting.draw(g);
 			for (PropInstance p : props) {
 				if (p.def.light() > 0 && p.x > left - 60 && p.x < right + 60) {
-					lighting.glow(g, p.x - cx, p.y - cy - 12, p.def.light(), p.def.lightColor(), time, p.phase);
+					lighting.glow(g, p.x - cx, p.y - cy - 12, p.def.light(), p.def.lightColor(), glowTime, p.phase);
 				}
 			}
 			for (Entity e : entities) {
 				int glow = e instanceof Enemy en ? en.def.glow() : 0;
 				if (glow != 0) {
-					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 6, 30, glow, time, 0);
+					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 6, 30, glow, glowTime, 0);
 				} else if (e instanceof Npc n && n.glowRadius > 0 && !n.hidden) {
-					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 10, n.glowRadius, n.glowColor, time, 1.7f);
+					lighting.glow(g, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy - 10, n.glowRadius, n.glowColor, glowTime, 1.7f);
 				}
 			}
-			fx.renderLit(g, this, cx, cy);
 		}
+		fx.renderLit(g, this, cx, cy);
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}
 		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : region.ambience();
 		Ambience.draw(g, game.atlas(), air, time, cx, cy, dark);
 		if (!festExtra.isEmpty() && (!festExtra.equals("fireworks") || nightShown > 0.5f || dark > 0.2f)) {
-			Ambience.draw(g, game.atlas(), festExtra, time, cx, cy, dark);
+			Ambience.draw(g, game.atlas(), calm() && festExtra.equals("fireworks") ? "calm_fireworks" : festExtra, time, cx, cy, dark);
 		}
 	}
 

@@ -87,6 +87,12 @@ public final class ShadowDiary {
 		if (drops >= 3) {
 			facts.add(new Fact(60, n(drops) + " rare drops today. I have started to suspect the sky likes me."));
 		}
+		long falls = d.get("deaths");
+		if (falls > 0) {
+			facts.add(new Fact(falls >= 5 ? 93 : 72, falls == 1 ? "Fell over once. Got up once. The books balance."
+					: pick(rng, "Fell over " + n(falls) + " times. Got up " + n(falls) + " times. The books balance.",
+							"Died " + n(falls) + " times. It's fine. I'm a shadow, I'm mostly lying down anyway.")));
+		}
 		long comms = d.get("commission");
 		if (comms > 0) {
 			facts.add(new Fact(60, "Did " + n(comms) + (comms == 1 ? " commission" : " commissions") + " for the dwarves. They paid in nods."));

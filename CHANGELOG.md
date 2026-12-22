@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.3.0: Keepsakes
+
+Thirteen small things that make the isles feel like yours.
+
+- **Your pet tags along.** The pet you have out in SkyBlock follows your wanderer as a
+  little critter. Swap it up there and it swaps down here. Press E to pat it.
+- **Hearth House.** The door at Hearthstead opens: beds, tea, a music box, a hat stand and
+  a **trophy shelf** for your biggest SkyBlock moments, each with its date.
+- **Town gossip.** People in Lanternvale mutter about your SkyBlock day, new every day.
+- **A statue that grows.** Wood at a million coins, stone at 10 million, bronze at 100
+  million, gold at a billion. It never comes down again.
+- **Little graves.** Your deaths up there get small stones with epitaphs in the Ossuary,
+  and a line in the shadow's diary.
+- **Hats.** Milliner Toque's stall in Lanternvale sells sixteen, for looks only. Four of
+  them only come out during their festival. Co-op friends see yours.
+- **Songbook.** Every piece of music you have heard, to play again whenever you like.
+- **Bestiary.** A page for every place with foes. A full page pays 120 glimmers and makes
+  you hit the foes on it 10% harder; five, fifteen and all of them earn new charms. Foes
+  you have already beaten count, so an old story may fill a few pages at once.
+- **Idle moments.** A yawn, a firefly, a sit-down, a nap.
+- **Rematches.** Ring the bell in Lanternvale to fight any beaten boss again, at your own
+  level or theirs, against a stopwatch. Best times and medals stay on the board.
+- **Postcards.** P saves the view in a paper frame to your screenshots folder.
+- **The story's birthday.** Cake at Hearthstead once a year, with guests and a present.
+- **Calm screen and large dialogue text**, both in Settings.
+
+Fixed along the way:
+
+- Boss fights play their own music now. The four boss pieces were almost never heard.
+- *Screen shake: Off* also counts in fights; before, it only worked in story scenes.
+- Sparks and other glowing bits show on bright maps too, not just dark ones.
+- Long answers in talks wrap instead of running off the side of a small window.
+- Health numbers fit on the hero's plate at every level.
+- In a tall window, walls at the lower edge of a map no longer repeat as stripes.
+- A "Talk" or "Read" prompt no longer sits on the name of a place you just walked into.
+- A co-op friend above level 50 shows their real level.
+
+Eleven new sounds, one new person, one new place, no new downloads: the mod still only
+asks the Hypixel API for the mayor.
+
 ## 1.2.0: News From the Sky
 
 What happens up in SkyBlock now spills down into the isles.

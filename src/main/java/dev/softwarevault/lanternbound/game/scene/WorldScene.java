@@ -11,6 +11,8 @@ import java.util.Map;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.arena.Arena;
+import dev.softwarevault.lanternbound.game.arena.BossArena;
+import dev.softwarevault.lanternbound.game.content.Birthday;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -21,6 +23,7 @@ import dev.softwarevault.lanternbound.game.entity.Enemy;
 import dev.softwarevault.lanternbound.game.entity.Entity;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Npc;
+import dev.softwarevault.lanternbound.game.entity.Pet;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.input.Input;
@@ -52,6 +55,7 @@ public final class WorldScene extends Scene {
 	private final Map<Npc, String[]> npcRules = new LinkedHashMap<>();
 	private final StoryHost story;
 	private final Hud hud;
+	private final Sideshow side;
 	private Arena arena;
 	private Level overworld;
 	private float bannerTime;
@@ -112,6 +116,25 @@ public final class WorldScene extends Scene {
 		super(game);
 		this.story = new StoryHost(game, this);
 		this.hud = new Hud(game, this);
+		this.side = new Sideshow(game, this);
+	}
+
+	/** The pet at the hero's heels, or null while none is out. */
+	public Pet pet() {
+		return side.pet();
+	}
+
+	/** Whether the story's birthday is being kept on this map right now. */
+	public boolean partying() {
+		return side.partying();
+	}
+
+	void addSpot(Spot s) {
+		spots.add(s);
+	}
+
+	void removeSpot(Spot s) {
+		spots.remove(s);
 	}
 
 	public Level level() {
@@ -145,6 +168,7 @@ public final class WorldScene extends Scene {
 		SaveGame save = game.save();
 		region = Regions.get(regionId);
 		MapData data = map(regionId);
+		side.leave();
 		level = new Level(game, data, region, save.seed ^ regionId.hashCode());
 		spots.clear();
 		exits.clear();
@@ -231,13 +255,20 @@ public final class WorldScene extends Scene {
 		List<Festival> festivals = Festival.active(game.now(), ZoneId.systemDefault());
 		Festival festival = Festoons.dress(level, game.atlas(), regionId, festivals, game.core.perk() == Mayors.Perk.FAIR);
 		level.tick(0);
+		side.dress(level);
+		level.tick(0);
 		level.snapCamera();
 		placeLucky();
 		spin = 0;
 		spinAngle = Float.NaN;
 		stillTime = 0;
-		game.audio().music(game.settings().music ? tune(data) : null);
-		banner(data.name, festival != null ? festival.title + "! " + festival.sub : region.tagline());
+		songbook = null;
+		startMusic();
+		String sub = festival != null ? festival.title + "! " + festival.sub : region.tagline();
+		if (Birthday.giftWaiting(save, game.now(), ZoneId.systemDefault())) {
+			sub = side.partying() ? "Happy story-day! There's cake." : "It's your story's birthday! There's cake at Hearthstead.";
+		}
+		banner(data.name, sub);
 		exitCooldown = 0.6f;
 		game.core.markDirty();
 	}
@@ -375,6 +406,32 @@ public final class WorldScene extends Scene {
 			return true;
 		}
 		return false;
+	}
+
+	/** A song picked from the songbook, in place of the map's own until the hero goes somewhere else. */
+	private String songbook;
+
+	/** Plays what belongs here: the boss's tune in a boss fight, the songbook's pick, or the map's own. */
+	public void startMusic() {
+		if (level == null) {
+			return;
+		}
+		if (arena instanceof BossArena) {
+			game.music(level.map.music);
+		} else {
+			game.music(songbook != null ? songbook : tune(overworld != null ? overworld.map : level.map));
+		}
+	}
+
+	/** Puts a song on (or takes it off again, for null) while the hero walks about. */
+	public void playSong(String track) {
+		songbook = track;
+		startMusic();
+	}
+
+	/** The song the songbook has on, or null while the place plays its own. */
+	public String songbookSong() {
+		return songbook;
 	}
 
 	/** The map's music, or another tune for it once the story has moved on. */
@@ -554,6 +611,7 @@ public final class WorldScene extends Scene {
 		}
 		if (home != null) {
 			syncSpots(home);
+			side.sync();
 		}
 		for (Map.Entry<Npc, String[]> e : npcRules.entrySet()) {
 			Npc npc = e.getKey();
@@ -576,6 +634,19 @@ public final class WorldScene extends Scene {
 		bannerTitle = title;
 		bannerSub = sub == null ? "" : sub;
 		bannerTime = 3.2f;
+		if (level != null) {
+			// nobody talks over the big letters
+			for (Entity e : level.entities) {
+				if (e instanceof Npc n) {
+					n.hush();
+				}
+			}
+		}
+	}
+
+	/** Whether big letters are across the top right now. */
+	boolean bannerUp() {
+		return bannerTime > 0.3f;
 	}
 
 	// --- arenas -----------------------------------------------------------------------
@@ -592,6 +663,9 @@ public final class WorldScene extends Scene {
 		spawnPartner(level.hero);
 		level.tick(0);
 		level.snapCamera();
+		if (a instanceof BossArena) {
+			startMusic();
+		}
 		a.start(this);
 	}
 
@@ -609,7 +683,7 @@ public final class WorldScene extends Scene {
 		}
 		if (level != null) {
 			level.snapCamera();
-			game.audio().music(game.settings().music ? tune(level.map) : null);
+			startMusic();
 		}
 		refreshNpcs();
 	}
@@ -631,7 +705,7 @@ public final class WorldScene extends Scene {
 	public void resumed() {
 		if (level != null) {
 			level.snapCamera();
-			game.audio().music(game.settings().music ? tune(level.map) : null);
+			startMusic();
 		}
 		refreshNpcs();
 	}
@@ -678,6 +752,24 @@ public final class WorldScene extends Scene {
 		game.audio().play(s.autoCombat ? "select" : "back", 0.5f, s.autoCombat ? 1.15f : 0.95f);
 	}
 
+	/** What became of the last postcard, and how much longer to say so. */
+	public String cardNote = "";
+	public float cardTime;
+	/** Handed over by the thread that writes the picture. */
+	private final java.util.concurrent.atomic.AtomicReference<String> cardNews = new java.util.concurrent.atomic.AtomicReference<>();
+	/** The moment the shutter clicks, fading out. */
+	public float shutter;
+
+	private void takePostcard() {
+		if (shutter > 0) {
+			return;
+		}
+		shutter = 0.6f;
+		game.audio().play("shutter", 0.6f, 1f);
+		game.save().stats.add("postcards", 1);
+		Postcard.take(game, this, cardNews::set);
+	}
+
 	/** Fades into an arena. */
 	public void startArena(Arena a) {
 		game.push(new FadeScene(game, () -> enterArena(a)));
@@ -719,6 +811,17 @@ public final class WorldScene extends Scene {
 			refreshNpcs();
 		}
 		autoNote -= dt;
+		cardTime -= dt;
+		shutter -= dt;
+		String news = cardNews.getAndSet(null);
+		if (news != null) {
+			cardNote = news;
+			cardTime = 3.4f;
+		}
+		side.tick(onTop && arena == null && pendingScript == null, dt);
+		if (onTop && game.input().pressed(Button.PHOTO)) {
+			takePostcard();
+		}
 		if (arena != null) {
 			arena.tick(this, dt);
 			if (onTop) {
@@ -793,7 +896,8 @@ public final class WorldScene extends Scene {
 				best = s;
 			}
 		}
-		return best;
+		// the pet is always underfoot, so it only gets a turn when there is nothing else to press at
+		return best != null ? best : side.petAt(fx, fy);
 	}
 
 	public Object focus() {
@@ -802,8 +906,17 @@ public final class WorldScene extends Scene {
 
 	private void interact(Object target) {
 		Hero hero = level.hero;
+		if (target instanceof Pet pet) {
+			side.pat(pet);
+			return;
+		}
 		if (target instanceof Npc npc) {
 			npc.face(hero);
+			if (side.guest(npc)) {
+				game.audio().play("talk_open", 0.4f, 1.1f);
+				side.toast(npc);
+				return;
+			}
 			npc.talkLock = 0.4f;
 			game.audio().play("talk_open", 0.4f, 1f);
 			String label = "talk_" + npc.def.id();
@@ -817,6 +930,9 @@ public final class WorldScene extends Scene {
 			return;
 		}
 		Spot s = (Spot) target;
+		if (side.use(s)) {
+			return;
+		}
 		switch (s.type()) {
 			case "sign" -> {
 				game.audio().play("page", 0.4f, 1f);

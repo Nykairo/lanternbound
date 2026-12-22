@@ -174,6 +174,14 @@ def blend(dst, src):
     return (int(min(255, r)), int(min(255, g)), int(min(255, b)), int(min(255, out_a)))
 
 
+def trim(img, ox, oy):
+    """Cuts the empty rows and columns off a sprite and moves its anchor to match."""
+    box = img.getbbox()
+    if box is None:
+        return img.crop((0, 0, 1, 1)), ox, oy
+    return img.crop(box), ox - box[0], oy - box[1]
+
+
 def silhouette(img, color=(255, 255, 255, 255)):
     """White version of a sprite, used for the hit flash."""
     out = Image.new("RGBA", img.size, (0, 0, 0, 0))

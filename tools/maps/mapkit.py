@@ -174,6 +174,12 @@ class Map:
         self.things.append(f"exit {x0} {y0} {x1} {y1} {region} {spawn}")
         self.reserve_rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1)
 
+    def place(self, name, x, y):
+        """A tile the code keeps something on, like the statue or a guest at the party. Whatever
+        ends up there can be walked up to, so it is checked like a person would be."""
+        self.things.append(f"place {name} {x} {y}")
+        self.reserve(x, y, 1)
+
     def lamp(self, lid, x, y, kind, cond=None):
         """Something to light, pop or pull. cond "if:A,B" hides it until then, "need:A,B" keeps it cold."""
         self.things.append(f"lamp {lid} {x} {y} {kind}" + (f" {cond}" if cond else ""))
@@ -407,18 +413,18 @@ class Map:
         for t in self.things:
             p = t.split()
             kind = p[0]
-            if kind in ("npc", "chest", "sign", "board", "patrol", "lamp", "use"):
-                if kind in ("npc", "chest", "lamp", "use"):
+            if kind in ("npc", "chest", "sign", "board", "patrol", "lamp", "use", "place"):
+                if kind in ("npc", "chest", "lamp", "use", "place"):
                     x, y = int(p[2]), int(p[3])
                 else:
                     x, y = int(p[1]), int(p[2])
                 # the hero talks face to face, so a straight neighbour has to be reachable,
                 # and the thing itself can't be standing inside a wall
                 if self.g[y][x] not in FLOOR:
-                    problems.append(f"{kind} {p[1] if kind in ('npc', 'chest', 'lamp', 'use') else ''} at {x},{y} stands in a wall")
+                    problems.append(f"{kind} {p[1] if kind in ('npc', 'chest', 'lamp', 'use', 'place') else ''} at {x},{y} stands in a wall")
                 near = [(x, y + 1), (x, y - 1), (x - 1, y), (x + 1, y)]
                 if not any(n in seen for n in near):
-                    problems.append(f"{kind} {p[1] if kind in ('npc', 'chest', 'lamp', 'use') else ''} at {x},{y} can't be reached face to face")
+                    problems.append(f"{kind} {p[1] if kind in ('npc', 'chest', 'lamp', 'use', 'place') else ''} at {x},{y} can't be reached face to face")
             elif kind == "spawn":
                 x, y = int(p[2]), int(p[3])
                 if (x, y) not in seen:

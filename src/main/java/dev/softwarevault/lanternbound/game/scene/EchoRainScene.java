@@ -205,8 +205,7 @@ public final class EchoRainScene extends Scene {
 			hx = level.screenX(level.hero.x, alpha);
 			hy = level.screenY(level.hero.y - 10, alpha);
 		}
-		if (flash > 0) {
-			game.ui().fade(g, 0);
+		if (flash > 0 && !game.settings().calm) {
 			int r = Math.round(30 + (1 - flash) * 40);
 			for (int k = 0; k < 3; k++) {
 				g.frame(hx - r - k * 6, hy - r * 0.7f - k * 4, (r + k * 6) * 2, (r * 0.7f + k * 4) * 2, Mth.withAlpha(Colors.GOLD_LIGHT, flash * (0.6f - k * 0.18f)));
@@ -282,7 +281,7 @@ public final class EchoRainScene extends Scene {
 		f.shadow(g, "Lv " + lvl, bx - 28, by - 2, Colors.GOLD_LIGHT);
 		ui.bar(g, bx, by, bw, 4, frac, Colors.GOLD, 0xFF241A12);
 		if (levelTime > 0) {
-			float p = 0.5f + 0.5f * (float) Math.sin(game.time() * 8);
+			float p = game.settings().calm ? 0.8f : 0.5f + 0.5f * (float) Math.sin(game.time() * 8);
 			f.centered(g, levelText, g.width() / 2f, by - 16, Mth.lerpColor(Colors.GOLD, Colors.GOLD_LIGHT, p));
 		}
 		if (finished) {

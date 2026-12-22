@@ -8,6 +8,8 @@ public final class Camera {
 	public float y;
 	public float prevX;
 	public float prevY;
+	/** True when nothing may shake the view, whatever happens in it. */
+	public boolean steady;
 	private float shake;
 	private float shakeX;
 	private float shakeY;
@@ -45,7 +47,9 @@ public final class Camera {
 	}
 
 	public void shake(float amount) {
-		shake = Math.max(shake, amount);
+		if (!steady) {
+			shake = Math.max(shake, amount);
+		}
 	}
 
 	public float viewX(float alpha) {

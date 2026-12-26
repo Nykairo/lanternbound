@@ -8,34 +8,34 @@ music seam
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-HHrrrHHrrrrrrHHrrrrrrrrr.rHHHrr.rrrrrrr.HHHH
-HH.rr.rrrr:rrr.rrrrrrrrrrrrrrrrrrr.rrrr.r.HH
-HHrrrr.r:::::rrrr.rr.rrr.r.rrrrrrrrr..rrrrHH
-_______:::::::.rrrrrr.rrrrrrrrr.rrrrrrrrrrHH
-________:::::.rrr..r.rrrrrrrrrrrrrrrr.rrr.HH
-rrrr.r_________rrrrrr.r.r.r.r.rrrrrr.rrrrrHH
-rrrrrrrr..rr____rrrrrrrrrrrr.rrrrrr.rrrr.rHH
-HHHr.rrrr.rrr____rrrrrrr.rr.rrr.rrrrrrr.rrHH
-HHHrrrrrr..rr._____rr.rrrrrr.rrrrrrrr.rrrrHH
-HHrrr....rrr.rrr____rrrrrrrrrrrrr.rrrrrrrHHH
-HH.rrrrrr.rrr.rr._____rrrrr..rr.rrr.rr.rrrHH
-HHr..r.r..rrrrr..r.____rrr.rrrrrrrr.rrrrrrHH
-HHr.rrrrrr.rrr..r.rr____r.r.rrr.rrr.rrrr.rHH
-HHrrrrrrrrrrrrr.rrrrr____rr.rrrrr..rrrrrrrHH
-HHrrr.rrrrrrrrrrr.rrrrr__..r.r.rr.rrrrrrrrHH
-HH.rrr.r.r.rr.rrrrr.rr___rrrr.rrrrrrrr.rrHHH
-HHrrrrrrrrrrrrrrrrrrrr___.rrrrrrrrrrrr.r..HH
-HHrrrrrr..rrrrrrrr.rrr__rrrrrrrr.r..r.rr.rHH
-HH.rrrrrrrrrr.rrrrrrrr__r.rrrr.r....rrrrrrHH
-HHrr.rrr.rrr.r.rrrrrrr__rrr..rrrrr.rrrrrrrHH
-HHrr.rrrrrrrrrrrr.r.r___rrrr.r.rrr.r.rrrr.HH
-HHr..rrrrrrrrr.r.r.rr___rrrrrrrrrrr..r.rrrHH
-HHH.rrr.rrrr.rr..rrrr__rrrrrrrrr..r.r.rrrrHH
-HHHrr.r.rrrr.r..rr..r__r.rrrr.rrrrrrr..rrHHH
-HHrrrrrr.rrr.rr.rrrrr__rrr..r.rrrrrrrr.rrHHH
-HHrrrrrrrr.r.r..rr.r___rrrrrrrrrrrrr.rr.rrHH
-HHrrrrrrr.rrrr.rrrrr___rrrrrrrrrrrrrrr....HH
-HHrrrrr.HHHrrrrrrr.r__rrrrrrrrrrr.r.H.rrrrHH
+HHrrrHHrrrrrrHHrrrrrrrrrrrHHH....rrrrrrrHHHH
+HHrrrrrrrr:rrrrr..rrr..rrrrrrr.....rrrr..rHH
+HHrrrrrr:::::rrr..rr...rrrrrrr.....rrrr..rHH
+_______:::::::rr..rrrrrrrrrrrrrrrrrrr.rrrrHH
+________:::::..rrrrrrrrrrrrrrrrrrrrrr..rrrHH
+rrrrrr_________rrrrrrrrrrrrrrrrrrrrr....rrHH
+rrrrrrrrrrrr____.rrrrrr..rrrrrrrrrrrrrrrrrHH
+HHH.rrrrrrrrr____.rrrrr..rrrrrrrrrrrrrrrrrHH
+HHH..rrrrr..rr_____rrrrrrrrrrrrrrrrrrrrrrrHH
+HHrrrrrrrr..rrrr____rrrrrrrrrrrrrrrrrrrrrHHH
+HHrrrrrrrr..rrrr._____...rrrrrrr..r.rrrrrrHH
+HHrrrrrrrrrrrrrr..r____...rrr.......rrrrrrHH
+HHrrrrrrrrrrrrrrr.rr____............rrrrrrHH
+HHrrrrrrrrrrrrrrrrrrr____rrrrr....rrrrrrrrHH
+HHrrrrrrrrrrrrrrrrrrrrr__rrrrrrrrrrrrrrrrrHH
+HHrrrrrrrr.rrrrrrrrrrr___rrrrrrrrrrrrrrrrHHH
+HHrrrrrrrr.rrrrrrrrrr.___rrrrrrrrrrrrrrrrrHH
+HHrrrrrrr....rrrrrrr..__rrrrrrrrrrrrrrrrrrHH
+HHrrrrrrr......rrrr...__rrrrrrrrrrrrrrrrrrHH
+HHrrrrrrr......rrrrr..__rrrrrrrrrrrrrrrrrrHH
+HHrrrrr.........rrrrr___rrrrrrrrrrrrrrrrrrHH
+HHr..r..rrrr...rrrrrr___rrrrrrrrrrrrrrrrrrHH
+HHH..r..rrrr...rrrrrr__...rrrrrrrrrrrrrrrrHH
+HHHrr..rrrrrr..rrrrrr__.rrrrrrrrrrrrrrrrrHHH
+HHrrrr.r..rrr..rrrrrr__rrrrrrrrrrrrrrrrrrHHH
+HHrrrrr.....r..r....___rrrrrrrrrrrrrr..rrrHH
+HHrrrrr.....rr.r...r___rrrrrrrr.rrrrrrrrrrHH
+HHrrrrr.HHHrrrrrrrrr__rrrrrrrr..rrrrHrrrr.HH
 HHHHHHHHHHHHHHHHHHHH__rrHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHrrrrHHHHHHHHHHHHHHHHHHHH
 things
@@ -57,45 +57,45 @@ prop clock_shard 18 22
 prop clock_shard 30 24
 prop clock_shard 36 16
 prop clock_shard 14 14
-prop tree_mirror 7 13
-prop tree_mirror 40 7
-prop tree_mirror 27 5
-prop rock_s 16 17
-prop rift_tear 7 15
-prop rift_tear 11 19
-prop rock_s 34 26
-prop rock_s 6 27
-prop tree_mirror 17 7
-prop rift_tear 15 28
-prop rift_tear 33 13
-prop rock_s 40 11
-prop rift_tear 34 2
-prop tree_mirror 30 25
-prop rift_tear 24 3
-prop rift_tear 23 24
-prop rift_tear 34 15
-prop rock_s 9 21
-prop tree_mirror 17 3
-prop rift_tear 38 12
-prop tree_mirror 12 21
-prop tree_mirror 5 12
-prop rock_s 19 22
-prop rock_s 11 10
-prop flowers_c 4 18
-prop flowers_c 23 4
-prop flowers_c 33 5
-prop pebbles 17 6
-prop pebbles 39 5
-prop pebbles 20 3
-prop flowers_c 22 10
-prop flowers_c 29 17
-prop flowers_c 20 5
-prop flowers_c 28 22
-prop pebbles 34 5
-prop pebbles 17 15
-prop flowers_c 41 8
-prop flowers_c 9 14
-prop flowers_c 11 27
-prop pebbles 40 12
-prop pebbles 12 29
-prop pebbles 39 2
+prop rift_tear 38 10
+prop rift_tear 25 17
+prop tree_mirror 9 24
+prop tree_mirror 18 15
+prop rift_tear 15 20
+prop rift_tear 6 23
+prop rift_tear 3 19
+prop tree_mirror 12 20
+prop rift_tear 24 19
+prop tree_mirror 21 19
+prop tree_mirror 12 26
+prop rock_s 35 11
+prop rock_s 34 7
+prop tree_mirror 7 14
+prop rift_tear 38 4
+prop tree_mirror 11 15
+prop rift_tear 4 21
+prop rock_s 15 26
+prop rock_s 7 18
+prop tree_mirror 11 29
+prop rift_tear 29 25
+prop rift_tear 40 23
+prop rift_tear 16 18
+prop rift_tear 28 14
+prop pebbles 36 20
+prop pebbles 19 4
+prop flowers_c 41 5
+prop flowers_c 36 24
+prop pebbles 16 6
+prop pebbles 35 4
+prop flowers_c 36 16
+prop pebbles 2 26
+prop flowers_c 28 3
+prop pebbles 18 16
+prop pebbles 20 9
+prop pebbles 15 29
+prop pebbles 32 13
+prop flowers_c 22 6
+prop flowers_c 3 14
+prop flowers_c 17 18
+prop pebbles 6 13
+prop pebbles 17 28

@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import font
 import foes
+import ground
 import hats
 import hero
 import home
@@ -20,13 +21,14 @@ import people
 import pets
 import props
 import scenes
-import tiles
+import skies
 import ui
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(ROOT, "src/main/resources/assets/lanternbound")
 PAGES = os.path.join(RES, "textures/atlas")
 INDEX = os.path.join(RES, "content/atlas.txt")
+GROUND = os.path.join(RES, "content/ground.txt")
 
 
 def main():
@@ -35,14 +37,14 @@ def main():
     meta = {}
     font.build(sprites, meta)
     hero.build(sprites, meta)
-    tiles.build(sprites, javadata.terrains(), javadata.tilesets())
-    props.build(sprites, javadata.props())
+    props.build(sprites, javadata.props(), javadata.swaying())
     people.build(sprites, javadata.npcs())
     pets.build(sprites)
     hats.build(sprites)
     foes.build(sprites, javadata.enemies(), javadata.bosses())
     ui.build(sprites, javadata.items(), javadata.boss_bullets())
     scenes.build(sprites)
+    skies.build(sprites)
     missing = check(sprites)
     if missing:
         sys.exit("missing sprites:\n  " + "\n  ".join(missing))
@@ -51,6 +53,7 @@ def main():
         if old.startswith("atlas") and old.endswith(".png"):
             os.remove(os.path.join(PAGES, old))
     count, heights = pack.pack(sprites, PAGES, INDEX, meta)
+    ground.write(GROUND)
     print("%d sprites on %d page(s) %s in %.1fs" % (len(sprites), count, heights, time.time() - start))
 
 
@@ -62,7 +65,7 @@ def check(sprites):
     for eid in javadata.enemies():
         need += ["e.%s.%s.%s" % (eid, s, f) for s in "lr" for f in ("0", "1", "wind", "act")]
     for bid in javadata.bosses():
-        need += ["boss.%s.%s" % (bid, f) for f in ("idle0", "idle1", "wind", "act")]
+        need += ["boss.%s.%s" % (bid, f) for f in ("idle0", "idle1", "idle2", "idle3", "wind", "act")]
     for iid in javadata.items():
         need.append("i." + iid)
     for name, frames in javadata.props().items():
@@ -91,19 +94,11 @@ def check(sprites):
              "ui.corner", "ui.corner.tr", "ui.corner.bl", "ui.corner.br", "ui.corner_light"]
     need += ["fx.shadow", "fx.shadow_s", "fx.shadow_l", "fx.dark_hole", "fx.glow_s", "fx.glow_m", "fx.glow_l", "fx.echo_orb",
              "fx.warn_dot", "fx.warn_16", "fx.warn_32", "fx.warn_48", "fx.star", "fx.plus", "fx.petal", "fx.snow", "fx.ash",
-             "fx.mote", "fx.cloud", "fx.void_cloud", "fx.p_bolt.0", "fx.glimmer.0", "fx.puff.0", "fx.echo.0", "fx.swoosh.da.0"]
+             "fx.mote", "sky.cloud0", "sky.dark0", "sky.isle0", "fx.p_bolt.0", "fx.glimmer.0", "fx.puff.0", "fx.echo.0", "fx.swoosh.da.0"]
     need += ["map.world", "map.fog", "map.node", "map.node_lit", "title.logo", "title.isles", "title.lantern"]
     need += ["retire." + n for n in ("house", "planks", "bench", "bed", "window", "lantern", "stone", "crop0", "crop1", "crop2", "crop3")]
     for v in scenes.VISIONS:
         need.append("vision." + v)
-    for t, (variants, kind) in javadata.terrains().items():
-        if kind == "FLOOR":
-            need.append("t.%s.0" % t)
-            need += ["te.%s.%d" % (t, m) for m in range(1, 16)]
-        elif kind == "WATER":
-            need += ["t.%s.%d" % (t, f) for f in range(3)]
-        elif kind == "WALL":
-            need += ["t.%s_face.0" % t, "t.%s_top.0" % t]
     return [n for n in need if n not in sprites]
 
 

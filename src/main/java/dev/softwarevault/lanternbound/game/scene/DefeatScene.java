@@ -34,9 +34,11 @@ public final class DefeatScene extends Scene {
 		}
 		int x = game.viewWidth() / 2 - 60;
 		int y = game.viewHeight() / 2 + 8;
+		boolean hit = false;
 		for (int i = 0; i < 2; i++) {
 			if (in.hover(x, y + i * 20, 120, 16)) {
 				choice = i;
+				hit = in.clicked();
 			}
 		}
 		if (age < 0.5f) {
@@ -45,7 +47,7 @@ public final class DefeatScene extends Scene {
 		if (in.pressed(Button.BACK)) {
 			close();
 			leave.run();
-		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
 			game.audio().play("select", 0.5f, 1f);
 			close();
 			(choice == 0 ? retry : leave).run();

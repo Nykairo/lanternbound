@@ -58,38 +58,160 @@ def tint(img, t):
     return out
 
 
+# --- the body of anyone who isn't the hero: a plain coat, no scarf, no lantern in the hand ---
+
+FOLK_DOWN = [
+    ".....oooooo.....",
+    "...ooccccccoo...",
+    "..occccccccCCo..",
+    "..ocCccccccCco..",
+    "..osCllggllCso..",
+    "..oSqccccCCqSo..",
+    "...oqqqqqqqqo...",
+]
+FOLK_UP = [
+    ".....oooooo.....",
+    "...ooccccccoo...",
+    "..occccccccCCo..",
+    "..ocCccccccCco..",
+    "..osCllllllCso..",
+    "..oSqCCCCCCqSo..",
+    "...oqqqqqqqqo...",
+]
+FOLK_LEFT = [
+    ".....ooooo......",
+    "....occcccco....",
+    "...occccccCCo...",
+    "...ocCccccCqo...",
+    "...osllglcqqo...",
+    "...oScccccqqo...",
+    "....oqqqqqqo....",
+]
+
+# a head without hair is smaller, has a shine on top and ears you can see
+BALD_DOWN = [
+    "................",
+    "................",
+    ".....oooooo.....",
+    "...oossssssoo...",
+    "..osswwssssSSo..",
+    "..oswsssssssSo..",
+    "..osssssssssSo..",
+    "..osssssssssSo..",
+    ".ooSssssssssSoo.",
+    ".oSsswessweSsSo.",
+    ".oSsseesseeSsSo.",
+    "..oorsssssrsoo..",
+    "...oossmmssoo...",
+]
+BALD_UP = [
+    "................",
+    "................",
+    ".....oooooo.....",
+    "...oossssssoo...",
+    "..osssssssssSo..",
+    "..osssssssssSo..",
+    "..osssssssssSo..",
+    "..ossssssssSSo..",
+    ".oosssssssSSSoo.",
+    ".oSSssssssSSSSo.",
+    ".oSSSsssSSSSSSo.",
+    "..ooSSSSSSSSoo..",
+    "...ooSSSSSSoo...",
+]
+BALD_LEFT = [
+    "................",
+    "................",
+    "....oooooo......",
+    "..oosssssSoo....",
+    "..oswwsssssSo...",
+    ".osswssssssSSo..",
+    ".osssssssssSSo..",
+    ".osssssssssSSo..",
+    ".osssssssSsSSo..",
+    ".osweSsssSSsSo..",
+    ".oseeSssssSSSo..",
+    ".osrsssssssSo...",
+    "..oommssssoo....",
+]
+
+# frame -> (how the legs stand, how far the body has sunk): two breaths, then four steps
+POSES = {"0": ("stand", 0), "1": ("stand", 1), "2": ("stepA", 0), "3": ("stand", 1), "4": ("stepB", 0), "5": ("stand", 1)}
+
+
+class Folk(Pix):
+    """A villager being dressed. Hats and beards are drawn in the coordinates of the 16x24 hero body,
+    but there is room above and beside it, and everything follows the body when it breathes."""
+
+    LEFT, TOP = 2, 5
+
+    def __init__(self, body, bob):
+        Pix.__init__(self, 16 + 2 * self.LEFT, 24 + self.TOP)
+        self.img.paste(body, (self.LEFT, self.TOP))
+        self.p = self.img.load()
+        self.bob = bob
+
+    def set(self, x, y, c):
+        Pix.set(self, x + self.LEFT, y + self.TOP + self.bob, c)
+
+    def get(self, x, y):
+        return Pix.get(self, x + self.LEFT, y + self.TOP + self.bob)
+
+    def edge(self, c):
+        """The body brings its own outline; this one only goes around what was put on afterwards."""
+        near = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        solid = {(x, y) for x in range(self.w) for y in range(self.h) if self.p[x, y][3]}
+        worn = {q for q in solid if self.p[q][:3] != c[:3]}
+        for x in range(self.w):
+            for y in range(self.h):
+                if (x, y) not in solid and any((x + dx, y + dy) in worn for dx, dy in near):
+                    self.p[x, y] = c
+
+    def without_rows(self, rows):
+        """Shorter by a few rows of the body, the feet still on the ground."""
+        out = Folk(Image.new("RGBA", (16, 24), (0, 0, 0, 0)), self.bob)
+        gone = {self.TOP + y + (self.bob if y < 19 else 0) for y in rows}
+        keep = [y for y in range(self.h) if y not in gone]
+        for ny, y in enumerate(keep):
+            for x in range(self.w):
+                out.p[x, ny + len(gone)] = self.p[x, y]
+        return out
+
+
+def folk(look, d, pose):
+    """One villager in one pose, dressed except for hats and the like."""
+    head, body, legs = {"d": (H.HEAD_DOWN, FOLK_DOWN, H.LEGS_DOWN), "u": (H.HEAD_UP, FOLK_UP, H.LEGS_UP)}.get(
+        d, (H.HEAD_LEFT, FOLK_LEFT, H.LEGS_LEFT))
+    if look.get("hairstyle") == "bald":
+        head = {"d": BALD_DOWN, "u": BALD_UP}.get(d, BALD_LEFT)
+    stance, bob = POSES[pose]
+    layers = H.compose(head, body, legs[stance], bob=bob)
+    if d == "r":
+        layers = {k: v.flipped() for k, v in layers.items()}
+    return Folk(flatten(layers, look), bob)
+
+
 def flatten(layers, look):
     """Turns hero layers into one coloured image for this NPC."""
     skin = SKIN[look["skin"]]
     out = Image.new("RGBA", (H.W, H.H), (0, 0, 0, 0))
     out.alpha_composite(tint(layers["skin"].img, skin))
     out.alpha_composite(tint(layers["cloak"].img, look["clothes"]))
-    hair = look["hair"]
-    if look.get("hairstyle") not in ("bald",):
-        out.alpha_composite(tint(layers["hair"].img, hair))
+    # a hood hides whatever hair is under it
+    cover = mix(look["clothes"], (20, 14, 30, 255), 0.12) if "hood" in look.get("extra", []) else look["hair"]
+    out.alpha_composite(tint(layers["hair"].img, cover))
     body = H.flat_body(layers)
     bp = body.load()
     legs = look.get("legs", P.WOOD[1])
     for y in range(H.H):
         for x in range(H.W):
             c = bp[x, y]
-            if not c[3]:
-                continue
-            # drop the hero's own lantern and scarf, recolour trousers
-            if c[:3] in (P.LANTERN[4][:3], P.GOLD[1][:3], P.LANTERN[3][:3], P.LANTERN[2][:3]):
-                bp[x, y] = (0, 0, 0, 0)
-            elif c[:3] in (rgba("2e3152")[:3], rgba("22243f")[:3]):
-                bp[x, y] = legs if c[:3] == rgba("2e3152")[:3] else darker(legs, 0.25)
+            if c[3] and c[:3] == H.PAINTED["p"][:3]:
+                bp[x, y] = legs
+            elif c[3] and c[:3] == H.PAINTED["P"][:3]:
+                bp[x, y] = darker(legs, 0.25)
     out.alpha_composite(body)
-    if look.get("hairstyle") == "bald":
-        # cover the hair area with skin, keeping the outline
-        px = out.load()
-        hp = layers["hair"].img.load()
-        for y in range(H.H):
-            for x in range(H.W):
-                if hp[x, y][3] and px[x, y][3] and px[x, y][:3] != INK[:3]:
-                    px[x, y] = lighter(skin, 0.05) if y < 6 else skin
-    return Pix.from_image(out) if hasattr(Pix, "from_image") else _pix(out)
+    return out
 
 
 def _pix(img):
@@ -99,23 +221,42 @@ def _pix(img):
     return p
 
 
-def accessories(p, look, d, frame):
-    """Hats, beards and the rest, drawn over a 16x24 frame facing d."""
+def accessories(p, look, d):
+    """Hats, beards and the rest, drawn over someone facing d."""
     ex = look.get("extra", [])
     side = d in ("l", "r")
     flip = d == "r"
-    bob = frame
 
     def put(x, y, c):
-        if flip:
-            x = 15 - x
-        p.set(x, y + bob, c)
+        p.set(15 - x if flip else x, y, c)
 
     def hline(x0, x1, y, c):
         for x in range(x0, x1 + 1):
             put(x, y, c)
 
     hair = look["hair"]
+    style = look.get("hairstyle")
+    if style == "long":
+        low = darker(hair, 0.22)
+        if d == "u":
+            for y in range(11, 17):
+                hline(4 if y < 15 else 5, 11 if y < 15 else 10, y, hair if y < 14 else low)
+        elif side:
+            for y in range(10, 16):
+                hline(9, 12 if y < 14 else 11, y, hair if y < 13 else low)
+        else:
+            for y in range(10, 15):
+                put(2, y, hair if y < 13 else low)
+                put(3, y, low)
+                put(12, y, low)
+                put(13, y, hair if y < 13 else low)
+    elif style == "bun" and "nightcap" not in ex:
+        x = 9 if side else 7
+        for (dx, dy) in ((0, 0), (1, 0), (-1, 1), (0, 1), (1, 1), (2, 1)):
+            put(x + dx, dy - 1, hair if dy == 0 or dx < 1 else darker(hair, 0.2))
+    elif style == "spiky" and not any(h in ex for h in ("cap", "helmet", "tophat")):
+        for (x, y) in ((4, 1), (4, 2), (7, 0), (8, 0), (7, 1), (8, 1), (11, 1), (11, 2), (12, 2)):
+            put(x, y, hair if x < 9 else darker(hair, 0.15))
     if "tophat" in ex:
         for y in range(-3, 2):
             hline(5, 10, y + 1, INK if y in (-3,) else rgba("2a2440"))
@@ -155,11 +296,18 @@ def accessories(p, look, d, frame):
         put(8, 0, P.WHITE)
         put(8, 1, P.RED[3])
     if "hood" in ex and d != "u":
-        cl = darker(look["clothes"], 0.15)
-        hline(3, 12, 2, cl)
-        for y in range(3, 9):
-            put(2, y, cl)
-            put(13, y, cl)
+        brim = lighter(look["clothes"], 0.12)
+        shade = darker(look["clothes"], 0.45)
+        if side:
+            for y in range(3, 11):
+                put(4 if y < 5 else 2 if y < 7 else 1, y, brim) if y < 8 else None
+            hline(2, 7, 7, shade)
+        else:
+            hline(4, 11, 6, brim)
+            hline(4, 11, 7, shade)
+            for y in range(8, 11):
+                put(3, y, brim)
+                put(12, y, brim)
     if "horns" in ex:
         put(3, 1, P.BONE[4])
         put(2, 0, P.BONE[4])
@@ -168,6 +316,14 @@ def accessories(p, look, d, frame):
     if "leafcrown" in ex:
         for x in range(4, 12, 2):
             put(x, 2, P.LEAF[4])
+    if "ears" in ex:
+        green = SKIN["green"]
+        if side:
+            for (x, y) in ((8, 8), (9, 8), (9, 7), (10, 7), (11, 6), (10, 8)):
+                put(x, y, darker(green, 0.15) if y == 8 else lighter(green, 0.1))
+        else:
+            for (x, y) in ((0, 8), (-1, 7), (0, 7), (1, 9), (15, 8), (16, 7), (15, 7), (14, 9)):
+                put(x, y, green if y < 9 else darker(green, 0.15))
     if d == "u":
         return
     if "beard" in ex or "beard_long" in ex or "beard_short" in ex:
@@ -238,29 +394,21 @@ def accessories(p, look, d, frame):
         put(12, 10, hair)
 
 
-def dwarfify(p):
-    """Squash a sprite down by 4 pixels by dropping body rows; dwarves are broad and short."""
-    img = p.img
-    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    src = img.load()
-    dst = out.load()
-    keep = [y for y in range(img.size[1]) if y not in (13, 15, 17, 19)]
-    for ny, y in enumerate(keep):
-        for x in range(img.size[0]):
-            dst[x, ny + 4] = src[x, y]
-    return _pix(out)
-
-
-def shrink_child(p):
-    img = p.img
-    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    src = img.load()
-    dst = out.load()
-    keep = [y for y in range(img.size[1]) if y not in (14, 16, 18)]
-    for ny, y in enumerate(keep):
-        for x in range(img.size[0]):
-            dst[x, ny + 3] = src[x, y]
-    return _pix(out)
+def dressed(look, d, pose, more=None):
+    """A finished villager. more(p, look, d) puts on what only a few people wear."""
+    p = folk(look, d, pose)
+    accessories(p, look, d)
+    if more:
+        more(p, look, d)
+    p.edge(INK)
+    if look.get("dwarf"):
+        # broad and short
+        p = p.without_rows((13, 15, 17, 19))
+    if look.get("small"):
+        p = p.without_rows((14, 16, 18))
+    if look.get("ghost"):
+        p = ghostify(p, pose)
+    return p
 
 
 def ghostify(p, frame):
@@ -269,38 +417,21 @@ def ghostify(p, frame):
         for x in range(p.w):
             c = px[x, y]
             if c[3]:
-                a = 170 if y < 18 else max(0, 170 - (y - 18) * 40)
+                a = 170 if y < 23 else max(0, 170 - (y - 23) * 40)
                 px[x, y] = (c[0], c[1], c[2], a)
     return p
 
 
-def human_frames(look):
-    fr = H.frames()
-    out = {}
-    for d in ("d", "u", "l", "r"):
-        for f in (0, 1):
-            layers = fr["idle%s%d" % (d, f)] if look.get("still") else fr["walk%s%d" % (d, f * 2)] if False else fr["idle%s%d" % (d, f)]
-            p = flatten(layers, look)
-            accessories(p, look, d, 0)
-            p.outline(INK)
-            if look.get("dwarf"):
-                p = dwarfify(p)
-            if look.get("small"):
-                p = shrink_child(p)
-            if look.get("ghost"):
-                p = ghostify(p, f)
-            out[d + str(f)] = p
-    return out
+def human_frames(look, more=None):
+    return {d + pose: dressed(look, d, pose, more) for d in "dulr" for pose in POSES}
 
 
 # --- special folk -----------------------------------------------------------------------
 
 def special_frames(nid):
-    out = {}
-    for d in ("d", "u", "l", "r"):
-        for f in (0, 1):
-            out[d + str(f)] = special(nid, d, f)
-    return out
+    if nid == "gizzle":
+        return {d + pose: special(nid, d, pose) for d in "dulr" for pose in POSES}
+    return {d + str(f): special(nid, d, f) for d in "dulr" for f in (0, 1)}
 
 
 def special(nid, d, f):
@@ -379,12 +510,9 @@ def special(nid, d, f):
         p.outline(INK)
         return p
     if nid == "gizzle":
-        look = dict(skin="green", hair=rgba("2a1a16"), clothes=rgba("a2683e"), legs=rgba("3a2422"), extra=["glasses"], hairstyle="bald", small=True)
-        p = human_frames(look)[d + str(f)]
-        if d != "u":
-            for (x, y) in ((1, 6), (0, 5), (14, 6), (15, 5)):
-                p.set(x, y + 3, SKIN["green"])
-        return p
+        look = dict(skin="green", hair=rgba("2a1a16"), clothes=rgba("a2683e"), legs=rgba("3a2422"), extra=["glasses", "ears"],
+                    hairstyle="bald", small=True)
+        return dressed(look, d, str(f))
     if nid == "marigold":
         p.ellipse(8, 15, 7, 7, P.GRASS[3])
         p.ellipse(8, 17, 5, 4, P.SAND[4])

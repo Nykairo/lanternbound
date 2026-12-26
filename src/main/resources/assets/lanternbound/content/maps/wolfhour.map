@@ -2,42 +2,42 @@
 name The Fretting Fields
 set worry
 size 46 34
-dark 0.6
+dark 0.5
 sky night
 music worry
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-HH.::HH:::::.HH.....:.::.:HHH....::.::.:HHH.HH
-HH::::::::..::::::::.::::::.:::::::.:.:.::::HH
-HH::.::::.::::::::::...::.::.::::::::::::.:.HH
-HH.:.::.:.:::::::.....:.:::.:::..:::.:::::.HHH
-HH.::::.:..::.:.:::::::......:::.:::..::::::HH
-HH:..:.:::.:::::.::::..::::::.:.:.:::..:::::HH
-HH:::::.::.::::::.::::::::::.::::.::.::::.:.HH
-HHH:..::.:::::::.::.::.:::.:::.:::::.:::::.:HH
-HHH.::::.:::.:.::::::::::..:::__::::.::.::.HHH
-HH...:.::::::::.:..:::.:::::____::..:::..::HHH
-HH::::::::::.::::..::::::.:____:.::..:::::::HH
-HH:.::...:.:::.:::::..::::____..::::::::::..HH
-HH:.::::..______::::::.._____.::.:::::..::::HH
-HH:________________:::.____:::.:::::::::..:.HH
-____________:.____________::::::::::::::.:::HH
-_____:::.::..::.:________..:::.:::.::.::..:.HH
-:::::..::::.::::::::___::::.:::..:::.:::::::HH
-::::::::::::.:.:.:::.__::::::::::::::::::::HHH
-HH::::::::.:::.:::::.__.:.:::::..::::..::::HHH
-HH:.:::::::::::.:::::__::.:::.::.::::::::...HH
-HH::..::.:::::::..:.:__:.::.::::::.:..::.:::HH
-HH.::.:..:::.:.:::.:.__:...::::::::.::.:::::HH
-HHH:.:.:::::.:::.:::___::::.:.::.:::::::::::HH
-HHH::::.::::::::::::___::::::.::::.::.::.:::HH
-HH::::..:::.:::::::.__:.:.:::..:::.:.::.::.:HH
-HH:::::..:.:..::::::__:.::::::::::::::::::::HH
-HH.:::::::..::::.:.:__:.::.:::.::::..::.:.::HH
-HH.::..:..::::..:::H:::H...::.:::::.::::::::HH
-HH:::.:::..::::::::H:::H:.::.::.::.::::.::::HH
-HH.:..:..:.:HH.:.::H:::H.:HH.::::.::.::...::HH
+HH:.:HH::....HH:::::::::..HHH.:::::::..:HHH:HH
+HH::::::::.....:::::..:.........:::::..:::::HH
+HH::::::::.....:::::............:::::.::::::HH
+HH:::::::....:::::::::..:........::::::::::HHH
+HH:::::::....::::::::::::::::....:::.:::::::HH
+HH..::::::...:::::::::::::::::...:::::::::::HH
+HH.:::::::..::::::::::::::::::...:::::.:::::HH
+HHH.::::::..::::::::::::::::::...:::::::::::HH
+HHH..::::...::::::::..:::::::.__:::::::::::HHH
+HH:..::::...::::::::..::::::____:::::::::::HHH
+HH:.:::::..:::::::::..:::::____.::::::::::::HH
+HH::::::::::::::......::::____..::::::::::::HH
+HH::::::::______......::_____...::::::::::::HH
+HH:________________::::____.....:::::.::::::HH
+____________::____________::....::::::::...:HH
+_____.:::...:....________:::....::::::::....HH
+:::...:::....:::::::___::::.....::::::::....HH
+:::..........::::::::__:::::::..::::::::::.HHH
+HH........:::::::::::__:::::::..:::::::::::HHH
+HH........:::::::::::__:::::::..::::::::::::HH
+HH.:::....:::::::::::__::::::::.:::.::::::::HH
+HH:::....::::::::::::__::::::::::...::::::::HH
+HHH::...:::::..:::::___::::::::::..:::::::::HH
+HHH:::::::::::::::::___::::::.::::::::::::::HH
+HH::::::::::::::::::__:...:::...::::.:::::::HH
+HH::::::::::::::::::__:...::::...:::..::::::HH
+HH::::::::.:::::::::__:...::::...:::...:::::HH
+HH::::::::..:::::.:H:::H..::::....::...:::::HH
+HH::::::::..:::::..H:::H..::::::.:::..::::::HH
+HH::::::::..HH:::..H:::H..HH::::::::.:::::::HH
 HHHHHHHHHHHHHHHHHHHH:::HHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHH:::HHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -61,47 +61,53 @@ use secret_wh_clock 32 8 secret_wh_clock Nudge if:!secret.wh_clock
 prop crooked_house 13 9
 prop broken_clock 32 8
 prop fence_h 26 24
+prop fence_h 27 24
 prop fence_h 28 24
+prop fence_h 29 24
 prop fence_h 30 24
+prop fence_h 31 24
 prop fence_h 32 24
 prop fence_h 34 24
+prop fence_h 35 24
 prop fence_h 36 24
+prop fence_h 37 24
 prop fence_h 38 24
-prop worry_tree 19 20
-prop worry_tree 35 3
-prop worry_tree 33 23
-prop worry_tree 34 21
-prop rock_s 10 17
-prop tree_dead 29 24
-prop rock_s 13 17
-prop worry_tree 40 9
-prop rock_s 31 30
-prop worry_tree 5 8
-prop worry_tree 28 15
-prop worry_tree 14 20
-prop tree_dead 35 27
-prop worry_tree 23 2
-prop tree_dead 33 28
-prop worry_tree 43 24
-prop rock_s 38 17
-prop worry_tree 9 19
-prop rock_s 31 15
-prop tree_dead 24 8
-prop tree_dead 4 24
-prop worry_tree 26 6
-prop rock_s 4 2
-prop worry_tree 23 10
-prop leaves 15 17
-prop leaves 27 7
-prop leaves 42 29
-prop leaves 38 20
-prop leaves 40 10
-prop leaves 42 6
-prop leaves 4 4
-prop leaves 38 2
-prop leaves 7 28
-prop leaves 33 17
-prop leaves 28 25
-prop leaves 43 9
-prop leaves 25 22
-prop leaves 13 18
+prop fence_h 39 24
+prop rock_s 35 27
+prop worry_tree 21 3
+prop rock_s 10 29
+prop tree_dead 38 15
+prop tree_dead 24 7
+prop tree_dead 36 30
+prop tree_dead 13 17
+prop worry_tree 31 15
+prop worry_tree 29 15
+prop tree_dead 32 22
+prop rock_s 39 18
+prop tree_dead 33 29
+prop worry_tree 41 24
+prop tree_dead 28 3
+prop worry_tree 3 2
+prop rock_s 42 8
+prop worry_tree 4 6
+prop rock_s 21 9
+prop tree_dead 13 30
+prop worry_tree 41 29
+prop rock_s 34 15
+prop worry_tree 19 14
+prop worry_tree 2 26
+prop worry_tree 5 12
+prop leaves 6 7
+prop leaves 15 26
+prop leaves 16 28
+prop leaves 41 10
+prop leaves 11 11
+prop leaves 21 12
+prop leaves 41 16
+prop leaves 40 17
+prop leaves 17 21
+prop leaves 4 29
+prop leaves 35 16
+prop leaves 32 2
+prop leaves 37 3
+prop leaves 7 31

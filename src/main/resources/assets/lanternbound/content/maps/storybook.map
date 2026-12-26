@@ -8,36 +8,36 @@ music story
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHH~~~HHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHH~~~HHHHHHHHHHHHHH
-HHsssHHss,,ssHHsssssssssssHH~~~~sss,s,ssHHHsHH
-HHs,ssssssssssssssssssssssss~~~~s,s,ssssssssHH
-HHssssss,sssssssssss,sssssss~~~~sssss,,sss,sHH
-HHssssssssssssssssssssssssss~~~sssss,,sssssHHH
-_____ssss,ssss,ssss,sssssss,~~~ssss,ssssssssHH
-____________sss,sssssssssss~~~~sss,ssss,ssssHH
-sss____________ssssssssssss~~~~,,sss__ssssssHH
-ssssssss,s_______ssss,sssss~~~~ssss___ssssssHH
-HHHssssssssss,_____ss,sssss~~~,ssss__ssssssHHH
-HHsssssssssssss,____sssssss~~~~s,s___ssssssHHH
-HHs,ss,ss,sssssss_____ss,ss~~~~sss__,sssssssHH
-HHsssssssss,ssss,ss_________pppp____ssssssssHH
-HHsssssssssssssssssss_______pppp___,ssssssssHH
-HHssss,s,,sssssssssss__ssss,ppppss,sss,sssssHH
-HHssssssss,ss,sssssss__,ssss~~~~ssssssss,sssHH
-HHsssssssssssssssss,s__ssssss~~~ssssssssssssHH
-HHssss,sss,s,ssssssss__ssssss~~~~ss,ssssssssHH
-HHsssssssssssssssssss___sss,s~ppppsssssssssHHH
-HHsssss,ssssss,ssssss_____sssspppp~~sssssssHHH
-HHs,sssssssssssss,s,s________spppp~~~~,sssssHH
-HHssssss,ssssssssssss__ss______~~~~~~~~~ssssHH
-HHsssssssssss,ssssss,__s,ss______~~~~~~~~~~sHH
-HHHss,ssssssss,sss,,s__s,ssss_______~~~~~~~~~H
-HHHssssssssssssssssss__sssssssss_____s~~~~~~~~
-HHssss,sss,ssss,ss,ss__ss,ssssssss___sss~~~~~~
-HHsss,s,sssssssssssss__sssssssssssssssssss~~~~
-HHssss,s,ssssssssssss__sssssssssssssssssssssHH
-HHssss,ss,ssssssssssHsssHsssssssssssssssssssHH
-HHssssssssssssssssssHsssHsss,sssssssssssssssHH
-HHssssssssssHHsss,ssHsssH,HHss,ssss,sssssss,HH
+HHsssHHssssssHHsssssssssssHH~~~~ssssssssHHHsHH
+HHssssssssssssssssssssssssss~~~~ssssssssssssHH
+HHssssssssssssssssssssssssss~~~~ssssssssssssHH
+HHssssssssssssssssssssssssss~~~ssssssssssssHHH
+_____ssssssssssssssssssssss,~~~sssssssssssssHH
+____________ssssssssssssss,~~~~sssssssssssssHH
+sss____________ssssssssssss~~~~sssss__ssssssHH
+ssssssssss_______ssssssssss~~~~ssss___ssssssHH
+HHH,,,,,ssss,s_____s,,sssss~~~sssss__ssssssHHH
+HH,,,sssssssssss____sssssss~~~~sss___ssssssHHH
+HHsssssss,sssssss_____sssss~~~~sss__ssssssssHH
+HHsssssss,,,sssssss_________pppp____sssss,s,HH
+HHssssssss,,,ssssssss_______pppp___ssssss,s,HH
+HHssssssss,,sssssssss__sssssppppssssssssssssHH
+HHssssssss,ssssssssss__sssss~~~~ssssssssssssHH
+HHssssssss,ssssssssss__ssssss~~~ssssssssssssHH
+HHsssssssssssssssssss__ssssss~~~~sssssssssssHH
+HHsssssssssssssssssss___sssss~ppppsssssssssHHH
+HHsssssssssssssssssss_____sssspppp~~sssssssHHH
+HHsssssssssss,,ssssss________spppp~~~~ssssssHH
+HHsssssssssss,,,sssss__ss______~~~~~~~~~ssssHH
+HHsssssssssss,,ssssss__ssss______~~~~~~~~~~sHH
+HHHssssssssssssssssss__ssssss_______~~~~~~~~~H
+HHHssssss,,ssssssssss__sssssssss_____s~~~~~~~~
+HH,,sssss,,,sssssssss__sssssssssss___sss~~~~~~
+HH,,,,ssss,,ssssssss,__sssssssssss,sssssss~~~~
+HH,,,ssssssssssssssss__sssssssssss,ss,ssssssHH
+HHssssssssssssssssssHsssHsssssssss,ss,,sssssHH
+HHssssssssssssssssssHsssHsssss,,,,,,ssssssssHH
+HHssssssss,sHHssssssHsssHsHHss,,,,s,ssssssssHH
 HHHHHHHHHHHHHHHHHHHHHsssHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHsssHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -72,37 +72,37 @@ prop giant_book 12 27
 prop giant_book 38 18
 prop giant_book 5 13
 prop lighthouse_small 40 28
-prop bush 29 21
-prop bush 42 21
-prop ink_tree 17 8
-prop rock_s 27 19
-prop ink_tree 32 11
-prop ink_tree 39 11
-prop bush 20 2
-prop rock_s 35 28
-prop rock_s 43 7
-prop rock_s 40 6
-prop rock_s 32 29
-prop bush 28 24
-prop bush 16 21
-prop ink_tree 24 16
-prop rock_s 19 20
-prop ink_tree 37 12
-prop ink_tree 33 15
-prop ink_tree 18 17
-prop ink_tree 25 19
-prop ink_tree 38 17
-prop flowers_a 41 10
-prop flowers_a 23 7
-prop flowers_a 19 22
-prop pebbles 6 9
-prop pebbles 27 17
-prop pebbles 25 12
-prop pebbles 2 16
-prop flowers_a 38 31
-prop flowers_a 3 3
-prop pebbles 41 15
-prop pebbles 41 5
-prop flowers_a 16 29
-prop pebbles 18 28
-prop flowers_a 18 5
+prop ink_tree 32 6
+prop bush 7 9
+prop ink_tree 34 19
+prop ink_tree 27 27
+prop ink_tree 43 16
+prop bush 38 14
+prop rock_s 40 31
+prop bush 34 30
+prop ink_tree 3 31
+prop ink_tree 33 17
+prop bush 43 8
+prop bush 19 2
+prop rock_s 31 26
+prop bush 37 16
+prop ink_tree 26 12
+prop ink_tree 22 5
+prop bush 19 19
+prop rock_s 27 17
+prop bush 30 29
+prop ink_tree 40 4
+prop flowers_a 16 17
+prop flowers_a 38 15
+prop flowers_a 6 31
+prop flowers_a 26 4
+prop pebbles 32 2
+prop pebbles 12 7
+prop pebbles 43 18
+prop flowers_a 32 11
+prop pebbles 18 23
+prop pebbles 24 19
+prop flowers_a 13 30
+prop pebbles 21 6
+prop pebbles 20 28
+prop flowers_a 29 20

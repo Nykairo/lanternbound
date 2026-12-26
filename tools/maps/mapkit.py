@@ -8,6 +8,8 @@ WALL = set("#WH")
 
 # solid footprints of props, in pixels relative to the anchor (tile centre x, tile bottom y)
 SOLID = {}
+# how big a prop looks: width, height and where its anchor is in the picture
+LOOKS = {}
 
 
 def load_solids(props_java):
@@ -20,6 +22,29 @@ def load_solids(props_java):
     for m in re.finditer(r'new PropDef\("([a-z_0-9]+)", \d+, [^,]+, (-?\d+), (-?\d+), (\d+), (\d+)', src):
         box = tuple(int(m.group(i)) for i in range(2, 6))
         SOLID.setdefault(m.group(1), box if box[2] > 0 and box[3] > 0 else None)
+
+
+def load_looks(atlas_txt):
+    """Sizes of the finished pictures, so nothing is planted right behind something else."""
+    for line in open(atlas_txt, encoding="utf-8"):
+        p = line.split()
+        if p and p[0] == "s" and p[1].startswith("p."):
+            LOOKS[p[1][2:]] = tuple(int(v) for v in p[5:9])
+
+
+def hill(x, y, wide, seed):
+    """Soft random hills between 0 and 1, one about every wide tiles."""
+    def spot(ix, iy):
+        h = (ix * 374761393 + iy * 668265263 + seed * 974634777) & 0xFFFFFFFF
+        h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+        return ((h ^ (h >> 16)) & 0xFFFFFF) / 0x1000000
+    gx, gy = x / wide, y / wide
+    ix, iy = math.floor(gx), math.floor(gy)
+    fx, fy = gx - ix, gy - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    top = spot(ix, iy) * (1 - fx) + spot(ix + 1, iy) * fx
+    low = spot(ix, iy + 1) * (1 - fx) + spot(ix + 1, iy + 1) * fx
+    return top * (1 - fy) + low * fy
 
 
 class Map:
@@ -41,6 +66,8 @@ class Map:
         self.reserved = set()
         self.roads = set()
         self.loose = set()  # props scattered at random, which tidy() may move freely
+        self.patches = 0
+        self.seed = seed
 
     # --- ground ---
     def inside(self, x, y):
@@ -67,12 +94,19 @@ class Map:
                 if dx * dx + dy * dy <= 1 + wob:
                     self.set_t(x, y, ch)
 
-    def noise(self, ch, density, on=None, area=None):
+    def noise(self, ch, density, on=None, area=None, wide=3.4):
+        """Covers about this share of the ground with something else, in patches rather than single tiles."""
         x0, y0, x1, y1 = area or (0, 0, self.w - 1, self.h - 1)
+        self.patches += 1
+        seed = self.seed * 31 + self.patches * 7
+        spots = []
         for y in range(y0, y1 + 1):
             for x in range(x0, x1 + 1):
-                if self.inside(x, y) and (on is None or self.g[y][x] in on) and self.rng.random() < density:
-                    self.g[y][x] = ch
+                if self.inside(x, y) and (on is None or self.g[y][x] in on):
+                    spots.append((hill(x, y, wide, seed) + 0.45 * hill(x, y, wide * 0.5, seed + 1), x, y))
+        spots.sort(reverse=True)
+        for _, x, y in spots[:round(len(spots) * density)]:
+            self.g[y][x] = ch
 
     def path(self, pts, ch, width=1, on=None):
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
@@ -108,6 +142,70 @@ class Map:
         assert name in SOLID, "unknown prop " + name
         self.props.append((name, x, y))
 
+    def fence(self, x0, x1, y, gaps=()):
+        """A run of fence, whole, with gaps where people walk through."""
+        for x in range(x0, x1 + 1):
+            if x not in gaps:
+                self.prop("fence_h", x, y)
+
+    def field(self, x0, y0, x1, y1, crop="wheat"):
+        """Ploughed ground with something growing on every tile of it."""
+        self.rect(x0, y0, x1, y1, "f")
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if crop and self.rng.random() < 0.96:
+                    self.prop(crop, x, y)
+        self.reserve_rect(x0, y0, x1, y1)
+
+    @staticmethod
+    def view(name, tx, ty):
+        """What a prop covers on the screen, in pixels, or None for something flat or tiny."""
+        look = LOOKS.get(name)
+        if look is None:
+            return None
+        w, h, ox, oy = look
+        if h < 15 and not SOLID.get(name):
+            return None
+        return tx * 16 + 8 - ox, ty * 16 + 15 - oy, tx * 16 + 8 - ox + w, ty * 16 + 15 - oy + h
+
+    @staticmethod
+    def hides(a, b):
+        """Share of the smaller of two pictures that lies in the other one."""
+        w = min(a[2], b[2]) - max(a[0], b[0])
+        h = min(a[3], b[3]) - max(a[1], b[1])
+        if w <= 0 or h <= 0:
+            return 0.0
+        return w * h / float(min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])))
+
+    def crowded(self, name, x, y, but=None, much=0.24):
+        """Whether this prop would grow out of another one, or stand right in front of somebody."""
+        v = self.view(name, x, y)
+        if v is None or not SOLID.get(name) and name not in ("frost_fern",):
+            return False
+        for i, p in enumerate(self.props):
+            if p is None or i == but or not SOLID.get(p[0]):
+                continue
+            if abs(p[1] - x) > 8 or abs(p[2] - y) > 8:
+                continue
+            o = self.view(*p)
+            if o and self.hides(v, o) > much:
+                return True
+        for (tx, ty) in self.people():
+            if y >= ty and self.hides(v, (tx * 16, ty * 16 - 10, tx * 16 + 16, ty * 16 + 16)) > 0.2:
+                return True
+        return False
+
+    def people(self):
+        """Tiles where something has to stay in sight: people, chests, signs, boards, things to use."""
+        spots = []
+        for t in self.things:
+            p = t.split()
+            if p[0] in ("npc", "chest", "lamp", "use", "propif", "place"):
+                spots.append((int(p[2]), int(p[3])))
+            elif p[0] in ("sign", "board", "patrol"):
+                spots.append((int(p[1]), int(p[2])))
+        return spots
+
     def free_for_prop(self, x, y, margin=1):
         if not self.inside(x, y) or self.g[y][x] not in FLOOR:
             return False
@@ -130,6 +228,8 @@ class Map:
             if not self.free_for_prop(x, y, margin):
                 continue
             name = self.rng.choice(names)
+            if self.crowded(name, x, y):
+                continue
             self.prop(name, x, y)
             self.loose.add((name, x, y))
             self.reserve(x, y, 0)
@@ -231,7 +331,7 @@ class Map:
         road = {t for t in self.roads if self.inside(*t) and self.g[t[1]][t[0]] in FLOOR}
         for y in range(self.h):
             for x in range(self.w):
-                if self.g[y][x] == "k":
+                if self.g[y][x] in "k_":
                     road.add((x, y))
         return road
 
@@ -285,12 +385,14 @@ class Map:
                 if b:
                     placed.append(b)
                 continue
-            if b is None or self._fits(name, x, y, road, spots, placed):
+            if b is None or self._fits(name, x, y, road, spots, placed) and not self.crowded(name, x, y, i):
                 if b:
                     placed.append(b)
                 continue
             # try the closest spots first, but never one that walls something off
             for spot in self._candidates(name, x, y, road, spots, placed):
+                if self.crowded(name, spot[0], spot[1], i):
+                    continue
                 self.props[i] = (name, spot[0], spot[1])
                 if len(self.check()) <= baseline:
                     placed.append(self.box(name, *spot))
@@ -368,6 +470,17 @@ class Map:
         return None
 
     # --- checks ---
+    def overlaps(self):
+        """Pairs of props that still hide each other, for whoever lays out the map."""
+        out = []
+        for i, a in enumerate(self.props):
+            for b in self.props[i + 1:]:
+                if SOLID.get(a[0]) and SOLID.get(b[0]) and abs(a[1] - b[1]) < 8 and abs(a[2] - b[2]) < 8:
+                    va, vb = self.view(*a), self.view(*b)
+                    if va and vb and self.hides(va, vb) > 0.3 and "fence" not in a[0] + b[0]:
+                        out.append(f"{a[0]} {a[1]},{a[2]} and {b[0]} {b[1]},{b[2]}")
+        return out
+
     def blocked_tiles(self):
         blocked = set()
         for y in range(self.h):

@@ -82,7 +82,7 @@ public final class Pet extends Entity {
 		float d = distTo(owner);
 		if (d > 130) {
 			// the hero went through a door; it was only a step behind
-			float[] p = level.nearestFree(owner.x - 10, owner.y + 4, radius);
+			float[] p = level.beside(owner, owner.x - 10, owner.y + 4, radius);
 			x = prevX = p[0];
 			y = prevY = p[1];
 			written = 0;
@@ -180,12 +180,12 @@ public final class Pet extends Entity {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow_s");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x50000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x50000000);
 	}
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
-		paint(g, level.game.atlas(), look, left, pose(), Math.round(ix), Math.round(iy - z - drift()));
+		paint(g, level.game.atlas(), look, left, pose(), g.snap(ix), g.snap(iy - z - drift()));
 	}
 
 	/** Those with wings keep off the ground, except to sleep. */

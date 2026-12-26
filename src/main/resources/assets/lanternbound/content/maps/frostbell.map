@@ -8,32 +8,32 @@ music frost
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH***
-HH***HH**i***HH*******i***HHH***i*i***___*
-HH**********************************_____*
-HH****iiiii***********************______**
-HH***iiiiii********i************______**HH
-HH****iiiii__*****************______****HH
-HH********_____*************______******HH
-HH******i***_____i********______*******HHH
-HHH**i********_____*****______*********HHH
-HHH*********i***___________*************HH
-HH***i********i***_______********i*i****HH
-HH**i*********i*****___*****************HH
+HH***HHi*****HH***********HHH*********___*
+HH****ii****iii*******************i*_____*
+HH****iiiii*ii********************______**
+HH***iiiiii*********************______**HH
+HHiii*iiiii__***********i*****______****HH
+HHiii*****_____********iiii*______******HH
+HH**********_____*********______*******HHH
+HHH***********_____*****______********iHHH
+HHH*************___________**********iiiHH
+HH****************_______***************HH
+HH*****************i___*****************HH
+HH**************ii**********************HH
+HH**************ii**********************HH
 HH**************************************HH
-HH*******i******************************HH
-HH**************************i*i***i*****HH
-HH*****i********************************HH
-HH************i******************i*****HHH
-HH******i*************i****i***********HHH
-HH***************i***i***********i******HH
-HH*******i*******i****i*********i*******HH
-HH********i***i*****************i*****i*HH
-HHi*****************i*******************HH
-HH*********************i****i**********HHH
-HHH*****************************i*i*****HH
-HHH**********i**i*********i*************HH
-HH************i***i*******i*************HH
-HH**HHH*i*********HH***********HHH******HH
+HH**************************************HH
+HH*************************************HHH
+HH*************************************HHH
+HH**************************************HH
+HHii**ii********************************HH
+HHii***i********************************HH
+HH**************************************HH
+HH*************************************HHH
+HHH*************************************HH
+HHH********************iii**************HH
+HH*********************iii**************HH
+HH**HHH***********HH****iii****HHH******HH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -55,39 +55,39 @@ prop snowman 18 16
 prop snowman 25 18
 prop snowman 35 10
 prop gift_pile 22 14
-prop ice_spike 4 11
-prop rock_s 17 2
-prop tree_snow 35 8
-prop ice_spike 9 23
-prop rock_s 31 4
-prop rock_s 32 10
-prop tree_snow 7 11
-prop rock_s 35 2
-prop ice_spike 20 23
+prop rock_s 25 27
+prop tree_snow 6 23
+prop tree_snow 19 24
+prop tree_snow 20 16
+prop rock_s 17 27
+prop rock_s 5 18
+prop tree_snow 5 10
+prop tree_snow 39 26
+prop ice_spike 36 24
+prop tree_snow 37 16
+prop rock_s 33 9
+prop rock_s 16 3
+prop rock_s 21 21
+prop ice_spike 14 26
 prop ice_spike 26 3
-prop tree_snow 22 24
-prop ice_spike 4 13
-prop rock_s 37 15
-prop tree_snow 38 26
-prop tree_snow 24 16
-prop ice_spike 27 10
-prop ice_spike 9 20
-prop rock_s 24 18
-prop rock_s 20 20
-prop rock_s 5 17
-prop rock_s 26 7
-prop rock_s 14 25
-prop pebbles 13 9
-prop pebbles 37 23
-prop pebbles 38 7
-prop pebbles 19 15
-prop pebbles 21 16
-prop pebbles 38 17
-prop pebbles 37 2
-prop pebbles 2 14
-prop pebbles 34 17
-prop pebbles 21 14
-prop pebbles 7 19
-prop pebbles 20 25
-prop pebbles 15 16
+prop ice_spike 37 27
+prop tree_snow 29 26
+prop ice_spike 21 23
+prop tree_snow 38 21
+prop ice_spike 2 16
+prop rock_s 9 17
+prop tree_snow 29 5
+prop pebbles 36 23
+prop pebbles 22 26
+prop pebbles 10 25
+prop pebbles 34 16
+prop pebbles 25 14
+prop pebbles 22 3
 prop pebbles 29 11
+prop pebbles 16 4
+prop pebbles 39 20
+prop pebbles 18 15
+prop pebbles 37 26
+prop pebbles 38 11
+prop pebbles 11 27
+prop pebbles 38 8

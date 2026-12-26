@@ -8,36 +8,36 @@ music still
 ground
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWo=oWWooooooWWooooo=oooooWWWoooooooooooWWWW
-WW=ooooo=ooooo=================o=oo=oo=oooWW
-WWoooooooooo=o=================o=oo=oooo=oWW
-WWooo=ooo===oo=================o=o=oo=ooooWW
-WW=oooooooooo==================ooooo=oooooWW
-WWoooo=ooooooo=================oooooooooooWW
-WWoooooooooo=o=================oooooooooooWW
-WWWoo==oooooo==================oo=ooooooooWW
-WWWooooooooooo=================o=oo=ooooo=WW
-WWoooooooo=ooo=================oo=o=oooooWWW
-WW=o=ooooooo=o=================oooooooooooWW
-WWoooooooo=ooooooooookkkooooo=ooooooooooo=WW
-WWooo=ooooo=oooooooookkkooooooooooo=ooooooWW
-WWoooooooo=ooooooooookkkooooooooooooooooooWW
-WWoooooooo=oo=o=oo=ookkkoooooooooooo====ooWW
-WWo=oo=ooooooooooo=ookkkoo=oo=oooooo==oooWWW
-WWooooooooooo=oooooookkko=oooooooooooo==ooWW
-WWoo=oooooooooo=ooo=okkk=ooo==ooooooooooooWW
-WWooooooooooo=oo=oo=okkkooooooo=ooooooooooWW
-WW=oooo=oo===o=ooooo=kkkkooo=oooo=o=o=ooooWW
-WWoo=ooo=ooooooooo=ookkkkoooo=ooooooooooooWW
-WWo=ooooooooooooooooo=kkko=o=oo=oooo==ooooWW
-WWWo=ooooooooooooooo==kkkkooooooooooooooooWW
-WWWoo=ooooooo==ooooo=okkkkkkkkkkkkkkkkkkkkkk
-WW==o=oo=ooooooo=ooooookkkkkkkkkkkkkkkkkkkkk
-WWoooooooooooooooooooo=kkkkkkkkkkkkkkkkkkkkk
-WWooooooooooooooooooooooo=ooo=oooooooooooooo
-WWooo=oooooooooo=ooooooooo=oooooooooooooooWW
-WWo=ooooo==oooooooooooooooooooooooooooooooWW
-WWoooooo=oooWWooo=ooooooooWWooo=o===o=ooooWW
+WWoooooooooooooooooooo=oo=ooooooooooooooooWW
+WWoooooooooooo=================ooo===oooooWW
+WWoooooooooooo=================ooo====ooooWW
+WWoooooooooooo=================oooooooooooWW
+WWoooooooooooo=================oooooooooooWW
+WWoooooooooooo==================ooooooooooWW
+WWoooooooooooo=================oooooooooooWW
+WWooooooo==ooo=================oooooooooooWW
+WWooooooo===oo=================oooooooooooWW
+WWoooooooo==oo=================oooooo==oooWW
+WWooooooooo====================ooooo===oooWW
+WWoooooooooo=========kkkoooooooooooo=oooooWW
+WWooo=ooooooo========kkkoooooooooooo=oooooWW
+WWooooooooooo========kkkooooooooooooooooooWW
+WWooooooooooo========kkkooooooooooooooooooWW
+WWooooooooooo======ookkkooooo=ooooooooooo=WW
+WWooooooooooo===oooookkkoooooo==ooooooooo=WW
+WWooooooooooo==ooooookkkoooooo==oooooooo==WW
+WWooooo=ooooo====o===kkkoooooo==ooooooo===WW
+WWooooooooooo========kkkkooooo==ooooooo===WW
+WWooooooooooooo===oookkkkoooooooooooooooooWW
+WWooooo=ooooooooooooookkkoooooooooooooooooWW
+WWoooo==ooooooooooooookkkkooooooooooooooooWW
+WWooooo=ooooooooooooookkkkkkkkkkkkkkkkkkkkkk
+WWoooooooooooooooooooookkkkkkkkkkkkkkkkkkkkk
+WWoooooooo===oooo=oooookkkkkkkkkkkkkkkkkkkkk
+WWoooooooo==oooooooooooooooooooo====oooo=ooo
+WWooooooo=ooooooooooooooooooooo=o====oooooWW
+WWooooo=oooooooooooo==ooooooooo=====ooooooWW
+WWoooo==oo=ooooooooo==oooooooooo====ooooooWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 things
@@ -64,29 +64,29 @@ prop still_statue 9 22
 prop still_statue 34 20
 prop clock_shard 10 14
 prop clock_shard 36 14
-prop rock_s 26 30
-prop rock_s 6 16
-prop pillar_broken 10 3
-prop tree_still 4 2
-prop pillar_broken 2 31
-prop pillar_broken 16 12
-prop pillar_broken 6 28
-prop tree_still 35 29
-prop pillar_broken 4 10
-prop rock_s 28 11
-prop rock_s 17 15
-prop rock_s 31 13
-prop tree_still 4 30
-prop rock_s 25 11
-prop leaves 29 30
-prop leaves 16 15
-prop leaves 38 19
-prop leaves 13 11
-prop leaves 12 23
-prop leaves 41 22
-prop leaves 5 10
-prop leaves 38 2
-prop leaves 6 19
-prop leaves 7 31
-prop leaves 34 17
-prop leaves 40 9
+prop rock_s 14 20
+prop pillar_broken 31 3
+prop rock_s 3 20
+prop rock_s 8 13
+prop tree_still 40 21
+prop rock_s 33 31
+prop rock_s 7 7
+prop tree_still 27 23
+prop tree_still 11 30
+prop rock_s 5 26
+prop rock_s 5 9
+prop tree_still 3 12
+prop pillar_broken 38 15
+prop pillar_broken 40 31
+prop leaves 19 11
+prop leaves 41 30
+prop leaves 31 15
+prop leaves 40 23
+prop leaves 9 8
+prop leaves 15 12
+prop leaves 15 10
+prop leaves 14 11
+prop leaves 32 30
+prop leaves 28 29
+prop leaves 17 27
+prop leaves 2 15

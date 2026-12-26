@@ -80,17 +80,22 @@ public final class TitleScene extends Scene {
 			index = (index + 1) % n;
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
+		boolean hit = false;
 		for (int i = 0; i < n; i++) {
 			int[] r = entryRect(i);
-			if (in.hover(r[0], r[1], r[2], r[3]) && index != i) {
+			if (in.hover(r[0], r[1], r[2], r[3])) {
+				if (index != i) {
+					game.audio().play("tick", 0.3f, 1.1f);
+				}
 				index = i;
+				hit = in.clicked();
 			}
 		}
 		if (in.pressed(Button.BACK)) {
 			game.requestClose();
 			return;
 		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
 			game.audio().play("select", 0.5f, 1f);
 			activate(index);
 		}

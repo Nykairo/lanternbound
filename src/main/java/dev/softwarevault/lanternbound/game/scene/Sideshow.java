@@ -154,7 +154,7 @@ final class Sideshow {
 			return;
 		}
 		Hero h = level.hero;
-		float[] p = level.nearestFree(h.x + (h.facing == Actor.RIGHT ? -14 : 14), h.y + 3, 4);
+		float[] p = level.beside(h, h.x + (h.facing == Actor.RIGHT ? -14 : 14), h.y + 3, 4);
 		pet = new Pet(Pets.of(want), h, p[0], p[1]);
 		float[] basket = places.get("basket");
 		if (basket != null) {

@@ -15,6 +15,7 @@ from mapkit import Map
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "src/main/resources/assets/lanternbound/content/maps")
 PROPS = os.path.join(ROOT, "src/main/java/dev/softwarevault/lanternbound/game/world/Props.java")
+ATLAS = os.path.join(ROOT, "src/main/resources/assets/lanternbound/content/atlas.txt")
 
 
 def hearthstead():
@@ -43,11 +44,9 @@ def hearthstead():
     m.reserve_rect(19, 16, 23, 18)
     m.prop("bench", 13, 13)
     m.prop("rocking_chair", 19, 10)
-    for x in range(24, 34, 2):
-        m.prop("fence_h", x, 11)
-    m.prop("fence_post", 34, 11)
-    for x in (24, 32, 38):
-        m.prop("lamp", x, 13)
+    m.fence(24, 34, 11, gaps=(29,))
+    for (x, y) in ((22, 11), (29, 15), (39, 12)):
+        m.prop("lamp", x, y)
     m.sign(37, 16, "Hearthstead | Population: two, and a spark.")
     m.chest("hs_honey", 4, 21, "honey_bread", 3)
     m.board(24, 16)
@@ -77,7 +76,7 @@ def lanternvale():
     m.disc(28, 18, 11, 7, "=", 0.1)
     m.path([(1, 19), (17, 19), (28, 19), (40, 19), (56, 21)], "=", 3)
     m.path([(28, 12), (28, 25), (25, 40)], "=", 3)
-    m.path([(17, 19), (9, 8), (9, 0)], "_", 2)
+    m.path([(17, 19), (8, 17), (7, 9), (9, 0)], "_", 2)
     m.path([(28, 12), (28, 1)], "_", 2)
     m.path([(40, 19), (48, 12), (56, 9)], "_", 2)
     m.rect(40, 29, 55, 39, ":")
@@ -107,8 +106,7 @@ def lanternvale():
     m.reserve_rect(3, 28, 9, 32)
     m.prop("bell_tower", 48, 31)
     m.reserve_rect(45, 28, 51, 32)
-    for x in range(40, 56, 2):
-        m.prop("fence_h", x, 28)
+    m.fence(41, 55, 28, gaps=(44,))
     for (x, y) in [(42, 33), (44, 35), (47, 36), (50, 34), (52, 37), (44, 38), (53, 31), (41, 36)]:
         m.prop("gravestone" if (x + y) % 3 else "grave_cross", x, y)
     m.prop("stall_fruit", 21, 22)
@@ -157,6 +155,9 @@ def lanternvale():
     m.exit(57, 20, 57, 22, "anvilheart", "from_lanternvale")
     m.exit(24, 41, 26, 41, "silkthorn", "from_lanternvale")
     m.trigger("lv_arrive", 2, 17, 6, 22, "lv_arrive", "!ch1.arrived")
+    # kept free for the podium, the hat stall, the rematch bell, the statue and the festival stalls
+    for (x0, y0, x1, y1) in ((24, 8, 26, 10), (15, 20, 20, 24), (48, 14, 53, 18), (32, 11, 34, 13), (44, 21, 51, 25)):
+        m.reserve_rect(x0, y0, x1, y1)
     m.scatter(["tree_oak", "tree_birch", "tree_dead"], 22, on=".,")
     m.scatter(["flowers_a", "flowers_b", "pebbles", "leaves"], 26, on=".,:", margin=0)
     return m
@@ -171,12 +172,9 @@ def haybarrow():
     m.opening(2, 0, 4, 2, ".")
     m.path([(46, 28), (30, 25), (22, 17), (14, 12), (3, 2)], ":", 2)
     m.path([(22, 17), (35, 21)], ":", 1)
-    for (x0, y0, x1, y1) in [(5, 15, 15, 21), (27, 4, 36, 7), (5, 25, 16, 30), (24, 26, 33, 31)]:
-        m.rect(x0, y0, x1, y1, "f")
-        for y in range(y0, y1 + 1, 2):
-            for x in range(x0, x1 + 1, 2):
-                m.prop("wheat", x, y)
-        m.reserve_rect(x0, y0, x1, y1)
+    for (x0, y0, x1, y1, crop) in [(5, 15, 15, 21, "wheat"), (27, 4, 36, 7, "grass_tuft"), (5, 25, 16, 30, "wheat"),
+                                   (24, 27, 33, 31, "")]:
+        m.field(x0, y0, x1, y1, crop)
     m.disc(40, 11, 3, 2, "~", 0.2)
     m.reserve_rect(36, 8, 44, 14)
     m.prop("barn", 22, 9)
@@ -193,8 +191,8 @@ def haybarrow():
     m.prop("trough", 29, 12)
     m.prop("beehive", 6, 8)
     m.prop("cart", 30, 21)
-    for x in range(17, 23, 2):
-        m.prop("pumpkin", x, 28)
+    for (x, y) in [(25, 28), (28, 28), (31, 28), (26, 30), (29, 30), (32, 30)]:
+        m.prop("pumpkin", x, y)
     m.board(24, 13)
     m.patrol(40, 25)
     m.reserve_rect(37, 23, 43, 26)
@@ -228,8 +226,13 @@ def whisperwood():
     m.path([(44, 26), (32, 24), (23, 15), (14, 21), (2, 29)], "_", 2)
     m.path([(32, 24), (39, 8)], ":", 1)
     m.path([(8, 4), (12, 12), (18, 28), (24, 33)], "~", 1)
+    m.disc(8, 4, 1.6, 1.2, "~", 0.1)
+    m.rect(13, 20, 17, 21, "p")
+    m.reserve_rect(12, 19, 18, 22)
     m.disc(23, 11, 7, 5, ".", 0.1)
     m.prop("tree_grandmother", 23, 9)
+    m.prop("stump", 21, 24)
+    m.reserve(21, 24)
     m.reserve_rect(17, 5, 29, 12)
     m.prop("house_cottage", 9, 20)
     m.reserve_rect(6, 17, 12, 21)
@@ -307,6 +310,8 @@ def silkthorn():
     m.reserve_rect(19, 23, 27, 27)
     for (x, y) in [(18, 28), (28, 28), (16, 24), (30, 24)]:
         m.prop("cocoon", x, y)
+    m.prop("cocoon", 17, 18)
+    m.reserve(17, 18)
     m.board(26, 15)
     m.patrol(34, 18)
     m.reserve_rect(31, 16, 37, 19)
@@ -347,7 +352,7 @@ def anvilheart():
         m.reserve_rect(x - 3, y - 3, x + 3, y + 1)
     m.prop("stall_cloth", 36, 22)
     m.reserve_rect(33, 21, 39, 23)
-    for x in range(5, 18, 2):
+    for x in range(5, 19):
         m.prop("rail_h", x, 21)
     m.prop("mine_cart", 12, 21)
     m.board(17, 15)
@@ -367,8 +372,11 @@ def anvilheart():
     m.exit(49, 15, 49, 18, "cinder", "from_anvilheart")
     m.exit(43, 35, 46, 35, "prismdeep", "from_anvilheart")
     m.trigger("ah_arrive", 2, 15, 6, 20, "ah_arrive", "!ch5.arrived")
+    # lamps along the roads, and one by every door
+    for (x, y) in [(8, 15), (20, 14), (22, 19), (33, 15), (42, 14), (36, 25), (39, 31), (13, 27), (26, 28), (14, 10), (33, 10)]:
+        m.prop("lamp", x, y)
+        m.reserve(x, y, 1)
     m.scatter(["ore_rock", "support_beam", "crate", "barrel", "rock_s"], 30, on="o:")
-    m.scatter(["lamp"], 8, on="o:")
     m.scatter(["pebbles"], 24, on="o:", margin=0)
     return m
 
@@ -380,6 +388,8 @@ def prismdeep():
     m.opening(1, 0, 4, 3, "c")
     m.path([(3, 1), (12, 10), (20, 15), (20, 6)], "_", 1)
     m.disc(20, 5, 5, 2.5, "c", 0.1)
+    m.prop("crystal_violet", 18, 12)
+    m.reserve(18, 12)
     m.reserve_rect(14, 2, 26, 8)
     m.patrol(30, 20)
     m.reserve_rect(27, 18, 33, 21)
@@ -406,11 +416,12 @@ def mirefen():
     m.disc(24, 6, 9, 4, "w", 0.2)
     m.disc(24, 6, 10.5, 5, "~", 0.15)
     m.disc(24, 6, 9, 4, "w", 0.2)
-    m.path([(10, 14), (14, 22), (30, 24), (38, 16)], "~", 2)
+    m.path([(9, 13), (10, 18), (13, 23), (22, 25), (31, 25), (36, 28), (38, 33)], "~", 2)
     m.path([(1, 27), (14, 26), (24, 20), (24, 12)], "p", 2, on="~w")
     m.path([(1, 27), (14, 26), (24, 20), (24, 12)], "_", 2, on="umm.")
     m.path([(24, 20), (36, 22), (46, 22)], "p", 2, on="~w")
     m.path([(24, 20), (36, 22), (46, 22)], "_", 2, on="um.")
+    m.rect(23, 18, 27, 20, "_")
     m.reserve_rect(14, 1, 34, 12)
     m.prop("house_inn", 13, 19)
     # a little deck over the channel, so the inn door opens onto planks and not the mire
@@ -421,8 +432,8 @@ def mirefen():
         m.reserve_rect(x - 3, y - 2, x + 3, y + 1)
     m.prop("frog_statue", 21, 14)
     m.prop("frog_statue", 27, 14)
-    m.board(18, 23)
-    m.patrol(36, 19)
+    m.board(20, 20)
+    m.patrol(36, 18)
     m.reserve_rect(33, 17, 39, 20)
     m.sign(5, 24, "Mirefen | Don't fall asleep near the water. We mean it.")
     m.chest("mf_net", 42, 30, "mire_scale", 3)
@@ -451,7 +462,8 @@ def cinder():
     m.path([(32, 3), (36, 14), (30, 22), (22, 30)], "L", 2)
     m.path([(1, 24), (12, 18), (25, 16), (38, 15)], "_", 2, on="ao")
     m.path([(25, 16), (25, 10)], "_", 2, on="ao")
-    m.path([(30, 22), (34, 20)], "p", 3, on="L")
+    m.rect(33, 14, 38, 15, "p")
+    m.rect(28, 21, 32, 22, "p")
     m.path([(12, 18), (4, 1)], "_", 1, on="ao")
     m.reserve_rect(17, 1, 33, 10)
     for (x, y) in [(8, 13), (14, 12)]:
@@ -489,12 +501,12 @@ def cinder():
 def ossuary():
     m = Map("ossuary", "The Ossuary", "crypt", 44, 32, "b", 0.5, "none", "ossuary", seed=21)
     m.noise("o", 0.25)
-    m.border("W", 2, 1)
+    m.border("W", 2, 0)
     m.opening(20, 29, 23, 31, "b")
     m.opening(41, 13, 43, 16, "b")
     m.rect(19, 7, 25, 28, "k")
     m.path([(22, 28), (22, 8)], "k", 3)
-    m.path([(22, 15), (42, 15)], "=", 2)
+    m.path([(27, 15), (42, 15)], "=", 2)
     m.prop("crypt_gate", 22, 5)
     m.reserve_rect(17, 2, 27, 7)
     for y in range(10, 27, 4):
@@ -625,7 +637,7 @@ def frostbell():
 def stillcourt():
     m = Map("stillcourt", "The Still Court", "still", 44, 34, "o", 0.15, "dusk", "still", seed=25)
     m.noise("=", 0.15)
-    m.border("W", 2, 1)
+    m.border("W", 2, 0)
     m.opening(41, 25, 43, 28, "o")
     m.path([(42, 26), (24, 26), (22, 20), (22, 9)], "k", 3)
     m.prop("still_gate", 22, 21)
@@ -699,6 +711,7 @@ def home():
 
 def main():
     mapkit.load_solids(PROPS)
+    mapkit.load_looks(ATLAS)
     os.makedirs(OUT, exist_ok=True)
     builders = [hearthstead, lanternvale, haybarrow, whisperwood, lunewild, silkthorn, anvilheart, prismdeep,
                 mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt] + night_maps.NIGHT + [home]
@@ -709,6 +722,8 @@ def main():
         for line in m.tidy():
             print(f"{m.id}: {line}")
         isle_extras.apply(m)
+        for pair in m.overlaps():
+            print(f"{m.id}: overlap: {pair}")
         problems = m.check()
         for p in problems:
             print(f"{m.id}: {p}")

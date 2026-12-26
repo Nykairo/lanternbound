@@ -85,6 +85,27 @@ public final class CreateScene extends Scene {
 		}
 	}
 
+	private static final int W = 260;
+	private static final int H = 150;
+
+	private int left() {
+		return (game.viewWidth() - W) / 2;
+	}
+
+	private int top() {
+		return (game.viewHeight() - H) / 2;
+	}
+
+	/** The two buttons under the name: 0 goes on, 1 goes back. */
+	private int[] button(int i) {
+		return new int[] {left() + 12 + i * 72, top() + 122, 66, 15};
+	}
+
+	private boolean onButton(Input in, int i) {
+		int[] b = button(i);
+		return in.clicked() && in.mouseIn(b[0], b[1], b[2], b[3]);
+	}
+
 	private void tickName(Input in) {
 		StringBuilder f = field();
 		for (char c : in.typed().toCharArray()) {
@@ -101,7 +122,7 @@ public final class CreateScene extends Scene {
 			f.setLength(0);
 			f.append(SUGGESTIONS[suggestion]);
 		}
-		if (in.pressed(Button.BACK)) {
+		if (in.pressed(Button.BACK) || onButton(in, 1)) {
 			if (step == Step.PARTNER_NAME) {
 				step = Step.PARTNER_KIND;
 			} else {
@@ -109,7 +130,7 @@ public final class CreateScene extends Scene {
 			}
 			return;
 		}
-		if (in.pressed(Button.CONFIRM)) {
+		if (in.pressed(Button.CONFIRM) || onButton(in, 0)) {
 			String n = f.toString().strip();
 			if (n.isEmpty()) {
 				f.append(SUGGESTIONS[suggestion]);
@@ -146,8 +167,19 @@ public final class CreateScene extends Scene {
 			row = (row + 1) % rows;
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
-		int at = row + firstRow(l);
 		int dir = in.repeat(Button.LEFT) ? -1 : in.repeat(Button.RIGHT) ? 1 : 0;
+		boolean done = false;
+		for (int i = 0; i < rows; i++) {
+			if (in.hover(left() + 8, top() + 29 + i * 19, 140, 16)) {
+				row = i;
+				if (in.clicked()) {
+					// the arrow on the left goes back, a click anywhere else on the row goes on
+					dir = in.mouseX() > left() + 62 && in.mouseX() < left() + 76 ? -1 : 1;
+					done = row + firstRow(l) == DONE;
+				}
+			}
+		}
+		int at = row + firstRow(l);
 		if (dir != 0 && at != DONE) {
 			switch (at) {
 				case WEAR -> l.ownSkin = !l.ownSkin;
@@ -165,7 +197,7 @@ public final class CreateScene extends Scene {
 			back.run();
 			return;
 		}
-		if ((in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) && at == DONE) {
+		if (done || (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) && at == DONE) {
 			game.audio().play("select", 0.5f, 1f);
 			next.run();
 		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) {
@@ -178,11 +210,18 @@ public final class CreateScene extends Scene {
 			kind = 1 - kind;
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
+		boolean hit = false;
+		for (int i = 0; i < 2; i++) {
+			if (in.hover(left() + 8, top() + 34 + i * 34, W - 16, 30)) {
+				kind = i;
+				hit = in.clicked();
+			}
+		}
 		if (in.pressed(Button.BACK)) {
 			step = Step.LOOK;
 			return;
 		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)) {
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
 			if (kind == 0) {
 				card = PartnerCard.decode(game.core.platform.clipboard());
 				if (card == null) {
@@ -227,10 +266,10 @@ public final class CreateScene extends Scene {
 		TitleScene.drawSky(g, game, game.time(), new float[0], new float[0], new float[0]);
 		Ui ui = game.ui();
 		Font f = game.font();
-		int w = 260;
-		int h = 150;
-		int x = (g.width() - w) / 2;
-		int y = (g.height() - h) / 2;
+		int w = W;
+		int h = H;
+		int x = left();
+		int y = top();
 		ui.panel(g, x, y, w, h, Ui.Style.NORMAL);
 		switch (step == null ? Step.LOOK : step) {
 			case NAME, PARTNER_NAME -> {
@@ -242,6 +281,10 @@ public final class CreateScene extends Scene {
 				f.draw(g, text + (blink && text.length() < MAX_NAME ? "_" : ""), x + 50, y + 57, 0xFF3A2618);
 				f.draw(g, "Type a name. Up and down for ideas.", x + 12, y + 86, Colors.TEXT_DIM);
 				f.draw(g, "Enter to go on, Esc to go back.", x + 12, y + 98, Colors.TEXT_FAINT);
+				for (int i = 0; i < 2; i++) {
+					int[] b = button(i);
+					ui.button(g, b[0], b[1], b[2], b[3], i == 0 ? "Go on" : "Back", game.input().mouseIn(b[0], b[1], b[2], b[3]), true);
+				}
 				Hero.paint(g, game, partner ? partnerLook : look, "idled" + ((int) (game.time() * 2) % 2), x + w - 30, y + 120, 2, 255, 0);
 			}
 			case LOOK, PARTNER_LOOK -> drawLook(g, x, y, w, step == Step.PARTNER_LOOK ? partnerLook : look,

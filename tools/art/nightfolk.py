@@ -80,10 +80,6 @@ def human_extras(p, look, d):
         if d != "u":
             put(6, 8, P.LANTERN[5])
             put(9, 8, P.LANTERN[5])
-    if "ears" in ex and d != "u":
-        green = people.SKIN["green"]
-        for (x, y) in ((1, 9), (0, 8), (14, 9), (15, 8)):
-            p.set(x, y, green)
     if "fez" in ex:
         red = [rgba("7a1c22"), rgba("b02a2e"), rgba("d8443c")]
         for y in range(0, 4):
@@ -153,11 +149,7 @@ def human_portrait_extras(p, look, mood):
 
 
 def human_frames(nid):
-    look = HUMANS[nid]
-    frames = people.human_frames(look)
-    for key, p in frames.items():
-        human_extras(p, look, key[0])
-    return frames
+    return people.human_frames(HUMANS[nid], human_extras)
 
 
 def human_portrait(nid, mood):
@@ -881,15 +873,16 @@ def nocturne_frames():
     frames = human_frames("nocturne")
     out = {}
     for key, p in frames.items():
-        q = Pix(32, 28)
+        q = Pix(32, 29)
         wing = ramp("2a2840", "3e3c5a", "565474", "7a7898")
+        beat = people.POSES[key[1]][1]
         if key[0] != "u":
             for s in (-1, 1):
-                q.ellipse(16 + s * 9, 12, 8, 10 - int(key[1]) * 0.5, wing[1])
+                q.ellipse(16 + s * 9, 12, 8, 10 - beat * 0.5, wing[1])
                 q.ellipse(16 + s * 9, 11, 5, 7, wing[2])
                 q.set(16 + s * 10, 9, P.LANTERN[5])
                 q.set(16 + s * 7, 14, P.LANTERN[5])
-        q.paste(p, 8, 4)
+        q.paste(p, 6, 0)
         if key[0] == "u":
             for s in (-1, 1):
                 q.ellipse(16 + s * 6, 14, 6, 9, wing[2])

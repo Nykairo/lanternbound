@@ -19,7 +19,7 @@ import dev.softwarevault.lanternbound.game.util.Mth;
 /** Garran's forge: patrol materials and glimmers become gear. */
 public final class SmithScene extends Scene {
 	private final List<Items.Recipe> recipes = Items.recipes();
-	private int index;
+	private final ListCursor cursor = new ListCursor();
 	private String message = "";
 	private float messageTime;
 	private float hammer;
@@ -57,24 +57,10 @@ public final class SmithScene extends Scene {
 			close();
 			return;
 		}
-		if (in.repeat(Button.UP)) {
-			index = (index + recipes.size() - 1) % recipes.size();
-			game.audio().play("tick", 0.3f, 1.1f);
-		} else if (in.repeat(Button.DOWN)) {
-			index = (index + 1) % recipes.size();
-			game.audio().play("tick", 0.3f, 1.1f);
-		}
 		int[] r = rect();
-		int first = first();
-		boolean hit = false;
-		for (int i = 0; i < rows(); i++) {
-			if (in.hover(r[0] + 8, r[1] + 26 + i * 13, 170, 13) && first + i < recipes.size()) {
-				index = first + i;
-				hit = true;
-			}
-		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
-			Items.Recipe rec = recipes.get(index);
+		boolean hit = cursor.tick(game, recipes.size(), rows(), r[0] + 8, r[1] + 26, 172, 13);
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
+			Items.Recipe rec = recipes.get(cursor.index);
 			if (!canMake(rec)) {
 				say("You're missing something.");
 				game.audio().play("deny", 0.4f, 1f);
@@ -103,10 +89,6 @@ public final class SmithScene extends Scene {
 		return Math.max(4, (rect()[3] - 44) / 13);
 	}
 
-	private int first() {
-		return Math.max(0, Math.min(index - rows() + 1, recipes.size() - rows()));
-	}
-
 	private int[] rect() {
 		int w = Math.min(340, game.viewWidth() - 12);
 		int h = Math.min(210, game.viewHeight() - 12);
@@ -124,12 +106,12 @@ public final class SmithScene extends Scene {
 		f.shadow(g, "Garran's Forge", r[0] + 10, r[1] + 8, Colors.GOLD_LIGHT);
 		String money = h.glimmers + " glimmers";
 		f.draw(g, money, r[0] + r[2] - 10 - f.width(money), r[1] + 8, Colors.GOLD);
-		int first = first();
+		int first = cursor.scroll;
 		for (int i = 0; i < rows() && first + i < recipes.size(); i++) {
 			Items.Recipe rec = recipes.get(first + i);
 			ItemDef d = Items.get(rec.result());
 			int y = r[1] + 26 + i * 13;
-			boolean sel = first + i == index;
+			boolean sel = first + i == cursor.index;
 			if (sel) {
 				g.rect(r[0] + 8, y, 172, 12, 0x40F6B93B);
 			}
@@ -139,7 +121,7 @@ public final class SmithScene extends Scene {
 			String lv = "Lv " + d.level();
 			f.draw(g, lv, r[0] + 176 - f.width(lv), y + 2, d.level() > h.level ? Colors.ORANGE : Colors.TEXT_DIM);
 		}
-		Items.Recipe rec = recipes.get(index);
+		Items.Recipe rec = recipes.get(cursor.index);
 		ItemDef d = Items.get(rec.result());
 		int dx = r[0] + 192;
 		int dy = r[1] + 28;

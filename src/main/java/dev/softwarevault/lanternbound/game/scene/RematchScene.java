@@ -9,6 +9,7 @@ import dev.softwarevault.lanternbound.game.content.Rematch;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.entity.Boss;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -26,8 +27,7 @@ public final class RematchScene extends Scene {
 
 	private final WorldScene world;
 	private final List<BossDef> bosses;
-	private int index;
-	private int scroll;
+	private final ListCursor cursor = new ListCursor();
 
 	/** @param pick the boss to start the list at, or "" for the first */
 	public RematchScene(Game game, WorldScene world, String pick) {
@@ -36,7 +36,7 @@ public final class RematchScene extends Scene {
 		this.bosses = Rematch.beaten(game.save());
 		for (int i = 0; i < bosses.size(); i++) {
 			if (bosses.get(i).id().equals(pick)) {
-				index = i;
+				cursor.pick(i, bosses.size(), rows());
 			}
 		}
 	}
@@ -47,8 +47,8 @@ public final class RematchScene extends Scene {
 	}
 
 	private int[] rect() {
-		int w = Math.min(356, game.viewWidth() - 12);
-		int h = Math.min(206, game.viewHeight() - 12);
+		int w = Math.min(372, game.viewWidth() - 12);
+		int h = Math.min(228, game.viewHeight() - 12);
 		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
 	}
 
@@ -65,35 +65,18 @@ public final class RematchScene extends Scene {
 			close();
 			return;
 		}
-		int n = bosses.size();
-		if (n == 0) {
+		if (bosses.isEmpty()) {
 			if (age > 0.12f && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked())) {
 				close();
 			}
 			return;
 		}
-		int before = index;
-		if (in.repeat(Button.UP)) {
-			index = (index + n - 1) % n;
-		} else if (in.repeat(Button.DOWN)) {
-			index = (index + 1) % n;
-		}
 		int[] r = rect();
-		boolean hit = false;
-		for (int i = 0; i < rows() && scroll + i < n; i++) {
-			if (in.hover(r[0] + 8, r[1] + 26 + i * ROW, LIST_W, ROW)) {
-				index = scroll + i;
-				hit = true;
-			}
-		}
-		if (index != before) {
-			game.audio().play("tick", 0.3f, 1.1f);
-		}
-		scroll = Mth.clamp(scroll, Math.max(0, index - rows() + 1), index);
-		if (age > 0.12f && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit)) {
+		boolean hit = cursor.tick(game, bosses.size(), rows(), r[0] + 8, r[1] + 26, LIST_W, ROW);
+		if (age > 0.12f && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit)) {
 			game.audio().play("bell_ring", 0.8f, 1f);
 			close();
-			world.startArena(BossArena.rematch(bosses.get(index).id()));
+			world.startArena(BossArena.rematch(bosses.get(cursor.index).id()));
 		}
 	}
 
@@ -118,10 +101,10 @@ public final class RematchScene extends Scene {
 			}
 			return;
 		}
-		for (int i = 0; i < rows() && scroll + i < bosses.size(); i++) {
-			BossDef b = bosses.get(scroll + i);
+		for (int i = 0; i < rows() && cursor.scroll + i < bosses.size(); i++) {
+			BossDef b = bosses.get(cursor.scroll + i);
 			int y = r[1] + 26 + i * ROW;
-			boolean sel = scroll + i == index;
+			boolean sel = cursor.scroll + i == cursor.index;
 			if (sel) {
 				g.rect(r[0] + 8, y, LIST_W, ROW - 1, 0x40F6B93B);
 			}
@@ -131,7 +114,7 @@ public final class RematchScene extends Scene {
 			f.shadow(g, Hud.clip(f, b.name(), LIST_W - 28 - f.width(t)), r[0] + 28, y + 4, sel ? Colors.GOLD_LIGHT : Colors.TEXT);
 			f.draw(g, t, r[0] + 4 + LIST_W - f.width(t), y + 4, Colors.TEXT_DIM);
 		}
-		card(g, r, bosses.get(index), save);
+		card(g, r, bosses.get(cursor.index), save);
 		String hint = game.input().key(Button.CONFIRM) + " to ring   " + game.input().key(Button.BACK) + " to leave";
 		f.draw(g, hint, r[0] + r[2] - 10 - f.width(hint), r[1] + r[3] - 13, Colors.TEXT_FAINT);
 	}
@@ -143,14 +126,22 @@ public final class RematchScene extends Scene {
 		int w = r[0] + r[2] - x - 10;
 		int y = r[1] + 26;
 		int cx = x + w / 2;
-		g.rect(x, y, w, 72, 0xFF150F22);
-		g.frame(x, y, w, 72, 0xFF3D2F57);
-		g.rect(x + 1, y + 58, w - 2, 13, 0xFF241A36);
-		Sprite shadow = game.atlas().get("fx.shadow_l");
-		g.sprite(shadow, cx - shadow.w() / 2f, y + 64 - shadow.h() / 2f, 1, 0x70000000);
-		Sprite s = game.atlas().get("boss." + b.id() + ".idle" + (int) (game.time() / 0.45f) % 2);
-		g.draw(s, cx, y + 66);
-		y += 77;
+		// as tall as the panel leaves room for; whoever is taller still loses the tips of their horns
+		int tall = r[3] - 110;
+		int foot = y + tall - 8;
+		for (int i = 0; i < 6; i++) {
+			g.rect(x, y + tall * i / 6f, w, tall / 6f + 1, Mth.lerpColor(0xFF100B1C, 0xFF2A1F42, i / 5f));
+		}
+		g.rect(x, foot - 7, w, 15, 0xFF34274E);
+		g.rect(x, foot - 7, w, 1, 0xFF483868);
+		Sprite s = game.atlas().get("boss." + b.id() + "." + Boss.breathing(game.time()));
+		Boss.disc(g, cx, foot - 1, Math.min(w / 2f - 6, s.w() * 0.36f), 0x60000000);
+		Sprite shown = s.within(cx, foot, x + 1, y + 1, x + w - 1, y + tall - 1);
+		if (shown != null) {
+			g.draw(shown, cx, foot);
+		}
+		g.frame(x, y, w, tall, 0xFF3D2F57);
+		y += tall + 5;
 		f.shadow(g, Hud.clip(f, b.title(), w), x, y, Colors.GOLD_LIGHT);
 		f.draw(g, Hud.clip(f, Regions.get(b.region()).name(), w), x, y + 11, Colors.TEAL);
 		String lv = "Comes back at level " + Rematch.level(b, save.hero.level);

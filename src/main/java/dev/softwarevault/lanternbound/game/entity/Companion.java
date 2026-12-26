@@ -29,7 +29,7 @@ public final class Companion extends Hero {
 		boltClock -= dt;
 		if (!down() && !leader.removed && distTo(leader) > 170) {
 			// the hero ran off (or went through a door); catch up the friendly way
-			float[] p = level.nearestFree(leader.x - dirX(leader.facing) * 14, leader.y - dirY(leader.facing) * 10, radius);
+			float[] p = level.beside(leader, leader.x - dirX(leader.facing) * 14, leader.y - dirY(leader.facing) * 10, radius);
 			x = prevX = p[0];
 			y = prevY = p[1];
 			level.fx.poof(x, y - 6, 0xFFE8E0FF);

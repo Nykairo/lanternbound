@@ -55,6 +55,8 @@ final class GameScreen extends Screen {
 	public void removed() {
 		// Minecraft would let our song play out over the world, so stop it here
 		audio.stopMusic();
+		// this can happen halfway through a frame that still draws the pictures
+		LanternboundClient.nextTick(canvas::release);
 		game.closed();
 		super.removed();
 	}
@@ -87,9 +89,11 @@ final class GameScreen extends Screen {
 		int realW = Math.max(1, window.getWidth());
 		int realH = Math.max(1, window.getHeight());
 		int k = Math.max(1, Math.min(realW / MIN_W, realH / MIN_H));
-		int vw = realW / k;
-		int vh = realH / k;
-		scaleToGui = k / (float) Math.max(1, window.getGuiScale());
+		// a window that isn't a whole number of game pixels wide cuts the last one off, rather than leaving a gap
+		int vw = (realW + k - 1) / k;
+		int vh = (realH + k - 1) / k;
+		float realToGui = 1f / Math.max(1, window.getGuiScale());
+		scaleToGui = k * realToGui;
 		if (!mc.isWindowActive() && !down.isEmpty()) {
 			game.input().releaseAll();
 			down.clear();
@@ -100,8 +104,8 @@ final class GameScreen extends Screen {
 		lastFrame = now;
 		g.fill(0, 0, width, height, 0xFF0B0814);
 		g.pose().pushMatrix();
-		g.pose().scale(scaleToGui, scaleToGui);
-		canvas.begin(g, vw, vh);
+		g.pose().scale(realToGui, realToGui);
+		canvas.begin(g, vw, vh, k);
 		game.frame(seconds, canvas);
 		g.pose().popMatrix();
 	}

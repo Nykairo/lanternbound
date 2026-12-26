@@ -333,6 +333,10 @@ final class GameBot {
 			throw stuck("a placeholder was not filled in: " + line.text());
 		}
 		if (!d.options().isEmpty()) {
+			if (!d.answering()) {
+				tick();
+				return;
+			}
 			int pick = pickOption(line);
 			int guard = 0;
 			while (d.choice() != pick && guard++ < 12) {
@@ -1073,6 +1077,9 @@ final class GameBot {
 			int need = Regions.get(region).level() + (tier == 1 ? 2 : tier == 2 ? 6 : 0);
 			if (tier > 0 && save().hero.level < need) {
 				grind(need);
+				if (save().hero.level < need) {
+					return false;
+				}
 				goTo(region);
 			}
 			int patrolsBefore = patrolsDone;
@@ -1399,6 +1406,23 @@ final class GameBot {
 
 	/** Takes notices, does them in SkyBlock and runs the odd patrol until the hero reaches a level. */
 	void grind(int target) {
+		if (grinding) {
+			// a notice that needs a stronger hero can't be what makes the hero stronger
+			return;
+		}
+		grinding = true;
+		try {
+			growTo(target);
+		} finally {
+			grinding = false;
+		}
+	}
+
+	private boolean grinding;
+
+	private void growTo(int target) {
+		// notices that turned out to need a stronger hero first; they wait until the growing is done
+		List<QuestState> tooHard = new ArrayList<>();
 		int rounds = 0;
 		while (save().hero.level < target) {
 			if (++rounds > 400) {
@@ -1408,7 +1432,7 @@ final class GameBot {
 			List<QuestState> mine = new ArrayList<>();
 			for (QuestState q : save().quests.active) {
 				QuestDef def = core.quests.get(q.id);
-				if (def != null && def.type == QuestDef.Type.BOARD && !q.done) {
+				if (def != null && def.type == QuestDef.Type.BOARD && !q.done && !tooHard.contains(q)) {
 					mine.add(q);
 				}
 			}
@@ -1422,6 +1446,10 @@ final class GameBot {
 			for (QuestState q : mine) {
 				QuestDef def = core.quests.get(q.id);
 				doSkyblock(q, def);
+				if (!q.done) {
+					tooHard.add(q);
+					continue;
+				}
 				boardQuestsDone++;
 				ranksDone.merge(def.rank, 1, Integer::sum);
 			}

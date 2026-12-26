@@ -332,11 +332,11 @@ public final class Hud {
 		Ui ui = game.ui();
 		String key = game.input().key(Button.INTERACT);
 		int w = ui.hintWidth(key, label);
-		float sx = Math.round(level.screenX(wx, alpha) - w / 2f);
-		float sy = Math.round(level.screenY(wy, alpha) + (float) Math.sin(game.time() * 4) * 1.2f);
+		float sx = g.snap(level.screenX(wx, alpha) - w / 2f);
+		float sy = g.snap(level.screenY(wy, alpha) + (float) Math.sin(game.time() * 4) * 1.2f);
 		if (banner != null && sx - 3 < banner[2] && sx + w + 3 > banner[0] && sy - 2 < banner[3] && sy + 11 > banner[1]) {
 			// a place's name is in the way up there, so the prompt waits at the hero's feet
-			sy = Math.max(banner[3] + 3, Math.round(level.screenY(level.hero.lerpY(alpha), alpha)) + 6);
+			sy = Math.max(banner[3] + 3, g.snap(level.screenY(level.hero.lerpY(alpha), alpha)) + 6);
 		}
 		g.rect(sx - 3, sy - 2, w + 6, 13, 0xB0120D1C);
 		ui.hint(g, sx, sy, key, label);

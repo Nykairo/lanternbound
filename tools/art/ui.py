@@ -573,11 +573,6 @@ def effects(sprites, bullets):
     p.set(2, 1, W)
     p.set(1, 2, W)
     sprites["fx.mote"] = (p.img, 1, 1)
-    for name, col in (("fx.cloud", W), ("fx.void_cloud", rgba("b9a0e8"))):
-        p = Pix(48, 16)
-        for (cx, cy, rx, ry) in ((14, 9, 10, 5), (26, 7, 12, 6), (37, 10, 9, 4)):
-            p.ellipse(cx, cy, rx, ry, col)
-        sprites[name] = (p.img, 24, 8)
     projectiles(sprites, bullets)
     import home
     import isles

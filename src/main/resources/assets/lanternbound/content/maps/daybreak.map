@@ -8,32 +8,32 @@ music daybreak
 ground
                                               
                                               
-eeeeeeeeeeeeeeeeeeeeeeeeeeoeeeeeoeeeeeee      
-eeeoeeoeeeeooeoeeeeeeeeeeeeeeeoeeeoeoeee      
-eeeeoeeeeeeeeeeeeeeeeeeeeeeoeeeeeeeeeeoe      
-eeeeeeeeoeeeeeeooeeeeoeeeeeeoeeeeooeeeeo      
-eeeoeeeeeeeeeeeeeeeeeeeeeeeeeeeeooeeoeoe      
-eeoeoeeoeeeeeeeeeeooeoeoeeeeeeeeeeeeeeee      
-eeeeeeeeeeeeeeeoeeoeeoeeeeeeeeeeeeeeeeee      
-eoeoeeeeeoeeeoeeeeeeeeoeeeeoeeeeeeeeeeeo      
-eeeeeeeeeeeeeeoeeeeeeeeeeoeeeeoeeeeeeoeoeeeee 
-eeoeeoeeeeeeeeeeeeeoeeeeeeoeoeeeeeeeeeoeeeeeee
-eeeeeeoeoeeoeooeeeeeeeeeoeeoeeoeeeeeeeoeeeeeee
+eeeeeeeeooeeeeeeoooooooooooooeeeeeeeeeee      
+oeeeeeooooeeeeeeoooooooooooeeeeeeeeeeeee      
+oeeeeoooooeeeeeeoooooooooeeeeeeeeeeeeeee      
+eeeeeooooooooeeeeeeooooeeeeoeeeeeeeeeeee      
+oeeeeeoooooooooeeeeoooeeeeeeeeeeeeeeeeee      
+oeeeeeoooooooooeeeeooeeeeeeeeeooeeeeeeee      
+eeeeeeeooooeeeeeeeeooeeeeeeeeeeoeeeeeeee      
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee      
+eeeoeeeeeeeeeeeeeeeeeeoeeeeeeeeeeeoeeeeeeeeee 
+eeeeeeeeeeeeeeeeeeeeeeeeoeeeeeeeeooeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeeeeeoeeeeeeeeeoeeeeeeeeeee
 _____________________________________eeeeeeeee
-_____________________________________oeeeeeeee
-eeeeeeoeeooeeeeeeeoeeeoeeeeeeoeeeeeeeeeeeeeeee
-eeeeeoeeeeeeeeeeeeeeoeeeeeeoeoeeeeeeeeeeeeeeee
-oeeeeeeeoeeeeeeeeeeeeeeeeeeeooeeeeeeoeeeeeeeee
-eeeooeeeeeeeeeeoeeeeeeeeeeeeeoeeeeeeeeeeeeeeee
-eeoeeeoeeeeeeoeeeeeoeoeoeeeeoeeeeeeeeeeeeeeeee
-eeeeeeeeeeoeoeoeeeeoeeeeoeeeeeeeoeeeeeeeeeeee 
-oeoeeeeeoeeeeeeeeeeeeeeeeeeeoeeeeeeooeeo  ee  
-oeoeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeoeeeeoo      
-eeeeeeeoeeooooeeoeoeeeeeeeeeeeeoeeeeeeeo      
-eeeeeeeeeeeoeeeeeeeeeeeoeoeeeeeeeeeoeeeo      
-eeeeeeeooeoeeoooeeeooeeeeeeeeeeeeeeeeeee      
-eeeeoeeeeoeeeeeeeeeeeoeeeeeeeeeeeeeeeeoe      
-eeeeeeoeeoeeeeoeeeoeeeeeeeeoeeeeeeeeeoee      
+_____________________________________eeeeeeeee
+eeeooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeoooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+ooooooooeeeeeooeeeeeeeeeeeeeeoeeeeeeeeeeeeeeee
+oooeeeeoeeeeeooeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeoeeeeeeeooeeeeeeeeeeeeeeeeeeeeeeee
+eeeeeeeeeeeeeeeeeeeeoooeeeeooeeeeeeeeeeeeeeee 
+eeeeeeeeeeeeeeeeeeeeoooeeeeeeeeeeeeeeeee  ee  
+eeeeeeeeeeeeeeeeeeeeooeeeeeeeeeeeeeeeeee      
+eeeeeeeeeeeeeeeeeeeeooeeeeeeeeeeeeeeeeee      
+eeeeeeeeeeeeeeeeeeeeooeeeeeeeeeeeeeeeeee      
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee      
+eeeeeeeeeeooeeeeeeeeeeeeeeeeeeeeoeeeeeee      
+ooeeeeooooooeeeeeeeeeeeeeeeeeeooeeeeoeee      
                                               
                                               
 things
@@ -70,27 +70,27 @@ prop sun_obelisk 18 10
 prop sun_obelisk 18 19
 prop sun_obelisk 28 10
 prop sun_obelisk 28 19
-prop rock_s 31 4
-prop cloud_puff 11 25
-prop cloud_puff 23 20
-prop cloud_puff 27 10
-prop rock_s 3 27
-prop cloud_puff 23 10
-prop cloud_puff 36 26
-prop rock_s 29 2
-prop cloud_puff 35 4
-prop rock_s 36 22
-prop rock_s 9 12
-prop cloud_puff 36 6
-prop cloud_puff 25 3
-prop cloud_puff 24 17
-prop pebbles 3 18
-prop pebbles 21 7
-prop pebbles 32 2
-prop pebbles 13 16
-prop pebbles 6 12
-prop pebbles 5 8
-prop pebbles 38 24
-prop pebbles 4 19
-prop pebbles 37 21
-prop pebbles 33 6
+prop cloud_puff 2 21
+prop cloud_puff 9 20
+prop cloud_puff 13 15
+prop cloud_puff 15 20
+prop cloud_puff 3 23
+prop rock_s 2 27
+prop rock_s 31 26
+prop rock_s 34 4
+prop cloud_puff 14 11
+prop cloud_puff 9 2
+prop rock_s 7 21
+prop cloud_puff 18 20
+prop rock_s 5 21
+prop rock_s 12 25
+prop pebbles 32 6
+prop pebbles 20 10
+prop pebbles 27 19
+prop pebbles 23 7
+prop pebbles 25 15
+prop pebbles 30 27
+prop pebbles 11 20
+prop pebbles 16 16
+prop pebbles 19 16
+prop pebbles 35 19

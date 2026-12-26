@@ -8,34 +8,34 @@ music lune
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHmmm
-HHuumHHmmmmmmHHm.mmmmmm.m.HHHmmmummmummmHmmm
-HHmmmmummm.mmmmmmmmum..mmmmmmmmmmmummmu..m_m
-HHmmmu.mmmmmmmmmm.......mmmm.mum.mmmm.mm__mm
-HHmmmm.m.mmmmmm..........mmmmmm.mmmmmm__mmHH
-HHmmmmm~~.mmmmmm..........mm..mmmm.m___.mmHH
-HHmmum~~~~~mmmmm..........mmmmmmmm___mmmmmHH
-HHmmm~~~~~~mmmmm........mummm.mmm__mmmmmmuHH
-HHHmmm~~~~~mmmmmmu....ummumummm__mmmmmmmmmHH
-HHHmmmummmm.mmum.mmm_m.mmmmm.m_.um.mmmmm.mHH
-HHmm.mmum.mmmm.mmu.._mmmmmmm__mmmummummmmHHH
-HH.mm.mm.mmmummmmmmm_m.mm.m__mm.m.mm.mmmmmHH
-HHmummmmmmmmmm.mmmmmm_mmm.__mm.mmmmm.mmmmmHH
-HHmmm.mmmummmmummumm._u.__mm.mmm.uummmummmHH
-HHmmmm.mummmmmmmmmmu._m__mmmm..mmmmmmm.m..HH
-HHummmmmmmmummum.mm.m___.mmm.m...mm.mmumm.HH
-HHmmm.ummm.mmmmmmmmmm_mmmm.mmmmmmmummmmm.HHH
-HHmmmmmmm.mmmm..mm.mmm.ummmmmmmmmmmmmmm.mmHH
-HHmmmmmmmmmummmm..mmmm....mummmm.mmmmmummmHH
-HHm.mm.~~~~~~mm.mmmmmmmmmm.mmmmm.mmmummmmmHH
-HHmm.mm~~~~~~~~umuumuummm.mmummmm.m.mm..mmHH
-HHmmmmm~~~~~~~~mmmmmmm.mmmmmmmum~~.mmummmmHH
-HHmmmmm~~~~~~~mmmmmmmmmmuummm.m~~~~~mmmmmmHH
-HHHmum.~~~~~~~mummmmmmm.mmmmmmm~~~~~~mmmmmHH
-HHHmmmmmmmm~mummmmmmmmuummummmu~~~~~m.mmmHHH
-HHmumummmmmmmuuummmum..mmm..mm.u~.mmmmmmmHHH
-HHmu.mumu.mmmmmmmmummmmmu.ummm.mumum.mmum.HH
-HHmmmmm.mmmmmmmmu.mmmumm.mmmmmm.mmmm..mmmmHH
-HH.mu.mmHHHmmm.mmmmum.HHmmmmum.mmm.uHmmm..HH
+HHmmmHHmm...mHHuu..mmmm..mHHHmmmmmm....mHmmm
+HHmmmmmm....mmmmuu..um...mmummmmmm.....mmm_m
+HHmmmmmmm..mmmmmu.......mmmmmmmmm......m__mm
+HHmuuummmm.mmmmm.........mmmmmmmmmmmmm__mmHH
+HHmmmmu~~mmmmmmm............mmmmmmmm___mmmHH
+HHmmmm~~~~~mmmmm............mmmmmm___mmmmmHH
+HHmmm~~~~~~mmmmm........mmm.mmmum__mmmmmmmHH
+HHHuu.~~~~~mmmmmmmmm..mmmmmmmmm__m.mmmmmmmHH
+HHHuu...mmmmmmmmmmmm_ummmmmmmm_mm..mmmmmm.HH
+HHmuu...mmmmmmmmmmmm_ummmmmm__mmm..mmmmmmHHH
+HHmuumm.mmmmmmmmmmmm_mmmmmm__ummmmmmmmmm..HH
+HHmuummmmmmmmmmmmmmmm_mmmu__mmuummmmmmmmmmHH
+HHmmmmmmmmmmmmmmmmmmm_mm__ummmuuum.mm..mmmHH
+HHm..mmmmmmmmmmmmmmmm_m__uummmmmmmmmm.....HH
+HHm..mmmmmmmmmmmm..mm___m..mmmmmmmmmm.....HH
+HHm...mmmm.mmmmum...m_..u..mmmmmmmmmmm...HHH
+HHm...mmmm.mmmmm...mmmmmm..mmmmmmmmmmmmmmmHH
+HHmmm.mmmmmmmmm...mmmmmmmmmmmmmmmmmmmmmmmmHH
+HHmmmm.~~~~~~....mmmmmmmmmmmmmmumu.uummmmmHH
+HHmmmmm~~~~~~~~..mmmmmmmmmmmmmmumu.uuummmmHH
+HHmummm~~~~~~~~.mmmmuummmmmmmmmm~~.muuummmHH
+HHmuumm~~~~~~~mmmmmmuummmmmmmmm~~~~~mummmmHH
+HHHuumm~~~~~~~mmmmmmmmummmmummm~~~~~~mmmmmHH
+HHHuummmmmm~mmmmmmmmmmmmmmmummm~~~~~mmmmmHHH
+HHmmmm..muummmmmmmmmmmmmmmmmmmm.~..mmmmmmHHH
+HHmmmm..mmmmmmmmmmmm..mmmmmmmm.....mmmmmmmHH
+HHmmmm..uuummmmmmmmm..mmmmmmmm.....mmmmmmmHH
+HHmmmmmmHHHmmmmmmmmm..HHmmmmmmmmmmmmHmmmmmHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -53,59 +53,59 @@ prop tent_red 25 16
 prop rock_l 36 20
 prop rock_l 39 24
 prop rock_l 37 28
-prop tree_willow 37 16
-prop mushroom_glow 8 3
-prop mushroom_glow 19 26
-prop mushroom_glow 35 12
-prop mushroom_glow 4 14
-prop tree_mossy 32 10
-prop tree_mossy 24 21
-prop tree_mossy 39 13
-prop mushroom_glow 25 29
-prop tree_willow 15 28
-prop tree_willow 7 16
-prop mushroom_glow 2 15
-prop tree_willow 3 2
-prop tree_willow 21 11
-prop tree_willow 30 29
-prop tree_willow 32 14
-prop tree_willow 14 15
-prop tree_mossy 33 16
-prop tree_willow 33 2
-prop mushroom_glow 18 23
-prop tree_mossy 14 12
-prop mushroom_glow 20 21
-prop tree_willow 35 14
-prop tree_willow 19 11
-prop tree_willow 30 8
-prop mushroom_glow 40 29
-prop tree_willow 33 6
-prop tree_willow 39 11
-prop tree_mossy 30 6
-prop mushroom_glow 26 26
-prop cattail 38 19
-prop mushroom_s 34 5
-prop lily 7 4
-prop lily 3 24
-prop cattail 37 10
-prop fern 19 24
-prop lily 39 23
-prop fern 21 22
-prop mushroom_s 28 3
-prop fern 33 13
-prop mushroom_s 7 15
-prop lily 13 29
-prop lily 21 26
-prop fern 2 19
-prop mushroom_s 39 25
-prop cattail 30 12
-prop cattail 17 26
-prop fern 9 14
-prop cattail 40 21
-prop fern 3 11
-prop lily 10 12
-prop fern 21 20
-prop lily 4 20
-prop mushroom_s 14 14
-prop cattail 19 27
-prop lily 29 6
+prop mushroom_glow 10 28
+prop tree_mossy 14 28
+prop tree_willow 33 14
+prop tree_mossy 37 15
+prop tree_mossy 32 3
+prop mushroom_glow 37 11
+prop tree_willow 26 25
+prop tree_willow 2 7
+prop mushroom_glow 35 6
+prop tree_willow 34 16
+prop tree_willow 8 13
+prop mushroom_glow 5 15
+prop tree_mossy 25 29
+prop tree_mossy 22 28
+prop tree_willow 29 29
+prop mushroom_glow 30 8
+prop tree_willow 17 22
+prop mushroom_glow 29 10
+prop tree_mossy 2 26
+prop tree_mossy 33 11
+prop tree_willow 23 23
+prop mushroom_glow 40 18
+prop mushroom_glow 35 18
+prop tree_mossy 21 12
+prop tree_willow 18 11
+prop tree_mossy 12 2
+prop tree_willow 15 11
+prop tree_willow 40 28
+prop mushroom_glow 15 14
+prop tree_mossy 33 6
+prop lily 30 15
+prop fern 28 3
+prop cattail 16 22
+prop lily 26 29
+prop cattail 3 22
+prop fern 40 22
+prop fern 17 13
+prop cattail 29 13
+prop fern 31 11
+prop lily 34 3
+prop fern 36 17
+prop mushroom_s 26 22
+prop fern 21 29
+prop fern 18 29
+prop cattail 10 16
+prop fern 14 13
+prop fern 19 27
+prop fern 26 24
+prop mushroom_s 25 12
+prop mushroom_s 25 11
+prop lily 9 16
+prop lily 32 28
+prop fern 16 27
+prop mushroom_s 36 28
+prop mushroom_s 39 2
+prop fern 3 12

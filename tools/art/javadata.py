@@ -88,6 +88,14 @@ def props():
     return out
 
 
+def swaying():
+    """Plants the wind gets hold of: the ones with a single picture."""
+    src = _read("world/Props.java")
+    names = set(re.findall(r'plant\("([a-z_0-9]+)"', src))
+    names.update(re.findall(r'new PropDef\("([a-z_0-9]+)"[^\n]*, true\)\)', src))
+    return {n for n in names if props().get(n) == 1}
+
+
 def bosses():
     """id -> (radius, style)"""
     src = _read("data/Bosses.java")

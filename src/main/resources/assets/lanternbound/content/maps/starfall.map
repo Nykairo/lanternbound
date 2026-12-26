@@ -9,32 +9,32 @@ ground
                     eeee                      
                     e_ee                      
                     e_ee                      
-   e  eoeoeoeeeee   __eeeeeeeee  eeee         
-   eeeeeeeeeoeeeeeoe_eeeeeeeeeeeeeee          
-   eeeeeoeeeeeeeoeee_eeoeeeeeeoeeeee          
-   eeeeeeeeeeeeeeeee_eeeeeeeeeeeeoeee         
-   eeeeeeeeeeeeeeeee_eoeeeeeeeeeeoeeeeeee e   
-   eeeeeeeeeoeeeeeo__eeeeeeeeeeeeoe__eoeeee   
-    eeeeeeeeeeeeeee_eeeeeoeeeeeee___oeeeeeo   
-   eeeeoeoeeeeeeeee_eoeeeeeeee___eeeeeeeee    
+   e  eeeeeeeeeee   __eeeeeeeee  oooo         
+   eeeeeeeeeeeeeeeee_eeeeeeeeeeeeooo          
+   eeeeeeeeeeeeeeeee_eeeeeeeeeeeeeee          
+   eeeeeeeeeeeeeeoee_eeeoeeeeeeeeeeee         
+   eeeeeeeeeeeeeeoee_eeeoeeeeeeeeeeeeeeee e   
+   eeeeeeeeeeeeeeee__eeeeeeeeeeeeee__eeeeee   
+    eeeeeeeeeeeeeee_eeeeeeeeeeeee___eeeeeee   
+   eeeeeeeeeeeeeeee_eeeeeeeeee___eeeeeeeee    
    eeeeeeeeeeeeeeee_eeeeeee___eeeeeeeeeeee    
-   oeeeeeeoeeeeoeee_eeeee___eeeeeeeeeeeeeee   
-   eeeeeeeeeeeeeee__ee___oeeeeeeeeoeeeeeeee   
-eeeeeeeeeeeeeeeeee____eoeeeeeeeeeeeeeeeeeee   
-e___________________eeeeeeoeeoeeeeeeeeeeeee   
-eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeoe   
-eeeeeeeeeeeeeeeeoeeeeeeooeeeeeoeeeeeeeoeeee   
-    eeeeeeoeeeeeeooeeeeeeeeeeeeeeeeeeeeeeee   
-    eeoeeeeeoeeeeeeeeeeeeeeeeoeeoeeeeeeeoee   
-   eeeeeeeeoeeeeoeeeeeeeeoeeeeeeoeeeoeeeee    
-   eeeeeoeeeeoeeeeeoeeeeeeeeeeeeeeeeeeeeeee   
-   eeoeeeeeeeeeeeeeeeeeeeeeeeeeeeoeeeeeeeee   
-   eeeeeeeeeeeeeeeeeeeeeeoeoeoeeeeeeeeeeeee   
-   oeeeeeeeeeeeeeeeeeoeeeeoeeeoeeeeeeeeeeoe   
-   eeee eeeoeeeeeoeeooeeeoeeoeeeeeoeeeeoeo    
-         eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeoe    
-          eeeeeeeeeeeeeoeeeeeeeeeeeeeeoeeee   
-           eeeeee  eeeeeeeeeeoe  eeeeeeeeee   
+   eeeeeeeeeeeeeeee_eeeee___eeeeeeeeeeeeooe   
+   eeeeeeeeeeeeeee__ee___eeoooeeeeeeeeeeooo   
+eeeeeeeeeeeeeeeeee____eeeeeoooooeeeeeeeeooo   
+e___________________eeeeeeeeeeooeeeeeeeeooo   
+eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   
+eeeeeeeoeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   
+    eeeeeeeeeeeoooeeeeeeeeeeeeeeeeeeeeeeeee   
+    eeeeeeeeeeeoooeeeeeeeeeeeeeeeeeeeeeeeee   
+   eeeeeeeeeoeeeeoooeeeoooeeeeeeooeeeeeeee    
+   eeeeeeeeeeeeeeeoooeeooeeeeeeeoeeeeeeeeee   
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee   
+   eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeooeeee   
+   eeeeeeeeeeeeeeoeeeeeeeeeeeeeeeeeeooooeee   
+   eeee eeeeeeeeooooeeeeeeeeeeeeeeeeeoeeee    
+         eeeeeeeeoooeeeeeeeeeeeeeeeeeoeeee    
+          oeeeeeeeoeeeeeeeeeeeeeeoooeeeeeee   
+           eeeeee  eeeeeeeeeeee  eeeeeeeeee   
                                               
                                               
                                               
@@ -58,43 +58,43 @@ prop end_pillar 34 12
 prop end_pillar 8 22
 prop end_pillar 26 26
 prop obelisk 36 6
-prop crystal_violet 5 25
-prop tree_star 17 27
-prop tree_star 34 22
-prop tree_star 7 6
-prop crystal_violet 31 4
-prop end_pillar 40 20
-prop crystal_violet 33 3
-prop crystal_violet 28 26
-prop tree_star 29 7
-prop crystal_violet 20 19
-prop end_pillar 34 19
-prop end_pillar 29 20
-prop end_pillar 32 11
-prop tree_star 14 24
-prop crystal_violet 36 12
-prop tree_star 29 10
-prop tree_star 3 23
-prop tree_star 13 7
-prop tree_star 3 10
-prop end_pillar 19 6
-prop end_pillar 34 15
-prop end_pillar 10 5
-prop pebbles 32 22
-prop pebbles 41 17
-prop pebbles 20 28
-prop pebbles 27 23
-prop pebbles 18 27
-prop pebbles 5 5
+prop crystal_violet 40 15
+prop crystal_violet 23 26
+prop tree_star 36 22
+prop crystal_violet 28 23
+prop crystal_violet 27 7
+prop tree_star 8 19
+prop end_pillar 21 20
+prop end_pillar 17 6
+prop crystal_violet 42 17
+prop end_pillar 18 27
+prop end_pillar 17 17
+prop end_pillar 37 12
+prop tree_star 39 18
+prop crystal_violet 34 14
+prop crystal_violet 13 17
+prop crystal_violet 13 6
+prop end_pillar 23 6
+prop crystal_violet 23 21
+prop tree_star 9 26
+prop tree_star 13 21
+prop crystal_violet 38 15
+prop tree_star 8 16
+prop pebbles 34 5
+prop pebbles 5 21
+prop pebbles 39 9
 prop pebbles 33 12
-prop pebbles 35 25
-prop pebbles 7 23
-prop pebbles 4 8
-prop pebbles 12 7
-prop pebbles 38 24
-prop pebbles 27 5
-prop pebbles 29 19
-prop pebbles 17 18
-prop pebbles 13 21
-prop pebbles 16 23
-prop pebbles 19 28
+prop pebbles 11 21
+prop pebbles 18 6
+prop pebbles 5 7
+prop pebbles 14 18
+prop pebbles 5 6
+prop pebbles 18 25
+prop pebbles 38 16
+prop pebbles 8 24
+prop pebbles 3 8
+prop pebbles 14 7
+prop pebbles 41 13
+prop pebbles 17 8
+prop pebbles 8 9
+prop pebbles 11 6

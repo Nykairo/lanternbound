@@ -446,7 +446,7 @@ def frame(p, x, y, w, h, c):
 
 
 def poly_fill(p, pts, color):
-    from nightbosses import poly
+    from px import poly
     poly(p, pts, color)
 
 

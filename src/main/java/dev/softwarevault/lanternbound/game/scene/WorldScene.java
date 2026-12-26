@@ -188,12 +188,10 @@ public final class WorldScene extends Scene {
 			hx = x;
 			hy = y;
 		}
-		float[] free = level.nearestFree(hx, hy, 5);
-		Hero hero = new Hero(save.hero, free[0], free[1]);
+		Hero hero = new Hero(save.hero, hx, hy);
 		hero.facing = facing;
 		level.hero = hero;
 		level.add(hero);
-		spawnPartner(hero);
 
 		for (MapData.Thing t : data.things) {
 			float px = t.x() * Level.T + Level.T / 2f;
@@ -248,6 +246,17 @@ public final class WorldScene extends Scene {
 		}
 		sun = null;
 		refreshNpcs();
+		// signs, gates and chests stand now, so this is the time to see where there is room for the hero
+		float[] open = level.openSpot(hx, hy, hero.radius);
+		if (open[0] != hx || open[1] != hy) {
+			hero.x = hero.prevX = open[0];
+			hero.y = hero.prevY = open[1];
+			if (sun != null) {
+				sun.removed = true;
+				syncSun();
+			}
+		}
+		spawnPartner(hero);
 		save.world.region = regionId;
 		save.world.visited.add(regionId);
 		save.world.unlocked.add(regionId);
@@ -544,7 +553,7 @@ public final class WorldScene extends Scene {
 		if (sun == null || sun.removed) {
 			Hero h = home.hero;
 			sun = new Npc(Npcs.get("sun"), h.x - 12, h.y + 4, Actor.DOWN);
-			float[] free = home.nearestFree(sun.x, sun.y, 4);
+			float[] free = home.beside(h, sun.x, sun.y, 4);
 			sun.x = sun.prevX = free[0];
 			sun.y = sun.prevY = free[1];
 			sun.follow = h;
@@ -579,7 +588,7 @@ public final class WorldScene extends Scene {
 		partner = null;
 		if (save.coop != null && !save.coop.partnerName.isEmpty()) {
 			partner = new Companion(save.coop.partner, hero, hero.x + 12, hero.y + 4);
-			float[] free = level.nearestFree(partner.x, partner.y, 5);
+			float[] free = level.beside(hero, partner.x, partner.y, 5);
 			partner.x = partner.prevX = free[0];
 			partner.y = partner.prevY = free[1];
 			level.add(partner);
@@ -833,6 +842,13 @@ public final class WorldScene extends Scene {
 				}
 			}
 			return;
+		}
+		if (level.blocked(hero.x, hero.y, hero.radius - 0.5f, false)) {
+			// something went up right where the hero stands, like the cake stall at midnight
+			float[] open = level.openSpot(hero.x, hero.y, hero.radius);
+			hero.x = hero.prevX = open[0];
+			hero.y = hero.prevY = open[1];
+			level.fx.puff(hero.x, hero.y - 4, 0xFFE8E0FF);
 		}
 		if (!onTop) {
 			return;

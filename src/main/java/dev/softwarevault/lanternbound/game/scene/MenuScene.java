@@ -63,14 +63,14 @@ public final class MenuScene extends Scene {
 	private static final int TAB_W = 24;
 	private static final int TAB_H = 15;
 	private static final int CARD_H = 42;
+	private static final int PICKER_ROWS = 10;
 	private static final String[] SLOT_NAMES = {"Weapon", "Armor", "Charm", "Charm", "Quick item"};
 
 	private final WorldScene world;
 	private Tab tab;
-	private int index;
-	private int scroll;
+	private final ListCursor cursor = new ListCursor();
 	private List<String> picker;
-	private int pickerIndex;
+	private final ListCursor pickerCursor = new ListCursor();
 	private int pickerSlot;
 	private String message = "";
 	private float messageTime;
@@ -114,7 +114,7 @@ public final class MenuScene extends Scene {
 			known = Songs.known(game.core.songs(), save());
 			for (int i = 0; i < Songs.all().size(); i++) {
 				if (Songs.all().get(i).track().equals(world.songbookSong())) {
-					index = i;
+					cursor.pick(i, Songs.all().size(), visibleRows());
 				}
 			}
 		}
@@ -154,8 +154,7 @@ public final class MenuScene extends Scene {
 		}
 		if (newTab != tab.ordinal()) {
 			tab = Tab.values()[newTab];
-			index = 0;
-			scroll = 0;
+			cursor.reset();
 			page = 0;
 			game.audio().play("tab", 0.4f, 1f);
 			opened();
@@ -163,40 +162,21 @@ public final class MenuScene extends Scene {
 		}
 		if (tab == Tab.DIARY) {
 			int pages = save().diary.pages().size();
-			if (in.repeat(Button.DOWN) && page < pages - 1) {
+			// a click on the right half of the page leafs back in time, one on the left half forward again
+			boolean turn = in.clicked() && in.mouseIn(r[0], r[1] + 26, r[2], r[3] - 26);
+			boolean right = in.mouseX() > r[0] + r[2] / 2f;
+			if ((in.repeat(Button.DOWN) || in.scrolled() > 0 || turn && right) && page < pages - 1) {
 				page++;
 				game.audio().play("page", 0.4f, 1.05f);
-			} else if (in.repeat(Button.UP) && page > 0) {
+			} else if ((in.repeat(Button.UP) || in.scrolled() < 0 || turn && !right) && page > 0) {
 				page--;
 				game.audio().play("page", 0.4f, 0.95f);
 			}
 			return;
 		}
 		int count = rows();
-		if (count > 0) {
-			if (in.repeat(Button.UP)) {
-				index = (index + count - 1) % count;
-				game.audio().play("tick", 0.3f, 1.1f);
-			} else if (in.repeat(Button.DOWN)) {
-				index = (index + 1) % count;
-				game.audio().play("tick", 0.3f, 1.1f);
-			}
-			int top = listTop();
-			for (int i = 0; i < visibleRows(); i++) {
-				if (in.hover(r[0] + 10, top + i * 13, listWidth(), 13) && scroll + i < count) {
-					index = scroll + i;
-				}
-			}
-			index = Math.max(0, Math.min(count - 1, index));
-			if (index < scroll) {
-				scroll = index;
-			} else if (index >= scroll + visibleRows()) {
-				scroll = index - visibleRows() + 1;
-			}
-		}
-		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT)
-				|| in.clicked() && in.mouseIn(r[0] + 10, listTop(), listWidth(), visibleRows() * 13);
-		if (confirm && count > 0) {
+		boolean hit = cursor.tick(game, count, visibleRows(), r[0] + 10, listTop(), listWidth(), rowHeight());
+		if (count > 0 && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit)) {
 			activate();
 		}
 	}
@@ -224,7 +204,15 @@ public final class MenuScene extends Scene {
 		return 150;
 	}
 
+	/** The hero's slots have their name over them, everything else is a plain row. */
+	private int rowHeight() {
+		return tab == Tab.HERO ? 26 : 13;
+	}
+
 	private int visibleRows() {
+		if (tab == Tab.HERO) {
+			return SLOT_NAMES.length;
+		}
 		int spare = switch (tab) {
 			case SECRETS, SONGS -> 60;
 			case BEASTS -> 62 + Bestiary.MILESTONES.length * 10 + 11;
@@ -252,11 +240,11 @@ public final class MenuScene extends Scene {
 
 	private void activate() {
 		switch (tab) {
-			case HERO -> openPicker(index);
-			case BAG -> useBagItem(bagItems().get(index));
-			case SONGS -> playSong(Songs.all().get(index).track());
+			case HERO -> openPicker(cursor.index);
+			case BAG -> useBagItem(bagItems().get(cursor.index));
+			case SONGS -> playSong(Songs.all().get(cursor.index).track());
 			case QUESTS -> {
-				QuestState q = save().quests.active.get(index);
+				QuestState q = save().quests.active.get(cursor.index);
 				QuestDef def = game.core.quests.get(q.id);
 				if (q.done) {
 					say("This one is finished. Its echo arrives when you close the menu.");
@@ -270,7 +258,7 @@ public final class MenuScene extends Scene {
 				game.push(new ConfirmScene(game, "Give up " + what + "? Progress on it is lost.", "Give up", "Keep it", () -> {
 					save().quests.abandon(q.uid);
 					game.core.markDirty();
-					index = 0;
+					cursor.reset();
 				}));
 			}
 			default -> {
@@ -319,7 +307,7 @@ public final class MenuScene extends Scene {
 		}
 		picker = options;
 		pickerSlot = slot;
-		pickerIndex = 0;
+		pickerCursor.reset();
 	}
 
 	private void tickPicker(Input in) {
@@ -328,24 +316,15 @@ public final class MenuScene extends Scene {
 			game.audio().play("back", 0.4f, 1f);
 			return;
 		}
-		if (in.repeat(Button.UP)) {
-			pickerIndex = (pickerIndex + picker.size() - 1) % picker.size();
-			game.audio().play("tick", 0.3f, 1.1f);
-		} else if (in.repeat(Button.DOWN)) {
-			pickerIndex = (pickerIndex + 1) % picker.size();
-			game.audio().play("tick", 0.3f, 1.1f);
-		}
 		int[] pr = pickerRect();
-		boolean hit = false;
-		for (int i = 0; i < Math.min(picker.size(), 10); i++) {
-			if (in.hover(pr[0] + 4, pr[1] + 18 + i * 13, pr[2] - 8, 13)) {
-				pickerIndex = i;
-				hit = true;
-			}
-		}
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
-			equip(pickerSlot, picker.get(pickerIndex));
+		boolean hit = pickerCursor.tick(game, picker.size(), Math.min(PICKER_ROWS, picker.size()), pr[0] + 4, pr[1] + 18, pr[2] - 8, 13);
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
+			equip(pickerSlot, picker.get(pickerCursor.index));
 			picker = null;
+		} else if (in.clicked() && !in.mouseIn(pr[0], pr[1], pr[2], pr[3])) {
+			// a click beside it puts it away
+			picker = null;
+			game.audio().play("back", 0.4f, 1f);
 		}
 	}
 
@@ -538,7 +517,7 @@ public final class MenuScene extends Scene {
 			}
 			int y = top + i * 26;
 			f.draw(g, SLOT_NAMES[i], lx + 20, y, Colors.TEXT_FAINT);
-			row(g, lx, y + 9, listWidth(), index == i, d == null ? "ui.icon.empty" : d.icon(), label, "", d == null ? Colors.TEXT_FAINT : Colors.TEXT);
+			row(g, lx, y + 9, listWidth(), cursor.index == i, d == null ? "ui.icon.empty" : d.icon(), label, "", d == null ? Colors.TEXT_FAINT : Colors.TEXT);
 		}
 		// the hero, big, with room over the head for a hat
 		int px = r[0] + 190;
@@ -581,7 +560,7 @@ public final class MenuScene extends Scene {
 				f.draw(g, opens, sx + col - f.width(opens), ry, Colors.GOLD_DARK);
 			}
 		}
-		String id = slotItem(index);
+		String id = slotItem(cursor.index);
 		if (!id.isEmpty() && Items.exists(id)) {
 			describe(g, Items.get(id), r[0] + 10, r[1] + r[3] - 38, 260);
 		}
@@ -634,14 +613,14 @@ public final class MenuScene extends Scene {
 		if (items.isEmpty()) {
 			f.draw(g, "Your bag is empty.", lx + 4, top + 4, Colors.TEXT_FAINT);
 		}
-		for (int i = 0; i < visibleRows() && scroll + i < items.size(); i++) {
-			String id = items.get(scroll + i);
+		for (int i = 0; i < visibleRows() && cursor.scroll + i < items.size(); i++) {
+			String id = items.get(cursor.scroll + i);
 			ItemDef d = Items.get(id);
-			row(g, lx, top + i * 13, listWidth(), scroll + i == index, d.icon(), d.name(), "x" + save().hero.count(id), Colors.TEXT);
+			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, d.icon(), d.name(), "x" + save().hero.count(id), Colors.TEXT);
 		}
 		f.draw(g, save().hero.glimmers + " glimmers", r[0] + r[2] - 10 - f.width(save().hero.glimmers + " glimmers"), r[1] + 30, Colors.GOLD);
 		if (!items.isEmpty()) {
-			ItemDef d = Items.get(items.get(Math.min(index, items.size() - 1)));
+			ItemDef d = Items.get(items.get(Math.min(cursor.index, items.size() - 1)));
 			int dx = lx + listWidth() + 14;
 			int dy = top + 14;
 			g.sprite(game.atlas().get(d.icon()), dx, dy, 2, Canvas.WHITE);
@@ -663,7 +642,7 @@ public final class MenuScene extends Scene {
 	/** The id of the quest picked on the quests tab, or "" (used by the layout tests). */
 	public String selectedQuest() {
 		List<QuestState> active = save().quests.active;
-		return tab != Tab.QUESTS || active.isEmpty() ? "" : active.get(Math.min(index, active.size() - 1)).id;
+		return tab != Tab.QUESTS || active.isEmpty() ? "" : active.get(Math.min(cursor.index, active.size() - 1)).id;
 	}
 
 	private void renderQuests(Canvas g, int[] r) {
@@ -678,18 +657,18 @@ public final class MenuScene extends Scene {
 			f.draw(g, "No quests right now.", lx + 4, top + 4, Colors.TEXT_FAINT);
 			f.draw(g, "Notice boards in each town have new ones every day.", lx + 4, top + 16, Colors.TEXT_FAINT);
 		}
-		for (int i = 0; i < visibleRows() && scroll + i < active.size(); i++) {
-			QuestState q = active.get(scroll + i);
+		for (int i = 0; i < visibleRows() && cursor.scroll + i < active.size(); i++) {
+			QuestState q = active.get(cursor.scroll + i);
 			QuestDef def = game.core.quests.get(q.id);
 			if (def == null) {
 				continue;
 			}
 			String right = q.done ? "done" : Math.round(q.fraction(def) * 100) + "%";
-			row(g, lx, top + i * 13, listWidth(), scroll + i == index, "ui.icon.rank" + def.rank.ordinal(), def.title, right,
+			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, "ui.icon.rank" + def.rank.ordinal(), def.title, right,
 					def.type == QuestDef.Type.STORY ? Colors.GOLD : def.type == QuestDef.Type.TALE ? Colors.TEAL : Colors.TEXT);
 		}
 		if (!active.isEmpty()) {
-			QuestState q = active.get(Math.min(index, active.size() - 1));
+			QuestState q = active.get(Math.min(cursor.index, active.size() - 1));
 			QuestDef def = game.core.quests.get(q.id);
 			if (def != null) {
 				questDetail(g, def, q, lx + listWidth() + 14, top, r[0] + r[2] - (lx + listWidth() + 14) - 10);
@@ -920,18 +899,18 @@ public final class MenuScene extends Scene {
 		f.shadow(g, head, lx, r[1] + 28, Colors.GOLD_LIGHT);
 		game.ui().bar(g, lx + f.width(head) + 8, r[1] + 31, 80, 3, found / (float) all.size(), Colors.GOLD, 0xFF241A12);
 		int top = listTop();
-		for (int i = 0; i < visibleRows() && scroll + i < all.size(); i++) {
-			Secrets.Secret sec = all.get(scroll + i);
+		for (int i = 0; i < visibleRows() && cursor.scroll + i < all.size(); i++) {
+			Secrets.Secret sec = all.get(cursor.scroll + i);
 			boolean has = s.world.flags.contains(sec.flag());
 			String where = sec.region().isEmpty() ? "" : Regions.exists(sec.region()) ? Regions.get(sec.region()).name() : "";
 			String name = has ? sec.name() : "???";
-			row(g, lx, top + i * 13, listWidth(), scroll + i == index, has ? "ui.icon.secret" : "ui.icon.secret_dim", name,
+			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, has ? "ui.icon.secret" : "ui.icon.secret_dim", name,
 					"", has ? Colors.TEXT : Colors.TEXT_FAINT);
 		}
 		if (all.isEmpty()) {
 			return;
 		}
-		Secrets.Secret sel = all.get(Math.max(0, Math.min(index, all.size() - 1)));
+		Secrets.Secret sel = all.get(Math.max(0, Math.min(cursor.index, all.size() - 1)));
 		boolean has = s.world.flags.contains(sel.flag());
 		int dx = lx + listWidth() + 14;
 		int dw = r[0] + r[2] - dx - 10;
@@ -969,8 +948,8 @@ public final class MenuScene extends Scene {
 		String head = "Full pages: " + full + " of " + pages.size();
 		f.shadow(g, head, lx, r[1] + 28, Colors.GOLD_LIGHT);
 		int top = listTop();
-		for (int i = 0; i < visibleRows() && scroll + i < pages.size(); i++) {
-			Bestiary.Page p = pages.get(scroll + i);
+		for (int i = 0; i < visibleRows() && cursor.scroll + i < pages.size(); i++) {
+			Bestiary.Page p = pages.get(cursor.scroll + i);
 			int met = 0;
 			for (String foe : p.foes()) {
 				if (Bestiary.kills(s, foe) > 0) {
@@ -979,7 +958,7 @@ public final class MenuScene extends Scene {
 			}
 			boolean been = met > 0 || s.world.visited.contains(p.region().id());
 			boolean done = met == p.foes().size();
-			plainRow(g, lx, top + i * 13, listWidth(), scroll + i == index, been ? p.region().name() : "???",
+			plainRow(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, been ? p.region().name() : "???",
 					met + "/" + p.foes().size(), done ? Colors.GREEN_LIGHT : been ? Colors.TEXT : Colors.TEXT_FAINT);
 		}
 		int my = r[1] + r[3] - 9 - Bestiary.MILESTONES.length * 10;
@@ -990,7 +969,7 @@ public final class MenuScene extends Scene {
 			f.draw(g, Hud.clip(f, label, listWidth()), lx, my, full >= need ? Colors.GREEN_LIGHT : Colors.TEXT_FAINT);
 			my += 10;
 		}
-		Bestiary.Page p = pages.get(Math.max(0, Math.min(index, pages.size() - 1)));
+		Bestiary.Page p = pages.get(Math.max(0, Math.min(cursor.index, pages.size() - 1)));
 		int dx = lx + listWidth() + 12;
 		int dw = r[0] + r[2] - dx - 10;
 		int dy = r[1] + 28;
@@ -1061,17 +1040,17 @@ public final class MenuScene extends Scene {
 		f.shadow(g, "Songs heard: " + have + " of " + all.size(), lx, r[1] + 28, Colors.GOLD_LIGHT);
 		String on = world.songbookSong();
 		int top = listTop();
-		for (int i = 0; i < visibleRows() && scroll + i < all.size(); i++) {
-			Songs.Song s = all.get(scroll + i);
+		for (int i = 0; i < visibleRows() && cursor.scroll + i < all.size(); i++) {
+			Songs.Song s = all.get(cursor.scroll + i);
 			boolean has = known.contains(s.track());
 			boolean plays = s.track().equals(on);
-			plainRow(g, lx, top + i * 13, listWidth(), scroll + i == index, has ? s.title() : "???", plays ? "    " : "",
+			plainRow(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, has ? s.title() : "???", plays ? "    " : "",
 					plays ? Colors.GREEN_LIGHT : has ? Colors.TEXT : Colors.TEXT_FAINT);
 			if (plays) {
 				bars(g, lx + listWidth() - 10, top + i * 13 + 9, 6, Colors.GREEN_LIGHT);
 			}
 		}
-		Songs.Song sel = all.get(Math.max(0, Math.min(index, all.size() - 1)));
+		Songs.Song sel = all.get(Math.max(0, Math.min(cursor.index, all.size() - 1)));
 		boolean has = known.contains(sel.track());
 		boolean plays = sel.track().equals(on);
 		int dx = lx + listWidth() + 14;
@@ -1122,7 +1101,7 @@ public final class MenuScene extends Scene {
 
 	private int[] pickerRect() {
 		int w = 180;
-		int h = 24 + Math.min(10, picker.size()) * 13;
+		int h = 24 + Math.min(PICKER_ROWS, picker.size()) * 13;
 		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
 	}
 
@@ -1132,14 +1111,14 @@ public final class MenuScene extends Scene {
 		g.rect(0, 0, g.width(), g.height(), 0x66000000);
 		game.ui().panel(g, r[0], r[1], r[2], r[3], Ui.Style.GOLD);
 		f.shadow(g, "Choose " + SLOT_NAMES[pickerSlot].toLowerCase(Locale.ROOT), r[0] + 8, r[1] + 6, Colors.GOLD_LIGHT);
-		int start = Math.max(0, Math.min(pickerIndex - 9, picker.size() - 10));
-		for (int i = 0; i < Math.min(10, picker.size()); i++) {
+		int start = pickerCursor.scroll;
+		for (int i = 0; i < PICKER_ROWS && start + i < picker.size(); i++) {
 			String id = picker.get(start + i);
 			ItemDef d = id.isEmpty() ? null : Items.get(id);
 			String name = d == null ? "(nothing)" : d.name();
 			String right = d == null ? "" : pickerSlot == 4 ? "x" + save().hero.count(id) : d.level() > save().hero.level ? "Lv " + d.level() : statShort(d);
 			int color = d != null && d.equippable() && d.level() > save().hero.level ? Colors.TEXT_FAINT : Colors.TEXT;
-			row(g, r[0] + 4, r[1] + 18 + i * 13, r[2] - 8, start + i == pickerIndex, d == null ? "ui.icon.empty" : d.icon(), name, right, color);
+			row(g, r[0] + 4, r[1] + 18 + i * 13, r[2] - 8, start + i == pickerCursor.index, d == null ? "ui.icon.empty" : d.icon(), name, right, color);
 		}
 	}
 

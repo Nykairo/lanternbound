@@ -174,6 +174,25 @@ def blend(dst, src):
     return (int(min(255, r)), int(min(255, g)), int(min(255, b)), int(min(255, out_a)))
 
 
+def poly(p, pts, color):
+    """Fills a polygon, one row at a time."""
+    ys = [y for _, y in pts]
+    for y in range(int(min(ys)), int(max(ys)) + 1):
+        cy = y + 0.5
+        xs = []
+        j = len(pts) - 1
+        for i in range(len(pts)):
+            xi, yi = pts[i]
+            xj, yj = pts[j]
+            if (yi > cy) != (yj > cy):
+                xs.append(xi + (cy - yi) * (xj - xi) / (yj - yi))
+            j = i
+        xs.sort()
+        for k in range(0, len(xs) - 1, 2):
+            for x in range(int(math.ceil(xs[k] - 0.5)), int(math.floor(xs[k + 1] - 0.5)) + 1):
+                p.set(x, y, color)
+
+
 def trim(img, ox, oy):
     """Cuts the empty rows and columns off a sprite and moves its anchor to match."""
     box = img.getbbox()

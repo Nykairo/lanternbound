@@ -223,6 +223,7 @@ public final class Props {
 		add(solid("fortune_tent", -14, -8, 28, 8).lit(30, VIOLET));
 		// seventh hour: the Gulf, and inside the Gulp
 		add(solid("gulf_tooth", -6, -4, 12, 4));
+		add(standing("gulf_fang"));
 		add(standing("rib_arch"));
 		add(solid("swallowed_ship", -28, -10, 56, 10));
 		add(solid("teacup_house", -10, -6, 20, 6).lit(30, WARM));

@@ -2,65 +2,184 @@ package dev.softwarevault.lanternbound.game.world;
 
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Picture;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Noise;
 
-/** What you see past the edge of a floating island: a sky gradient with drifting clouds. */
+/**
+ * What you see past the edge of a floating island: a painted sky, other islands a long way off, and
+ * clouds passing below and above them. The painting never moves, so it is made once per window size.
+ */
 final class Sky {
 	private Sky() {
 	}
 
-	private static final int[][] GRADIENTS = {
-			// day
-			{0xFF7EC3E8, 0xFF9FD3EE, 0xFFC4E4F0, 0xFFE7F0E6},
-			// dusk
-			{0xFF3D2F6B, 0xFF7A4F8C, 0xFFD98A7A, 0xFFF6C08A},
-			// night
-			{0xFF0E0C24, 0xFF1A1740, 0xFF2B2660, 0xFF3D3678},
-			// void
-			{0xFF07050F, 0xFF120C24, 0xFF1F1438, 0xFF2E1D4E},
-			// deep: under the world, where the night is thickest
-			{0xFF03020A, 0xFF08071A, 0xFF100D2A, 0xFF181338},
-			// dawn: the last of the night, going pink at the bottom
-			{0xFF15183E, 0xFF3E3670, 0xFFB0708A, 0xFFF2B07E},
-	};
+	/** Colours from the top of the sky to the bottom, what the clouds are dyed with, and the far islands. */
+	private enum Kind {
+		DAY(false, 0xFFFFFFFF, 0xFFFFFFFF, 0xFF5AA2DA, 0xFF7FC2EA, 0xFFAEDCF2, 0xFFD9EFF2, 0xFFF6F1D8),
+		DUSK(false, 0xE0F0B8B0, 0xFFC08AA0, 0xFF2C2460, 0xFF5D3E86, 0xFFA85C84, 0xFFE08C74, 0xFFF9C88A),
+		NIGHT(true, 0xC0585C9C, 0xFF44427C, 0xFF090820, 0xFF13123A, 0xFF211E56, 0xFF332E74, 0xFF4A4490),
+		VOID(true, 0xE0FFFFFF, 0xFF4A3670, 0xFF06040E, 0xFF100A22, 0xFF1D1238, 0xFF2E1B52, 0xFF46286C),
+		DEEP(true, 0xB0B0A8D8, 0xFF2C2A54, 0xFF03020A, 0xFF070618, 0xFF0D0B28, 0xFF15123A, 0xFF1F1B4C),
+		DAWN(true, 0xE0E8A8B0, 0xFF9A6A94, 0xFF14163A, 0xFF33306A, 0xFF7A4C84, 0xFFCC7E84, 0xFFFBC48C);
+
+		final boolean stars;
+		final int clouds;
+		final int isles;
+		final int[] stops;
+
+		Kind(boolean stars, int clouds, int isles, int... stops) {
+			this.stars = stars;
+			this.clouds = clouds;
+			this.isles = isles;
+			this.stops = stops;
+		}
+	}
+
+	private static final int[] BAYER = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
+	private static final int STEPS = 34;
+
+	private static Picture painted;
+	private static Kind paintedKind;
 
 	static void draw(Canvas g, Atlas atlas, String sky, float time, float camX, float camY) {
-		int idx = switch (sky) {
-			case "day" -> 0;
-			case "dusk" -> 1;
-			case "night" -> 2;
-			case "void" -> 3;
-			case "deep" -> 4;
-			case "dawn" -> 5;
-			default -> -1;
+		Kind kind = switch (sky) {
+			case "day" -> Kind.DAY;
+			case "dusk" -> Kind.DUSK;
+			case "night" -> Kind.NIGHT;
+			case "void" -> Kind.VOID;
+			case "deep" -> Kind.DEEP;
+			case "dawn" -> Kind.DAWN;
+			default -> null;
 		};
-		if (idx < 0) {
+		if (kind == null || !g.seen()) {
 			return;
 		}
-		int[] grad = GRADIENTS[idx];
+		int w = g.width();
 		int h = g.height();
-		int band = (h + 3) / 4;
-		for (int i = 0; i < 4; i++) {
-			g.rect(0, i * band, g.width(), band + 1, grad[i]);
-		}
-		if (idx >= 2) {
+		g.picture(painting(kind, w, h), 0, 0, 0, 0, w, h);
+		if (kind.stars) {
 			Sprite star = atlas.get("fx.star");
-			for (int i = 0; i < 40; i++) {
-				float sx = Math.floorMod((int) (i * 97 - camX * 0.1f), g.width());
-				float sy = Math.floorMod((int) (i * 53 - camY * 0.1f), Math.max(1, h));
-				int a = (int) (120 + 120 * Math.sin(time * 1.7 + i));
-				g.sprite(star, sx, sy, 1, (Math.max(30, Math.min(255, a)) << 24) | 0xFFFFFF);
+			for (int i = 0; i < 16; i++) {
+				float sx = Noise.unit(i, 1, 77) * w;
+				float sy = Noise.unit(i, 2, 77) * h * (kind == Kind.DAWN ? 0.4f : 1);
+				int a = (int) (110 + 110 * Math.sin(time * 1.7 + i * 2.1));
+				g.sprite(star, sx, sy, 1, Math.max(20, a) << 24 | 0xFFFFFF);
 			}
 		}
-		Sprite cloud = atlas.get(idx == 3 || idx == 4 ? "fx.void_cloud" : "fx.cloud");
-		for (int i = 0; i < 6; i++) {
-			float speed = 3 + i * 1.3f;
-			float span = g.width() + cloud.w() * 2f;
-			float cx = (float) (Math.floorMod((int) (i * 131 + time * speed - camX * 0.25f), (int) span)) - cloud.w();
-			float cy = 20 + i * 29 - camY * 0.2f;
-			cy = Math.floorMod((int) cy, Math.max(1, h + 40)) - 20;
-			int alpha = idx == 0 ? 220 : idx == 4 ? 90 : 140;
-			g.sprite(cloud, cx, cy, 1, (alpha << 24) | 0xFFFFFF);
+		// far islands hang almost still, clouds go past them at their own pace
+		for (int i = 0; i < 3; i++) {
+			Sprite isle = atlas.get("sky.isle" + i);
+			float span = w + isle.w() + 80;
+			float x = wrap(i * 211 + 60 - camX * 0.09f + time * 0.35f, span) - isle.w() - 20;
+			float y = wrap(i * 97 + 24 - camY * 0.07f, h + 60f) - 40 + (float) Math.sin(time * 0.35f + i * 2) * 2;
+			g.sprite(isle, x, y, 1, kind.isles);
+		}
+		boolean dark = kind == Kind.VOID || kind == Kind.DEEP;
+		for (int i = 0; i < 8; i++) {
+			int size = i % 3 == 0 ? 0 : i % 3 == 1 ? 1 : 2;
+			Sprite cloud = atlas.get((dark ? "sky.dark" : "sky.cloud") + size);
+			float near = 0.14f + size * 0.09f;
+			float span = w + cloud.w() + 40;
+			float x = wrap(i * 173 + time * (2 + size * 1.6f) - camX * near, span) - cloud.w() - 10;
+			float y = wrap(i * 61 + 13 - camY * near * 0.8f, h + 70f) - 40;
+			g.sprite(cloud, x, y, 1, kind.clouds);
+		}
+	}
+
+	private static float wrap(float v, float span) {
+		float r = v % span;
+		return r < 0 ? r + span : r;
+	}
+
+	private static Picture painting(Kind kind, int w, int h) {
+		if (painted == null || paintedKind != kind || painted.w != w || painted.h != h) {
+			painted = new Picture(w, h, paint(kind, w, h));
+			paintedKind = kind;
+		}
+		return painted;
+	}
+
+	/** A colour somewhere on the way down, t from 0 to 1. */
+	private static int gradient(int[] stops, float t) {
+		float at = Math.max(0, Math.min(0.9999f, t)) * (stops.length - 1);
+		int i = (int) at;
+		return Ramps.mix(stops[i], stops[i + 1], at - i);
+	}
+
+	private static int[] paint(Kind kind, int w, int h) {
+		int[] shades = new int[STEPS + 2];
+		for (int i = 0; i < shades.length; i++) {
+			shades[i] = gradient(kind.stops, i / (float) STEPS);
+		}
+		int[] px = new int[w * h];
+		for (int y = 0; y < h; y++) {
+			float t = (y + 0.5f) / h;
+			for (int x = 0; x < w; x++) {
+				float at = t * STEPS;
+				switch (kind) {
+					case DAY -> {
+						// a bank of cloud low down, far behind everything
+						float n = Noise.soft(x, y * 2.4f, 64, 5) * 0.7f + Noise.soft(x, y * 2.4f, 21, 6) * 0.3f;
+						at += n > 0.86f - t * 0.5f ? 5 : 0;
+					}
+					case DUSK, DAWN -> {
+						// long streaks that catch the light from under the edge of the world
+						float n = Noise.soft(x * 0.3f, y * 2.6f, 26, 7) * 0.7f + Noise.soft(x * 0.5f, y * 3, 11, 8) * 0.3f;
+						at += n > 0.66f ? 4.5f : n > 0.56f ? 2.2f : 0;
+					}
+					case NIGHT -> {
+						// a river of light from one corner to the other
+						float off = (x - w * 0.5f) * 0.42f + (y - h * 0.5f);
+						float band = Math.max(0, 1 - Math.abs(off + 26 * (Noise.soft(x, y, 60, 9) - 0.5f)) / (h * 0.3f));
+						at += band * band * (3 + 5 * Noise.soft(x, y, 23, 10));
+					}
+					case VOID -> {
+						float n = Noise.soft(x, y * 1.4f, 90, 11) * 0.6f + Noise.soft(x + 40, y * 1.4f, 30, 12) * 0.4f;
+						at += Math.max(0, n - 0.46f) * 34;
+					}
+					case DEEP -> {
+						// the light of the well, a long way up
+						float ray = Noise.smooth((x - w * 0.5f) / (0.5f + t) * 0.5f, 0, 14, 13);
+						at += Math.max(0, ray - 0.55f) * 12 * (1 - t);
+					}
+				}
+				int step = (int) at;
+				if (at - step > (BAYER[(y & 3) * 4 + (x & 3)] + 0.5f) / 16f) {
+					step++;
+				}
+				px[y * w + x] = shades[Math.max(0, Math.min(shades.length - 1, step))];
+			}
+		}
+		if (kind.stars) {
+			int n = w * h / 420;
+			for (int i = 0; i < n; i++) {
+				int x = (int) (Noise.unit(i, 3, 91) * w);
+				int y = (int) (Noise.unit(i, 4, 91) * h);
+				float bright = Noise.unit(i, 5, 91) * (kind == Kind.DAWN ? Math.max(0, 1 - 2.4f * y / h) : 1);
+				px[y * w + x] = Ramps.mix(px[y * w + x], i % 7 == 0 ? 0xFFFFE6B8 : 0xFFE8ECFF, bright * bright * 0.85f);
+			}
+		}
+		if (kind == Kind.NIGHT) {
+			moon(px, w, h, w * 0.8f, h * 0.2f, 13);
+		}
+		return px;
+	}
+
+	private static void moon(int[] px, int w, int h, float cx, float cy, float r) {
+		for (int y = Math.max(0, (int) (cy - r * 4)); y < Math.min(h, cy + r * 4); y++) {
+			for (int x = Math.max(0, (int) (cx - r * 4)); x < Math.min(w, cx + r * 4); x++) {
+				float d = (float) Math.hypot(x + 0.5f - cx, y + 0.5f - cy);
+				int i = y * w + x;
+				float bite = (float) Math.hypot(x + 0.5f - cx - r * 0.45f, y + 0.5f - cy + r * 0.2f);
+				if (d < r && bite > r * 0.86f) {
+					boolean sea = Noise.smooth(x, y, 4, 21) > 0.68f;
+					px[i] = sea ? 0xFFD8D4E4 : d > r - 1.4f && x > cx ? 0xFFDCD8E8 : 0xFFFBF6E4;
+				} else {
+					float halo = Math.max(0, 1 - d / (r * 3.6f));
+					px[i] = Ramps.mix(px[i], 0xFF9A98D8, halo * halo * 0.4f);
+				}
+			}
 		}
 	}
 }

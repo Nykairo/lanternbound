@@ -55,8 +55,8 @@ public final class TrophyShelf extends Entity {
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
 		for (int i = 0; i < trophies.size() && i < HOLDS; i++) {
-			float sx = Math.round(ix) + slotX(i) - x;
-			float sy = Math.round(iy) + slotY(i) - y;
+			float sx = g.snap(ix) + slotX(i) - x;
+			float sy = g.snap(iy) + slotY(i) - y;
 			g.draw(level.sprite("trophy." + trophies.get(i).icon()), sx, sy);
 		}
 	}

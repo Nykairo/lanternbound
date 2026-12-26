@@ -8,34 +8,34 @@ music supper
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH...HH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH...HH
-HH...HH......HH...........HHH,..........HHH...HH
-HH.,...,..........,.,....,............,...H...HH
-HH.pppppp................,.......,........H...HH
-HH,ppppppp..,.,.................,....,.....__.HH
+HH,,,HH,,.,..HH...........HHH...........HHH...HH
+HH,,,,,,,.,.........,,....................H...HH
+HH,ppppppp,...............................H...HH
 HH.ppppppp.................................__.HH
-HH.ppppppp.....,....,......................__.HH
-HH.pppppp.................,...,.......,....__,HH
-HHH,.ppp,...............,..................__.HH
-HHH.,,.....................................__,HH
-HH....,....................................__.HH
-HH...........,.....,.,.,,.............,....__.HH
-HH....,.......,.................,..........__HHH
+HH.ppppppp.................................__.HH
+HH.ppppppp.................................__.HH
+HH.ppppppp.............,,..................__.HH
+HHH,,.,,...............,,........,,........__.HH
+HHH,..,,,........,,.........,.....,........__,HH
+HH....,,,.................,,,,.............__,HH
+HH.........................................__.HH
+HH.........................................__HHH
 _____________________________________________HHH
-_____________________________________________,HH
-............,..,................,.,.....,....,HH
-.....,...............,.....,.,.........,......HH
-HH........,............,.,.........,...,......HH
-HH......,,.,...,....,.....,.....,....,,..,...HHH
-HH....,...,.,...................,.....,.......HH
-HH.....................,.....,....,.........,.HH
-HH,......................,..,........,,.....,.HH
-HH........,..,,........,......................HH
-HHH....,...........,,.........,.......,.,.,...HH
-HHH.............,..,...,..........,...........HH
-HH..,....,.....,.......,.,...................,HH
-HH....,...............,..................,....HH
-HH........,.,...............,,...,.,.,.......HHH
-HH......HHH...........HH..........,.H.......H.HH
+_____________________________________________.HH
+.........................................,....HH
+.................,..,,..................,,....HH
+HH...............,,.,,.................,,.....HH
+HH...............,,.,,.................,.....HHH
+HH..............,,,,,,.....,,,.......,,.......HH
+HH..............,,,,,......,,,................HH
+HH...................,,,,,......,............,HH
+HH..................,,,,,,...,................HH
+HHH.................,,,,,...,,.............,..HH
+HHH.........................................,,HH
+HH............................................HH
+HH......................................,,,...HH
+HH.......................................,...HHH
+HH......HHH...........HH............H.......H.HH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -91,39 +91,39 @@ prop long_table 39 12
 prop table_chair 38 10
 prop table_chair 40 13
 prop soup_pot 6 6
-prop flowers_c 24 19
-prop flowers_c 7 26
-prop night_tree 27 18
-prop flowers_c 4 2
-prop night_tree 36 4
-prop night_tree 4 27
-prop flowers_c 39 7
-prop flowers_c 15 4
-prop bush 39 16
-prop night_tree 11 2
-prop night_tree 12 29
-prop flowers_c 15 7
-prop bush 22 7
-prop flowers_c 29 24
-prop bush 20 3
-prop bush 24 27
-prop night_tree 32 6
-prop bush 32 22
-prop night_tree 44 20
-prop bush 26 16
-prop pebbles 31 27
-prop pebbles 8 18
-prop pebbles 39 17
-prop leaves 14 8
-prop leaves 13 5
-prop leaves 11 23
-prop leaves 4 9
-prop pebbles 25 19
-prop pebbles 21 28
-prop pebbles 26 21
-prop pebbles 13 28
-prop leaves 2 19
-prop pebbles 36 8
-prop pebbles 13 4
-prop pebbles 28 24
-prop leaves 9 20
+prop flowers_c 3 24
+prop night_tree 34 29
+prop night_tree 33 27
+prop bush 34 5
+prop flowers_c 41 16
+prop flowers_c 14 3
+prop flowers_c 9 18
+prop bush 29 22
+prop night_tree 16 24
+prop flowers_c 39 19
+prop bush 34 2
+prop night_tree 8 16
+prop flowers_c 20 3
+prop bush 25 24
+prop night_tree 27 22
+prop night_tree 8 25
+prop bush 18 24
+prop night_tree 44 16
+prop flowers_c 15 6
+prop flowers_c 11 3
+prop leaves 8 27
+prop leaves 18 23
+prop leaves 12 28
+prop pebbles 10 5
+prop leaves 26 16
+prop leaves 22 18
+prop leaves 30 22
+prop leaves 9 23
+prop leaves 18 29
+prop leaves 31 7
+prop leaves 6 25
+prop leaves 38 20
+prop leaves 18 4
+prop leaves 6 26
+prop leaves 42 22
+prop leaves 10 25

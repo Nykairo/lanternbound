@@ -22,9 +22,11 @@ final class Hazards {
 	static void dots(Canvas g, float x1, float y1, float x2, float y2, float step, int color) {
 		float len = (float) Math.hypot(x2 - x1, y2 - y1);
 		int n = Math.max(1, Math.round(len / step));
+		float bx = g.snap(x1);
+		float by = g.snap(y1);
 		for (int i = 0; i <= n; i++) {
 			float f = i / (float) n;
-			g.rect(Math.round(x1 + (x2 - x1) * f), Math.round(y1 + (y2 - y1) * f), 1, 1, color);
+			g.rect(bx + Math.round((x2 - x1) * f), by + Math.round((y2 - y1) * f), 1, 1, color);
 		}
 	}
 
@@ -216,8 +218,8 @@ final class Hazards {
 			for (int k = 1; k * 22 < len; k++) {
 				// little knots of silk along it
 				float f = k * 22 / len;
-				int kx = Math.round(ax + (bx - ax) * f);
-				int ky = Math.round(ay + (by - ay) * f);
+				float kx = g.snap(ax) + Math.round((bx - ax) * f);
+				float ky = g.snap(ay) + Math.round((by - ay) * f);
 				g.rect(kx - 1, ky, 3, 1, alpha(0xFFFFFF, 0.7f * a));
 				g.rect(kx, ky - 1, 1, 3, alpha(0xFFFFFF, 0.5f * a));
 			}
@@ -305,7 +307,7 @@ final class Hazards {
 				float bx = sx + (float) Math.cos(a) * r * 0.55f;
 				float by = sy + (float) Math.sin(a) * r * 0.4f;
 				int size = ph < 0.7f ? 1 : 2;
-				g.rect(Math.round(bx), Math.round(by - ph * 2), size, size, alpha(0xFFD860, (1 - ph) * fade));
+				g.rect(g.snap(bx), g.snap(by - ph * 2), size, size, alpha(0xFFD860, (1 - ph) * fade));
 			}
 		}
 
@@ -314,7 +316,7 @@ final class Hazards {
 			if (lit) {
 				Sprite glow = level.sprite(r > 26 ? "fx.glow_l" : "fx.glow_m");
 				float fade = Math.min(1, (WARN + life - t) / 0.8f);
-				g.sprite(glow, Math.round(x - cx - glow.w() / 2f), Math.round(y - cy - glow.h() / 2f), 1, alpha(0xFF7A2A, 0.35f * fade));
+				g.sprite(glow, g.snap(x - cx - glow.w() / 2f), g.snap(y - cy - glow.h() / 2f), 1, alpha(0xFF7A2A, 0.35f * fade));
 			}
 		}
 	}
@@ -407,7 +409,7 @@ final class Hazards {
 			Sprite s = level.sprite("fx.ice_crystal." + ((int) (level.time * 3 + x) & 1));
 			float grow = Math.min(1, t / 0.3f);
 			int shake = shatterIn >= 0 ? (int) (Math.sin(level.time * 60) * 1.2f) : 0;
-			g.sprite(s, Math.round(sx - s.w() / 2f) + shake, Math.round(sy - s.h() * grow) + 1, 1, alpha(0xFFFFFF, grow));
+			g.sprite(s, g.snap(sx - s.w() / 2f) + shake, g.snap(sy - s.h() * grow) + 1, 1, alpha(0xFFFFFF, grow));
 		}
 	}
 
@@ -473,12 +475,12 @@ final class Hazards {
 				int c = alpha(0xFF6050, 0.35f + 0.55f * p);
 				dots(g, sx - reach, sy, sx + reach, sy, 3, c);
 				dots(g, sx, sy - reach * 0.75f, sx, sy + reach * 0.75f, 3, c);
-				g.rect(Math.round(sx - reach * p), Math.round(sy), Math.round(reach * p * 2), 1, alpha(0xFF6050, 0.25f));
+				g.rect(g.snap(sx) - Math.round(reach * p), g.snap(sy), 2 * Math.round(reach * p), 1, alpha(0xFF6050, 0.25f));
 			}
 			// the key itself, turning in the last moment before it goes off
 			boolean turning = !turned && t > delay - 0.25f;
 			Sprite s = level.sprite("fx.floor_key." + (turning || turned ? 1 : 0));
-			g.sprite(s, Math.round(sx - s.w() / 2f), Math.round(sy - s.h() + 2), 1, Canvas.WHITE);
+			g.sprite(s, g.snap(sx - s.w() / 2f), g.snap(sy - s.h() + 2), 1, Canvas.WHITE);
 		}
 	}
 
@@ -674,7 +676,7 @@ final class Hazards {
 					float hy = lane * LANE + LANE - 6 - cy - (k == 1 ? 6 : 0);
 					String name = dir > 0 ? "fx.dream_horse." : "fx.dream_horse_l.";
 					Sprite s = level.sprite(name + ((int) (t * 10 + k + lane) & 1));
-					g.sprite(s, Math.round(hx - s.w() / 2f), Math.round(hy - s.h()), 1, alpha(0xFFFFFF, 0.85f));
+					g.sprite(s, g.snap(hx - s.w() / 2f), g.snap(hy - s.h()), 1, alpha(0xFFFFFF, 0.85f));
 				}
 			}
 		}
@@ -746,13 +748,18 @@ final class Hazards {
 		@Override
 		void lit(Canvas g, Level level, float cx, float cy, float alpha) {
 			float wake = Math.min(1, t / 0.6f) * Math.min(1, (life - t) / 0.3f);
-			Boss.wedge(g, owl.x - cx, owl.y - cy, reach, angle, HALF, alpha(0xFFF2B0, 0.16f * wake));
-			Boss.wedge(g, owl.x - cx, owl.y - cy, reach * 0.6f, angle, HALF * 0.6f, alpha(0xFFF6D0, 0.14f * wake));
+			float ox = owl.lerpX(alpha) - cx;
+			float oy = owl.lerpY(alpha) - cy;
+			Boss.wedge(g, ox, oy, reach, angle, HALF, alpha(0xFFF2B0, 0.16f * wake));
+			Boss.wedge(g, ox, oy, reach * 0.6f, angle, HALF * 0.6f, alpha(0xFFF6D0, 0.14f * wake));
 			// two lamp-bright eyes on the owl
-			float ex = owl.x - cx;
-			float ey = owl.y - cy - 30;
-			g.rect(Math.round(ex - 4), Math.round(ey), 2, 2, alpha(0xFFE07A, wake));
-			g.rect(Math.round(ex + 2), Math.round(ey), 2, 2, alpha(0xFFE07A, wake));
+			for (int side = -1; side <= 1; side += 2) {
+				float ex = g.snap(ox) + side * 6;
+				float ey = g.snap(oy) - 64;
+				g.rect(ex - 3, ey - 2, 6, 5, alpha(0xFFE07A, wake));
+				g.rect(ex - 2, ey - 3, 4, 7, alpha(0xFFE07A, wake));
+				g.rect(ex - 1, ey - 1, 2, 3, alpha(0x1B1426, wake));
+			}
 		}
 	}
 
@@ -812,12 +819,12 @@ final class Hazards {
 		@Override
 		void lit(Canvas g, Level level, float cx, float cy, float alpha) {
 			Font f = level.game.font();
-			float hx = Math.round(mark.lerpX(alpha) - cx);
-			float hy = Math.round(mark.lerpY(alpha) - cy - 44);
+			float hx = g.snap(mark.lerpX(alpha) - cx);
+			float hy = g.snap(mark.lerpY(alpha) - cy - 44);
 			String n = Integer.toString(hits);
 			int w = Math.max(14, f.width(n) + 9);
 			float sway = (float) Math.sin(t * 4) * 1.2f;
-			float left = Math.round(hx - w / 2f + sway);
+			float left = g.snap(hx - w / 2f + sway);
 			// a parchment tag on a string
 			g.rect(hx, hy + 9, 1, 6, 0xFF6A5A48);
 			g.rect(left - 1, hy - 1, w + 2, 11, 0xFF3A2A1C);
@@ -829,7 +836,7 @@ final class Hazards {
 			if (t < 2f && need == hits) {
 				String hint = "Hit it " + need + " times!";
 				float a = Math.min(1, (2f - t) * 2);
-				f.outline(g, hint, Math.round(hx - f.width(hint) / 2f), hy + 52, alpha(0xFFE6B0, a), alpha(0x1B1426, a));
+				f.outline(g, hint, g.snap(hx - f.width(hint) / 2f), hy + 52, alpha(0xFFE6B0, a), alpha(0x1B1426, a));
 			}
 		}
 	}
@@ -974,8 +981,8 @@ final class Hazards {
 				}
 				double a = i * 2.3;
 				float d = r * grow * (0.25f + 0.1f * i % 0.7f);
-				int gx = Math.round(sx + (float) Math.cos(a) * d);
-				int gy = Math.round(sy + (float) Math.sin(a) * d * 0.72f);
+				float gx = g.snap(sx) + Math.round(Math.cos(a) * d);
+				float gy = g.snap(sy) + Math.round(Math.sin(a) * d * 0.72f);
 				g.rect(gx, gy - 1, 1, 3, alpha(0xFFFFFF, fade));
 				g.rect(gx - 1, gy, 3, 1, alpha(0xFFFFFF, fade));
 			}
@@ -1040,8 +1047,8 @@ final class Hazards {
 		@Override
 		void lit(Canvas g, Level level, float cx, float cy, float alpha) {
 			Font f = level.game.font();
-			float hx = hush.x - cx;
-			float hy = hush.y - cy;
+			float hx = hush.lerpX(alpha) - cx;
+			float hy = hush.lerpY(alpha) - cy;
 			if (t < WARN) {
 				float rise = t / WARN;
 				// rings closing in on the Hush, like a breath being drawn
@@ -1049,7 +1056,7 @@ final class Hazards {
 					float r = 60 * (1 - (rise + k / 3f) % 1) + 6;
 					Boss.ellipse(g, hx, hy, r, alpha(0xE8E4F8, 0.25f + 0.45f * (1 - r / 66)));
 				}
-				f.outline(g, "Shhh...", Math.round(hx - f.width("Shhh...") / 2f), Math.round(hy - 50 - rise * 6),
+				f.outline(g, "Shhh...", g.snap(hx - f.width("Shhh...") / 2f), g.snap(hy - 50 - rise * 6),
 						alpha(0xF4F0FF, Math.min(1, t * 5)), alpha(0x2A2438, Math.min(1, t * 5)));
 				return;
 			}
@@ -1147,15 +1154,15 @@ final class Hazards {
 			float sx = px + (x - px) * alpha - cx;
 			float sy = py + (y - py) * alpha - cy;
 			Sprite glow = level.sprite("fx.glow_l");
-			g.sprite(glow, Math.round(sx - glow.w() / 2f), Math.round(sy - glow.h() / 2f), 1, alpha(0xFFD27A, 0.45f * fade));
+			g.sprite(glow, g.snap(sx - glow.w() / 2f), g.snap(sy - glow.h() / 2f), 1, alpha(0xFFD27A, 0.45f * fade));
 			Boss.disc(g, sx, sy, r, alpha(0xFFE6A0, 0.16f * fade));
 			Boss.ellipse(g, sx, sy, r, alpha(0xFFF2C0, 0.85f * fade));
 			Boss.ellipse(g, sx, sy, r + 1, alpha(0xF6B93B, 0.5f * fade));
 			Sprite sun = level.sprite("npc.sun4.d" + ((int) (t * 2.5f) & 1));
 			float bob = (float) Math.sin(t * 2.2f) * 2;
-			g.sprite(sun, Math.round(sx - sun.ox()), Math.round(sy - r * 0.72f - 4 + bob - sun.oy()), 1, alpha(0xFFFFFF, fade));
+			g.sprite(sun, g.snap(sx - sun.ox()), g.snap(sy - r * 0.72f - 4 + bob - sun.oy()), 1, alpha(0xFFFFFF, fade));
 			if (t < 2.2f) {
-				level.game.font().centered(g, "Stay in my light!", Math.round(sx), Math.round(sy - r * 0.72f - 30 + bob),
+				level.game.font().centered(g, "Stay in my light!", sx, g.snap(sy - r * 0.72f - 30 + bob),
 						alpha(0xFFF2C0, fade * Math.min(1, (2.2f - t) * 2)));
 			}
 		}
@@ -1244,7 +1251,7 @@ final class Hazards {
 			float a = Math.min(1, t / 0.3f) * Math.min(1, (life - t) / 0.4f);
 			Boss.disc(g, sx, sy, r, alpha(0x000000, 0.3f * a));
 			Sprite s = level.sprite("fx.cog." + ((int) (t * 14) & 1));
-			g.sprite(s, Math.round(sx - s.w() / 2f), Math.round(sy - s.h() + 3), 1, alpha(0xFFFFFF, a));
+			g.sprite(s, g.snap(sx - s.w() / 2f), g.snap(sy - s.h() + 3), 1, alpha(0xFFFFFF, a));
 		}
 	}
 }

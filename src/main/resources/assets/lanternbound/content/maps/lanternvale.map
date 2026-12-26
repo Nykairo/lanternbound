@@ -7,45 +7,45 @@ sky dusk
 music town
 ground
 HHHHHHHH___HHHHHHHHHHHHHHHH___HHHHHHHHHHHHHHHHHHHHHHHHHHHH
-HHHHHHHH___HHHHHHHHHHHHHHHH___HHHHHHHHHHHHHHHHHHHHHHHHHHHH
-HH...HH.___..HH...........H___,.........HHH...........HHHH
-HH..,...__...,.............__....................,......HH
-HH......__.................__.,.,.......................HH
-HH......__......,........,.__.................,.........HH
-HH......__.................__...........................HH
-HH......__.....,...........__...........................HH
-HH,.....___......,.........__......,..................____
-HHH......___...............__......................_______
-HHH......___...............__...................__________
-HH........___..,...........__==............,.,.______..HHH
-HH.....,...___.....,...====__======...........____.....HHH
-HH.........____......===============........____........HH
-HH..........___.....==================.....____.........HH
-HH........,..___..====================....____..........HH
-HH............___.=====================,.____...........HH
-HH............___.======================____............HH
-===============___=====================___====.,........HH
-================__=====================__=============..HH
+HHHHHHH____HHHHHHHHHHHHHHHH___HHHHHHHHHHHHHHHHHHHHHHHHHHHH
+HH...HH____..HH...........H___.........,HHH.......,,..HHHH
+HH.....__..................__........,,,............,,..HH
+HH.....__..................__.......,,,,.............,..HH
+HH.....__..................__...........................HH
+HH....___..................__...........................HH
+HH....___........,.........__...........................HH
+HH....__............,......__.........................____
+HHH...__............,......__.......,.............._______
+HHH...__..............,..,,__.....,,,...........__________
+HH....__..............,....__==.....,..........______..HHH
+HH....___..............====__======.,.........____.....HHH
+HH....___........,,..===============.,,.....____........HH
+HH.....__........,,.==================,..,.____.........HH
+HH.....__.........====================....____..........HH
+HH.....____.......=====================..____......,....HH
+HH....._________..======================____......,,....HH
+=========_________=====================___====.....,....HH
+==============____=====================__=============..HH
 ==========================================================
-===.....,..........====================....===============
-HH.................==================.............,=======
-HH...............,...================...................HH
-HHH.............,.....============......................HH
-HHH...,,.,................====...,...................,..HH
-HH...........,.......,.....===..................,......HHH
-HH.....................,..====.........................HHH
-HH........................====..........................HH
-HH...............,........===...........::.::.::.:::::.:HH
-HH..................,.....===.........,.::::::::::::..::HH
-HH............,........,..===..........,:.::::::::.:::::HH
-HH..........,............====...........:::::::::::.::::HH
-HHH......................====..............:::.::::::..:HH
-HHH......................===............:::.:::.:::::::.HH
-HH..........,..,.........===............:.:::::.:.:::..:HH
-HH.......................===............:::::::::.:::::.HH
-HH.,......,.............====.....,......::::::::::::..::HH
-HH....................,.====............::::.::::::.::::HH
-HHH............H......HH===.........HH...::::.::.::::::.HH
+===....,,,,,.......====================....===============
+HH.................==================..............=======
+HH...................================...................HH
+HHH...................============......................HH
+HHH.......................====..........................HH
+HH,........................===.........................HHH
+HH,,,.....................====.........................HHH
+HH,,,.....................====..........................HH
+HH.,,.....................===.............:::::::::.::::HH
+HH........................===.....,.......:::::::....:::HH
+HH........................===....,,.....:::::::::....:::HH
+HH.......................====....,,,....:::::::..:...:::HH
+HHH......................====.....,.....:::::::::::.::::HH
+HHH...,,..,,.............===,....,......::::::.:::::::::HH
+HH....,,,,,..............===............::::::.:::::::::HH
+HH.....,,,...............===..,,........::::::::::::...:HH
+HH......................====..,,.....,,...::::::::.:.:::HH
+HH......................====..,,.....,,...::::::::.:..::HH
+HHH............H......HH===.........HH..::::::::::::..::HH
 HHHHHHHHHHHHHHHHHHHHHHHH===HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHH===HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -114,14 +114,20 @@ prop house_library 14 27
 prop house_town 37 26
 prop house_cottage 6 31
 prop bell_tower 48 31
-prop fence_h 40 28
+prop fence_h 41 28
 prop fence_h 42 28
-prop fence_h 44 28
+prop fence_h 43 28
+prop fence_h 45 28
 prop fence_h 46 28
+prop fence_h 47 28
 prop fence_h 48 28
+prop fence_h 49 28
 prop fence_h 50 28
+prop fence_h 51 28
 prop fence_h 52 28
+prop fence_h 53 28
 prop fence_h 54 28
+prop fence_h 55 28
 prop grave_cross 42 33
 prop gravestone 44 35
 prop gravestone 47 36
@@ -140,61 +146,61 @@ prop lamp 10 21
 prop lamp 46 18
 prop lamp 52 23
 prop lamp 29 6
-prop lamp 8 10
+prop lamp 9 10
 prop lamp 50 12
 prop bench 22 15
 prop bench 34 15
-prop barrel 16 15
+prop barrel 16 16
 prop crate 17 16
 prop cart 44 24
-prop tree_oak 34 34
-prop tree_oak 3 6
-prop tree_dead 6 37
-prop tree_birch 46 2
-prop tree_oak 3 13
-prop tree_dead 30 7
-prop tree_oak 38 36
-prop tree_dead 6 6
-prop tree_birch 25 27
-prop tree_birch 20 38
-prop tree_dead 32 4
-prop tree_birch 22 33
-prop tree_oak 22 36
-prop tree_oak 17 39
-prop tree_oak 32 6
+prop tree_oak 15 36
+prop tree_oak 4 37
 prop tree_oak 52 6
-prop tree_birch 42 24
-prop tree_birch 6 39
-prop tree_dead 14 33
-prop tree_oak 55 15
-prop tree_birch 13 36
-prop tree_dead 45 9
-prop pebbles 51 17
-prop pebbles 53 18
-prop flowers_a 12 4
-prop flowers_a 49 22
-prop flowers_b 20 29
-prop pebbles 45 7
-prop flowers_a 23 35
-prop flowers_a 22 31
-prop flowers_b 18 10
-prop flowers_b 44 4
-prop flowers_a 17 36
-prop flowers_a 4 11
-prop leaves 13 38
-prop flowers_b 19 32
-prop pebbles 51 33
-prop leaves 45 39
-prop pebbles 9 25
-prop pebbles 23 32
-prop flowers_a 8 16
-prop flowers_b 50 9
-prop flowers_b 52 14
-prop flowers_b 33 37
-prop leaves 50 35
-prop pebbles 9 35
-prop flowers_b 43 9
-prop flowers_b 49 25
+prop tree_birch 15 6
+prop tree_dead 31 31
+prop tree_oak 2 6
+prop tree_dead 33 37
+prop tree_oak 34 2
+prop tree_oak 3 25
+prop tree_oak 7 36
+prop tree_dead 12 5
+prop tree_dead 39 4
+prop tree_birch 19 30
+prop tree_birch 30 36
+prop tree_dead 8 24
+prop tree_oak 45 2
+prop tree_birch 49 3
+prop tree_oak 28 38
+prop tree_birch 38 36
+prop tree_oak 45 10
+prop tree_oak 52 3
+prop tree_birch 18 35
+prop leaves 35 39
+prop pebbles 5 27
+prop pebbles 10 6
+prop leaves 2 14
+prop pebbles 4 39
+prop leaves 18 13
+prop leaves 11 33
+prop flowers_a 30 30
+prop leaves 54 15
+prop flowers_a 34 29
+prop pebbles 23 2
+prop leaves 11 9
+prop flowers_b 15 35
+prop flowers_a 17 32
+prop pebbles 19 27
+prop leaves 42 3
+prop leaves 22 27
+prop flowers_a 54 17
+prop flowers_a 18 34
+prop pebbles 50 9
+prop flowers_a 54 14
+prop flowers_a 35 2
+prop flowers_b 24 32
+prop flowers_a 29 7
+prop leaves 52 26
+prop leaves 45 7
 prop mayor_board 25 9
 prop stall_hats 17 22
 prop rematch_bell 51 17

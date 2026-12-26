@@ -645,7 +645,7 @@ public class Enemy extends Actor {
 			return;
 		}
 		Sprite shadow = level.sprite(radius > 8 ? "fx.shadow_l" : "fx.shadow");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x55000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x55000000);
 		if (phase == Phase.WINDUP) {
 			float pulse = level.calm() ? 0.6f : 0.5f + 0.5f * (float) Math.sin(phaseTime * 22);
 			int a = (int) (90 + 120 * pulse);
@@ -655,7 +655,7 @@ public class Enemy extends Actor {
 				case CHARGER -> {
 					Sprite dot = level.sprite("fx.warn_dot");
 					for (int i = 1; i <= 6; i++) {
-						g.sprite(dot, Math.round(ix + actX * i * 14) - 2, Math.round(iy + actY * i * 14) - 2, 1, (a << 24) | 0xFF7060);
+						g.sprite(dot, g.snap(ix + actX * i * 14) - 2, g.snap(iy + actY * i * 14) - 2, 1, (a << 24) | 0xFF7060);
 					}
 				}
 				default -> {
@@ -667,7 +667,7 @@ public class Enemy extends Actor {
 	private static void warn(Canvas g, Level level, float cx, float cy, float r, int alpha) {
 		String name = r <= 16 ? "fx.warn_16" : r <= 32 ? "fx.warn_32" : "fx.warn_48";
 		Sprite s = level.sprite(name);
-		g.sprite(s, Math.round(cx - s.w() / 2f), Math.round(cy - s.h() / 2f), 1, (alpha << 24) | 0xFF6050);
+		g.sprite(s, g.snap(cx - s.w() / 2f), g.snap(cy - s.h() / 2f), 1, (alpha << 24) | 0xFF6050);
 	}
 
 	@Override
@@ -683,28 +683,25 @@ public class Enemy extends Actor {
 			sink = phaseTime * 10;
 		}
 		float shakeX = phase == Phase.WINDUP && def.ai() != Ai.FLYER && !level.calm() ? (float) Math.sin(phaseTime * 60) : 0;
-		float sx = Math.round(ix + shakeX) - s.ox();
-		float sy = Math.round(iy - z + sink) - s.oy();
+		float sx = g.snap(ix + shakeX) - s.ox();
+		float sy = g.snap(iy - z + sink) - s.oy();
 		g.sprite(s, sx, sy, 1, (alpha << 24) | (tint & 0xFFFFFF));
 		boolean tell = phase == Phase.WINDUP && level.blink(phaseTime, 14);
 		if (flash > 0 || tell) {
 			Sprite f = level.game.atlas().get(name + ".flash");
 			g.sprite(f, sx, sy, 1, level.soften(flash > 0 ? 0xE0FFFFFF : 0x90FF5040));
 		}
-		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
-			level.fx.ember(x + level.rng.range(-4f, 4f), y - 6 - z);
-		}
 		if (!title.isEmpty() && phase != Phase.DYING) {
 			// a wanted foe wears its name, so you know you found the right one
 			var font = level.game.font();
-			float ty = Math.round(iy - z) - s.oy() - 15;
-			font.shadow(g, title, Math.round(ix - font.width(title) / 2f), ty, 0xFFFFE07A);
+			float ty = g.snap(iy - z) - s.oy() - 15;
+			font.shadow(g, title, g.snap(ix - font.width(title) / 2f), ty, 0xFFFFE07A);
 		}
 		// small health bar once damaged
 		if ((hp < maxHp || !title.isEmpty()) && phase != Phase.DYING) {
 			int w = def.elite() || !title.isEmpty() ? 22 : 14;
-			float bx = Math.round(ix) - w / 2f;
-			float by = Math.round(iy - z) - s.oy() - 4;
+			float bx = g.snap(ix) - w / 2f;
+			float by = g.snap(iy - z) - s.oy() - 4;
 			g.rect(bx - 1, by - 1, w + 2, 4, 0xC0140E1E);
 			g.rect(bx, by, Math.max(1, w * hp / (float) maxHp), 2, def.elite() ? 0xFFF6B93B : 0xFFE05A4C);
 		}

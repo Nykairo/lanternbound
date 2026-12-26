@@ -8,36 +8,36 @@ music cinder
 ground
 WWaaaaWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWaa_aWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWaa__WaaaaaaWWoaaaaaaaoLLWWWaaLLaaaoaoaWWWaaaoaWW
-WWaaa_aaaaaaaoaoaooaaLLLLLLLLLLLLLaaaaoaaaaaaaaaWW
-WWaaa__aaaaaaaaaaaLLLLLLLLLLLLLLLLaaaaaaaaaaaaaaWW
-WWaaoa_aaaaaaaaaaaLLLLLLLLLLLLLLLLoaaaaaoaaaoaaaWW
-WWaaaa__aaaaaaaaaaaLLLLLLLLLLLLLLLLaaaaaaaaoaaooWW
-WWaaaaa_aaaaaaaooaaaaLLLLLLLLLLLLLLaaaaaoaaaaaaWWW
-WWaaaoa_aaoaoaaaaaaoaoaaoooaaaaaaLLaooaaaaooaaaaWW
-WWWaaaao_aaaaaaaaaaaaaaa__aoaaaoaLLLaaaaaaaaaaaoWW
-WWWaaaaa_aaaaaaoaaaaaaaa__aaaaaaaLLLoaaaaooaaaaaWW
-WWaaoaaaa_aaaaaoaaaaaaaa__aaaaaoaaLLaaaoaaaaooaaWW
-WWaaaaaaa_aaaaaaaaaaaaoo__oaaoaaaaLLLaaaaaaaaaoWWW
-WWaaaaaaa__aaaaaoaaaaaaa__aaaaoaaaLLLaaaaoaaaaaWWW
-WWoaaaaaaa_aaaaaaaaaaaao__aaaaa___LLL__aaaoaaaaaWW
-WWaaaaoaaa__oaaoaaaaa____________LLL___aaooaaaaaWW
-WWaaaaaaaoa_aa__________________aLLLoaaaaaaaaaaaWW
-WWaaaaaoaao____________aaaaaaaaaLLLaaaaaaaaaaaoaWW
-WWaaaoaao_______oaaoaaaaaaaaaaaLLLaaaoaaaaaaaaaaWW
-WWaaaoa_____ooaaaaaaaaaooaaaaoLLpaaaaaaaaaaaooaoWW
-WWaoa_____aaaaaaaaaaaaaaaaaoaapppaaaaaaaaaaaaaaaWW
-WWa_____aaoaaaaaaaaoaaoaaaaaapppaaaoaaaooaoaoaaWWW
-WW____aaaaaaaaaaaaaaaaooaaaaLppaaoaaaaaaaaaaaaaWWW
-____aaaaaaaaaaaaaaaaaaaaaaaLLpaaaaaaaaaaaaooaaaaWW
-__aaaaaaaaaaaaaoaaaaaaaaoaLLLaaaaooaooooooaaaaaaWW
-aaaaaaoaoaaaoaaaoaaaaaaaaLLLaaaaaooaaaaaaaaaaaaaWW
-aaaaaaoaaaaaaaoaoaoaaaaaLLLaaaaaoaaaoaaaoaoaoaaaWW
-WWaaoaoaaaaaaaaaaaaoaaoLLLaaaaaaaaaaoaaaoaaaaaaaWW
-WWaaaaaaaaaoaaaaaaaaaaLLLaaaaaaaaaaaaaaaaaaaaaaaWW
-WWaaaaaaaaaaaaaaoaaaaLLLaaaaaoaaoaaaaaaaaaaaaoaaWW
-WWaoaaaoaaaaaaaaaaaaaLLaaaaoaaaaaaaaaaaaoaaoaaaaWW
-WWaaaaaaaooaWWaoaaaaaaaaaaWWaaaaoaaaaaaoaaaaaaoaWW
+WWaa__WaaaaaaWWaooaaaaaaLLWWWaaLLaaaaaaaWWWaaaaaWW
+WWaaa_aoaaaaaaaaaaaaaLLLLLLLLLLLLLaaaaaaaaaaooaaWW
+WWaaa__oaaaaaaaaaaLLLLLLLLLLLLLLLLaaaaaaaaaaooaaWW
+WWaaaa_aaaaaaaaaaaLLLLLLLLLLLLLLLLaaaaaaaaaaaaaaWW
+WWaaaa__aaaaaooaaaaLLLLLLLLLLLLLLLLoooaaaaaaaaaaWW
+WWaaaaa_aaaaaoooaaaaaLLLLLLLLLLLLLLoooaaaaaaaaaWWW
+WWaaaaa_aaaaaoooaaaaaaaaaaaaaaaaaLLaaaaaaaaaaaaaWW
+WWWaaaaa_aaaaoooaaaaaaaa__aaaaaaaLLLaaaaaaaaaaaaWW
+WWWaaaaa_aaaaaaooaooaaaa__aaaaaaaLLLaaaaaaaaaaaaWW
+WWaaaaaaa_aaaaaaaaooaaaa__aaaaaaaaLLaaaaaaaaaaaaWW
+WWaaaaaaa_aaaaaaaaooaaaa__aaaaaaaaLLLaaaaaaaaaaWWW
+WWaaaaaaa__aaaaaaaaaaaoa__aaaaaaaaLLLaaaaaaaooaWWW
+WWaaaaaaaa_aaaaaaaaaaoaa__aaaaa__ppppppaaaaoooaaWW
+WWaaaaaaaa__aaaaaaaao____________ppppppaaaaaoaaaWW
+WWaaaaaaaaa_oo__________________aLLLaaaaaaaaaaaaWW
+WWooooaaaaa____________ooooooaaaLLLaaaaaaaaaaaaaWW
+WWoooaaaa_______aaaaaaaooaaaaaaLLLoaaaaaaaaaaaaaWW
+WWaaaaa_____aaaaaaaaaaaaaaaaaaLLLaaaaaaaaaaaaaaaWW
+WWaaa_____oaaaaaaaaaaaaaaaaaaaLLLaaaaaaaaaaaaaaaWW
+WWa_____aaoaaaaaaaaaaaaaaaaapppppaaaaaaaaaaaaaaWWW
+WW____aaaaaaaaaaaaaaaaaaaaaapppppaaaaaaaaaaaaaaWWW
+____aaaaaaaaaaaaaaaaaaaaaaaLLLaaaaaaaaaaaaaaoooaWW
+__aaaaaaaaaaaaaaaaaaaaaaaaLLLaaaaaaaaaaaaaaooooaWW
+aaaaaaaaaaaaaaaaaaaaaaaaaLLLaaaaaaaaaaaaaaaooooaWW
+aaaaaaaaaaaaooaaaaaaaaooLLLooooaaaaaaaaaaaaaaaaaWW
+WWaaaaooaaaaooaaaoooaaoLLLooooooaaaaaaaaaaaaaaaaWW
+WWaaaaooaaaaaaaaooooooLLLoooooooaaaaaaaaaaaaaaaaWW
+WWaaaaaoaaaaaaaaooaaoLLLaoaaaooooaaaaaaaaaaaaaaaWW
+WWaaaooooaaaaaaaoooaaLLaaaaaaaaooaaaaaaaaoaaoaaaWW
+WWaaaoooaaaaWWaaoooaaaaaaaWWaaaooaaaaaaaaoaaoaaaWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 things
@@ -65,53 +65,53 @@ prop brazier 33 13
 prop brazier 45 14
 prop brazier 20 12
 prop brazier 30 12
-prop basalt 14 8
-prop lava_rock 32 23
-prop rock_s 41 29
-prop lava_rock 40 24
-prop basalt 35 21
-prop rock_s 40 27
-prop basalt 31 26
-prop basalt 19 31
-prop lava_rock 43 17
-prop basalt 38 4
-prop basalt 39 30
-prop rock_s 39 17
-prop rock_s 11 22
-prop basalt 27 27
-prop basalt 27 30
-prop basalt 10 10
-prop rock_s 4 17
-prop lava_rock 47 4
-prop basalt 34 31
-prop lava_rock 22 21
-prop rock_s 8 18
-prop basalt 37 22
-prop lava_rock 29 20
-prop lava_rock 46 13
-prop basalt 9 5
+prop basalt 47 10
+prop basalt 7 9
+prop basalt 31 29
+prop basalt 21 22
+prop lava_rock 3 13
+prop basalt 17 19
+prop lava_rock 45 17
+prop rock_s 2 18
+prop rock_s 15 15
+prop rock_s 45 22
+prop lava_rock 36 28
+prop rock_s 46 8
+prop rock_s 8 4
+prop rock_s 42 21
+prop basalt 47 26
+prop rock_s 8 30
+prop lava_rock 5 7
+prop lava_rock 43 3
+prop rock_s 13 15
+prop rock_s 11 2
+prop basalt 15 7
+prop basalt 9 6
+prop basalt 19 14
+prop lava_rock 40 20
+prop lava_rock 26 30
 prop lava_rock 5 31
-prop rock_s 41 5
-prop basalt 15 29
-prop lava_rock 3 6
-prop lava_rock 34 25
-prop pebbles 11 2
-prop pebbles 35 24
-prop pebbles 13 8
-prop pebbles 45 21
-prop pebbles 46 31
-prop pebbles 10 5
+prop rock_s 36 22
+prop rock_s 40 26
+prop basalt 38 24
+prop basalt 36 26
+prop pebbles 13 19
+prop pebbles 22 25
+prop pebbles 40 4
+prop pebbles 2 8
+prop pebbles 16 10
+prop pebbles 2 15
+prop pebbles 34 29
+prop pebbles 45 19
+prop pebbles 40 6
 prop pebbles 18 23
-prop pebbles 2 11
-prop pebbles 9 17
-prop pebbles 36 2
-prop pebbles 8 21
-prop pebbles 15 14
-prop pebbles 18 25
-prop pebbles 26 29
+prop pebbles 23 21
+prop pebbles 42 3
+prop pebbles 14 20
+prop pebbles 9 9
+prop pebbles 2 5
+prop pebbles 22 18
 prop pebbles 43 21
-prop pebbles 4 11
-prop pebbles 34 30
-prop pebbles 37 5
-prop pebbles 42 13
-prop pebbles 4 30
+prop pebbles 31 31
+prop pebbles 46 7
+prop pebbles 46 20

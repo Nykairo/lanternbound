@@ -20,11 +20,11 @@ import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
-/** Buying and selling. Selling gives back half of what a thing is worth. */
+/** Buying and selling. Selling gives back a third of what a thing costs. */
 public final class ShopScene extends Scene {
 	private final Shops.Shop shop;
 	private boolean selling;
-	private int index;
+	private final ListCursor cursor = new ListCursor();
 	private String message = "";
 	private float messageTime;
 
@@ -63,33 +63,27 @@ public final class ShopScene extends Scene {
 			close();
 			return;
 		}
-		if (in.repeat(Button.LEFT) || in.repeat(Button.RIGHT) || in.pressed(Button.MENU)) {
+		int[] r = rect();
+		boolean flip = in.repeat(Button.LEFT) || in.repeat(Button.RIGHT) || in.pressed(Button.MENU);
+		for (int i = 0; i < 2; i++) {
+			flip |= in.clicked() && in.mouseIn(r[0] + 8 + i * 64, r[1] + 21, 60, 14) && selling != (i == 1);
+		}
+		if (flip) {
 			selling = !selling;
-			index = 0;
+			cursor.reset();
 			game.audio().play("tab", 0.4f, 1f);
+			return;
 		}
 		List<String> items = list();
+		boolean hit = cursor.tick(game, items.size(), rows(), r[0] + 8, r[1] + 40, 172, 13);
 		if (items.isEmpty()) {
 			return;
 		}
-		if (in.repeat(Button.UP)) {
-			index = (index + items.size() - 1) % items.size();
-			game.audio().play("tick", 0.3f, 1.1f);
-		} else if (in.repeat(Button.DOWN)) {
-			index = (index + 1) % items.size();
-			game.audio().play("tick", 0.3f, 1.1f);
-		}
-		int[] r = rect();
-		boolean hit = false;
-		for (int i = 0; i < Math.min(items.size(), rows()); i++) {
-			if (in.hover(r[0] + 8, r[1] + 40 + i * 13, 170, 13)) {
-				index = top(items.size()) + i;
-				hit = true;
-			}
-		}
-		index = Math.min(index, items.size() - 1);
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
-			trade(items.get(index));
+		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
+			trade(items.get(cursor.index), 1);
+		} else if (selling && in.pressed(Button.ITEM)) {
+			String id = items.get(cursor.index);
+			trade(id, game.save().hero.count(id));
 		}
 	}
 
@@ -97,18 +91,14 @@ public final class ShopScene extends Scene {
 		return Math.max(4, (rect()[3] - 60) / 13);
 	}
 
-	private int top(int count) {
-		return Math.max(0, Math.min(index - rows() + 1, count - rows()));
-	}
-
-	private void trade(String id) {
+	private void trade(String id, int count) {
 		SaveGame.Hero h = game.save().hero;
 		ItemDef d = Items.get(id);
 		if (selling) {
-			h.give(id, -1);
-			h.glimmers += d.sellPrice();
+			h.give(id, -count);
+			game.giveItem("glimmers", d.sellPrice() * count);
 			game.audio().play("coin", 0.5f, 1.05f);
-			say("Sold " + d.name() + " for " + d.sellPrice() + ".");
+			say("Sold " + (count > 1 ? count + "x " : "") + d.name() + " for " + d.sellPrice() * count + ".");
 		} else {
 			int price = price(d);
 			if (h.glimmers < price) {
@@ -162,12 +152,13 @@ public final class ShopScene extends Scene {
 		if (items.isEmpty()) {
 			f.draw(g, selling ? "Nothing to sell." : "Sold out.", r[0] + 14, r[1] + 44, Colors.TEXT_FAINT);
 		}
-		int first = top(items.size());
-		for (int i = 0; i < Math.min(items.size() - first, rows()); i++) {
+		int first = cursor.scroll;
+		int at = Math.min(cursor.index, items.size() - 1);
+		for (int i = 0; i < rows() && first + i < items.size(); i++) {
 			String id = items.get(first + i);
 			ItemDef d = Items.get(id);
 			int y = r[1] + 40 + i * 13;
-			boolean sel = first + i == index;
+			boolean sel = first + i == at;
 			if (sel) {
 				g.rect(r[0] + 8, y, 172, 12, 0x40F6B93B);
 			}
@@ -179,7 +170,7 @@ public final class ShopScene extends Scene {
 			f.draw(g, p, r[0] + 176 - f.width(p), y + 2, afford ? Colors.GOLD : Colors.RED_LIGHT);
 		}
 		if (!items.isEmpty()) {
-			ItemDef d = Items.get(items.get(index));
+			ItemDef d = Items.get(items.get(at));
 			int dx = r[0] + 192;
 			int dy = r[1] + 42;
 			int dw = r[0] + r[2] - dx - 10;
@@ -193,6 +184,10 @@ public final class ShopScene extends Scene {
 			}
 			if (d.equippable() && d.level() > h.level) {
 				f.draw(g, "Needs level " + d.level(), dx, ly + 4, Colors.ORANGE);
+			}
+			int have = h.count(d.id());
+			if (selling && have > 1) {
+				ui.hint(g, dx, r[1] + r[3] - 28, game.input().key(Button.ITEM), "Sell all " + have);
 			}
 		}
 		if (messageTime > 0) {

@@ -31,6 +31,11 @@ public final class Sketch implements Canvas {
 	/** Where each note may draw: left, top, right, bottom. */
 	private final List<int[]> clips = new ArrayList<>();
 	private int[] clipOf = new int[4096];
+	/** The notes that are parts of a picture made at run time. */
+	private final Map<Integer, Cut> pictures = new HashMap<>();
+
+	private record Cut(Picture picture, int u, int v) {
+	}
 
 	/** Draws from now on as if on a canvas of this size whose top left corner is at (x, y). */
 	public void frameAt(int x, int y, int w, int h) {
@@ -92,6 +97,17 @@ public final class Sketch implements Canvas {
 		note(null, x0, y0, x1 - x0, y1 - y0, argb);
 	}
 
+	@Override
+	public void picture(Picture p, float x, float y, int u, int v, int w, int h) {
+		int px = Math.round(x);
+		int py = Math.round(y);
+		if (px + w <= 0 || py + h <= 0 || px >= viewW || py >= viewH) {
+			return;
+		}
+		note(null, px, py, w, h, 0);
+		pictures.put(count - 1, new Cut(p, u, v));
+	}
+
 	/** Turns the notes into pixels, w by h of them, all opaque. Reads the atlas pages it needs from the game's files. */
 	public int[] paint(Atlas atlas, int w, int h) throws IOException {
 		Map<Sprite, int[]> cut = cutOut(atlas);
@@ -104,7 +120,10 @@ public final class Sketch implements Canvas {
 			int top = Math.max(0, c[1]);
 			int right = Math.min(w, c[2]);
 			int bottom = Math.min(h, c[3]);
-			if (sprites[k] == null) {
+			Cut cutout = pictures.get(k);
+			if (cutout != null) {
+				copy(out, w, cutout, notes[i], notes[i + 1], notes[i + 2], notes[i + 3], left, top, right, bottom);
+			} else if (sprites[k] == null) {
 				fill(out, w, Math.max(left, notes[i]), Math.max(top, notes[i + 1]), Math.min(right, notes[i] + notes[i + 2]),
 						Math.min(bottom, notes[i + 1] + notes[i + 3]), notes[i + 4]);
 			} else {
@@ -112,6 +131,21 @@ public final class Sketch implements Canvas {
 			}
 		}
 		return out;
+	}
+
+	private static void copy(int[] out, int w, Cut c, int x, int y, int cw, int ch, int left, int top, int right, int bottom) {
+		int x0 = Math.max(left, x);
+		int x1 = Math.min(right, x + Math.min(cw, c.picture.w - c.u));
+		int y1 = Math.min(bottom, y + Math.min(ch, c.picture.h - c.v));
+		for (int yy = Math.max(top, y); yy < y1; yy++) {
+			int from = (yy - y + c.v) * c.picture.w + c.u - x;
+			for (int xx = x0; xx < x1; xx++) {
+				int p = c.picture.argb[from + xx];
+				if (p >>> 24 != 0) {
+					out[yy * w + xx] = p >>> 24 == 255 ? p : over(out[yy * w + xx], p >>> 24, p >> 16 & 255, p >> 8 & 255, p & 255);
+				}
+			}
+		}
 	}
 
 	private Map<Sprite, int[]> cutOut(Atlas atlas) throws IOException {

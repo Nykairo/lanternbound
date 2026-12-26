@@ -8,36 +8,36 @@ music mill
 ground
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWoooWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWoooWW
-WWoopWWooooppWWopooooooppoWWWoopooooopopWWWoooWW
-____ppooopoopooooooopppopoooooopooooppopooWoooWW
-__________poooopoooooooooooooopoopoppoopooWoooWW
-ooo__________pooppooopopopoopoooopoopoooopp__pWW
-ooooooooo_____opoppppopoppooooooooooopoooop__oWW
-WWppooopopoo____opopooooooooooooooopoooopop__oWW
-WWpooopooppop____oooooopoopooooppoppoooopoo__pWW
-WWWppoopooppop____poooooopopooooppooopoppop__oWW
-WWWooopoopopppo____ooppooppopooooopoopppopo__oWW
-WWpoopooooooooopp____oopooooopooooppooopppp__oWW
-WWooooooopppooppop____ooopoppooooopooooooop__oWW
-WWoooopppppoooopooo____ooopoppopoopoopoooop__WWW
-WWpopoopppppooppoppo____oopooopopooopoooooo__WWW
-WWooooopppppooopoooppo_______________________pWW
-WWoppoopoooppppopppoppo______________________oWW
-WWooopoopooopopopooooop__ooopoooopopoopooppoppWW
-WWooooopoopopopoppppooo__oopopooopooppoooopoooWW
-WWoooop~~~oooppooopoopo__ooppooppooopopooooooWWW
-WWpppop~~~oooooppoopppo__oooopooopooopoooppoooWW
-WWooopo~~~ppoopoppoooop__ppopopooopooopooppopoWW
-WWoopoo~~~pooopoooopopo__poopooppoooopppooooopWW
-WWoooo~~~~oppoooooooooo__oppopoppopoooooopooooWW
-WWWopp~~~~opoooopoooooo__ooppoooopoooopoopooooWW
-WWWpop~~~oooooooopoppoo__ooooopopopooppoooppopWW
-WWoooo~~~opooooooooopoo__oooppppoppoopooppooppWW
-WWoooo~~~poppoooooopooo__oooppooooooppoppopopoWW
-WWoopo~~~oooooooopopoop__ooooooopooooooooooooWWW
-WWoooo~~~opoppoooppopooooopooppoooooooopoooopoWW
-WWoop~~~~ooooooopooppopppopppopoopoopoopooppooWW
-WWoop~~~~oopWWoopopppopoopWWooppooooppoopooopoWW
+WWooooooooooooooooooooooooooooooooooooooooWoooWW
+____ooooooooooooooooooooooooooooooooooooooWoooWW
+__________ooooooooooooooooooooooooooooooooWoooWW
+ooo__________oooooooooooooooppppppppppppppo__oWW
+ooooooooo_____oppppppppoooooppppppppppppppo__oWW
+WWoooooooooo___ppppppppoooooppppppppppppppo__oWW
+WWooooooooooo__ppppppppoooooppppppppppppppo__oWW
+WWoopppppppooo_ppppppppoooooppppppppppppppo__oWW
+WWoopppppppooooppppppppoooooppppppppppppppo__oWW
+WWoopppppppooooppppppppoooooppppppppppppppo__oWW
+WWoopppppppooooooo____ooooooooooooooooooooo__oWW
+WWoopppppppoooooooo____oooooooooooooooooooo__oWW
+WWoopppppppooooooooo____ooooooooooooooooooo__oWW
+WWoooooooooooooooooooo_______________________oWW
+WWooooooooooooooooooooo______________________oWW
+WWooooooooooooooooooooo__oooooooooooooooooooooWW
+WWooooooooooooooooooooo__oooooooooooooooooooooWW
+WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
+WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
+WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
+WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
+WWoooo~~~~ooooooooooooo__ooooopppppppppppppoooWW
+WWoooo~~~~ooooooooooooo__ooooopppppppppppppoooWW
+WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
+WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
+WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
+WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
+WWoooo~~~ooopppppppppooooooooopppppppppppppoooWW
+WWooo~~~~ooopppppppppooooooooopppppppppppppoooWW
+WWooo~~~~oooooooooooooooooooooooooooooooooooooWW
 WWWWW~~~WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWW~~~WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 things
@@ -66,33 +66,33 @@ prop mill_wheel 8 21
 prop dawn_oven 18 10
 prop dew_press 32 10
 prop mist_loom 36 26
-prop sack_pile 28 27
-prop crate 7 8
-prop support_beam 40 3
-prop sack_pile 17 16
-prop crate 2 11
-prop barrel 4 30
-prop support_beam 40 13
-prop support_beam 24 13
-prop barrel 37 3
-prop sack_pile 11 11
-prop support_beam 19 15
-prop barrel 3 15
-prop crate 16 3
-prop support_beam 43 23
-prop crate 15 21
-prop barrel 4 28
-prop support_beam 32 21
-prop support_beam 12 14
-prop pebbles 44 21
-prop pebbles 37 2
-prop pebbles 22 20
-prop pebbles 28 28
-prop pebbles 6 6
-prop pebbles 3 16
-prop pebbles 45 22
-prop pebbles 22 5
-prop pebbles 23 4
-prop pebbles 18 31
-prop pebbles 2 18
-prop pebbles 21 4
+prop support_beam 18 15
+prop sack_pile 29 4
+prop support_beam 33 18
+prop sack_pile 20 21
+prop support_beam 9 12
+prop barrel 10 28
+prop sack_pile 41 31
+prop crate 31 20
+prop support_beam 15 17
+prop sack_pile 6 16
+prop crate 17 23
+prop support_beam 30 29
+prop crate 3 13
+prop sack_pile 7 12
+prop crate 10 8
+prop sack_pile 45 11
+prop barrel 22 2
+prop crate 21 4
+prop pebbles 27 14
+prop pebbles 45 15
+prop pebbles 15 18
+prop pebbles 17 4
+prop pebbles 41 5
+prop pebbles 7 9
+prop pebbles 33 17
+prop pebbles 31 2
+prop pebbles 21 2
+prop pebbles 33 21
+prop pebbles 11 16
+prop pebbles 22 23

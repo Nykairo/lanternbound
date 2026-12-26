@@ -75,8 +75,8 @@ public abstract class Arena {
 		if (reviveTarget == null || reviveProgress <= 0) {
 			return;
 		}
-		float sx = level.screenX(reviveTarget.x, alpha);
-		float sy = level.screenY(reviveTarget.y - 30, alpha);
+		float sx = g.snap(level.screenX(reviveTarget.x, alpha));
+		float sy = g.snap(level.screenY(reviveTarget.y - 30, alpha));
 		float frac = reviveProgress / REVIVE_TIME;
 		g.rect(sx - 13, sy - 1, 26, 5, 0xC0120D1C);
 		g.rect(sx - 12, sy, Math.round(24 * frac), 3, Colors.GREEN_LIGHT);

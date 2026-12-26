@@ -2,38 +2,38 @@
 name Inside the Gulp
 set belly
 size 40 30
-dark 0.7
+dark 0.56
 sky deep
 music gulf
 ground
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWuuuWWuuu.uuWWuuuuuu.uuuuWWWuu.uu.uuuWW
-WW.uuuuuu..uuuuuuuuuu.uu.u.uuuuuuuuuuuWW
-WWuu__uu.uuuuuuuuuu.uu.uuuuuuuuuuuuuuuWW
-WWuu____u.uuuuuuuuuuu.uu.uu.uuuuuuuuuuWW
-WWuuu____.uuu..uuuuuuuuuuuuuuuuuuuuuuuWW
-WWu.uu_____uuu.uu.uuuuu..uu~~~~~~~uu.uWW
-WWuuuuuu____.u.uuuuuuuuuuuu~~~~~~~~uuuWW
-WWWuuuuuu_____uuuuuu.uuuuuu~~~~~~u.uuWWW
-WWW.uuuuuuu_____u..uuuuuu.uuu~~uuuuuuuWW
-WWuuu.uuuu..u____uuuuuuuuuu.uuuuuu.u.uWW
-WWuuuuuu.uuuu._____uuuuuuuu.uuuuuuuuuuWW
-WWu.uuuuu.uu..uu____uuu.uuuuuuuuuuuuu.WW
-WWuu.uuuu.uuu.uu.____u.uuuuuuuuuu.uuuWWW
-WWu.u.uuu.uuuuuuuuu____.uu.uu.uuuuu.uWWW
-WWuuuu.uuuuuuuuuuuuu_____uuuuuuuuuuuuuWW
-WW.uuuu.uuuuuuuuuu..u_____uu.uuuuuuuuuWW
-WW.uu.uuuuuuuuuuuuuuuuu_____.uuu.uuuu.WW
-WWuuuuu..uuuu.u.uuuuuu.u.____uuuuu.uuuWW
-WWuu.u~~~~~~~uuuuuuuuu..uu_____uuuuuuuWW
-WWuuuu~~~~~~~~~uuu.uu.uuuuuu_____uu.uuWW
-WWuuuu~~~~~~~~~~uuuuuuuu.uuuu_____uuuuWW
-WWu.uu~~~~~~~~~.uu.uuuuuuuuuuuu____uuWWW
-WWWuuuu~~~~~~~uuuu.u.u.uu.uu.u..u__uuWWW
-WWWu..uuuuu~~uu.uuuuu.u..u.uu..uuuuuuuWW
-WWuuuuuuu.u.uuuuuu.uuuuu.u.uuuuu.uu.uuWW
-WWuuWWW.u..u.uuuuuWWuuuuuuuu.uuWWWuuuuWW
+WWuuuWW.uu.uuWWu...uuuuuuuWWWuu.uuuuuuWW
+WWuuuuuuuu..uuu.....uuuuuuuuuu..uuuuu.WW
+WWuu__uuuu..uuu....uuuuuuuuuuu..uuuuu.WW
+WWuu____u..uuuuuu.uuuuuuuuuuuuuuuuuuu.WW
+WWuuu____uuuuuuuuuuuuuu..uuuuuuuuuuu..WW
+WWuuuu_____uu..uuuuuuuu..uu~~~~~~~u...WW
+WWuuuuuu____u..uuuuuuuuuuuu~~~~~~~~..uWW
+WWWuuuuuu_____.uuuuuuuuuuuu~~~~~~uuuuWWW
+WWWuuuuuuuu_____u.uuuuuuuuuuu~~..u.uuuWW
+WW.uuuuuuuuuu____uuuuuuuuuuuuu..uuuuuuWW
+WWuuuuuuuuuuu._____uuuuuuuuuuu..uuuuuuWW
+WWuuuuuuuuuuuuuu____uu.uuuuuuuuuuuuuuuWW
+WWuuuuuuuuuuuuuuu____u..uuuuuuuuu....WWW
+WWuuuuuuuuuuuuuuuuu____uuuuuuuuuuu...WWW
+WWu..uuuuuuuuuuuuuuu_____uuuuuuuuuu...WW
+WWu...uuuuuuuuuu...u._____uuuuuuuuuu..WW
+WWuuuuuuuuuuuuu....uuuu_____uuuuuuuu.uWW
+WWuuuuuuuu.uuuu...uuuuuuu____uuuuuuuuuWW
+WWuuuu~~~~~~~uu....uuuuuuu_____uuuuuuuWW
+WWuuuu~~~~~~~~~...uuuuuuuuu._____uuuuuWW
+WWuuuu~~~~~~~~~~..uuuuuuuuuuu_____uuuuWW
+WWuuuu~~~~~~~~~u..uuuuuuuuuuuuu____uuWWW
+WWWu..u~~~~~~~uu..uuuuuuuuuuuuuuu__uuWWW
+WWWuu.uuuuu~~uuu..uuuuuuuuuuuuuuuuuuuuWW
+WWu...uuuuuuuuuuu.uuuuuu.uuuuuuuuuuuuuWW
+WW..WWW.uuuuuu.uuuWWuuu...uu...WWWuuuuWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 things
@@ -52,15 +52,15 @@ prop lantern_lost 4 26
 prop lantern_lost 16 26
 prop lantern_lost 36 6
 prop lantern_lost 20 21
-prop crate 12 2
-prop rock_s 33 16
-prop crate 4 18
-prop barrel 26 26
-prop barrel 18 17
-prop rock_s 25 13
-prop barrel 9 11
-prop rock_s 4 8
-prop rock_s 7 11
-prop barrel 11 4
-prop barrel 15 2
-prop crate 37 20
+prop crate 25 24
+prop rock_s 6 10
+prop barrel 12 7
+prop crate 6 18
+prop crate 21 22
+prop barrel 4 24
+prop barrel 23 26
+prop barrel 16 7
+prop crate 37 4
+prop rock_s 12 11
+prop barrel 29 24
+prop barrel 15 26

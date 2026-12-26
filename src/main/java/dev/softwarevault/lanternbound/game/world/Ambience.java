@@ -106,14 +106,19 @@ final class Ambience {
 			float by = (float) ((Math.sin(seed * 1.7) * 24634.6345) % 1 + 1) % 1 * h;
 			float px = bx + (float) Math.sin(time * 0.6 + i) * sway - camX * 0.6f;
 			float py = by + time * fall - camY * 0.6f;
-			px = Math.floorMod((int) px, w) - 20;
-			py = Math.floorMod((int) py, h) - 20;
+			px = wrap(px, w) - 20;
+			py = wrap(py, h) - 20;
 			float pulse = kind.equals("fireflies") || kind.equals("motes")
 					? 0.35f + 0.65f * (float) Math.max(0, Math.sin(time * 2.1 + i * 1.3)) : 1f;
 			int a = (int) (pulse * (kind.equals("fireflies") ? 230 : 190) * (kind.equals("fireflies") ? 0.6f + dark : 1f));
 			a = Math.max(0, Math.min(255, a));
 			g.sprite(s, px, py, 1, (a << 24) | (color & 0xFFFFFF));
 		}
+	}
+
+	private static float wrap(float v, float span) {
+		float r = v % span;
+		return r < 0 ? r + span : r;
 	}
 
 	private static float hash(float seed) {
@@ -145,8 +150,8 @@ final class Ambience {
 			float seed = i * 12.9898f;
 			float px = hash(seed) * w + (float) Math.sin(time * 1.3 + i) * 10 - camX * 0.6f;
 			float py = hash(seed * 1.7f) * h + time * (12 + i % 5 * 3) - camY * 0.6f;
-			px = Math.floorMod((int) px, w) - 20;
-			py = Math.floorMod((int) py, h) - 20;
+			px = wrap(px, w) - 20;
+			py = wrap(py, h) - 20;
 			// the flutter: every bit flips between its face and its edge
 			int alpha = (int) (time * 6 + i) % 3 == 0 ? 0x90 : 0xE8;
 			g.sprite(s, px, py, 1, (alpha << 24) | (CONFETTI[i % CONFETTI.length] & 0xFFFFFF));

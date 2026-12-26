@@ -157,7 +157,7 @@ public final class Projectile extends Entity {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow_s");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x40000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x40000000);
 	}
 
 	@Override
@@ -165,6 +165,6 @@ public final class Projectile extends Entity {
 		int frame = (int) (level.time * 12) % 2;
 		Sprite s = level.game.atlas().get("fx." + sprite + "." + frame);
 		// shots on their way back home have a cold, washed-out look
-		g.sprite(s, Math.round(ix - s.w() / 2f), Math.round(iy - z - s.h() / 2f), 1, homeward ? 0xFFA8F0E8 : Canvas.WHITE);
+		g.sprite(s, g.snap(ix - s.w() / 2f), g.snap(iy - z - s.h() / 2f), 1, homeward ? 0xFFA8F0E8 : Canvas.WHITE);
 	}
 }

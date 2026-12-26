@@ -132,13 +132,13 @@ public final class Bosses {
 				stage(0.5f, 1.05f, 1.1f, "Sleep. Sleep in the still water.",
 						dive(2, 50, 32, "b_ripple"), spiral(4, 3, -2f, 70, "b_ripple"), rain(6, 22, 1f)));
 
-		add("qorrath", "Qorrath", "the Deep Flame", "cinder", 29, 20f, 1f, 1.2f, 18, 0, Style.ROOTED, 'a', 'W', "boss",
+		add("qorrath", "Qorrath", "the Deep Flame", "cinder", 29, 18.5f, 1f, 1.2f, 18, 0, Style.ROOTED, 'a', 'W', "boss",
 				stage(1f, 1.3f, 1f, "",
 						magma(2, 22, 5), slam(4, 26, 0.75f), fan(5, 60, 100, 2, "b_fire"), summon("ember_imp", 2)),
 				stage(0.6f, 1.1f, 1f, "",
-						magma(3, 24, 6), spiral(4, 3.5f, 2.2f, 88, "b_fire"), nova(64)),
+						magma(3, 23, 4.5f), spiral(4, 3.5f, 2.2f, 88, "b_fire"), nova(64)),
 				stage(0.3f, 0.95f, 1f, "The last flame is MINE.",
-						magma(3, 26, 6), sweep(3, 4.5f, 1.2f, "b_fire"), wave(26, 5, 84, "b_fire")));
+						magma(3, 24, 4.5f), sweep(3, 4, 1.2f, "b_fire"), wave(26, 5, 84, "b_fire")));
 
 		add("warden", "The Ossuary Warden", "Last Guard of the Lamplighters", "ossuary", 34, 23f, 1f, 1.4f, 12, 34, Style.CHASE, 'b', 'W', "boss",
 				stage(1f, 1.25f, 1f, "",
@@ -146,7 +146,7 @@ public final class Bosses {
 				stage(0.5f, 1f, 1.2f, "None pass who have not carried the light.",
 						guard(3.5f, "b_bone"), charge(220, 3), leap(30, 16, "b_bone"), fan(5, 40, 112, 2, "b_bone"), summon("crypt_ghoul", 2)));
 
-		add("seraph", "The Rim Seraph", "Wings over the Void", "starfall", 38, 23f, 1f, 1.1f, 14, 50, Style.ORBIT, 'e', 'W', "boss",
+		add("seraph", "The Rim Seraph", "Wings over the Void", "starfall", 38, 21.5f, 1f, 1.1f, 14, 50, Style.ORBIT, 'e', 'W', "boss",
 				stage(1f, 1.2f, 1f, "",
 						gale(3, 60, 5, "b_star"), charge(240, 2), fan(7, 80, 104, 2, "b_star"), rain(8, 20, 1f)),
 				stage(0.55f, 1f, 1.15f, "The edge is falling. Let it fall!",

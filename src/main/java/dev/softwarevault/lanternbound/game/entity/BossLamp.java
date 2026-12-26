@@ -70,15 +70,15 @@ final class BossLamp extends Enemy {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x55000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x55000000);
 	}
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
 		int frame = (int) (age * 5) & 1;
 		Sprite s = level.sprite(def.sprite() + ".r." + frame);
-		float sx = Math.round(ix) - s.ox();
-		float sy = Math.round(iy) - s.oy();
+		float sx = g.snap(ix) - s.ox();
+		float sy = g.snap(iy) - s.oy();
 		int alpha = Math.round(255 * Math.min(1, age / 0.4f));
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
 		boolean tell = telegraphing() && level.blink(clock, 14);
@@ -86,7 +86,7 @@ final class BossLamp extends Enemy {
 			g.sprite(level.sprite(def.sprite() + ".r." + frame + ".flash"), sx, sy, 1, level.soften(flash > 0 ? 0xE0FFFFFF : 0x90FFE07A));
 		}
 		if (hp < maxHp) {
-			float bx = Math.round(ix) - 7;
+			float bx = g.snap(ix) - 7;
 			float by = sy - 4;
 			g.rect(bx - 1, by - 1, 16, 4, 0xC0140E1E);
 			g.rect(bx, by, Math.max(1, 14 * hp / (float) maxHp), 2, 0xFFF6B93B);
@@ -97,7 +97,7 @@ final class BossLamp extends Enemy {
 	public void renderLit(Canvas g, Level level, float cx, float cy, float alpha) {
 		Sprite glow = level.sprite("fx.glow_s");
 		float flicker = 0.75f + 0.25f * (float) Math.sin(age * 9 + x);
-		g.sprite(glow, Math.round(x - cx - glow.w() / 2f), Math.round(y - cy - 22 - glow.h() / 2f), 1,
+		g.sprite(glow, g.snap(x - cx - glow.w() / 2f), g.snap(y - cy - 22 - glow.h() / 2f), 1,
 				Hazards.alpha(0xFFD27A, 0.5f * flicker));
 	}
 }

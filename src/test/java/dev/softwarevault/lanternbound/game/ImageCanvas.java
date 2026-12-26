@@ -10,12 +10,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 import javax.imageio.ImageIO;
 
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
+import dev.softwarevault.lanternbound.game.gfx.Picture;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 
 /**
@@ -133,6 +135,23 @@ final class ImageCanvas implements Canvas {
 		if ((argb >>> 24) >= 0xD0 && x1 - x0 >= 4 && y1 - y0 >= 4) {
 			LayoutProbe.cover(x0, y0, x1 - x0, y1 - y0);
 		}
+	}
+
+	private static final Map<Picture, BufferedImage> PICTURES = new WeakHashMap<>();
+
+	@Override
+	public void picture(Picture p, float x, float y, int u, int v, int w, int h) {
+		BufferedImage src;
+		synchronized (PICTURES) {
+			src = PICTURES.computeIfAbsent(p, k -> {
+				BufferedImage made = new BufferedImage(k.w, k.h, BufferedImage.TYPE_INT_ARGB);
+				made.setRGB(0, 0, k.w, k.h, k.argb, 0, k.w);
+				return made;
+			});
+		}
+		int px = Math.round(x);
+		int py = Math.round(y);
+		g.drawImage(src, px, py, px + w, py + h, u, v, u + w, v + h, null);
 	}
 
 	BufferedImage image() {

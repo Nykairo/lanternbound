@@ -99,7 +99,15 @@ public final class BossArena extends Arena {
 		int lvl = rematch ? Rematch.level(def, save.hero.level) : levelFor(def, save.hero.level);
 		boss = new Boss(def, lvl, p[0], p[1], save.coop != null);
 		level.add(boss);
+		level.roomAbove(48);
+		watchBoss();
 		return level;
+	}
+
+	/** The camera takes the boss in when it wakes and when it falls, and leans toward it in between. */
+	private void watchBoss() {
+		boolean show = !boss.awake() || boss.dying();
+		level.lookAt(boss.x, boss.y - 38, boss.finished ? 0 : show ? 0.7f : 0.24f);
 	}
 
 	@Override
@@ -111,6 +119,7 @@ public final class BossArena extends Arena {
 	@Override
 	public void tick(WorldScene world, float dt) {
 		super.tick(world, dt);
+		watchBoss();
 		barShown = Mth.approach(barShown, boss.hp / (float) boss.maxHp, dt * 0.6f);
 		stopped |= boss.dying() || boss.finished;
 		if (boss.awake() && !stopped && endClock < 0) {

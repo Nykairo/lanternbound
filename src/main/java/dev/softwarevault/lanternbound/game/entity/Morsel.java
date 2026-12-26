@@ -54,7 +54,7 @@ final class Morsel extends Enemy {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x55000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x55000000);
 	}
 
 	@Override
@@ -63,8 +63,8 @@ final class Morsel extends Enemy {
 		Sprite s = level.sprite(def.sprite() + "." + (facing == LEFT ? "l" : "r") + "." + frame);
 		float hop = Math.abs((float) Math.sin(t * 11)) * 2;
 		int alpha = Math.round(255 * Math.min(1, t / 0.3f));
-		float sx = Math.round(ix) - s.ox();
-		float sy = Math.round(iy - hop) - s.oy();
+		float sx = g.snap(ix) - s.ox();
+		float sy = g.snap(iy - hop) - s.oy();
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
 		if (flash > 0) {
 			g.sprite(level.sprite(def.sprite() + "." + (facing == LEFT ? "l" : "r") + "." + frame + ".flash"), sx, sy, 1, level.soften(0xE0FFFFFF));

@@ -140,7 +140,7 @@ public final class Font {
 	}
 
 	public void centered(Canvas g, String text, float cx, float y, int argb) {
-		shadow(g, text, Math.round(cx - width(text) / 2f), y, argb);
+		shadow(g, text, g.snap(cx - width(text) / 2f), y, argb);
 	}
 
 	// --- rich text ---------------------------------------------------------------

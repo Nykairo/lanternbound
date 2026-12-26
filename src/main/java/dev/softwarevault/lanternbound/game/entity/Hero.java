@@ -658,7 +658,7 @@ public class Hero extends Actor {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow");
-		g.sprite(shadow, Math.round(ix + poseX) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x60000000);
+		g.sprite(shadow, g.snap(ix + poseX) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x60000000);
 	}
 
 	@Override
@@ -669,19 +669,19 @@ public class Hero extends Actor {
 		}
 		// see-through instead of blinking on a calm screen
 		int alpha = state == State.DOWN ? 170 : shaken && level.calm() ? 150 : 255;
-		draw(g, level.game, frameName(), Math.round(ix + poseX), Math.round(iy - z), alpha, flash > 0);
+		draw(g, level.game, frameName(), g.snap(ix + poseX), g.snap(iy - z), alpha, flash > 0);
 		if (rooted > 0 && state != State.DOWN) {
-			drawHeld(g, Math.round(ix), Math.round(iy), rooted);
+			drawHeld(g, g.snap(ix), g.snap(iy), rooted);
 		}
 	}
 
 	/** Roots (or ice) wrapped round the ankles while something holds the hero in place. */
-	private static void drawHeld(Canvas g, int fx, int fy, float left) {
+	private static void drawHeld(Canvas g, float fx, float fy, float left) {
 		int a = Math.min(255, Math.round(left * 600)) << 24;
 		int dark = a | 0x3E2A1E;
 		int light = a | 0x6E8A3A;
 		for (int i = 0; i < 5; i++) {
-			int bx = fx - 6 + i * 3;
+			float bx = fx - 6 + i * 3;
 			int h = 3 + (i * 7 % 4);
 			g.rect(bx, fy - h, 1, h, dark);
 			g.rect(bx + (i % 2 == 0 ? 1 : -1), fy - h - 1, 1, 2, light);

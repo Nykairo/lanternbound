@@ -51,8 +51,8 @@ final class Lighting {
 		// the hole sprite is drawn at a whole-number scale; choose the one nearest the radius
 		int scale = Math.max(1, Math.round(hr * 2 / hole.w()));
 		float size = hole.w() * scale;
-		float left = Math.round(hx - size / 2);
-		float top = Math.round(hy - size / 2);
+		float left = g.snap(hx - size / 2);
+		float top = g.snap(hy - size / 2);
 		g.sprite(hole, left, top, scale, argb);
 		g.rect(0, 0, w, Math.max(0, top), argb);
 		g.rect(0, top + size, w, Math.max(0, h - (top + size)), argb);
@@ -65,6 +65,6 @@ final class Lighting {
 		float flicker = 0.82f + 0.1f * (float) Math.sin(time * 7.3 + phase * 3) + 0.05f * (float) Math.sin(time * 13.1 + phase);
 		int a = (int) (Mth.clamp(dark * 1.1f, 0.25f, 0.85f) * flicker * 160);
 		int tint = (Mth.clamp(a, 0, 255) << 24) | (color & 0xFFFFFF);
-		g.sprite(s, Math.round(x - s.w() / 2f), Math.round(y - s.h() / 2f), 1, tint);
+		g.sprite(s, g.snap(x - s.w() / 2f), g.snap(y - s.h() / 2f), 1, tint);
 	}
 }

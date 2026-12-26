@@ -134,12 +134,22 @@ public final class Boss extends Enemy {
 	private int fed;
 	private float nextFeast;
 	public boolean finished;
+	// how it looks right now
+	private float breath;
+	/** How far it has walked, and how long ago it last moved. */
+	private float stridden;
+	private float still = 1;
+	private boolean turned;
+	/** How far it has faded because the hero stands right behind it, from 0 to 1. */
+	private float veil;
 
 	public Boss(BossDef bd, int level, float x, float y, boolean coop) {
 		super(defFor(bd), level, x, y);
 		this.bd = bd;
 		this.homeX = x;
 		this.homeY = y;
+		this.lastX = x;
+		this.lastY = y;
 		this.maxHp = Math.max(1, Math.round(Damage.enemyHp(level) * bd.hpMul() * (coop ? 1.45f : 1f)));
 		this.hp = maxHp;
 		this.radius = bd.radius();
@@ -177,6 +187,11 @@ public final class Boss extends Enemy {
 		return 0.04f;
 	}
 
+	@Override
+	protected float chest() {
+		return 38;
+	}
+
 	/** Every morsel the Gobbler gets to eat makes it hit a little harder. */
 	@Override
 	public int attack() {
@@ -198,6 +213,12 @@ public final class Boss extends Enemy {
 	@Override
 	public void tick(Level level, float dt) {
 		tickStatus(level, dt);
+		breath += dt;
+		float walked = (float) Math.hypot(x - lastX, y - lastY);
+		lastX = x;
+		lastY = y;
+		stridden += walked;
+		still = walked > 0.12f ? 0 : still + dt;
 		stateTime += dt;
 		contactClock -= dt;
 		riposte -= dt;
@@ -222,6 +243,9 @@ public final class Boss extends Enemy {
 			return;
 		}
 		Hero target = nearestHero(level);
+		turn(target);
+		Sprite now = level.game.atlas().get("boss." + bd.id() + ".idle0");
+		veil = level.veil(veil, y, x - now.ox(), y - z - now.oy(), now.w(), now.h(), dt);
 		switch (state) {
 			case INTRO -> {
 				invulnerable = 0.2f;
@@ -262,6 +286,29 @@ public final class Boss extends Enemy {
 		touch(level);
 		applyKnockback(level, dt, false);
 		checkStage(level);
+	}
+
+	private float lastX;
+	private float lastY;
+
+	/** Whoever is drawn from the side looks where they charge, and otherwise at the nearest hero. */
+	private void turn(Hero target) {
+		boolean charging = (state == State.WINDUP || state == State.ACT) && move != null && move.kind() == Move.Kind.CHARGE;
+		float to = charging ? dashX * 100 : target == null ? 0 : target.x - x;
+		if (Math.abs(to) > 9) {
+			turned = to < 0;
+		}
+	}
+
+	/** The picture for a pose: the one that looks left if there is one and it should, and one that exists at all. */
+	static String picture(dev.softwarevault.lanternbound.game.gfx.Atlas atlas, String id, String pose, boolean left) {
+		String name = "boss." + id + (left ? ".l." : ".") + pose;
+		return !left || atlas.find(name) != null ? name : "boss." + id + "." + pose;
+	}
+
+	/** One slow breath in four pictures. */
+	public static String breathing(float time) {
+		return "idle" + ((int) (time * 4.6f) & 3);
 	}
 
 	private Hero nearestHero(Level level) {
@@ -1746,8 +1793,8 @@ public final class Boss extends Enemy {
 				case LINE -> Hazards.dots(g, sx, sy, m.x2 - cx, m.y2 - cy, (float) Math.hypot(m.x2 - m.x, m.y2 - m.y) / 9, 0xC0FF6050);
 				case RECT -> {
 					int heat = ((int) (30 + 90 * p) << 24) | (p > 0.75f ? 0xFFF0C0 : 0xFF5030);
-					g.rect(Math.round(sx - m.hw), Math.round(sy - m.hh), Math.round(m.hw * 2), Math.round(m.hh * 2), heat);
-					g.frame(Math.round(sx - m.hw), Math.round(sy - m.hh), Math.round(m.hw * 2), Math.round(m.hh * 2), 0xA0FF7050);
+					g.rect(g.snap(sx - m.hw), g.snap(sy - m.hh), Math.round(m.hw * 2), Math.round(m.hh * 2), heat);
+					g.frame(g.snap(sx - m.hw), g.snap(sy - m.hh), Math.round(m.hw * 2), Math.round(m.hh * 2), 0xA0FF7050);
 				}
 				case WEDGE -> {
 					wedge(g, sx, sy, m.r, m.aim, m.half, ((int) (40 + 70 * p) << 24) | 0xFF4030);
@@ -1762,13 +1809,13 @@ public final class Boss extends Enemy {
 						if (font == null) {
 							font = level.game.font();
 						}
-						font.centered(g, m.label, Math.round(sx), Math.round(sy - m.r * 0.72f - 9), 0xE0FFE6C0);
+						font.centered(g, m.label, sx, g.snap(sy - m.r * 0.72f - 9), 0xE0FFE6C0);
 					}
 				}
 			}
 		}
 		if (state == State.ACT && move != null && move.kind() == Move.Kind.SWALLOW) {
-			drawInhale(g, x - cx, y - cy, stateTime);
+			drawInhale(g, lerpX(alpha) - cx, lerpY(alpha) - cy, stateTime);
 		}
 	}
 
@@ -1778,9 +1825,9 @@ public final class Boss extends Enemy {
 			double a = i * Math.PI * 2 / 22 + i * 0.4;
 			float d = 150 - ((t * 170 + i * 41) % 132);
 			float x1 = sx + (float) Math.cos(a) * d;
-			float y1 = sy - 8 + (float) Math.sin(a) * d * 0.72f;
+			float y1 = sy - 20 + (float) Math.sin(a) * d * 0.72f;
 			float x2 = sx + (float) Math.cos(a) * (d - 9);
-			float y2 = sy - 8 + (float) Math.sin(a) * (d - 9) * 0.72f;
+			float y2 = sy - 20 + (float) Math.sin(a) * (d - 9) * 0.72f;
 			Hazards.dots(g, x1, y1, x2, y2, 1.5f, Hazards.alpha(0xD8F0B0, 0.25f + 0.5f * (1 - d / 150)));
 		}
 	}
@@ -1793,7 +1840,7 @@ public final class Boss extends Enemy {
 		if (shielded() && state != State.DYING) {
 			// a thread of light from every lamp still burning to the keeper
 			float bx = lerpX(alpha) - cx;
-			float by = lerpY(alpha) - cy - 18;
+			float by = lerpY(alpha) - cy - 34;
 			for (Enemy l : lamps) {
 				if (!l.dead() && !l.removed) {
 					float lx = l.x - cx;
@@ -1811,7 +1858,7 @@ public final class Boss extends Enemy {
 		if (state == State.WINDUP && move != null && move.kind() == Move.Kind.CHARGE) {
 			Sprite dot = level.sprite("fx.warn_dot");
 			for (int i = 1; i <= 10; i++) {
-				g.sprite(dot, Math.round(ix + dashX * i * 17) - 2, Math.round(iy + dashY * i * 17) - 2, 1, 0xD0FF6050);
+				g.sprite(dot, g.snap(ix + dashX * i * 17) - 2, g.snap(iy + dashY * i * 17) - 2, 1, 0xD0FF6050);
 			}
 		}
 		if (state == State.DYING && stateTime > 2f) {
@@ -1825,60 +1872,92 @@ public final class Boss extends Enemy {
 			return;
 		}
 		float shrink = 1 - Math.min(0.5f, z / 90f);
-		disc(g, ix, iy, radius * 1.15f * shrink, ((int) (0x50 * fade) << 24));
+		float wide = disguised() ? 11 : Math.min(44, level.game.atlas().get("boss." + bd.id() + ".idle0").w() * 0.36f);
+		int soft = (int) (0x26 * fade) << 24;
+		shadow(g, ix + 2, iy - 1, wide * shrink, soft);
+		shadow(g, ix + 2, iy - 1, wide * shrink * 0.74f, soft);
 	}
+
+	/** A flat dark oval under something that stands or floats there. */
+	private static void shadow(Canvas g, float cx, float cy, float rx, int color) {
+		float ry = Math.max(3, rx * 0.34f);
+		int rows = (int) Math.ceil(ry);
+		for (int i = -rows; i <= rows; i++) {
+			float f = i / ry;
+			if (f * f < 1) {
+				int half = Math.round(rx * (float) Math.sqrt(1 - f * f));
+				g.rect(cx - half, cy + i, half * 2, 1, color);
+			}
+		}
+	}
+
+	/** The Wolf at Three wears the hero's shape until there is no point in pretending any more. */
+	private boolean disguised() {
+		return bd.id().equals("wolf_at_three") && stage < bd.stages().size() - 1;
+	}
+
+	/** The boss once more on top of the darkness, faintly, so its shape can be made out anywhere. */
+	public void renderAglow(Canvas g, Level level, float ix, float iy, float much) {
+		if (under || much <= 0.02f || disguised()) {
+			return;
+		}
+		glowing = Math.min(0.62f, much);
+		render(g, level, ix, iy);
+		glowing = 1;
+	}
+
+	private float glowing = 1;
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
 		if (under) {
 			return;
 		}
-		if (bd.id().equals("wolf_at_three")) {
+		if (disguised()) {
 			renderShadow(g, level, ix, iy);
 			return;
 		}
 		String frame = switch (state) {
 			case WINDUP, SHOUT -> "wind";
 			case ACT -> move != null && move.kind() == Move.Kind.GUARD ? "wind" : "act";
-			default -> (int) (stateTime * 2.6f) % 2 == 0 ? "idle0" : "idle1";
+			default -> still < 0.1f && level.game.atlas().find("boss." + bd.id() + ".walk0") != null
+					? "walk" + ((int) (stridden / 7) & 3) : breathing(breath);
 		};
-		String name = "boss." + bd.id() + "." + frame;
+		String name = picture(level.game.atlas(), bd.id(), frame, turned);
 		Sprite s = level.game.atlas().get(name);
-		float jitter = level.calm() ? 0 : state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
+		float jitter = level.calm() ? 0 : state == State.DYING ? (float) Math.sin(stateTime * 97) * 1.4f : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
 		float hover = bd.style() == BossDef.Style.HOVER ? (float) Math.sin(level.time * 2.2f) * 2 + 4 : 0;
-		float sx = Math.round(ix + jitter) - s.ox();
-		float sy = Math.round(iy - z - hover) - s.oy();
-		int alpha = Math.round(255 * fade);
+		float sx = g.snap(ix + jitter) - s.ox();
+		float sy = g.snap(iy - z - hover) - s.oy();
+		int alpha = Math.round(255 * fade * (1 - 0.45f * veil));
 		if (state == State.DYING) {
 			alpha = Math.round(255 * Math.max(0, 1 - Math.max(0, stateTime - 1.6f) / 0.8f));
 		} else if (state == State.INTRO) {
 			alpha = Math.round(255 * Math.min(1, stateTime / 0.8f));
 		}
+		alpha = Math.round(alpha * glowing);
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xFFFFFF);
 		boolean blink = state == State.DYING && !level.calm() && (int) (stateTime * 16) % 2 == 0;
 		boolean tell = state == State.WINDUP && level.blink(stateTime, 14);
-		if (flash > 0 || blink || tell) {
-			int c = level.soften(flash > 0 || blink ? 0xD0FFFFFF : 0x80FF5040);
+		if ((flash > 0 || blink || tell) && glowing == 1) {
+			int c = level.soften(flash > 0 || blink ? 0x90FFFFFF : 0x68FF5040);
 			g.sprite(level.game.atlas().get(name + ".flash"), sx, sy, 1, (Math.min(alpha, c >>> 24) << 24) | (c & 0xFFFFFF));
 		}
 		if (guarding()) {
-			drawShield(g, ix, iy - 14 - hover);
-		}
-		if (burnTime > 0 && ((int) (level.time * 10) & 1) == 0) {
-			level.fx.ember(x + level.rng.range(-radius, radius), y - 10 - z);
+			drawShield(g, ix, iy - 22 - hover);
 		}
 	}
 
 	/** The raised guard: an arc of steel in front of him, turning as he turns. */
 	private void drawShield(Canvas g, float cx, float cy) {
 		double face = Math.atan2(guardY / 0.72f, guardX);
-		float r = radius + 7;
-		for (int i = -9; i <= 9; i++) {
-			double a = face + i * 0.12;
+		float r = radius + 14;
+		for (int i = -11; i <= 11; i++) {
+			double a = face + i * 0.09;
 			float px = cx + (float) Math.cos(a) * r;
 			float py = cy + (float) Math.sin(a) * r * 0.72f;
-			int c = Math.abs(i) > 7 ? 0xA0B6B8C9 : 0xE0E6E8F4;
-			g.rect(Math.round(px), Math.round(py), 1, 2, c);
+			int c = Math.abs(i) > 9 ? 0xA0B6B8C9 : 0xE0E6E8F4;
+			g.rect(g.snap(px), g.snap(py), 1, 3, c);
 		}
 	}
 
@@ -1901,9 +1980,9 @@ public final class Boss extends Enemy {
 		} else if (state == State.INTRO) {
 			alpha = Math.round(255 * Math.min(1, stateTime / 0.8f));
 		}
-		float jitter = level.calm() ? 0 : state == State.DYING ? level.rng.range(-1.5f, 1.5f) : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
-		float sx = Math.round(ix + jitter);
-		float sy = Math.round(iy - z);
+		float jitter = level.calm() ? 0 : state == State.DYING ? (float) Math.sin(stateTime * 97) * 1.4f : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
+		float sx = g.snap(ix + jitter);
+		float sy = g.snap(iy - z);
 		Hero.paintShadow(g, level.game, level.game.save().hero.look, frame, sx, sy, 2, alpha);
 		if (face != UP) {
 			// two red eyes, a little apart, where the face would be
@@ -1921,28 +2000,33 @@ public final class Boss extends Enemy {
 	}
 
 	/** A filled, squashed circle on the floor, drawn as one strip per pixel row. */
-	static void disc(Canvas g, float cx, float cy, float r, int color) {
+	public static void disc(Canvas g, float cx, float cy, float r, int color) {
 		if (r < 1) {
 			return;
 		}
 		float ry = r * 0.72f;
 		int rows = (int) Math.ceil(ry);
+		// counted from the middle in whole game pixels, so it keeps its shape wherever it lies
+		cx = g.snap(cx);
+		cy = g.snap(cy);
 		for (int i = -rows; i <= rows; i++) {
 			float f = i / ry;
 			if (f * f > 1) {
 				continue;
 			}
-			float half = r * (float) Math.sqrt(1 - f * f);
-			g.rect(Math.round(cx - half), Math.round(cy + i), Math.round(half * 2), 1, color);
+			int half = Math.round(r * (float) Math.sqrt(1 - f * f));
+			g.rect(cx - half, cy + i, half * 2, 1, color);
 		}
 	}
 
 	static void ellipse(Canvas g, float cx, float cy, float r, int color) {
 		float ry = r * 0.72f;
 		int steps = Math.max(16, Math.round(r * 1.6f));
+		cx = g.snap(cx);
+		cy = g.snap(cy);
 		for (int i = 0; i < steps; i++) {
 			double a = i * Math.PI * 2 / steps;
-			g.rect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * ry), 1, 1, color);
+			g.rect(cx + Math.round(Math.cos(a) * r), cy + Math.round(Math.sin(a) * ry), 1, 1, color);
 		}
 	}
 
@@ -1977,6 +2061,8 @@ public final class Boss extends Enemy {
 		float n2x = (float) Math.sin(a2);
 		float n2y = (float) -Math.cos(a2);
 		int rows = (int) Math.ceil(r * 0.72f);
+		cx = g.snap(cx);
+		cy = g.snap(cy);
 		for (int i = -rows; i <= rows; i++) {
 			float fy = i / 0.72f;
 			if (fy * fy > r * r) {
@@ -1989,7 +2075,7 @@ public final class Boss extends Enemy {
 			float lo = lohi[0];
 			float hi = lohi[1];
 			if (lo <= hi) {
-				g.rect(Math.round(cx + lo), Math.round(cy + i), Math.max(1, Math.round(hi - lo)), 1, color);
+				g.rect(cx + Math.round(lo), cy + i, Math.max(1, Math.round(hi - lo)), 1, color);
 			}
 		}
 	}

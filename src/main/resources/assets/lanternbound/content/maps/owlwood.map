@@ -2,42 +2,42 @@
 name Owlwatch Wood
 set owl
 size 48 34
-dark 0.6
+dark 0.52
 sky night
 music hunt
 ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHmmmHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHmmmHHHHH
-HHmmmHHmmm.mmHHmmm.mmm.m.mHHH.mmmmmmmm_HmmmHm.HH
-HHmmm.mmmm.mmmmmmmmmm.mm.mmmmmmmmm.mmm_HmmmH.mHH
-HHmmm..mmmmmmmmmmm.m.mm.mm.m.mmm.mmm.__HmmmH.HHH
-HHm.mmmmmmmmmmmmmmm.mmm.mmm.mm.mm.mmm__m.mm.mmHH
-HHmmm..mmmmmmm.mmmm..m..mmmm.mmmm.mm___.m.mm.mHH
-HHmmmm..mmm.mmmmm.m.........mmmm.m.___mmmmmmmmHH
-HHmmmm.mmmmmm.mmm..........m.mmm.mm___m.m.mm.mHH
-HHHmm..m..mm.mmmm...........mmmmm.___mmm.mmm.mHH
-HHHm..m.mm.m.mmm.............m.mm___mmmmmm.m.mHH
-HHmmm.m..mmmmmmm.............m.mm___mm.mm.mmm.HH
-HH.mmm.mmm.mmmmmm...........m.mm___mmmmmm...mmHH
-HHmmmmmmmm..m.mmmm........mmmmm.__.m..mmm.mmmHHH
-HHmm...m..m.m..mm.m___..mmmm..m___mm.mmm.m.mmHHH
-HH.mm.mmmmmm.m.m.mm____mmmm.m.___.mmm.mmmm.mmmHH
-HH.mmmmmmm.m..m.m___________m.___mm.mm.mmmm.m.HH
-HHmmmmmm.mmmmmmm____..__________mmmmmmm..mmmmmHH
-HHmmmmm.m.mmmm.____..mmm.mm_____mmmmmmm.mmmm..HH
-HHmmmmmm.m.mm____mmm.m.mmmmm.___mmmm.m...mm.mHHH
-HHmm.mmm.mm.____mmmmmmm.mmmm.m__mmm.m.mmmmmmm.HH
-HHmm.._________mm.mmm.mmmmm...___mm..mm.mmmmm.HH
-_____________mmmm.mmmmmmm.mmmm.__.mm.m.m..mmm.HH
-_______mmm.mmmmmm.m.mmmm..mm.mm___m.mmmm.mm..mHH
-mmmmmm.mmmmmmm.m.mmmm.m.mmmmmmm.__.mmmmm.mmmmmHH
-mmmm.mm.mmmmm.mm.mmmm..mmmm...m.___..mmmm.mm.mHH
-HHmm.mmmm.m..mm..mm.m.mmmmmm.m.m___mmmmmmm.m.mHH
-HHmmmmmmmmm.mmmmmm...mmmmmmmmmm.m__.m.mm...mm.HH
-HHmm.mmm..mmm.mmm..mmm.m.mm.mmmmmmmm.m.mm.mm.HHH
-HH.mm.m.mm.mmmmmmmmm.mmmmmmmmm.m.mmmm..m..mm.mHH
-HH.mm..mmmmmm.mmmmmmmm..mmmmmmmmmmmmmmm..mm.mmHH
-HH..m.mmmm..HH.mmmm.mmmmmmHHm.m.mmmmmmmmmmmm.mHH
+HH.mmHHm...mmHH...mmmmmmmmHHHmmmmmmmmm_HmmmH.mHH
+HH.mmm.....mmmmmmmm.mmmmmmmmm.mmmmmmmm_HmmmH..HH
+HH.mmmm.mmmmmmmmmmmm.mmmmmmmm.mmmmmmm__HmmmH.HHH
+HH..mmmmmmmmmmmmmmmm..mmmmmmmmmmmmmmm__mmmmm..HH
+HHmmmmmmmmmmmmmmmmmm....mmmmmmmmmmmm___..m.mmmHH
+HHmmmmmmmmmmmmmmmmm.........mmmmmmm___.....mmmHH
+HHmmmmmmmmmmmmmmm...........mmmmmmm___m..mmmmmHH
+HHHmmmmmmmmmm...m...........mmmm..___mmmmmmmmmHH
+HHHmmmmmmmmmm................mm.m___mmmmm.mmmmHH
+HHmmmmmmmmmmmmm.............mm..m___mmmmm.mmmmHH
+HHmmmm..mmmmmmmmm...............___mmmm...mmmmHH
+HHm......mmmmmmmmm...........mmm__.mmmm...mmmHHH
+HHm........mmmmmmmm___m.mm...mm___.mmmm..mmmmHHH
+HHmmmm......mmmmmmm____mmmm...___...mmmmmmmmmmHH
+HHmmmmmmm...mmmmm___________..___.m....mmmmmmmHH
+HHmmmmmmm...mmmm____..__________..m....mmmmm..HH
+HHmmmmmmm...mmm____....mmmm_____.mmm..mmmmmm..HH
+HHmmmmmmm...m____m....mmmmmmm___.mmmmmmmmmmm.HHH
+HHmmmmmmm..m____m.....mmmmmmmm__mmmmmmmmmmmm..HH
+HHmmmm_________m......mmmmmmmm___mmmmmmmmmmm..HH
+_____________mmm....mmmmmmmmmmm__mmmmmmmmmmmmmHH
+_______mmmm..mmmmmmmmmmmmmmmmmm___mmmmmmmmmmmmHH
+mmmmmmmmmm.....mmmmmmmmmmmmmmmmm__.mmmmmmmmmmmHH
+mmmmmmmmmm...mmmmmmmmmmmmmmmmmmm___mmmmmmmmmmmHH
+HHmmmmmmmm..mmmm..mmmmmmmmmmmmmm___mmmmmmmmmmmHH
+HHmmmmmmm...mmm....mmmmmmmmmmmmmm__mmmmmmmmmmmHH
+HHmmmmmmm...mmmm...mmmmmmmmmmmmmmmmmmmmmmmmmmHHH
+HHmmmmmmmmmmmmmm...mmmmmmmmmmm..mm......mmmm..HH
+HHmmmmmmmmmmmmmm......mmmm.mm....mmm....mmmm.mHH
+HHmmmmmmmmmmHHmmm.....mmm.HH.....mmm....mmmmmmHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
@@ -63,55 +63,55 @@ use secret_ow_tree 26 6 secret_ow_tree Look_up if:!secret.ow_tree
 prop campfire 22 11
 prop tent_red 17 8
 prop tree_big 26 6
-prop stump 22 27
-prop owl_tree 34 20
-prop mushroom_glow 43 25
-prop stump 31 3
-prop owl_tree 25 22
-prop stump 24 15
-prop tree_pine 12 7
-prop tree_pine 30 26
-prop owl_tree 32 10
-prop owl_tree 9 18
-prop stump 4 29
-prop tree_pine 10 24
-prop tree_pine 3 3
-prop owl_tree 19 20
-prop mushroom_glow 23 23
-prop stump 24 28
-prop owl_tree 35 23
-prop stump 4 31
-prop mushroom_glow 39 24
-prop owl_tree 20 25
-prop owl_tree 44 8
-prop owl_tree 23 19
-prop tree_pine 24 3
-prop owl_tree 6 5
-prop stump 2 5
-prop owl_tree 3 10
-prop owl_tree 26 20
-prop tree_pine 14 27
-prop owl_tree 44 16
-prop owl_tree 38 28
-prop stump 2 14
-prop mushroom_glow 17 24
-prop owl_tree 29 23
-prop mushroom_glow 35 4
-prop leaves 42 17
-prop flowers_b 41 19
-prop leaves 21 26
-prop leaves 20 23
-prop leaves 8 25
-prop flowers_b 19 24
-prop leaves 17 29
-prop flowers_b 29 4
-prop leaves 43 17
-prop leaves 8 19
-prop flowers_b 31 9
-prop leaves 24 23
-prop leaves 18 25
-prop leaves 43 21
-prop leaves 44 25
-prop leaves 9 31
-prop flowers_b 23 15
-prop leaves 11 5
+prop stump 38 23
+prop tree_pine 20 22
+prop owl_tree 11 23
+prop mushroom_glow 10 7
+prop mushroom_glow 28 25
+prop stump 40 20
+prop stump 40 25
+prop tree_pine 37 27
+prop mushroom_glow 8 31
+prop mushroom_glow 21 28
+prop tree_pine 5 5
+prop tree_pine 37 20
+prop tree_pine 43 16
+prop owl_tree 6 8
+prop mushroom_glow 32 11
+prop tree_pine 16 3
+prop owl_tree 8 24
+prop tree_pine 40 18
+prop owl_tree 45 10
+prop tree_pine 42 29
+prop tree_pine 16 23
+prop tree_pine 42 25
+prop stump 44 3
+prop mushroom_glow 29 31
+prop stump 12 12
+prop mushroom_glow 25 3
+prop mushroom_glow 6 29
+prop mushroom_glow 33 5
+prop stump 40 30
+prop owl_tree 7 5
+prop tree_pine 18 30
+prop tree_pine 25 23
+prop tree_pine 22 2
+prop tree_pine 14 31
+prop flowers_b 38 27
+prop flowers_b 30 27
+prop flowers_b 20 28
+prop flowers_b 31 31
+prop leaves 23 22
+prop leaves 5 31
+prop flowers_b 31 25
+prop leaves 9 29
+prop flowers_b 18 21
+prop flowers_b 13 7
+prop leaves 15 26
+prop flowers_b 34 3
+prop flowers_b 8 3
+prop flowers_b 4 3
+prop leaves 30 31
+prop flowers_b 36 30
+prop flowers_b 42 21
+prop leaves 24 30

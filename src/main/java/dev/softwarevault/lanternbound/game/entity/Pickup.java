@@ -72,7 +72,7 @@ public final class Pickup extends Entity {
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
 		Sprite shadow = level.sprite("fx.shadow_s");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x40000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x40000000);
 	}
 
 	@Override
@@ -80,6 +80,6 @@ public final class Pickup extends Entity {
 		boolean glimmer = item.equals("glimmers");
 		Sprite s = glimmer ? level.sprite("fx.glimmer." + ((int) (age * 8) % 4)) : level.sprite("i." + item);
 		float bob = z > 0 ? 0 : (float) Math.sin(age * 4) * 1.2f;
-		g.sprite(s, Math.round(ix - s.w() / 2f), Math.round(iy - z - s.h() - 1 + bob), 1, Canvas.WHITE);
+		g.sprite(s, g.snap(ix - s.w() / 2f), g.snap(iy - z - s.h() - 1 + bob), 1, Canvas.WHITE);
 	}
 }

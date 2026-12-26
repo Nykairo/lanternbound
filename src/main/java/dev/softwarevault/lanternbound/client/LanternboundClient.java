@@ -1,5 +1,8 @@
 package dev.softwarevault.lanternbound.client;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -27,6 +30,7 @@ public final class LanternboundClient implements ClientModInitializer {
 	private static SkyblockFeed feed;
 	private static KeyMapping openKey;
 	private static SelfTest selfTest;
+	private static final List<Runnable> LATER = new ArrayList<>();
 
 	@Override
 	public void onInitializeClient() {
@@ -65,7 +69,17 @@ public final class LanternboundClient implements ClientModInitializer {
 		return core;
 	}
 
+	/** Runs something on the next client tick, when no frame is being put together. Call on the client thread. */
+	static void nextTick(Runnable what) {
+		LATER.add(what);
+	}
+
 	private static void tick(Minecraft mc) {
+		if (!LATER.isEmpty()) {
+			List<Runnable> now = List.copyOf(LATER);
+			LATER.clear();
+			now.forEach(Runnable::run);
+		}
 		feed.tick(mc, System.currentTimeMillis());
 		core.clientTick();
 		while (openKey.consumeClick()) {

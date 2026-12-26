@@ -42,15 +42,17 @@ public final class ConfirmScene extends Scene {
 			game.audio().play("tick", 0.3f, 1.1f);
 		}
 		int[] r = rect();
+		boolean hit = false;
 		for (int i = 0; i < 2; i++) {
 			if (in.hover(buttonX(r, i), r[1] + r[3] - 22, 80, 15)) {
 				choice = i;
+				hit = in.clicked();
 			}
 		}
 		if (in.pressed(Button.BACK)) {
 			game.audio().play("back", 0.4f, 1f);
 			close();
-		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit) {
 			close();
 			if (choice == 0) {
 				game.audio().play("select", 0.5f, 1f);

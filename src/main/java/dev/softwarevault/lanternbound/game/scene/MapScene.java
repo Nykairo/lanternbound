@@ -125,9 +125,12 @@ public final class MapScene extends Scene {
 			close();
 			return;
 		}
-		if (in.pressed(Button.MENU) && canTurn()) {
-			turn();
-			return;
+		if (canTurn()) {
+			int[] t = turnHint();
+			if (in.pressed(Button.MENU) || in.clicked() && in.mouseIn(t[0] - 2, t[1] - 2, t[2] + 4, 14)) {
+				turn();
+				return;
+			}
 		}
 		if (known.isEmpty()) {
 			return;
@@ -159,6 +162,13 @@ public final class MapScene extends Scene {
 			close();
 			world.travel(target.id(), "start");
 		}
+	}
+
+	/** Where the way to the other painting sits, at the end of the card's second line: {x, y, width}. */
+	private int[] turnHint() {
+		int[] o = layout(game.viewWidth(), game.viewHeight());
+		int w = game.ui().hintWidth(game.input().key(Button.MENU), PAGE_NAMES[1 - page]);
+		return new int[] {o[0] + 320 * o[2] + 3 - 9 - w, o[1] + 180 * o[2] + 6 + 17, w};
 	}
 
 	/** Moves the cursor to the closest known place in roughly that direction. */
@@ -342,12 +352,9 @@ public final class MapScene extends Scene {
 
 		int room = right - left;
 		if (canTurn()) {
-			// the way to the other painting sits at the end of the second line
-			String key = game.input().key(Button.MENU);
-			String label = PAGE_NAMES[1 - page];
-			int hw = ui.hintWidth(key, label);
-			ui.hint(g, right - hw, y + 17, key, label);
-			room -= hw + 10;
+			int[] t = turnHint();
+			ui.hint(g, t[0], t[1], game.input().key(Button.MENU), PAGE_NAMES[1 - page]);
+			room -= t[2] + 10;
 		}
 		f.draw(g, Hud.clip(f, sel.tagline(), room), left, y + 18, Colors.TEXT_DIM);
 

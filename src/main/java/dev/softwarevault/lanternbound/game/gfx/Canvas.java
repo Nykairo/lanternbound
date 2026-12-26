@@ -13,6 +13,22 @@ public interface Canvas {
 
 	int height();
 
+	/** How many real pixels one game pixel is wide. Things that move may stop anywhere on that finer grid. */
+	default int grain() {
+		return 1;
+	}
+
+	/** The nearest place that lies on a whole real pixel. Parts of one thing start from the same snapped place. */
+	default float snap(float v) {
+		int k = grain();
+		return Math.round(v * k) / (float) k;
+	}
+
+	/** False when nobody looks at this canvas, so there is no need to paint pictures for it. */
+	default boolean seen() {
+		return true;
+	}
+
 	/**
 	 * Draws a sprite with its top-left corner at (x, y), scaled by a whole number and
 	 * multiplied by an ARGB tint (white = untouched, alpha fades it).
@@ -20,6 +36,9 @@ public interface Canvas {
 	void sprite(Sprite s, float x, float y, int scale, int argb);
 
 	void rect(float x, float y, float w, float h, int argb);
+
+	/** Draws the part of a picture that starts at (u, v) and is w by h pixels, with its corner at (x, y). */
+	void picture(Picture p, float x, float y, int u, int v, int w, int h);
 
 	/** Draws the sprite placed by its anchor point. */
 	default void draw(Sprite s, float x, float y) {

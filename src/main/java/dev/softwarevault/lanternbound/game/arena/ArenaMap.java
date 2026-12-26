@@ -1,11 +1,15 @@
 package dev.softwarevault.lanternbound.game.arena;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
 import dev.softwarevault.lanternbound.game.util.Rng;
+import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
+import dev.softwarevault.lanternbound.game.world.PropDef;
 import dev.softwarevault.lanternbound.game.world.Props;
+import dev.softwarevault.lanternbound.game.world.Terrain;
 
 /** Builds the rounded clearings patrols and boss fights happen in. */
 final class ArenaMap {
@@ -40,6 +44,7 @@ final class ArenaMap {
 				}
 			}
 		}
+		smooth(grid, floor, wall);
 		if (water != 0) {
 			for (int i = 0; i < 3; i++) {
 				int px = Math.round(cx + rng.range(-rx * 0.7f, rx * 0.7f));
@@ -66,6 +71,7 @@ final class ArenaMap {
 				}
 			}
 		}
+		settle(grid, floor, sx, sy);
 		List<String> lines = new ArrayList<>();
 		lines.add("name " + name);
 		lines.add("set " + set);
@@ -81,7 +87,14 @@ final class ArenaMap {
 		lines.add("spawn start " + sx + " " + sy);
 		lines.add("spawn boss " + Math.round(cx) + " " + Math.round(cy - 1));
 		int placed = 0;
-		for (int tries = 0; tries < 200 && placed < 14 && !props.isEmpty(); tries++) {
+		List<int[]> taken = new ArrayList<>();
+		boolean[][] open = new boolean[h][w];
+		for (int y = 0; y < h; y++) {
+			for (int x = 0; x < w; x++) {
+				open[y][x] = Terrain.of(grid[y][x]).walkable();
+			}
+		}
+		for (int tries = 0; tries < 400 && placed < 14 && !props.isEmpty(); tries++) {
 			int x = rng.nextInt(w);
 			int y = rng.nextInt(h);
 			if (grid[y][x] != floor) {
@@ -95,11 +108,152 @@ final class ArenaMap {
 				continue;
 			}
 			String prop = props.get(rng.nextInt(props.size()));
-			if (Props.exists(prop)) {
+			if (!Props.exists(prop)) {
+				continue;
+			}
+			// nothing stands on top of or right behind something else; big things need more room
+			int wide = Props.get(prop).sw() > 22 ? 3 : 2;
+			boolean free = true;
+			for (int[] o : taken) {
+				free &= Math.abs(o[0] - x) >= Math.max(wide, o[2]) || Math.abs(o[1] - y) >= Math.max(wide, o[2]);
+			}
+			if (free && fits(open, Props.get(prop), x, y, sx, sy)) {
 				lines.add("prop " + prop + " " + x + " " + y);
+				taken.add(new int[] {x, y, wide});
 				placed++;
 			}
 		}
 		return MapData.parse(id, lines);
+	}
+
+	/** Fills one-tile dents in the rim and shaves off its spikes, so nobody gets knocked into a corner that pinches. */
+	private static void smooth(char[][] grid, char floor, char wall) {
+		boolean changed = true;
+		for (int pass = 0; changed && pass < 12; pass++) {
+			changed = false;
+			for (int y = 1; y < grid.length - 1; y++) {
+				for (int x = 1; x < grid[y].length - 1; x++) {
+					int around = 0;
+					for (int[] n : NEXT) {
+						around += grid[y + n[1]][x + n[0]] == floor ? 1 : 0;
+					}
+					char now = grid[y][x] == floor ? around <= 1 ? wall : floor : around >= 3 ? floor : grid[y][x];
+					changed |= now != grid[y][x];
+					grid[y][x] = now;
+				}
+			}
+		}
+	}
+
+	/** Dead ends and islands of ground between the puddles go under, so all that is left can be walked to and out of. */
+	private static void settle(char[][] grid, char floor, int startX, int startY) {
+		boolean changed = true;
+		while (changed) {
+			changed = false;
+			boolean[][] open = new boolean[grid.length][grid[0].length];
+			for (int y = 0; y < grid.length; y++) {
+				for (int x = 0; x < grid[y].length; x++) {
+					open[y][x] = grid[y][x] == floor;
+				}
+			}
+			boolean[][] seen = reach(open, startX, startY);
+			for (int y = 1; y < grid.length - 1; y++) {
+				for (int x = 1; x < grid[y].length - 1; x++) {
+					if (!open[y][x]) {
+						continue;
+					}
+					int ways = 0;
+					char other = 0;
+					for (int[] n : NEXT) {
+						ways += open[y + n[1]][x + n[0]] ? 1 : 0;
+						other = open[y + n[1]][x + n[0]] ? other : grid[y + n[1]][x + n[0]];
+					}
+					if ((ways <= 1 || !seen[y][x]) && other != 0) {
+						grid[y][x] = other;
+						changed = true;
+					}
+				}
+			}
+		}
+	}
+
+	private static final int[][] NEXT = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+	/**
+	 * Whether something solid can stand here without shutting off a corner: every open tile around it must keep
+	 * two ways out, and all of them must still hang together. Takes the tiles it covers when it does fit.
+	 */
+	private static boolean fits(boolean[][] open, PropDef def, int tx, int ty, int startX, int startY) {
+		if (!def.solid()) {
+			return true;
+		}
+		int t = Level.T;
+		int left = tx * t + t / 2 + def.sx();
+		int top = ty * t + t + def.sy();
+		List<int[]> shut = new ArrayList<>();
+		for (int y = Math.max(0, ty - 3); y <= Math.min(open.length - 1, ty + 1); y++) {
+			for (int x = Math.max(0, tx - 3); x <= Math.min(open[y].length - 1, tx + 3); x++) {
+				float dx = x * t + t / 2f - Math.max(left, Math.min(x * t + t / 2f, left + def.sw()));
+				float dy = y * t + t / 2f - Math.max(top, Math.min(y * t + t / 2f, top + def.sh()));
+				if (open[y][x] && dx * dx + dy * dy < 36) {
+					open[y][x] = false;
+					shut.add(new int[] {x, y});
+				}
+			}
+		}
+		boolean ok = open[startY][startX] && roomy(open, tx, ty) && whole(open, startX, startY);
+		if (!ok) {
+			for (int[] s : shut) {
+				open[s[1]][s[0]] = true;
+			}
+		}
+		return ok;
+	}
+
+	private static boolean roomy(boolean[][] open, int tx, int ty) {
+		for (int y = Math.max(1, ty - 4); y <= Math.min(open.length - 2, ty + 3); y++) {
+			for (int x = Math.max(1, tx - 4); x <= Math.min(open[y].length - 2, tx + 4); x++) {
+				int ways = 0;
+				for (int[] n : NEXT) {
+					ways += open[y + n[1]][x + n[0]] ? 1 : 0;
+				}
+				if (open[y][x] && ways < 2) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Whether every open tile can be walked to from the start. */
+	private static boolean whole(boolean[][] open, int startX, int startY) {
+		boolean[][] seen = reach(open, startX, startY);
+		for (int y = 0; y < open.length; y++) {
+			for (int x = 0; x < open[y].length; x++) {
+				if (open[y][x] && !seen[y][x]) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	private static boolean[][] reach(boolean[][] open, int startX, int startY) {
+		boolean[][] seen = new boolean[open.length][open[0].length];
+		ArrayDeque<int[]> todo = new ArrayDeque<>();
+		seen[startY][startX] = true;
+		todo.add(new int[] {startX, startY});
+		while (!todo.isEmpty()) {
+			int[] c = todo.poll();
+			for (int[] n : NEXT) {
+				int x = c[0] + n[0];
+				int y = c[1] + n[1];
+				if (y >= 0 && x >= 0 && y < open.length && x < open[y].length && open[y][x] && !seen[y][x]) {
+					seen[y][x] = true;
+					todo.add(new int[] {x, y});
+				}
+			}
+		}
+		return seen;
 	}
 }

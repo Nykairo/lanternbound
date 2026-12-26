@@ -1,24 +1,49 @@
 package dev.softwarevault.lanternbound.client;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
+import com.mojang.blaze3d.platform.NativeImage;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Picture;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 
 /**
- * Draws the game's virtual pixels onto Minecraft's GUI. The caller scales the pose so one
- * virtual pixel lands on a whole number of real pixels, which keeps the art crisp.
+ * Draws the game's pixels onto Minecraft's GUI. Every game pixel covers the same whole number of
+ * real pixels, which keeps the art crisp, but a thing may start on any real pixel, so walking and
+ * scrolling glide instead of jumping. The caller scales the pose so that one unit is one real pixel.
  */
 final class McCanvas implements Canvas {
+	/** A painted picture leaves video memory when it wasn't drawn for this many frames. */
+	private static final int IDLE_FRAMES = 240;
+
 	private final Identifier[] pages;
 	private final int[] pageW;
 	private final int[] pageH;
+	private final Map<Picture, Painted> painted = new IdentityHashMap<>();
 	private GuiGraphicsExtractor g;
 	private int width;
 	private int height;
+	private int grain = 1;
+	private int frame;
+	private int names;
+
+	private static final class Painted {
+		final Identifier id;
+		int drawn;
+
+		Painted(Identifier id) {
+			this.id = id;
+		}
+	}
 
 	McCanvas(Atlas atlas) {
 		int n = atlas.pageCount();
@@ -32,11 +57,31 @@ final class McCanvas implements Canvas {
 		}
 	}
 
-	/** Points the canvas at this frame's graphics and virtual size. */
-	void begin(GuiGraphicsExtractor graphics, int w, int h) {
+	/** Points the canvas at this frame's graphics, its size in game pixels, and how many real pixels one of those is. */
+	void begin(GuiGraphicsExtractor graphics, int w, int h, int k) {
 		this.g = graphics;
 		this.width = w;
 		this.height = h;
+		this.grain = k;
+		frame++;
+		if (frame % IDLE_FRAMES == 0) {
+			forget(frame - IDLE_FRAMES);
+		}
+	}
+
+	/** Gives back the video memory of every picture. They are uploaded again when they are drawn again. */
+	void release() {
+		forget(Integer.MAX_VALUE);
+	}
+
+	private void forget(int before) {
+		painted.values().removeIf(p -> {
+			if (p.drawn >= before) {
+				return false;
+			}
+			Minecraft.getInstance().getTextureManager().release(p.id);
+			return true;
+		});
 	}
 
 	@Override
@@ -50,18 +95,28 @@ final class McCanvas implements Canvas {
 	}
 
 	@Override
+	public int grain() {
+		return grain;
+	}
+
+	private boolean outside(int px, int py, int w, int h) {
+		return px + w <= 0 || py + h <= 0 || px >= width * grain || py >= height * grain;
+	}
+
+	@Override
 	public void sprite(Sprite s, float x, float y, int scale, int argb) {
 		if (s == null || (argb >>> 24) == 0) {
 			return;
 		}
-		int px = Math.round(x);
-		int py = Math.round(y);
-		int w = s.w() * scale;
-		int h = s.h() * scale;
-		if (px + w < 0 || py + h < 0 || px > width || py > height) {
+		int px = Math.round(x * grain);
+		int py = Math.round(y * grain);
+		int w = s.w() * scale * grain;
+		int h = s.h() * scale * grain;
+		if (outside(px, py, w, h)) {
 			return;
 		}
-		g.blit(RenderPipelines.GUI_TEXTURED, pages[s.page()], px, py, s.u(), s.v(), w, h, s.w(), s.h(), pageW[s.page()], pageH[s.page()], argb);
+		int page = s.page();
+		g.blit(RenderPipelines.GUI_TEXTURED, pages[page], px, py, s.u(), s.v(), w, h, s.w(), s.h(), pageW[page], pageH[page], argb);
 	}
 
 	@Override
@@ -69,13 +124,37 @@ final class McCanvas implements Canvas {
 		if ((argb >>> 24) == 0 || w <= 0 || h <= 0) {
 			return;
 		}
-		int x0 = Math.round(x);
-		int y0 = Math.round(y);
-		int x1 = Math.round(x + w);
-		int y1 = Math.round(y + h);
-		if (x1 <= x0 || y1 <= y0) {
+		int x0 = Math.round(x * grain);
+		int y0 = Math.round(y * grain);
+		int x1 = Math.round((x + w) * grain);
+		int y1 = Math.round((y + h) * grain);
+		if (x1 <= x0 || y1 <= y0 || outside(x0, y0, x1 - x0, y1 - y0)) {
 			return;
 		}
 		g.fill(x0, y0, x1, y1, argb);
+	}
+
+	@Override
+	public void picture(Picture p, float x, float y, int u, int v, int w, int h) {
+		int px = Math.round(x * grain);
+		int py = Math.round(y * grain);
+		if (w <= 0 || h <= 0 || outside(px, py, w * grain, h * grain)) {
+			return;
+		}
+		Painted t = painted.computeIfAbsent(p, this::upload);
+		t.drawn = frame;
+		g.blit(RenderPipelines.GUI_TEXTURED, t.id, px, py, u, v, w * grain, h * grain, w, h, p.w, p.h, WHITE);
+	}
+
+	private Painted upload(Picture p) {
+		NativeImage image = new NativeImage(NativeImage.Format.RGBA, p.w, p.h, false);
+		for (int y = 0; y < p.h; y++) {
+			for (int x = 0; x < p.w; x++) {
+				image.setPixel(x, y, p.argb[y * p.w + x]);
+			}
+		}
+		Identifier id = Identifier.fromNamespaceAndPath("lanternbound", "painted/" + names++);
+		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Lanternbound " + id.getPath(), image));
+		return new Painted(id);
 	}
 }

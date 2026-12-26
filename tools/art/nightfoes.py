@@ -5,9 +5,13 @@ strike) and "act" (striking). Each hour of the night has its own family of shape
 """
 import math
 
+import numpy as np
+
 from px import Pix, rgba, darker, lighter, smooth_noise
 import palette as P
 from foes import blob, eye, pal, wisp, humanoid, quadruped, bug, flyer, slime, golem, serpent
+from clay import Clay, rough, both
+from plans import grow, edge
 
 INK = P.INK
 W = P.WHITE
@@ -21,31 +25,20 @@ STEP = {0: 0, 1: 1, "wind": 0, "act": 2}
 
 def moth(ramp, pose, w=20, h=14, spots=None, belly=None):
     """A moth with patterned wings; spots are the eye-marks, belly a glowing abdomen."""
-    p = Pix(w + 4, h + 6)
-    flap = {0: 0, 1: 3, "wind": -2, "act": 4}[pose]
-    cx, cy = w / 2 + 2, h / 2 + 3
-    for s in (-1, 1):
-        # fore wing and hind wing, the fore one lifting with the beat
-        for (rx, ry, oy) in ((w * 0.3, h * 0.32 + flap * 0.25, -2 - flap * 0.4), (w * 0.22, h * 0.24, 3)):
-            wx = cx + s * (rx * 0.9 + 1)
-            for y in range(int(cy + oy - ry - 1), int(cy + oy + ry + 2)):
-                for x in range(int(wx - rx - 1), int(wx + rx + 2)):
-                    if ((x + 0.5 - wx) / rx) ** 2 + ((y + 0.5 - cy - oy) / max(1, ry)) ** 2 <= 1:
-                        edge = ((x + 0.5 - wx) / rx) ** 2 + ((y + 0.5 - cy - oy) / max(1, ry)) ** 2 > 0.6
-                        p.set(x, y, ramp[1] if edge else ramp[2])
-            if spots:
-                p.set(int(wx), int(cy - 2 - flap * 0.4), spots)
-                p.set(int(wx) + s, int(cy - 2 - flap * 0.4), darker(spots, 0.3))
-    for y in range(int(cy - 3), int(cy + 5)):
-        p.set(int(cx), y, ramp[0])
-        p.set(int(cx) + 1, y, ramp[1])
+    p = flyer(ramp, pose, w, h, "moth")
+    s = w / 18.0
+    lift = {0: 0.65, 1: -0.55, "wind": 0.9, "act": -0.8}[pose]
+    cx, cy = (w + 12) / 2.0, h / 2.0 + 5 + (0.8 if pose == 1 else 0) + (1.5 if pose == "act" else 0)
+    if spots:
+        for side in (-1, 1):
+            x, y = int(round(cx - 0.5 + side * 5.6 * s)), int(round(cy - 0.5 + (-2.4 - lift * 2.6) * s))
+            p.set(x, y, spots)
+            p.set(x + 1, y, darker(spots, 0.25))
+            p.set(x, y + 1, darker(spots, 0.25))
+            p.set(int(round(cx - 0.5 + side * 4.4 * s)), int(round(cy - 0.5 + (3.0 - lift) * s)), darker(spots, 0.15))
     if belly:
-        p.rect(int(cx), int(cy + 2), 2, 3, belly)
-        p.set(int(cx), int(cy + 2), W)
-    p.line(int(cx), int(cy - 3), int(cx - 2), int(cy - 6), ramp[3] if len(ramp) > 3 else ramp[2])
-    p.line(int(cx + 1), int(cy - 3), int(cx + 3), int(cy - 6), ramp[3] if len(ramp) > 3 else ramp[2])
-    p.set(int(cx + 1), int(cy - 2), INK)
-    p.outline(INK)
+        for k in range(4):
+            p.rect(int(cx) - 1, int(cy + 0.5 + k), 2, 1, W if k == 1 else belly)
     return p
 
 
@@ -83,35 +76,50 @@ def bird(ramp, pose, w=20, h=16, kind="crow", eye_c=None):
 
 
 def crab(ramp, pose, w=20, h=13, glass=False, cap=None):
-    p = Pix(w + 4, h + 6)
-    bob = {0: 0, 1: 1, "wind": 1, "act": -1}[pose]
-    claw = {0: 0, 1: 1, "wind": -2, "act": 3}[pose]
-    cx, cy = w / 2 + 2, h / 2 + 3 + bob
-    for i in range(3):
-        for s in (-1, 1):
-            lx = cx + s * (w * 0.18 + i * 2)
-            p.line(int(lx), int(cy + 1), int(lx + s * 3), int(cy + h * 0.45 + (i + bob) % 2), ramp[0])
-    blob(p, cx, cy, w * 0.34, h * 0.3, ramp)
-    if glass:
-        p.line(int(cx - w * 0.2), int(cy - 2), int(cx - w * 0.05), int(cy - 3), W)
-        p.set(int(cx + w * 0.15), int(cy - 1), lighter(ramp[-1], 0.4))
-    # claws reaching forward
-    for s, size in ((1, 3.2), (-1, 2.4)):
-        bx = cx + s * (w * 0.38 + claw * (1 if s > 0 else 0.3))
-        by = cy - h * 0.2
-        blob(p, bx, by, size, size * 0.85, ramp)
-        p.set(int(bx + s * size * 0.6), int(by), INK)
-    # eyes on stalks
-    for ex in (cx - 2, cx + 2):
-        p.line(int(ex), int(cy - h * 0.25), int(ex), int(cy - h * 0.25 - 3), ramp[0])
-        p.set(int(ex), int(cy - h * 0.25 - 4), W if not glass else P.TEAL[5])
+    s = w / 20.0
+    c = Clay(w + 14, h + 14)
+    r = grow(ramp, 6)
+    act, wind, walk = pose == "act", pose == "wind", pose == 1
+    g = h + 11.0
+    cx, cy = (w + 14) / 2.0, g - 5.6 * s + (0.7 if walk else 0) + (1 if wind else 0)
+    for side in (-1, 1):
+        for k in range(3):
+            lift = 1.3 if walk and (k + (side > 0)) % 2 else 0
+            root, foot = (cx + side * (3.6 + k * 0.9) * s, cy + 1.4 * s), (cx + side * (6.2 + k * 2.4) * s, g - 0.8 - lift - k * 0.5)
+            c.limb([root + (1.0,), (cx + side * (6.0 + k * 1.7) * s, cy - (0.4 - k * 0.5) * s, 0.9), foot + (0.6,)], r, z=-3 - k, mid=2.0 - k * 0.3, part=10 + k + (side > 0) * 5)
+        # the right claw is the big one
+        big = 1.35 if side > 0 else 1.0
+        if act:
+            x, y = cx + side * 8.6 * s, cy - 0.6 * s
+        elif wind:
+            x, y = cx + side * 9.0 * s, cy - 7.0 * s
+        else:
+            x, y = cx + side * 9.4 * s, cy - (3.8 + (0.8 if walk else 0)) * s
+        c.limb([(cx + side * 5.0 * s, cy - 0.4 * s, 1.2 * s), ((cx + side * 5 * s + x) / 2 + side * 1.2 * s, (cy + y) / 2 + 1.0 * s, 1.1 * s), (x, y + 0.6 * s, 1.2 * s)], r, z=2, mid=2.4, part=20 + side)
+        c.ball(x, y, 2.7 * s * big, 2.2 * s * big, r, z=4, mid=3.0, part=22 + side)
+        gap = 0.4 if act else 1.1
+        c.limb([(x - side * 0.4 * s, y - 1.0 * s, 1.2 * s * big), (x - side * (1.2 - gap * 0.4) * s, y - (3.0 + gap * 0.3) * s * big, 0.6)], r, z=5, mid=3.4, part=22 + side)
+        c.limb([(x + side * 0.8 * s, y - 0.8 * s, 1.1 * s * big), (x + side * (1.0 + gap) * s, y - 2.8 * s * big, 0.6)], r, z=5, mid=2.8, part=22 + side)
+        c.limb([(cx + side * 1.8 * s, cy - 2.6 * s, 0.8), (cx + side * 2.2 * s, cy - 5.6 * s, 0.7)], r, z=1, mid=2.6, part=26 + side)
+    c.ball(cx, cy, 6.6 * s, 4.2 * s, r, z=3, mid=2.9, look=rough(0.4, 3, 21), shine=1.2 if glass else 0.3, part=30)
+    c.ball(cx, cy + 2.0 * s, 5.0 * s, 1.9 * s, r, z=6, rz=1, mid=3.8, part=31)
     if cap:
-        # a nightcap flopping over one side
-        for i in range(6):
-            p.set(int(cx - 3 + i), int(cy - h * 0.38 - 1), cap if i % 2 else W)
-        p.line(int(cx + 3), int(cy - h * 0.38 - 1), int(cx + 6), int(cy - h * 0.38 + 2), cap)
-        p.set(int(cx + 6), int(cy - h * 0.38 + 3), W)
-    p.outline(INK)
+        cc = [darker(cap, 0.4), cap, lighter(cap, 0.3), W]
+        c.limb([(cx - 3.0 * s, cy - 4.0 * s, 1.1), (cx + 3.0 * s, cy - 4.0 * s, 1.1)], [cc[2], W], z=10, mid=0.8, part=40)
+        c.limb([(cx, cy - 5.6 * s, 2.4 * s), (cx + 3.4 * s, cy - 8.2 * s, 1.5 * s), (cx + 6.2 * s, cy - 5.4 * s, 0.8)], cc, z=9, mid=1.4, look=lambda x, y: np.where(np.floor(x) % 3 == 0, 0.9, 0), part=41)
+        c.ball(cx + 6.4 * s, cy - 4.4 * s, 1.3, 1.3, [cc[2], W], z=11, mid=0.8, part=42)
+    p = c.done(line=0.45)
+    for side in (-1, 1):
+        x, y = int(round(cx + side * 2.2 * s - 0.5)), int(round(cy - 6.0 * s))
+        p.set(x, y, W if not glass else P.TEAL[5])
+        p.set(x, y + 1, INK)
+        p.set(x + 1, y, INK if cap else W)
+        if cap:
+            p.hline(x, x + 1, y, r[1])  # fast asleep, more or less
+    p.hline(int(cx - 1.6 * s), int(cx + 1.0 * s), int(round(cy + 1.4 * s)), r[0])
+    if glass:
+        for (dx, dy) in ((-3.6, -1.8), (-2.6, -2.4), (3.0, 0.6)):
+            p.set(int(cx + dx * s), int(cy + dy * s), W)
     return p
 
 
@@ -353,7 +361,7 @@ def inkblot(pose):
 
 def paper_crow(pose):
     """An origami crow: flat folds, sharp corners, a line of writing still on it."""
-    from nightbosses import poly
+    from px import poly
     p = Pix(24, 20)
     paper = pal("8a7e6a", "c8bca0", "f0e6cc", "fffaf0")
     lunge = 2 if pose == "act" else 0
@@ -380,15 +388,20 @@ def paper_crow(pose):
 
 def page_soldier(pose):
     paper = pal("8a7e6a", "c8bca0", "f0e6cc", "fffaf0")
-    p = humanoid(paper, pose, skin=paper, weapon="sword", w=16, h=24)
-    # lines of text across the chest and a folded paper hat
-    for y in (10, 12, 14, 16):
-        for x in range(8, 14):
-            if p.get(x, y)[3] and (x + y) % 3:
+    p = humanoid(paper, pose, skin=paper, weapon="sword", w=16, h=24, room=4)
+    # lines of text down its front and a folded paper hat
+    (cx, cy), (hx, hy) = p.at["chest"], p.at["head"]
+    for row in range(5):
+        for k in range(-3, 4):
+            x, y = int(cx - 0.5 + k), int(cy - 2 + row * 2)
+            if p.get(x, y)[:3] != INK[:3] and p.get(x, y)[0] > 130 and (k + row) % 3:
                 p.set(x, y, rgba("8a7a6a"))
-    for i in range(7):
-        p.set(7 + i, 3 - min(i, 6 - i) // 2, paper[3])
-    p.set(10, 0, P.RED[4])
+    for k in range(6):
+        for x in range(int(hx) - 5 + k, int(hx) + 6 - k):
+            p.set(x, int(hy) - 3 - k, paper[3] if x < hx else paper[2])
+    p.hline(int(hx) - 5, int(hx) + 5, int(hy) - 3, paper[1])
+    p.set(int(hx), int(hy) - 6, P.RED[4])
+    edge(p)
     return p
 
 
@@ -425,58 +438,71 @@ def grim_quill(pose):
 # --- IV. the Sea of Sleep -------------------------------------------------------------------------
 
 def sleepwalker(pose):
-    gown = pal("6a6a90", "9a9ac0", "d8d8f0", "f4f4ff")
-    skin = pal("a88070", "c8a088", "e8c4a8", "f8dcc4")
-    p = Pix(22, 28)
-    sway = {0: 0, 1: 1, "wind": -1, "act": 2}[pose]
-    cx = 10
-    # a long nightgown to the ankles
-    for y in range(11, 26):
-        hw = 3 + (y - 11) // 4
-        p.hline(cx - hw + sway // 2, cx + hw + sway // 2, y, gown[2] if y % 5 else gown[1])
-    p.set(cx - 1 + STEP[pose] % 2, 26, skin[1])
-    p.set(cx + 2 - STEP[pose] % 2, 26, skin[1])
-    blob(p, cx + 1 + sway, 7, 4, 4, skin)
-    # eyes shut tight, arms out in front
-    p.hline(cx + 1 + sway, cx + 2 + sway, 7, INK)
-    p.hline(cx + 4 + sway, cx + 5 + sway, 7, INK)
-    reach = 2 if pose == "act" else 0
-    for y in (12, 14):
-        p.hline(cx + 3, cx + 9 + reach, y, gown[2])
-        p.set(cx + 10 + reach, y, skin[2])
-    # the nightcap, flopping
-    for i in range(7):
-        p.set(cx - 2 + i + sway, 3 - min(i, 4) // 2, gown[0] if i % 2 else gown[3])
-    p.line(cx - 2 + sway, 3, cx - 5 + sway, 6, gown[0])
-    p.set(cx - 5 + sway, 7, W)
-    p.outline(INK)
+    gown = grow(pal("6a6a90", "9a9ac0", "d8d8f0", "f4f4ff"))
+    skin = grow(pal("a88070", "c8a088", "e8c4a8", "f8dcc4"))
+    c = Clay(32, 34)
+    act, wind, walk = pose == "act", pose == "wind", pose == 1
+    cx, g = 14.0, 31.0
+    lean = 2.0 if act else -1.2 if wind else 0.6 if walk else 0
+    for side in (-1, 1):
+        fx = cx + side * (2.6 if walk else 1.6) + (1 if act else 0)
+        c.limb([(cx + side * 1.4, g - 5, 1.2), (fx, g - 1.2 - (1 if walk and side < 0 else 0), 1.1), (fx + 1.6, g - 1.0 - (1 if walk and side < 0 else 0), 1.0)], skin, z=side, mid=1.8, part=10 + side)
+    c.cloth([(g - 17 , cx - 3.4 + lean * 0.6, cx + 3.6 + lean * 0.6), (g - 11, cx - 4.4 + lean * 0.4, cx + 4.4 + lean * 0.4), (g - 3.4, cx - 6.4, cx + 6.4 + lean * 0.4)], gown, z=2, mid=2.7, folds=4, deep=0.7,
+            hem=lambda x: 0.8 * np.sin(x * 1.3), part=20)
+    reach = 9.0 + (2 if act else -2 if wind else 0)
+    for k, z in ((0, 0), (1.6, 8)):
+        y = g - 15.4 + k + (-1.6 if wind else 0)
+        c.limb([(cx + 1.4 + lean * 0.6, y, 1.6), (cx + reach * 0.62 + lean * 0.5, y + 0.4, 1.7), (cx + reach + lean * 0.5, y + 0.2, 1.3)], gown, z=z, mid=2.6 if z else 1.8, part=21 + z)
+        c.limb([(cx + reach + lean * 0.5, y + 0.2, 1.1), (cx + reach + 1.4 + lean * 0.5, y + 1.0, 0.8)], skin, z=z + 1, mid=2.2, part=30 + z)
+    hx, hy = cx + 0.8 + lean, g - 21.0
+    c.ball(hx, hy, 4.2, 4.0, skin, z=6, mid=2.6, part=40)
+    cap = [rgba("3a4a9a"), rgba("5a6ac8"), rgba("8a9af0"), W]
+    c.limb([(hx - 0.4, hy - 3.2, 3.2), (hx - 4.0, hy - 5.6, 1.9), (hx - 7.0, hy - 2.0, 0.9)], cap, z=8, mid=1.4, look=lambda x, y: np.where(np.floor(x + y) % 4 < 1, 1.2, 0), part=41)
+    c.ball(hx - 7.4, hy - 0.8, 1.5, 1.5, [cap[2], W], z=11, mid=0.9, part=42)
+    c.limb([(hx - 3.4, hy - 1.8, 0.9), (hx + 3.6, hy - 2.4, 0.9)], [cap[2], W], z=12, mid=0.8, part=43)
+    p = c.done(line=0.4)
+    # eyes shut tight, and a bubble at the nose
+    for dx in (0, 3):
+        p.hline(int(hx + dx), int(hx + dx) + 1, int(hy + 0.6), INK)
+    p.set(int(hx + 2), int(hy + 2.6), skin[1])
+    if pose in (1, "wind"):
+        p.ellipse(hx + 6.2, hy + 1.6, 1.9, 1.9, rgba("d8f0ff", 210))
+        p.set(int(hx + 5.6), int(hy + 1), W)
     return p
 
 
 def insomniac(pose):
-    p = Pix(24, 34)
-    robe = pal("1e1a2e", "2e2844", "443c60", "5e5480")
-    skin = pal("8a8494", "a8a2b4", "c8c2d4", "e4e0ee")
-    twitch = {0: 0, 1: 1, "wind": -1, "act": 2}[pose]
-    cx = 12
-    for y in range(12, 32):
-        hw = 3 + (y - 12) // 5
-        p.hline(cx - hw, cx + hw, y, robe[2] if y % 4 else robe[1])
-    blob(p, cx + twitch // 2, 7, 5, 6, skin)
+    robe = grow(pal("1e1a2e", "2e2844", "443c60", "5e5480"))
+    skin = grow(pal("8a8494", "a8a2b4", "c8c2d4", "e4e0ee"))
+    c = Clay(34, 42)
+    act, wind, walk = pose == "act", pose == "wind", pose == 1
+    cx, g = 15.0, 39.0
+    twitch = 1.8 if act else -1.4 if wind else 0.5 if walk else 0
+    for side in (-1, 1):
+        c.limb([(cx + side * 2.0, g - 3, 1.4), (cx + side * 2.6 + 1.2, g - 1.0 - (1 if walk and side < 0 else 0), 1.4)], [rgba("8a4a5a"), rgba("c07a8a"), rgba("e8a8b4")], z=side, mid=1.2, part=10 + side)
+    c.cloth([(g - 22, cx - 3.6 + twitch * 0.5, cx + 3.8 + twitch * 0.5), (g - 13, cx - 4.8, cx + 5.0), (g - 2.6, cx - 6.6, cx + 6.6)], robe, z=2, mid=2.6, folds=4, deep=0.9, part=20)
+    c.limb([(cx - 4.6, g - 12.4, 0.8), (cx + 4.8, g - 12.4, 0.8)], robe, z=9, mid=0.6, part=21)
+    hx, hy = cx + twitch * 0.7, g - 27.0
+    c.ball(hx, hy, 5.2, 5.8, skin, z=6, mid=2.7, part=30)
+    for k in range(6):
+        t = k / 5.0 * 2 - 1
+        c.limb([(hx + t * 4.2, hy - 3.8 + abs(t) * 1.4, 1.3), (hx + t * 6.6 + math.sin(k * 2.1 + twitch) * 1.0, hy - 8.6 + abs(t) * 3.2, 0.55)], robe, z=7, mid=1.6 + (k % 2) * 0.9, part=31 + k)
+    cup = (cx + 9.4 + twitch * 1.6, g - 17.4 - (3 if wind else 0) + (2 if act else 0))
+    c.limb([(cx + 3.2, g - 19.6, 1.7), (cx + 6.6, g - 15.4, 1.5), (cup[0] - 1.6, cup[1] + 1.0, 1.1)], robe, z=8, mid=2.8, part=40)
+    c.limb([(cx - 3.2, g - 19.6, 1.7), (cx - 5.4, g - 14.8, 1.4), (cx - 2.6, g - 11.8, 1.1)], robe, z=8, mid=2.4, part=41)
+    c.slab([(cup[0] - 1.6, cup[1] - 1.6), (cup[0] + 2.4, cup[1] - 1.6), (cup[0] + 1.9, cup[1] + 2.4), (cup[0] - 1.1, cup[1] + 2.4)], [rgba("a8b0c8"), rgba("e0e4f0"), W], z=12, mid=1.4, across=1.2, part=42)
+    p = c.done(line=0.45)
     # huge round eyes, rings under them, never closing
-    for ex in (cx - 2, cx + 3):
-        p.ellipse(ex + twitch // 2, 6, 2, 2, W)
-        p.set(ex + twitch // 2, 6, INK)
-        p.hline(ex - 2 + twitch // 2, ex + 1 + twitch // 2, 9, robe[3])
-    p.set(cx + twitch // 2, 11, INK)
-    # long fingers clutching a cup of something strong
-    p.line(cx + 4, 15, cx + 9 + twitch, 18, skin[1])
-    p.rect(cx + 9 + twitch, 17, 3, 3, W)
-    p.set(cx + 10 + twitch, 16, rgba("8a5a3a"))
-    # spiky, slept-on hair
-    for k in range(5):
-        p.line(cx - 4 + k * 2 + twitch // 2, 2, cx - 5 + k * 2 + twitch // 2, -1 + k % 2, robe[0])
-    p.outline(INK)
+    for side in (-1, 1):
+        x, y = hx + side * 2.5, hy - 0.4
+        p.ellipse(x, y + 0.9, 2.6, 2.4, rgba("6a5a80"))
+        p.ellipse(x, y, 2.3, 2.3, W)
+        p.set(int(x - 0.5 + (1 if act else 0)), int(y - 0.2), INK)
+        p.hline(int(x - 1.6), int(x + 1), int(y + 3), rgba("5a4a70"))
+    p.hline(int(hx - 1), int(hx + 1), int(hy + 4), INK if act else skin[1])
+    p.hline(int(cup[0] - 1), int(cup[0] + 1), int(cup[1] - 1.6), rgba("6a3f28"))
+    for k in range(3):
+        p.set(int(cup[0] + math.sin(k * 1.6 + (pose == 1)) * 1.2), int(cup[1] - 4 - k * 1.6), rgba("e8e8f0", 170 - k * 40))
     return p
 
 
@@ -506,56 +532,49 @@ def owlet(pose):
 
 def nightfox(pose):
     p = quadruped(pal("1a2a48", "2a4070", "3e5a94", "5a7ab8"), pose, 24, 16, "fox")
-    # a white tip to the tail and two lamp-bright eyes
-    p.set(2, 5 + (1 if pose == 1 else 0), W)
-    p.set(3, 5 + (1 if pose == 1 else 0), W)
-    for x in range(p.w):
-        for y in range(p.h):
-            if p.get(x, y)[:3] == INK[:3] and 15 < x < 25 and y < 9 and p.get(x - 1, y)[3] and p.get(x + 1, y)[3]:
-                p.set(x, y, P.LANTERN[5])
+    # a white tip to the tail and a lamp-bright eye
+    tx, ty = p.at["tail"]
+    for (dx, dy) in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, 0), (0, -1), (1, 2)):
+        if p.get(int(tx) + dx, int(ty) + dy)[3]:
+            p.set(int(tx) + dx, int(ty) + dy, W)
+    ex, ey = p.at["eye"]
+    p.set(ex, ey, P.LANTERN[5])
+    p.set(ex + 1, ey, P.LANTERN[3])
+    edge(p)
     return p
 
 
 def bramble_boar(pose):
-    p = Pix(30, 22)
-    hide = pal("2a1e1a", "4a342a", "6a4a3a", "8a6a52")
-    stretch = {0: 0, 1: 0, "wind": -2, "act": 3}[pose]
-    bob = 1 if pose == 1 else 0
-    cx, cy = 13, 12 + bob
-    blob(p, cx, cy, 10 + stretch / 2, 6, hide)
-    for i, lx in enumerate((6, 10, 16, 20)):
-        swing = (1 if (i + (pose == 1)) % 2 else -1) if pose in (1, "act") else 0
-        p.line(lx, cy + 4, lx + swing, 20, hide[0])
-        p.set(lx + swing, 21, INK)
-    hx = cx + 10 + stretch
-    blob(p, hx, cy + 1, 4.5, 4, hide)
-    p.rect(hx + 3, cy + 1, 3, 3, hide[3])  # snout
-    p.set(hx + 5, cy + 2, INK)
-    p.line(hx + 2, cy + 3, hx + 4, cy, W)  # tusk
-    p.set(hx + 1, cy - 1, P.RED[4])
-    # brambles growing down its back
-    for x in range(cx - 8, cx + 7, 2):
-        y = cy - 6 - (x % 3 == 0)
-        p.line(x, cy - 5, x + 1, y - 2, P.GRASS[2])
-        p.set(x + 1, y - 3, P.RED[3] if x % 4 == 0 else P.GRASS[3])
-    p.line(cx - 10, cy - 2, cx - 13, cy - 4, hide[1])
-    p.outline(INK)
+    p = quadruped(pal("2a1e1a", "4a342a", "6a4a3a", "8a6a52"), pose, 30, 18, "boar")
+    # brambles growing down its back, with berries on
+    bx, by = p.at["back"]
+    for k in range(9):
+        x = int(bx - 10 + k * 2.4)
+        y = int(by - 1 - (k % 3) * 1.4)
+        p.set(x, y, P.RED[3] if k % 3 == 1 else P.GRASS[4])
+        if k % 3 == 1:
+            p.set(x + 1, y, P.RED[2])
+            p.set(x, y - 1, P.RED[4])
+    ex, ey = p.at["eye"]
+    p.set(ex, ey, P.RED[4])
+    edge(p)
     return p
 
 
 def gloomhound(pose):
     p = quadruped(pal("0e0c16", "1c1828", "2c263e", "403856"), pose, 34, 24, "dog")
-    # ragged edges of shadow and eyes like coals
-    for x in range(4, 30, 3):
-        for y in range(p.h):
+    # it smoulders: shadow comes off its back like smoke, and it has eyes like coals
+    for x in range(2, p.w - 4, 3):
+        for y in range(1, p.h):
             if p.get(x, y)[3]:
-                if y > 0:
-                    p.set(x, y - 1, rgba("1c1828", 160))
+                for k in range(1, 3 + (x * 7 + (pose == 1) * 3) % 3):
+                    if y - k >= 0:
+                        p.set(x + (k % 2), y - k, rgba("2c2440", 190 - k * 45))
                 break
-    for x in range(p.w):
-        for y in range(p.h):
-            if p.get(x, y)[:3] == INK[:3] and x > p.w * 0.7 and y < p.h * 0.5 and p.get(x - 1, y)[3] and p.get(x + 1, y)[3]:
-                p.set(x, y, P.EMBER[5])
+    ex, ey = p.at["eye"]
+    p.set(ex, ey, P.EMBER[5])
+    p.set(ex + 1, ey, P.EMBER[4])
+    p.set(ex - 1, ey, P.EMBER[3])
     return p
 
 
@@ -563,77 +582,74 @@ def gloomhound(pose):
 
 def pickpocket(pose):
     cloak = pal("1e1a2a", "2e2840", "443c5c", "5a5078")
-    body = humanoid(cloak, pose, hunched=True, skin=pal("6a5a50", "8a7868", "a89482", "c8b4a0"), weapon="dagger", w=14, h=20)
-    p = Pix(body.w + 4, body.h + 2)
-    p.paste(body, 4, 2)
-    crouch = 1 if pose == "wind" else 0
-    ox = 6 + (1 if pose == "act" else 0)
-    # a deep hood pulled over the head, only the eyes showing
-    for y in range(1 + crouch, 8 + crouch):
-        hw = min(5, 2 + (y - crouch))
-        p.hline(ox + 6 - hw, ox + 6 + hw, y, cloak[1] if y > 2 + crouch else cloak[2])
-    p.set(ox + 7, 6 + crouch, P.LANTERN[4])
-    p.set(ox + 9, 6 + crouch, P.LANTERN[4])
-    # and a sack of somebody else's things over the shoulder
-    for y in range(10, 18):
-        hw = 2 if y in (10, 17) else 3
-        p.hline(3 - hw + 2, 3 + hw + 2, y, rgba("8a6a3a") if y > 12 else rgba("b08a50"))
-    p.set(4, 9, rgba("6a4a2a"))
-    p.set(3, 14, P.GOLD[4])
-    p.outline(INK)
+    p = humanoid(cloak, pose, hunched=True, skin=pal("6a5a50", "8a7868", "a89482", "c8b4a0"), weapon="dagger", w=16, h=21, glow_eyes=P.LANTERN[4],
+                 hood=pal("2a2440", "3e3658", "584e7a", "746a98"), sack=pal("5a3e22", "8a6a3a", "b08a50", "d0b070"), room=2)
+    # somebody else's things
+    cx, cy = p.at["chest"]
+    p.set(int(cx - 6), int(cy - 1), P.GOLD[4])
+    p.set(int(cx - 5), int(cy + 2), P.GOLD[3])
     return p
 
 
 def masker(pose):
     coat = pal("3a1428", "5a1e3c", "7a2a54", "a03a6e")
-    p = humanoid(coat, pose, skin=pal("c8a088", "e0b896", "f2c9a5", "fde2c8"), w=16, h=24)
-    mask_face(p, 9 if pose != "act" else 10, 5 if pose != "wind" else 6, rgba("f4f0e8"))
-    # a feather in the hat and a cape behind
-    p.hline(6, 13, 1, coat[0])
-    p.line(12, 1, 15, -2, P.GOLD[4])
-    for y in range(9, 22):
-        p.set(4, y, coat[0])
-        p.set(3, y + 1 if y < 21 else y, coat[1])
-    p.outline(INK)
+    p = humanoid(coat, pose, skin=pal("c8a088", "e0b896", "f2c9a5", "fde2c8"), w=16, h=24, cape=pal("16101e", "2a1a34", "44284e", "603a6a"), room=5, weapon="dagger")
+    hx, hy = p.at["head"]
+    # a wide hat with a feather, and a mask across the eyes
+    for (y, half, c) in ((-3, 6, coat[1]), (-4, 4, coat[2]), (-5, 4, coat[3]), (-6, 3, coat[2])):
+        p.hline(int(hx) - half, int(hx) + half, int(hy) + y, c)
+    p.hline(int(hx) - 4, int(hx) + 4, int(hy) - 4, P.GOLD[2])
+    for k in range(6):
+        p.set(int(hx) - 3 - k, int(hy) - 6 - int(2.4 * math.sin(k * 0.55)), P.GOLD[4] if k % 2 else P.LANTERN[5])
+    ex, ey = p.at["eye"]
+    p.hline(ex - 3, ex + 3, ey, rgba("f4f0e8"))
+    p.hline(ex - 2, ex + 3, ey + 1, rgba("d8d2c4"))
+    p.set(ex, ey, INK)
+    p.set(ex + 2, ey, INK)
+    p.set(ex + 4, ey - 1, rgba("f4f0e8"))
+    edge(p)
     return p
 
 
 def bouncer(pose):
-    p = Pix(30, 36)
-    suit = pal("141218", "22202a", "34323e", "4a4856")
-    skin = pal("8a5a3a", "aa7450", "c88e68", "e0aa84")
-    cx = 15
-    step = STEP[pose]
-    for lx, off in ((cx - 6, step), (cx + 2, -step)):
-        p.rect(lx + off // 2, 28, 5, 7, suit[1])
-        p.rect(lx + off // 2 - 1, 34, 6, 2, INK)
+    suit = grow(pal("141218", "22202a", "34323e", "4a4856"))
+    skin = grow(pal("8a5a3a", "aa7450", "c88e68", "e0aa84"))
+    c = Clay(48, 46)
+    act, wind, walk = pose == "act", pose == "wind", pose == 1
+    cx, g = 24.0, 43.0
+    for side in (-1, 1):
+        fx = cx + side * (5.6 + (1 if walk else 0))
+        c.limb([(cx + side * 4.0, g - 11, 3.6), (fx, g - 2.4 - (1.4 if walk and side < 0 else 0), 2.8)], suit, z=side, mid=1.8, part=10 + side)
+        c.limb([(fx - side * 0.4, g - 1.4 - (1.4 if walk and side < 0 else 0), 1.8), (fx + side * 1.8, g - 1.2 - (1.4 if walk and side < 0 else 0), 1.7)], [INK, rgba("3a3448"), rgba("6a6480")], z=3 + side, mid=0.9, part=12 + side)
+    bob = 0.7 if walk else 0
     # a wall of a man in a good suit
-    for y in range(12, 29):
-        hw = 11 if y < 20 else 9
-        p.hline(cx - hw, cx + hw, y, suit[2] if abs(y % 9 - 4) > 1 else suit[1])
-    p.line(cx, 12, cx, 28, suit[0])
-    p.set(cx - 1, 14, W)
-    p.set(cx + 1, 14, W)
-    p.rect(cx - 1, 15, 3, 2, P.RED[3])  # bow tie
-    arms = {0: 0, 1: 0, "wind": -4, "act": 3}[pose]
-    if pose in (0, 1):
-        # arms folded across the chest
-        p.hline(cx - 9, cx + 9, 19, suit[3])
-        p.hline(cx - 9, cx + 9, 20, suit[3])
-        p.rect(cx - 9, 19, 3, 3, skin[2])
-        p.rect(cx + 7, 18, 3, 3, skin[2])
-    else:
-        for s in (-1, 1):
-            p.line(cx + s * 11, 14, cx + s * 14, 24 + arms, suit[2])
-            blob(p, cx + s * 14, 25 + arms, 2.5, 2.5, skin)
-    blob(p, cx, 7, 5, 5.5, skin)
-    # bowler hat and dark glasses
-    p.hline(cx - 6, cx + 6, 3, suit[1])
-    p.rect(cx - 4, 0, 9, 3, suit[2])
-    p.hline(cx - 4, cx + 4, 6, INK)
-    p.set(cx - 3, 6, suit[3])
-    p.hline(cx - 2, cx + 2, 10, skin[0])
-    p.outline(INK)
+    c.limb([(cx, g - 13 + bob, 7.4), (cx, g - 22 + bob, 10.4)], suit, z=2, mid=2.3, part=20)
+    c.slab([(cx - 2.6, g - 30 + bob), (cx + 2.6, g - 30 + bob), (cx + 0.6, g - 19 + bob), (cx - 0.6, g - 19 + bob)], [rgba("b8b8c8"), rgba("e8e8f2"), W], z=14, mid=1.6, across=1.0, part=21)
+    for side in (-1, 1):
+        sh = (cx + side * 10.0, g - 25 + bob)
+        if act:
+            el, ha = (cx + side * 14, g - 19), (cx + side * 9, g - 13)
+        elif wind:
+            el, ha = (cx + side * 16, g - 28), (cx + side * 13, g - 36)
+        else:
+            el, ha = (cx + side * 12.6, g - 17.6 + bob), (cx - side * 3.0, g - 18.4 + bob - (side > 0) * 1.6)
+        c.ball(sh[0], sh[1], 4.2, 3.9, suit, z=9, mid=2.7, part=30 + side)
+        c.limb([sh + (3.6,), el + (3.0,), ha + (2.4,)], suit, z=12 + (side > 0), mid=2.6, part=30 + side)
+        c.ball(ha[0], ha[1], 2.6, 2.4, skin, z=15 + (side > 0), mid=2.4, part=32 + side)
+    hx, hy = cx, g - 34.4 + bob
+    c.ball(hx, hy, 4.9, 5.2, skin, z=10, mid=2.6, part=40)
+    c.limb([(hx - 2.8, hy + 3.4, 1.8), (hx + 2.8, hy + 3.4, 1.8)], skin, z=11, mid=2.2, part=40)
+    c.limb([(hx - 6, hy - 3.2, 1.0), (hx + 6, hy - 3.2, 1.0)], suit, z=16, mid=2.8, part=41)
+    c.ball(hx, hy - 4.6, 4.6, 3.4, suit, z=13, mid=2.9, part=42)
+    p = c.done(line=0.5)
+    y = int(hy)
+    p.rect(int(hx - 4), y - 1, 9, 2, INK)
+    p.set(int(hx - 3), y - 1, suit[4])
+    p.set(int(hx + 1), y - 1, suit[4])
+    p.hline(int(hx - 2), int(hx + 2), y + 3, skin[0])
+    p.rect(int(cx - 2), int(g - 28 + bob), 2, 2, P.RED[3])
+    p.rect(int(cx + 1), int(g - 28 + bob), 2, 2, P.RED[3])
+    p.set(int(cx), int(g - 28 + bob), P.RED[2])
     return p
 
 
@@ -714,38 +730,58 @@ def acid_blob(pose):
 
 
 def maw(pose):
-    p = Pix(32, 30)
-    flesh = pal("3a0e1a", "6a1e2e", "9a3444", "c45a62")
-    gape = {0: 4, 1: 5, "wind": 2, "act": 9}[pose]
-    step = STEP[pose]
+    flesh = grow(pal("3a0e1a", "6a1e2e", "9a3444", "c45a62"), 6)
+    c = Clay(42, 42)
+    act, wind, walk = pose == "act", pose == "wind", pose == 1
+    gape = 10.0 if act else 2.6 if wind else 6.4 if walk else 5.4
+    cx, g = 21.0, 39.0
+    cy = g - 18 + (1.6 if wind else -1 if act else 0.6 if walk else 0)
     # all mouth: a great round thing on two short legs
-    blob(p, 16, 13, 13, 11, flesh)
-    p.ellipse(16, 15, 10, gape, rgba("12040a"))
-    for k in range(7):
-        tx = 8 + k * 2.6
-        p.line(int(tx), int(15 - gape), int(tx + 1), int(15 - gape + 2), W)
-        p.line(int(tx + 1), int(15 + gape), int(tx), int(15 + gape - 2), W)
+    for side in (-1, 1):
+        up = 1.6 if walk and side < 0 else 0
+        c.limb([(cx + side * 5.6, g - 8, 3.2), (cx + side * 6.4, g - 2.6 - up, 2.6)], flesh, z=-2, mid=2.0, part=10 + side)
+        for k in (-1, 0, 1):
+            c.limb([(cx + side * 6.4 + k * 1.8, g - 2.0 - up, 1.3), (cx + side * 6.4 + k * 2.6, g - 0.8 - up, 0.8)], flesh, z=1, mid=2.6, part=12 + side)
+    c.ball(cx, cy, 14.6, 13.6, flesh, z=0, rz=9, mid=2.8, gain=2.6, look=rough(0.6, 3.4, 23), part=20)
+    c.ball(cx, cy + 2.4, 11.6, gape + 1.4, flesh, z=11, rz=1.5, mid=1.6, part=21)
+    c.ball(cx, cy + 2.4, 10.6, gape, [rgba("12040a"), rgba("2c0a16"), rgba("4a1222")], z=13, rz=1, mid=0.8, gain=0.5, part=22)
     if gape > 4:
-        p.ellipse(18, 15 + gape - 3, 4, 2, P.PINK[3])
-    p.set(11, 4, P.LANTERN[5])
-    p.set(21, 4, P.LANTERN[5])
-    p.rect(10 - step // 2, 24, 4, 5, flesh[1])
-    p.rect(19 + step // 2, 24, 4, 5, flesh[1])
-    p.outline(INK)
+        c.ball(cx + 0.6, cy + 2.4 + gape * 0.66, 5.6, gape * 0.36, P.PINK, z=15, rz=1, mid=2.2, part=23)
+    p = c.done(line=0.45)
+    for row in (-1, 1):
+        for k in range(9):
+            t = (k + 0.5) / 9 * 2 - 1
+            x, y = cx + t * 9.6, cy + 2.4 + row * gape * math.sqrt(1 - t * t)
+            for q in range(3 + (k % 2)):
+                if abs(y - row * q - cy - 2.4) < gape + 1:
+                    p.set(int(x), int(round(y - row * q - 0.5)), P.BONE[4])
+                    if q < 1 + (k % 2):
+                        p.set(int(x) + 1, int(round(y - row * q - 0.5)), P.BONE[3])
+    for dx in (-5, 4):
+        x, y = int(cx + dx), int(cy - 9.6)
+        p.rect(x, y, 2, 2, P.LANTERN[4])
+        p.set(x, y, P.LANTERN[5])
+        p.set(x + 1, y + 1, INK)
     return p
 
 
 # --- VIII. the Night Mill -------------------------------------------------------------------------
 
 def cogbug(pose):
-    p = bug(pal("3a2a1e", "6a4a2a", "9a6e3a", "c89a50"), pose, 14, 10, 6, False, P.LANTERN[5])
-    # its shell is a cogwheel
-    cx = 9 + (2 if pose == "act" else 0)
-    cy = 7 + {0: 0, 1: 1, "wind": 1, "act": -1}[pose]
-    for k in range(8):
-        a = k * math.pi / 4 + (0.4 if pose == 1 else 0)
-        p.set(int(cx + math.cos(a) * 5), int(cy - 1 + math.sin(a) * 4), rgba("e0b050"))
-    p.set(cx, cy - 1, INK)
+    p = bug(pal("3a2a1e", "6a4a2a", "9a6e3a", "c89a50"), pose, 14, 10, 6, True, P.LANTERN[5])
+    # its shell is a cogwheel, and it turns
+    cx = p.w / 2.0 - 0.8 + (1.4 if pose == "act" else -0.5 if pose == "wind" else 0)
+    cy = p.h - 6.8 - (0.5 if pose == 1 else 0)
+    turn = {0: 0.0, 1: 0.35, "wind": 0.7, "act": 1.05}[pose]
+    for y in range(int(cy - 6), int(cy + 6)):
+        for x in range(int(cx - 6), int(cx + 6)):
+            dx, dy = x + 0.5 - cx, (y + 0.5 - cy) * 1.15
+            d = math.hypot(dx, dy)
+            r = 5.2 if math.sin(math.atan2(dy, dx) * 8 + turn * 8) > -0.1 else 4.1
+            if d < r:
+                t = -(dx + dy) / 8.0
+                p.set(x, y, INK if d < 1.0 else P.GOLD[int(max(0, min(4, round(2.2 + t * 1.8 - (0.8 if 2.4 < d < 3.2 else 0)))))])
+    edge(p)
     return p
 
 
@@ -777,22 +813,22 @@ def flour_golem(pose):
 
 def overseer(pose):
     coat = pal("2a1a14", "4a2e22", "6a4430", "8a5e44")
-    body = humanoid(coat, pose, skin=pal("a87a60", "c8967a", "e0b090", "f4c8a8"), weapon="staff", w=18, h=28)
-    p = Pix(body.w, body.h + 7)
-    p.paste(body, 0, 7)
-    crouch = 1 if pose == "wind" else 0
-    hx = 2 + (1 if pose == "act" else 0) + 8
-    top = 8 + crouch
-    # a tall stovepipe hat with a brass band
-    p.hline(hx - 5, hx + 5, top, coat[0])
-    for y in range(top - 7, top):
-        p.hline(hx - 3, hx + 3, y, coat[0] if y != top - 2 else P.GOLD[3])
-    # a watch chain across the waistcoat, and a whistle on a cord
-    for x in range(hx - 2, hx + 3):
-        p.set(x, top + 13 + (x % 2), P.GOLD[4])
-    p.set(hx + 5, top + 6, rgba("c8c8d8"))
-    p.set(hx + 6, top + 6, rgba("e8e8f0"))
-    p.outline(INK)
+    p = humanoid(coat, pose, skin=pal("a87a60", "c8967a", "e0b090", "f4c8a8"), weapon="staff", w=18, h=28, room=10)
+    (hx, hy), (cx, cy) = p.at["head"], p.at["chest"]
+    hx, hy, cx, cy = int(hx), int(hy), int(cx), int(cy)
+    # a tall stovepipe hat with a brass band, and a moustache to match
+    for y in range(hy - 13, hy - 3):
+        for x in range(hx - 3, hx + 4):
+            p.set(x, y, P.GOLD[3 if x < hx else 2] if y == hy - 5 else coat[1] if x < hx - 1 else coat[0])
+    p.hline(hx - 6, hx + 6, hy - 3, coat[1])
+    p.hline(hx - 5, hx + 6, hy - 2, coat[0])
+    ex, ey = p.at["eye"]
+    p.hline(ex - 1, ex + 3, ey + 3, coat[0])
+    p.set(ex - 2, ey + 2, coat[0])
+    # a watch chain across the waistcoat
+    for k in range(6):
+        p.set(cx - 2 + k, cy + 4 + int(1.6 * math.sin(k * 0.63)), P.GOLD[4] if k % 2 else P.GOLD[2])
+    edge(p)
     return p
 
 
@@ -842,23 +878,36 @@ def what_if(pose):
 
 
 def doubt(pose):
-    p = Pix(26, 36)
-    robe = pal("1e1c26", "34303e", "4a4458", "686078")
-    sway = {0: 0, 1: 1, "wind": -1, "act": 2}[pose]
-    cx = 13
-    for y in range(6, 34):
-        hw = 3 + (y - 6) // 3
-        p.hline(cx - hw + sway // 2, cx + hw + sway // 2, y, robe[2] if (y // 3) % 2 else robe[1])
+    robe = grow(pal("1e1c26", "34303e", "4a4458", "686078"))
+    c = Clay(40, 48)
+    act, wind = pose == "act", pose == "wind"
+    sway = {0: 0.0, 1: 0.8, "wind": -1.6, "act": 2.6}[pose]
+    cx, g = 20.0, 45.0
+    c.cloth([(g - 31, cx - 5 + sway, cx + 5 + sway), (g - 18, cx - 7.4 + sway * 0.5, cx + 7.4 + sway * 0.5), (g + 0.4, cx - 13, cx + 13)], robe, z=0, mid=2.5, folds=6, deep=1.0, sway=0.4 + sway * 0.1,
+            hem=lambda x: 1.2 * np.sin(x * 0.9), part=10)
     # a deep hood with nothing in it but one small light
-    p.ellipse(cx + sway // 2, 7, 5, 5, robe[3])
-    p.ellipse(cx + sway // 2, 8, 3, 3.5, rgba("08060e"))
-    p.set(cx + sway // 2, 8, P.LANTERN[4])
+    c.ball(cx + sway, g - 34, 7.4, 7.8, robe, z=5, mid=2.8, part=20)
+    c.limb([(cx + sway + 1, g - 39.6, 3.0), (cx + sway + 4.4, g - 42.8, 0.8)], robe, z=5, mid=2.6, part=20)
+    c.ball(cx + sway, g - 33, 4.7, 5.4, [rgba("08060e")], z=11, mid=0, part=21)
+    if act or wind:
+        for side in (-1, 1):
+            y = g - 24 - (9 if wind else -4)
+            c.limb([(cx + side * 6 + sway * 0.6, g - 25, 2.6), (cx + side * 12, (g - 25 + y) / 2 + 3, 2.8), (cx + side * 13.5, y, 2.0)], robe, z=6, mid=2.6, part=30 + side)
+    p = c.done(line=0.5)
+    x, y = int(cx + sway - 0.5), int(g - 33)
+    p.set(x, y, P.LANTERN[5])
+    for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        p.set(x + dx, y + dy, P.LANTERN[3] if not act else P.LANTERN[4])
     # many eyes opening in the robe
-    for (x, y) in ((cx - 4, 18), (cx + 3, 22), (cx - 2, 27), (cx + 5, 29), (cx - 6, 31)):
-        if pose != 0 or (x + y) % 2:
-            p.hline(x + sway // 2, x + 1 + sway // 2, y, W)
-            p.set(x + sway // 2, y, INK)
-    p.outline(INK)
+    for i, (dx, dy) in enumerate(((-4, -20), (3, -16), (-2, -10), (6, -7), (-8, -5))):
+        shut = pose == 0 and i % 2 or pose == 1 and i % 3 == 0
+        x, y = int(cx + dx + sway * 0.4), int(g + dy)
+        if shut:
+            p.hline(x - 1, x + 1, y, robe[0])
+        else:
+            p.hline(x - 1, x + 1, y, W)
+            p.set(x, y, INK)
+            p.set(x, y - 1, robe[0])
     return p
 
 
@@ -877,67 +926,83 @@ def frostling(pose):
 
 def rimeknight(pose):
     plate = pal("4a6a8a", "7a9ab8", "a8c8e0", "d8ecf8")
-    p = humanoid(plate, pose, skin=plate, helm=rgba("e8f6ff"), glow_eyes=P.TEAL[5], w=20, h=28)
+    p = humanoid(plate, pose, skin=plate, helm=rgba("c8e4f4"), glow_eyes=P.TEAL[5], w=24, h=28, cape=pal("22405e", "3a6084", "5a88ac", "84b0d0"))
     # a long lance of ice held level
-    reach = 4 if pose == "act" else -2 if pose == "wind" else 0
-    y = 15
-    for x in range(10, 24):
-        xx = x + reach
-        if 0 <= xx < p.w:
-            p.set(xx, y, rgba("c8e8ff") if x % 3 else W)
-    p.outline(INK)
+    x, y = p.at["hand"]
+    a = {0: -0.12, 1: -0.08, "wind": -0.55, "act": 0.02}[pose]
+    for k in range(-7, 15):
+        for q in (0, 1):
+            t = 1 if k < 11 else 0
+            if q <= t:
+                p.set(int(round(x + math.cos(a) * k)), int(round(y + math.sin(a) * k + q)), W if q == 0 and k > 0 else rgba("a8d8f4") if k > 0 else rgba("5a88ac"))
+    for q in (-2, -1, 2, 3):
+        p.set(int(round(x + 1)), int(round(y + q)), rgba("e8f6ff"))
+    edge(p)
     return p
 
 
 # --- XI. the Choir Cliffs -------------------------------------------------------------------------
 
 def stoneface(pose):
-    p = Pix(28, 30)
-    stone = pal("3a3834", "5a5650", "7a766e", "9e9a90", "c0bcb0")
-    step = STEP[pose]
+    stone = grow(pal("3a3834", "5a5650", "7a766e", "9e9a90", "c0bcb0"), 6)
+    c = Clay(40, 42)
+    act, wind, walk = pose == "act", pose == "wind", pose == 1
+    cx, g = 20.0, 39.0
+    cy = g - 18 + (0.8 if walk else 0) + (1.4 if wind else 0)
+    look = both(rough(0.8, 3.4, 25), rough(0.3, 1.6, 26))
     # a great carved head on two stubby legs, mouth sealed shut
-    for y in range(2, 24):
-        for x in range(4, 24):
-            n = smooth_noise(x, y, 3, 2)
-            if ((x - 14) / 10) ** 2 + ((y - 13) / 11.5) ** 2 <= 1:
-                p.set(x, y, stone[2] if n < 0.5 else stone[3])
-    p.hline(8, 12, 9, stone[0])
-    p.hline(16, 20, 9, stone[0])
-    ey = 11
-    for ex in (10, 18):
-        p.rect(ex - 1, ey, 3, 2, stone[0] if pose not in ("wind", "act") else P.LANTERN[4])
-    p.vline(14, 11, 16, stone[1])
-    # the mouth: stitched with stone
-    p.hline(10, 18, 19, stone[0])
-    for x in range(11, 18, 2):
-        p.set(x, 18, stone[0])
-        p.set(x, 20, stone[0])
-    for (x, y) in ((7, 5), (21, 15), (9, 21)):
-        p.set(x, y, stone[0])  # cracks
-    p.rect(8 + step // 2, 24, 4, 5, stone[1])
-    p.rect(16 - step // 2, 24, 4, 5, stone[1])
-    p.outline(INK)
+    for side in (-1, 1):
+        up = 1.4 if walk and side < 0 else 0
+        c.limb([(cx + side * 5, g - 7, 3.2), (cx + side * 5.4, g - 2.4 - up, 3.0)], stone, z=-2, mid=2.0, look=look, part=10 + side)
+    c.ball(cx, cy, 13.2, 14.4, stone, z=0, rz=8, mid=2.7, gain=2.5, look=look, part=20)
+    for side in (-1, 1):
+        c.ball(cx + side * 13.0, cy + 1, 2.4, 4.4, stone, z=2, mid=2.4, look=look, part=22 + side)
+    c.limb([(cx - 9.0, cy - 5.2 + (1 if act else 0), 1.9), (cx, cy - 4.0 + (1.4 if act else 0), 2.2), (cx + 9.0, cy - 5.2 + (1 if act else 0), 1.9)], stone, z=9, mid=3.6, look=look, part=24)
+    c.limb([(cx, cy - 3.4, 1.6), (cx, cy + 3.0, 2.4)], stone, z=10, mid=3.4, look=look, part=25)
+    p = c.done(line=0.5)
+    for side in (-1, 1):
+        x, y = int(cx + side * 5.6 - 1.5), int(cy - 1.4)
+        p.rect(x, y, 4, 2, P.LANTERN[4] if act or wind else stone[0])
+        if act or wind:
+            p.hline(x + 1, x + 2, y, P.LANTERN[5])
+    # the mouth: stitched with iron
+    y = int(cy + 7.4)
+    p.hline(int(cx - 6), int(cx + 5), y, stone[0])
+    p.hline(int(cx - 5), int(cx + 4), y + 1, stone[1])
+    for k in range(5):
+        x = int(cx - 5 + k * 2.4)
+        p.vline(x, y - 2, y + 2, P.STONE[1])
+        p.set(x, y - 2, P.STONE[4])
+    for (dx, dy) in ((-8, -10), (-7, -9), (-7, -8), (-6, -7), (8, 4), (9, 5), (8, 6)):
+        p.set(int(cx + dx), int(cy + dy), stone[0])
+    for (dx, dy) in ((-10, 6), (-9, 7), (-10, 8), (7, -11), (8, -11)):
+        p.set(int(cx + dx), int(cy + dy), P.MOSS[3])
     return p
 
 
 def silencer(pose):
-    p = Pix(24, 36)
-    veil = pal("8a8498", "aaa4b8", "cac4d8", "eae4f4")
-    sway = {0: 0, 1: 1, "wind": -1, "act": 2}[pose]
-    cx = 12
-    for y in range(4, 34):
-        hw = 3 + (y - 4) // 4
-        p.hline(cx - hw + sway // 2, cx + hw + sway // 2, y, veil[2] if y % 6 else veil[1])
-    blob(p, cx + sway // 2, 6, 4, 5, veil)
-    p.hline(cx - 2 + sway // 2, cx - 1 + sway // 2, 6, rgba("2a2438"))
-    p.hline(cx + 1 + sway // 2, cx + 2 + sway // 2, 6, rgba("2a2438"))
-    # one long finger to where the lips would be
-    p.line(cx + 5, 18, cx + 2 + sway // 2, 9, veil[3])
-    p.vline(cx + 1 + sway // 2, 8, 10, veil[3])
-    if pose == "act":
-        for k in range(3):
-            p.set(cx + 7 + k * 2, 8 - k, rgba("eae4f4", 200))
-    p.outline(INK)
+    veil = grow(pal("8a8498", "aaa4b8", "cac4d8", "eae4f4"))
+    c = Clay(38, 48)
+    act, wind = pose == "act", pose == "wind"
+    sway = {0: 0.0, 1: 0.7, "wind": -1.4, "act": 2.4}[pose]
+    cx, g = 19.0, 45.0
+    c.cloth([(g - 30, cx - 4 + sway, cx + 4 + sway), (g - 16, cx - 6.6 + sway * 0.5, cx + 6.6 + sway * 0.5), (g + 0.4, cx - 11, cx + 11)], veil, z=0, mid=2.6, folds=6, deep=0.9, sway=0.4 + sway * 0.1,
+            hem=lambda x: -2.6 * np.abs(np.sin(x * 0.8)), part=10)
+    c.cloth([(g - 40, cx - 3.4 + sway, cx + 3.4 + sway), (g - 35, cx - 5.4 + sway, cx + 5.4 + sway), (g - 25, cx - 7.6 + sway * 0.8, cx + 7.6 + sway * 0.8)], veil, z=3, mid=3.0, folds=4, deep=0.5, part=11)
+    c.ball(cx + sway, g - 34, 4.2, 5.4, veil, z=7, mid=3.5, gain=1.6, part=12)
+    c.limb([(cx + 6 + sway * 0.6, g - 23, 2.8), (cx + 8.4 + sway * 0.4, g - 17.6, 2.8), (cx + 3.4 + sway, g - 25, 1.8)], veil, z=12, mid=2.9, part=13)
+    c.limb([(cx + 2.6 + sway, g - 26, 1.0), (cx + 0.8 + sway, g - 31.4, 0.65)], veil, z=16, mid=4.0, part=14)
+    if act:
+        c.limb([(cx - 6, g - 23, 2.8), (cx - 11, g - 25, 2.4), (cx - 13, g - 31, 1.4)], veil, z=12, mid=3.0, part=15)
+    p = c.done(line=0.45)
+    x, y = int(cx + sway), int(g - 34.6)
+    for dx in (-3, 1):
+        p.hline(x + dx, x + dx + 1, y, rgba("2a2438"))
+        if act:
+            p.hline(x + dx, x + dx + 1, y + 1, INK)
+    if act:
+        for k in range(4):
+            p.set(int(cx + 11 + k * 2), int(g - 36 - k), rgba("eae4f4", 210 - k * 30))
     return p
 
 
@@ -945,11 +1010,7 @@ def silencer(pose):
 
 def dusk_knight(pose):
     plate = pal("2a1e3e", "44305e", "62467e", "8a66a8")
-    p = humanoid(plate, pose, weapon="sword", helm=rgba("f6b93b"), glow_eyes=P.EMBER[5], w=18, h=26)
-    # a plume the colour of the last of the sunset
-    for i in range(5):
-        p.set(8 + i, 0 - min(i, 4 - i) // 2 + 1, P.EMBER[4] if i % 2 else P.LANTERN[4])
-    return p
+    return humanoid(plate, pose, weapon="sword", helm=rgba("f6b93b"), glow_eyes=P.EMBER[5], w=18, h=26, room=2, cape=pal("6a1c28", "a83a34", "e0703a", "f6b93b"))
 
 
 def falling_star(pose):
@@ -986,11 +1047,18 @@ def falling_star(pose):
 def eclipse_guard(pose):
     p = golem(pal("1a1424", "2a2238", "3e3450", "564a6a", "6e6086"), pose, 26, 30, core=P.LANTERN[5])
     # its head is the moon across the sun: black, with a ring of gold round it
-    cx = 16
-    for a in range(40):
-        ang = a * math.pi / 20
-        p.set(int(cx + math.cos(ang) * 6), int(5 + math.sin(ang) * 5), P.LANTERN[5] if a % 3 else P.GOLD[3])
-    p.ellipse(cx, 5, 4.5, 4, rgba("08060e"))
+    cx, cy = p.at["head"]
+    for y in range(int(cy - 9), int(cy + 9)):
+        for x in range(int(cx - 9), int(cx + 9)):
+            d = math.hypot(x + 0.5 - cx, y + 0.5 - cy)
+            if d < 5.4:
+                p.set(x, y, rgba("08060e"))
+            elif d < 6.8:
+                p.set(x, y, P.LANTERN[5] if (x + y) % 3 else P.LANTERN[4])
+            elif d < 7.8 and math.sin(math.atan2(y + 0.5 - cy, x + 0.5 - cx) * 7 + (pose == 1)) > 0.3:
+                p.set(x, y, P.GOLD[3])
+    for dx in (-2, 1):
+        p.set(int(cx) + dx, int(cy), P.LANTERN[4] if pose in ("wind", "act") else rgba("3a3050"))
     return p
 
 
@@ -1107,7 +1175,7 @@ FOES = {
     "stoneface": stoneface,
     "silencer": silencer,
     # XII. Daybreak Rim
-    "nightmoth": lambda pose: moth(pal("0e0c2a", "1e1a50", "3a3480", "ffe07a"), pose, 22, 15, spots=rgba("ffe07a")),
+    "nightmoth": lambda pose: moth(pal("0e0c2a", "1e1a50", "2c2870", "3a3480", "5c56b8"), pose, 22, 15, spots=rgba("ffe07a")),
     "dusk_knight": dusk_knight,
     "falling_star": falling_star,
     "eclipse_guard": eclipse_guard,

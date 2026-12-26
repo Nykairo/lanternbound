@@ -40,6 +40,12 @@ public final class DialogScene extends Scene {
 	private float hold;
 	private float muteBlips;
 	private int lastBlip = -1;
+	/** Whoever is hurrying through the talk gets this long to notice that they are being asked something. */
+	private static final float THINK = 0.2f;
+	/** How long the answers have been on the screen. */
+	private float choosingFor;
+	/** How wide the words were wrapped, to notice when the window changes size. */
+	private int wrapW;
 	private int choice;
 	private float open;
 	/** 1, or 2 for the large dialogue text from the settings. Only changes between lines. */
@@ -65,6 +71,11 @@ public final class DialogScene extends Scene {
 
 	public int choice() {
 		return choice;
+	}
+
+	/** Whether an answer can be given yet: a moment after the question is out, see {@link #choosingFor}. */
+	public boolean answering() {
+		return choosingFor > THINK;
 	}
 
 	/** The line in the box, or null while a cutscene command is running. */
@@ -106,12 +117,16 @@ public final class DialogScene extends Scene {
 			return;
 		}
 		scale = game.settings().bigText ? 2 : 1;
-		int textW = boxWidth(game.viewWidth()) - (hasPortrait(line.speaker()) ? 66 : 18);
-		wrapped = game.font().wrap(line.text(), textW / scale);
+		wrap();
 		page = 0;
 		startPage();
 		choice = 0;
 		speakerSound(line);
+	}
+
+	private void wrap() {
+		wrapW = (boxWidth(game.viewWidth()) - (hasPortrait(line.speaker()) ? 66 : 18)) / scale;
+		wrapped = game.font().wrap(line.text(), wrapW);
 	}
 
 	private void startPage() {
@@ -179,12 +194,21 @@ public final class DialogScene extends Scene {
 			return;
 		}
 		muteBlips -= dt;
+		if ((boxWidth(game.viewWidth()) - (hasPortrait(line.speaker()) ? 66 : 18)) / scale != wrapW) {
+			// the window changed size in the middle of a sentence
+			wrap();
+			page = Math.min(page, (wrapped.size() - 1) / perPage());
+			startPage();
+			reveal = pageLength;
+		}
 		typewriter(dt);
 
 		Input in = game.input();
 		boolean revealed = reveal >= pageLength;
 		List<Script.Option> options = line.options();
 		boolean choosing = revealed && lastPage() && !options.isEmpty();
+		choosingFor = choosing ? choosingFor + dt : 0;
+		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked();
 		if (choosing) {
 			if (in.repeat(Button.UP)) {
 				choice = (choice + options.size() - 1) % options.size();
@@ -200,8 +224,9 @@ public final class DialogScene extends Scene {
 				}
 				choice = hovered;
 			}
+			// a click has to land on an answer, and whoever is hurrying through the talk doesn't pick one by accident
+			confirm &= answering() && (!in.clicked() || hovered >= 0);
 		}
-		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked();
 		if (!confirm) {
 			return;
 		}

@@ -2,42 +2,42 @@
 name The Gloaming Stair
 set stair
 size 46 34
-dark 0.55
+dark 0.44
 sky deep
 music gloaming
 ground
      ooooo                                    
      ooooo                                    
-     oooooo                                   
-     ooooooo                                  
-   oo=o=oooooo                       oo       
-   ooooooooooo                     =ooo=o=o   
-   o=o=ooooooo                    ooooo===oo  
-  ooooo==ooooo            oo    oooo=ooo=oo=  
-   oooo====oo        =oooooo    ==oooooooo=o  
-     =o===oo        oooooooooo====oo==oooooo  
-        ==o         ooo=oooo===== =o==oooooo  
-        ===        o==ooo=o====o  oo==ooo     
-        ===       ====ooooo==o=     ==oo      
-        o==o=ooo=====ooooooooo      ==        
-       oo=ooooo====   ooooooo=      ==        
+     ooooo=                                   
+     ooooo==                                  
+   oooooo=====                       oo       
+   ooo========                     oooooooo   
+   ooo==o====o                    oooooooooo  
+  ooooo==o===o            oo    ooooo===oooo  
+   oooo===ooo        ooooooo    ==oooooooooo  
+     oo===oo        oooooooooo====oooooooooo  
+        ==o         oooooooo===== oo==oooooo  
+        ===        o==ooooo====o  oo==ooo     
+        ===       ====ooooo==oo     ==oo      
+        o==ooooo=====ooo=ooooo      ==        
+       oooooooo====   oo=ooooo      ==        
        oooooooo==oo                 ==        
-      =o=ooo=o===oo                 ==        
       ooooooooooooo                 ==        
-      ooooo=oo=oooo                 ==        
-      ooooo=oo=oooo               oo==        
-      oooooo==o=o                o=o==ooo     
-        oooo====       oo       oooooooo=oo=  
-             =====oooooooo o   oooooooooooo=o 
-               ====ooooooooo=  ooooooooooooo  
-                o==oooooooooo===oooooo=oooooo 
-               =oooooooooooo====ooooooooooo=oo
-               ooooo=oo=oooo====ooooooooo=o=oo
-               oooooooooooooooooooooooo==oooo 
-               ooo=ooooooooooooooooooooooo=oo 
-               o=ooooooooooooo  ooo ooo ooo=  
-                  ooooooo=       o= ooo o     
-                      ooo           ooo       
+      ooooooooooooo                 ==        
+      ooooooooooooo                 ==        
+      ooooooooooooo               oo==        
+      oooooo==ooo                ooo==ooo     
+        oooo====       oo       ooooooooo=oo  
+             =====oooooooo o   oooooooooooooo 
+               ====oooooooooo  ooooooooooooo  
+                o==oooooooooo===oo=oooooooooo 
+               ooooooooooooo====oooooooooooo=o
+               ooooooooooooo===ooooooooooooooo
+               ooooooooo===o==ooo==oooooooooo 
+               ooooooooo===ooooooo=oooooooooo 
+               oooooooo===oooo  ooo ooo oooo  
+                  oo======       oo ooo o     
+                      ===           ooo       
                                     ooo       
                                     ooo       
 things
@@ -67,33 +67,34 @@ trigger gl_arrive 5 1 10 5 gl_arrive if:!h1.arrived
 trigger gl_find 29 23 33 28 gl_find_sun if:h1.met,!h1.found
 trigger gl_gate 35 27 39 28 gl_gate if:done.st2_hinge,h1.sun_named,!boss.old_hinge
 use secret_gl_post 6 16 secret_gl_post Look_closer if:!secret.gl_post
-prop pillar_broken 21 10
-prop rock_s 41 29
-prop pillar_broken 38 12
-prop rock_s 18 22
-prop pillar_broken 39 22
-prop night_tree 17 16
-prop rock_s 24 14
-prop night_tree 43 26
-prop night_tree 35 5
 prop pillar_broken 6 16
-prop pillar_broken 41 27
-prop night_tree 13 18
-prop night_tree 41 22
-prop pillar_broken 32 7
-prop night_tree 24 25
-prop night_tree 21 24
-prop pebbles 12 21
-prop pebbles 43 8
-prop pebbles 24 11
-prop pebbles 32 21
-prop pebbles 6 8
-prop pebbles 15 21
-prop pebbles 16 18
-prop pebbles 17 17
-prop pebbles 32 10
-prop pebbles 8 11
-prop pebbles 24 21
-prop pebbles 36 11
-prop pebbles 41 5
-prop pebbles 22 26
+prop rock_s 14 20
+prop rock_s 41 26
+prop pillar_broken 26 25
+prop pillar_broken 24 24
+prop pillar_broken 12 18
+prop night_tree 44 24
+prop pillar_broken 33 20
+prop rock_s 10 20
+prop rock_s 10 17
+prop night_tree 40 30
+prop pillar_broken 43 8
+prop rock_s 22 8
+prop rock_s 17 16
+prop pillar_broken 16 24
+prop pillar_broken 9 7
+prop pillar_broken 20 25
+prop pebbles 10 11
+prop pebbles 13 18
+prop pebbles 13 22
+prop pebbles 15 20
+prop pebbles 9 17
+prop pebbles 24 31
+prop pebbles 25 9
+prop pebbles 26 7
+prop pebbles 27 29
+prop pebbles 24 14
+prop pebbles 19 30
+prop pebbles 18 23
+prop pebbles 36 15
+prop pebbles 27 12

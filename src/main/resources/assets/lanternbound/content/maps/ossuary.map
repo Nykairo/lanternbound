@@ -8,34 +8,34 @@ music ossuary
 ground
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
-WWbbbWWoboobbWWobbboobbbbbWWWboobbbbbbbbWWWW
-WWobbbbbbbboooobobbobbbooobbbobbbbobobobbbWW
-WWbbbbbobbbbbbbbobbbbbooobbbbobbbbboobobbbWW
-WWbbobbbbbbbbbbbobbbbbbobbbobobbbbobbobbbbWW
-WWobobbbbbbbbobbobobbbobobboobobbbbobbboobWW
-WWbbobobbboobbbbbbbkkkkkkkboboobbboobbbbbbWW
-WWbbbobbobbbbobbbbbkkkkkkkbbbobbbobbbbbbobWW
-WWWobboboobbbboobbbkkkkkkkbbobbbbbbbbobbbbWW
-WWWobbbbbbbbbbbbbbbkkkkkkkbbbboobbobbbboooWW
-WWbobbbbbbbbbbbbbbokkkkkkkobobbboooobboobWWW
-WWbooboobbbbobbbbbokkkkkkkbbbbobbbbbobobbbWW
-WWbobbbbbbbbobbbobbkkkkkkkbbbbbbbbbbbbbobbbb
-WWbbbbobbbbbbbbbbbbkk======================b
-WWbbbbbbbbobbbbbbbokk======================b
-WWbbbobbbbbobbbbobbkkkkkkkbobbobbbbbbbbbobbb
-WWobbbbboboooobbbbbkkkkkkkbbbbbbbobbbbbobWWW
-WWbobbbbbbobbbbbbbokkkkkkkbbbbobbbbobboobbWW
-WWbbobbbbbobbbooobbkkkkkkkoobobbbbbobbbbbbWW
-WWbbbbbbbbobbbbbbbbkkkkkkkbbbbbbobbbbbbbboWW
-WWbobbbbbbbobbbbbbokkkkkkkbbbbobbbbbbobbbbWW
-WWobbbbbbbbbbobbbobkkkkkkkbbbbbbbbbbbbobooWW
-WWobbbbobobbobbobbbkkkkkkkobobbbbbbbbbbbooWW
-WWWbbbbbbobbobbbbbbkkkkkkkbbobbbbbbbbbbbboWW
-WWWbbbobbbbbbbbbobokkkkkkkbbobbbooobbbobbWWW
-WWbbbbbbbboobbbbbbbkkkkkkkobbbbbobbbbbbbbWWW
-WWbbbbobobobbbobbobkkkkkkkbbbbbobbbbbbbbobWW
-WWbobbbbbbbboobboobkkkkkkkboobbbbbbbbbooboWW
-WWoobbobWWWbbobbbbbbbkkkbbobbbobobbbWbbbooWW
+WWbbbbbbbbbbbbbbbbbbbbooobbbbbbbbbbbbbbbbbWW
+WWbbbbbbobbbbbbbbbbboobbbbbbbbbbbbbbbbbbooWW
+WWbbbbbbobbbbbbbbbbboobbbbbbbbbbbbbbbbbbooWW
+WWbbbboobbbbbbbbbbbbbbboobbbbboobbbbbboobbWW
+WWbbbboooobbbbbobbbbbbboooobbooobbbbboobbbWW
+WWbbbboooobbbbbobbbkkkkkkkoboooobbbbooobbbWW
+WWbbbbbbbbbbbbbobbbkkkkkkkbbbboobbbbbbbbbbWW
+WWbbbbbbbbbbbbbbbobkkkkkkkbbbboobbbbbbbbbbWW
+WWoooooobbbbbbbbbbokkkkkkkbbbboobbbbbbbbbbWW
+WWobbooobbbbbbbbbbbkkkkkkkbbbbbbbbbbbbbbbbWW
+WWobbooobbbbbbbbbobkkkkkkkbbbbbbbbbbbbbbbbWW
+WWoooooobbbbbbbbbobkkkkkkkoobbbbbbbbbbbbbbbb
+WWooooooobbbbbbbbookkkkkkk=================b
+WWoboooooobbbbbbbbbkkkkkkk=================b
+WWbbbooooooobbbbbbbkkkkkkkbbbbbbbbbbbbbbbbbb
+WWbbbbooooooobbbbbbkkkkkkkbbbbbbbbbbbbbbbbWW
+WWbbbbobooooobbbbbbkkkkkkkbbbbbbbbbbbbbbbbWW
+WWbbbbbbbobbobbbbookkkkkkkbbbbbbbbbbbbbbbbWW
+WWbbbbbbbbbbbbbboookkkkkkkbbbbbbbbbbbbbbbbWW
+WWbbbbbbbbbbbbbboookkkkkkkbbbbbbbbbbbbbbbbWW
+WWbbbbbbbbobbbbbbbbkkkkkkkbbbbbbbbbbbbbbbbWW
+WWbbbbbbbboobbbbbbbkkkkkkkobbbbbbbbooobbbbWW
+WWbbbbbbbboobbbbbbbkkkkkkkoobbbbbboooooobbWW
+WWbbbbbbboooobbbbbokkkkkkkobbbbbboooobbobbWW
+WWobbbbbboooobbbbbbkkkkkkkoboobbbbbbbbbbobWW
+WWboobbbbbooobbobbbkkkkkkkbooboobbbbbbbbooWW
+WWboobbbbboooooobbbkkkkkkkbooboobbbbbbbbboWW
+WWooobbbbbooooobbbbobkkkbbbobbbbbbboooobbbWW
 WWWWWWWWWWWWWWWWWWWWbbbbWWWWWWWWWWWWWWWWWWWW
 WWWWWWWWWWWWWWWWWWWWbbbbWWWWWWWWWWWWWWWWWWWW
 things
@@ -78,9 +78,9 @@ prop pillar 26 10
 prop candles 18 11
 prop candles 26 11
 prop pillar 18 14
-prop pillar 26 13
+prop pillar 27 13
 prop candles 18 15
-prop candles 26 16
+prop candles 26 13
 prop pillar 18 18
 prop pillar 26 18
 prop candles 18 19
@@ -99,43 +99,43 @@ prop sarcophagus 8 19
 prop sarcophagus 34 21
 prop sarcophagus 36 25
 prop sarcophagus 10 25
-prop gravestone 38 12
-prop rock_s 18 20
-prop rock_s 37 18
-prop gravestone 35 3
-prop bone_pile 26 9
-prop gravestone 16 21
-prop pillar_broken 12 3
-prop rock_s 6 21
-prop rock_s 28 27
-prop bone_pile 4 26
-prop gravestone 17 17
-prop gravestone 15 12
-prop rock_s 2 7
-prop bone_pile 40 12
-prop gravestone 18 24
-prop rock_s 5 6
-prop bone_pile 3 5
-prop pillar_broken 4 16
+prop gravestone 27 21
 prop pillar_broken 31 27
-prop rock_s 13 11
-prop bone_pile 4 3
-prop gravestone 4 14
-prop pebbles 30 18
-prop pebbles 28 25
-prop pebbles 30 11
-prop leaves 10 22
-prop leaves 41 19
-prop pebbles 8 2
-prop pebbles 15 9
-prop leaves 4 21
-prop pebbles 6 5
-prop leaves 11 6
-prop pebbles 39 5
-prop leaves 8 12
-prop leaves 41 4
-prop leaves 29 28
-prop pebbles 18 19
-prop pebbles 8 6
-prop pebbles 12 12
-prop leaves 17 13
+prop pillar_broken 33 17
+prop pillar_broken 5 5
+prop bone_pile 15 23
+prop rock_s 28 24
+prop rock_s 3 11
+prop pillar_broken 2 15
+prop pillar_broken 32 5
+prop bone_pile 13 7
+prop rock_s 31 18
+prop pillar_broken 13 11
+prop rock_s 29 17
+prop pillar_broken 40 4
+prop bone_pile 7 6
+prop pillar_broken 28 12
+prop pillar_broken 3 22
+prop pillar_broken 33 13
+prop rock_s 36 3
+prop gravestone 31 2
+prop gravestone 17 22
+prop rock_s 10 5
+prop pebbles 4 9
+prop leaves 14 29
+prop leaves 10 29
+prop leaves 28 16
+prop leaves 35 19
+prop pebbles 9 23
+prop leaves 17 19
+prop pebbles 26 25
+prop pebbles 9 5
+prop pebbles 10 3
+prop leaves 35 11
+prop pebbles 32 29
+prop pebbles 40 6
+prop leaves 12 28
+prop pebbles 13 23
+prop pebbles 39 23
+prop pebbles 30 28
+prop pebbles 37 6

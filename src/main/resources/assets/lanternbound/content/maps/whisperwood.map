@@ -9,34 +9,34 @@ ground
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
-HHH.HH;mmmmm.mmmmHHHmm.;mmmmm.mHHmm.mmmmHm.HHH
-HHHmmmmm~m.;mmmmmmmm.;mmmmmm..mmm;.;.:::::::HH
-HHH.mmm.~~mmm;mmmm.m.;mm;.mmmmmm.m;m::::::::HH
-HHHm;m.mm~.;.m;mm.mmmm..m.m.mmmm.mmm::::::::HH
-HHHm;;mmm~~.m.;m..mm........mm;m.mmmm:::::::HH
-HHHmmmm;.m~mm.mmmm...........mm.m.mmm::::::HHH
-HHHHm.mmmm~~mmm;m.............mm.;.mmm::::mHHH
-HHH..m..mmm~mmm.;..............m.mmmmm:m;mHHHH
-HHHmm;mm;m.~~mm................mm;mmmm:mmmHHHH
-HHHmm.m.m..m~mmm;.............mmm.mmm:.mm.mHHH
-HHHm.m.m.mmm~~mm;.............mm;m...:.mmmmHHH
-HHHmm.mmmmmm.~.m.m...........m;.mm..:.mmmmmHHH
-HHH.mmmmm...m~..mmm.........m;.m;m.m:mm.mmmHHH
-HHHm.mm.mm.m.~~m...__...__mmmmm;mmm::.m;m..HHH
-HHH.mm.;mm;m.m~m._____..___mmmm.m.m:mmmmmmmHHH
-HHHH.mmmmmmmmm~_____mm..m___mm.mm.m:mmmm.mmHHH
-HHHHmm;mmmmmm._~__mmmmmmmm___.mmmm:mm;.m.mmHHH
-HHHmmm.mmm.m.__~_mmm..mmm;m___m.mm:.mmm..mHHHH
-HHH..mmmmm.____~m;mmmm.mm.mm___mm:m;m;mmmmmHHH
-HHHmmmm.mm____;m~.mmmm;mmm.m.___m:mmmmmmmmmHHH
-HHHmmm.m_____mmm~;m.mmm..mmmmm__::__mmmmm.mHHH
-HHHm.._____m..mm~~mmm.;mmmmm.m._:_________mHHH
-HHHmm_____mmmm..m~.m.m.m.;.mmmm.m;___________m
-HHH_____mm;.mm.mm~;mmm.mmm.m..m..mm;m.mm_____m
-HH____.mm..m;mm;m~~.mm.m.m.;..mmmm;.m.m.m.mmmm
-m____mmmmmmmmm..;;~mmmmm.mmmmmmm.m...mmmmm.mmm
-m__mm.mmmmmmmmm;m.m~m.m.m..m..mm..m.mmmmm.mHHH
-mmm..mmmHmmmm.mm.m.m~~Hmmm;.mmmmmmHHH..m;;.HHH
+HHH.HH..~mmmmmmmmHHH;;;mm;;;;mmHHm..mmmmH;.HHH
+HHH..mm~~~mmmmmmm...;;;mm;;;;mmmmm...:::::::HH
+HHHmmmmm~~mmmmmmmmmm..mmmmm;;m..mm..::::::::HH
+HHHmmmmmm~...mmmmmmmmm..mmmm;.......::::::::HH
+HHHmmmmmm~~....;mmmm........m.......m:::::::HH
+HHH;;mmmmm~.mmmmmm...........mmm....m::::::HHH
+HHHH;mmmmm~~m.mmm.............mmm...mm::::.HHH
+HHH;;;mmmm;~m..m;..............mm...mm:mm.HHHH
+HHH..;mmmm.~~.mm...............mm...mm:mmmHHHH
+HHHmmmmmm;..~mmmm.............mm.....:.mmmmHHH
+HHHmmmmmm...~~mmm.............mmmmmm.:.mmmmHHH
+HHHmmmmmm....~mm...............mmmmm:..mmmmHHH
+HHHmmmmm..m..~...mm.........m...mmmm:mmmmmmHHH
+HHHmm.mm....m~~mmmm__...__mm.......::mmm...HHH
+HHH;;...m...m;~mm_____mm___........:mmmm...HHH
+HHHH...mm...mm~_____..mmm___..;;...:mmmmm..HHH
+HHHH..mmmmmmmm_~__m...mmmm___..;mm:mmmmmmmmHHH
+HHH.....mmmmmpppppmmmmmmmmm___mmmm:mmmmmmmHHHH
+HHH..m..mmm__pppppmmmmmmmmmm___mm:mmmmmmmmmHHH
+HHH..mmmmm____mm~mmmmmmmmmmmm___m:mmmmmmmmmHHH
+HHH....._____mmm~..mmmmmmm;;mm__::__mmmm...HHH
+HHH;.._____mmmm.~~..mmmmmm;;;mm_:_________.HHH
+HHH;._____mmmmmmm~mmmmmmmmm;;mmmmm___________m
+HHH_____...mmmmmm~mmmmmmmmm;mmmmmm.mm;m._____m
+HH____.....mmmm;m~~m..mmmm...mmmmmm..;;mmmmmmm
+m____......mmmmmmm~m..mmmmm..mmmmmm..mmmmmmmmm
+m__m........mmmmmmm~..mmmmmmmmmmmmmmm..mmmmHHH
+mmm.....H...mmmmmmmm~~HmmmmmmmmmmmHHHmmmmmmHHH
 mmmHHHHHHHHHHHHHHHHHH~~HHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHH~HHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHH~HHHHHHHHHHHHHHHHHHHHH
@@ -57,6 +57,7 @@ trigger ww_arrive 39 24 43 28 ww_arrive if:!ch3.arrived
 trigger ww_hollow 38 6 42 9 ww_hollow if:done.st_memory,!boss.hollowbark
 use secret_ww_stump 21 24 secret_ww_stump Knock if:!secret.ww_stump
 prop tree_grandmother 23 9
+prop stump 21 24
 prop house_cottage 9 20
 prop tent_red 35 20
 prop campfire 31 21
@@ -64,89 +65,89 @@ prop tree_dead 37 4
 prop tree_dead 43 5
 prop tree_dead 39 9
 prop tree_dead 42 8
-prop tree_mossy 16 15
-prop tree_oak 7 23
-prop tree_pine 17 21
-prop tree_big 17 28
-prop tree_pine 42 18
-prop tree_mossy 32 10
-prop tree_oak 4 12
-prop tree_oak 6 12
-prop tree_mossy 38 14
-prop tree_mossy 40 18
-prop tree_oak 28 3
-prop tree_mossy 25 15
-prop tree_big 25 3
-prop tree_pine 26 21
-prop tree_pine 31 7
-prop tree_oak 4 21
-prop tree_big 12 4
-prop tree_mossy 10 15
-prop tree_oak 8 28
-prop tree_big 33 28
-prop tree_big 12 8
-prop tree_big 3 24
-prop tree_pine 19 15
-prop tree_pine 11 6
-prop tree_big 36 13
-prop tree_big 4 17
-prop tree_mossy 14 15
+prop tree_pine 17 15
+prop tree_pine 23 17
+prop tree_oak 12 7
+prop tree_pine 33 13
+prop tree_oak 29 14
+prop tree_oak 32 30
+prop tree_oak 26 16
+prop tree_mossy 37 29
+prop tree_big 23 20
+prop tree_pine 3 13
+prop tree_big 3 10
+prop tree_oak 25 21
+prop tree_oak 16 28
+prop tree_mossy 9 13
+prop tree_oak 35 28
+prop tree_big 9 29
+prop tree_mossy 12 10
+prop tree_mossy 14 29
+prop tree_big 34 8
+prop tree_mossy 15 5
+prop tree_pine 31 14
+prop tree_big 40 30
+prop tree_mossy 10 4
+prop tree_pine 41 19
+prop tree_pine 3 20
+prop tree_oak 8 15
 prop tree_big 6 15
-prop tree_oak 19 24
-prop tree_mossy 20 22
-prop tree_big 14 4
-prop tree_mossy 4 15
-prop tree_big 8 26
-prop tree_big 34 6
-prop tree_pine 8 13
-prop tree_oak 22 3
-prop tree_mossy 15 8
-prop tree_mossy 22 22
-prop tree_oak 34 14
-prop tree_oak 29 15
-prop mushroom_glow 4 5
-prop stump 21 24
-prop rock_mossy 32 30
-prop mushroom_glow 34 11
-prop mushroom_glow 27 17
-prop rock_mossy 6 4
-prop log 41 14
-prop mushroom_big 10 12
-prop rock_mossy 14 12
-prop stump 14 28
-prop log 15 3
-prop fern 18 14
-prop rock_mossy 22 19
-prop log 8 9
-prop rock_mossy 13 6
-prop fern 20 29
-prop leaves 20 23
-prop mushroom_s 22 14
-prop mushroom_s 35 12
-prop leaves 31 5
-prop leaves 33 30
-prop flowers_b 3 3
-prop mushroom_s 35 15
-prop flowers_b 6 28
-prop flowers_b 37 28
-prop mushroom_s 22 26
-prop mushroom_s 40 12
-prop mushroom_s 11 7
+prop tree_pine 33 5
+prop tree_mossy 7 23
+prop tree_big 4 25
+prop tree_oak 41 22
+prop tree_pine 10 27
+prop tree_mossy 14 11
+prop tree_mossy 15 15
+prop tree_big 4 18
+prop tree_oak 32 10
+prop tree_big 18 24
+prop tree_big 42 12
+prop tree_big 31 27
+prop tree_oak 3 6
+prop log 21 19
+prop fern 23 3
+prop mushroom_big 33 16
+prop mushroom_big 4 22
+prop mushroom_big 29 16
+prop stump 42 15
+prop stump 14 7
+prop stump 10 6
+prop rock_mossy 39 13
+prop mushroom_big 27 21
+prop log 17 30
+prop stump 11 13
+prop stump 16 17
+prop mushroom_big 28 3
+prop fern 16 3
+prop stump 21 14
+prop flowers_b 5 11
+prop flowers_b 34 28
+prop flowers_b 35 10
+prop leaves 5 5
+prop flowers_b 15 9
+prop leaves 5 16
+prop mushroom_s 14 12
+prop flowers_b 4 4
+prop mushroom_s 30 8
+prop mushroom_s 32 29
+prop flowers_b 27 14
+prop leaves 9 3
+prop leaves 33 15
+prop leaves 17 29
+prop flowers_b 21 14
+prop mushroom_s 6 30
+prop leaves 5 22
+prop mushroom_s 25 15
+prop flowers_b 31 7
+prop flowers_b 35 4
+prop flowers_b 13 28
 prop flowers_b 25 14
-prop flowers_b 10 10
-prop leaves 15 26
-prop flowers_b 34 8
-prop leaves 42 29
-prop leaves 14 6
-prop leaves 19 23
-prop mushroom_s 6 10
-prop flowers_b 4 20
-prop leaves 21 14
-prop leaves 30 12
-prop leaves 6 14
-prop leaves 21 23
-prop leaves 30 4
-prop flowers_b 7 16
-prop flowers_b 21 21
-prop flowers_b 38 27
-prop mushroom_s 34 9
+prop flowers_b 19 4
+prop flowers_b 6 11
+prop mushroom_s 12 30
+prop mushroom_s 32 14
+prop flowers_b 34 10
+prop mushroom_s 9 11
+prop leaves 9 27
+prop flowers_b 8 14

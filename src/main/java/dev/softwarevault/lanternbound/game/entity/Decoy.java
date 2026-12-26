@@ -126,7 +126,7 @@ final class Decoy extends Enemy {
 		if (step == Step.AIM) {
 			Sprite dot = level.sprite("fx.warn_dot");
 			for (int i = 1; i <= 10; i++) {
-				g.sprite(dot, Math.round(ix + dx * i * 17) - 2, Math.round(iy + dy * i * 17) - 2, 1, 0xD0FF6050);
+				g.sprite(dot, g.snap(ix + dx * i * 17) - 2, g.snap(iy + dy * i * 17) - 2, 1, 0xD0FF6050);
 			}
 		}
 	}
@@ -136,16 +136,16 @@ final class Decoy extends Enemy {
 		String frame = switch (step) {
 			case AIM -> "wind";
 			case DASH -> "act";
-			default -> (int) (t * 2.6f) % 2 == 0 ? "idle0" : "idle1";
+			default -> Boss.breathing(t);
 		};
-		String name = "boss." + real.bd.id() + "." + frame;
+		String name = Boss.picture(level.game.atlas(), real.bd.id(), frame, dx < 0);
 		Sprite s = level.sprite(name);
 		float shimmer = 0.78f + 0.12f * (float) Math.sin(level.time * 9 + x);
 		float a = step == Step.FADE ? Math.max(0, 1 - t / 0.4f) : Math.min(1, t / 0.3f + (step == Step.AIM ? 0 : 1));
 		int alpha = Math.round(255 * shimmer * a);
 		float jitter = step == Step.AIM && !level.calm() ? (float) Math.sin(t * 50) * 0.8f : 0;
-		float sx = Math.round(ix + jitter) - s.ox();
-		float sy = Math.round(iy) - s.oy();
+		float sx = g.snap(ix + jitter) - s.ox();
+		float sy = g.snap(iy) - s.oy();
 		g.sprite(s, sx, sy, 1, (alpha << 24) | 0xD8E6FF);
 		if (flash > 0 || step == Step.AIM && level.blink(t, 14)) {
 			g.sprite(level.sprite(name + ".flash"), sx, sy, 1, level.soften(flash > 0 ? 0xD0FFFFFF : 0x80FF5040));

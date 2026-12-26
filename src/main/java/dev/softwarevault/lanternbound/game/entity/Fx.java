@@ -58,7 +58,8 @@ public final class Fx {
 		p.sprite = null;
 		p.frames = null;
 		p.radius = 0;
-		p.lit = false;
+		// words and numbers are for reading, so the dark never covers them
+		p.lit = kind == Kind.TEXT;
 		p.follow = null;
 		live.add(p);
 		return p;
@@ -151,12 +152,17 @@ public final class Fx {
 		t.vy = -22;
 	}
 
+	private int beside;
+
 	public void damageNumber(float x, float y, int amount, boolean crit, boolean onFriend) {
-		P p = make(Kind.TEXT, x + rand(-3, 3), y, crit ? 0.85f : 0.65f);
+		// one after another they come out side by side, so a quick row of hits can still be read
+		beside = (beside + 2) % 5;
+		int lane = beside - 2;
+		P p = make(Kind.TEXT, x + lane * 9 + rand(-2, 2), y - (lane & 1) * 5, crit ? 0.85f : 0.65f);
 		p.text = crit ? amount + "!" : Integer.toString(amount);
 		p.color = onFriend ? 0xFFFF8070 : crit ? Colors.GOLD_LIGHT : Colors.WHITE;
 		p.vy = -36;
-		p.vx = rand(-10, 10);
+		p.vx = lane * 6 + rand(-3, 3);
 		p.gravity = 70;
 		p.size = crit ? 2 : 1;
 	}
@@ -238,33 +244,35 @@ public final class Fx {
 	public void render(Canvas g, Level level, float camX, float camY, float alpha) {
 		for (P p : live) {
 			if (!p.lit) {
-				draw(g, p, camX, camY);
+				draw(g, p, camX, camY, alpha);
 			}
 		}
 	}
 
 	/** Glowing particles drawn above the darkness. */
-	public void renderLit(Canvas g, Level level, float camX, float camY) {
+	public void renderLit(Canvas g, Level level, float camX, float camY, float alpha) {
 		for (P p : live) {
 			if (p.lit) {
-				draw(g, p, camX, camY);
+				draw(g, p, camX, camY, alpha);
 			}
 		}
 	}
 
-	private void draw(Canvas g, P p, float camX, float camY) {
+	private void draw(Canvas g, P p, float camX, float camY, float alpha) {
 		float t = 1 - p.life / p.max;
-		float sx = p.x - camX;
-		float sy = p.y - camY;
+		// where it is between the last tick and this one
+		float back = (1 - alpha) * Game.TICK;
+		float sx = p.x - p.vx * back - camX;
+		float sy = p.y - p.vy * back - camY;
 		switch (p.kind) {
 			case PIXEL -> {
 				int a = (int) (((p.color >>> 24) & 255) * Math.min(1, p.life / p.max * 2));
-				g.rect(Math.round(sx), Math.round(sy), p.size, p.size, (a << 24) | (p.color & 0xFFFFFF));
+				g.rect(g.snap(sx), g.snap(sy), p.size, p.size, (a << 24) | (p.color & 0xFFFFFF));
 			}
 			case SPRITE -> {
 				Sprite s = p.frames != null ? p.frames[Math.min(p.frames.length - 1, (int) (t * p.frames.length))] : p.sprite;
 				int a = (int) (((p.color >>> 24) & 255) * Math.min(1, p.life / p.max * 2.5f));
-				g.sprite(s, Math.round(sx - s.w() / 2f), Math.round(sy - s.h() / 2f), 1, (a << 24) | (p.color & 0xFFFFFF));
+				g.sprite(s, g.snap(sx - s.w() / 2f), g.snap(sy - s.h() / 2f), 1, (a << 24) | (p.color & 0xFFFFFF));
 			}
 			case TEXT -> {
 				int a = (int) (255 * Math.min(1, p.life / p.max * 3));
@@ -272,27 +280,27 @@ public final class Fx {
 				int color = (a << 24) | (p.color & 0xFFFFFF);
 				int outline = (a << 24) | (Colors.INK & 0xFFFFFF);
 				if (p.size > 1) {
-					game.font().big(g, p.text, Math.round(sx - w / 2f), Math.round(sy), p.size, color, outline);
+					game.font().big(g, p.text, g.snap(sx - w / 2f), g.snap(sy), p.size, color, outline);
 				} else {
-					game.font().outline(g, p.text, Math.round(sx - w / 2f), Math.round(sy), color, outline);
+					game.font().outline(g, p.text, g.snap(sx - w / 2f), g.snap(sy), color, outline);
 				}
 			}
 			case RING -> {
 				float r = p.radius * Mth.easeOutCubic(t);
 				int a = (int) (230 * (1 - t));
 				int dots = Math.max(12, (int) (r * 0.9f));
+				sx = g.snap(sx);
+				sy = g.snap(sy);
 				for (int i = 0; i < dots; i++) {
 					double ang = Math.PI * 2 * i / dots;
-					float rx = sx + (float) Math.cos(ang) * r;
-					float ry = sy + (float) Math.sin(ang) * r * 0.7f;
-					g.rect(Math.round(rx), Math.round(ry), 2, 2, (a << 24) | (p.color & 0xFFFFFF));
+					g.rect(sx + Math.round(Math.cos(ang) * r), sy + Math.round(Math.sin(ang) * r * 0.7f), 2, 2, (a << 24) | (p.color & 0xFFFFFF));
 				}
 			}
 			case SWOOSH -> {
-				float fx = p.follow != null ? p.follow.x : p.x;
-				float fy = p.follow != null ? p.follow.y : p.y;
+				float fx = p.follow != null ? p.follow.lerpX(alpha) : p.x;
+				float fy = p.follow != null ? p.follow.lerpY(alpha) : p.y;
 				Sprite s = p.frames[Math.min(p.frames.length - 1, (int) (t * p.frames.length))];
-				g.sprite(s, Math.round(fx - camX + p.ox - s.w() / 2f), Math.round(fy - camY + p.oy - s.h() / 2f), 1, p.color);
+				g.sprite(s, g.snap(fx - camX + p.ox - s.w() / 2f), g.snap(fy - camY + p.oy - s.h() / 2f), 1, p.color);
 			}
 		}
 	}

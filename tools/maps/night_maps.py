@@ -28,7 +28,7 @@ def gated_exit(m, hour, x, edge, wall, floor, region, spawn, depth=5):
 
 
 def gloaming():
-    m = Map("gloaming", "The Gloaming Stair", "stair", 46, 34, " ", 0.55, "deep", "gloaming", seed=101)
+    m = Map("gloaming", "The Gloaming Stair", "stair", 46, 34, " ", 0.44, "deep", "gloaming", seed=101)
     # terraces of old stone stepping down through the dark, top left to bottom right
     m.disc(8, 6, 6, 4, "o", 0.25)
     m.disc(12, 17, 7, 5, "o", 0.25)
@@ -55,6 +55,8 @@ def gloaming():
           "mark:done.t_mote_2,!tale.mote_done")
     for i, (x, y) in enumerate([(12, 6), (7, 19), (27, 9), (20, 13), (18, 28), (25, 28)]):
         m.lamp(f"post{i + 1}", x, y, "star", "need:done.st2_stars")
+    m.prop("pillar_broken", 6, 16)
+    m.reserve(6, 16)
     m.board(36, 21)
     m.patrol(38, 9)
     m.reserve_rect(35, 7, 41, 10)
@@ -85,7 +87,7 @@ def longtable():
         m.prop("table_chair", x - 1, 10)
         m.prop("table_chair", x + 1, 13)
     m.reserve_rect(5, 9, 42, 13)
-    m.disc(6, 6, 4, 3, "p", 0.2)
+    m.rect(3, 4, 9, 8, "p")
     m.prop("soup_pot", 6, 6)
     m.reserve_rect(3, 4, 9, 8)
     m.npc("ladle", 8, 7, "down", "mark:h2.arrived,!h2.met", "mark:done.st2_supper,!h2.guests_told", "mark:h2.seated,!h2.supper",
@@ -179,6 +181,8 @@ def dreamsea():
     m.disc(8, 8, 3, 2, "s", 0.3)
     m.path([(14, 14), (9, 9)], "s", 2)
     m.rect(5, 19, 8, 21, "p")
+    m.prop("rock_mossy", 28, 16)
+    m.reserve(28, 16)
     m.prop("lull_whale", 30, 11)
     m.reserve_rect(24, 7, 36, 13)
     m.npc("nell", 8, 20, "right", "mark:h4.arrived,!h4.met", "mark:done.st2_dreams,!h4.bubbles_told",
@@ -205,7 +209,7 @@ def dreamsea():
 
 
 def owlwood():
-    m = Map("owlwood", "Owlwatch Wood", "owl", 48, 34, "m", 0.6, "night", "hunt", seed=105)
+    m = Map("owlwood", "Owlwatch Wood", "owl", 48, 34, "m", 0.52, "night", "hunt", seed=105)
     m.noise(".", 0.25, on="m")
     m.border("H", 2, 1)
     m.opening(0, 22, 2, 25, "m")
@@ -246,7 +250,7 @@ def owlwood():
 def midnight():
     m = Map("midnight", "The Midnight Market", "market", 50, 30, " ", 0.35, "night", "midnight", seed=106)
     # one long bridge of a street over nothing, wide in the middle where the stage is
-    m.rect(0, 12, 47, 18, "=")
+    m.rect(0, 11, 47, 20, "=")
     m.disc(25, 9, 10, 6, "=", 0.15)
     m.disc(12, 22, 6, 4, "=", 0.2)
     m.disc(39, 22, 5, 4, "=", 0.2)
@@ -255,7 +259,8 @@ def midnight():
     m.reserve_rect(19, 2, 31, 7)
     for x in (5, 13, 33, 41):
         m.prop("night_stall", x, 12)
-        m.prop("night_stall", x + 3, 19)
+    for x in (7, 17, 24, 33):
+        m.prop("night_stall", x, 19)
     m.reserve_rect(2, 11, 46, 12)
     m.prop("fortune_tent", 12, 22)
     m.reserve_rect(9, 20, 15, 23)
@@ -282,7 +287,7 @@ def midnight():
 
 
 def gulf():
-    m = Map("gulf", "The Gulf", "gulf", 46, 36, " ", 0.85, "deep", "gulf", seed=107)
+    m = Map("gulf", "The Gulf", "gulf", 46, 36, " ", 0.7, "deep", "gulf", seed=107)
     # stepping stones over nothing, and nothing in every direction
     pts = [(1, 6), (8, 7), (12, 12), (9, 18), (15, 24), (24, 22), (30, 15), (36, 20), (38, 28), (42, 30)]
     m.path(pts, "o", 2)
@@ -292,8 +297,10 @@ def gulf():
     m.disc(38, 28, 4, 3, "o", 0.2)
     m.rect(0, 5, 2, 8, "o")
     m.rect(40, 29, 44, 31, "o")
-    for (x, y) in [(10, 5), (14, 11), (7, 20), (27, 24), (33, 13), (40, 22)]:
-        m.prop("gulf_tooth", x, y)
+    # its teeth come up out of the dark on both sides of the way
+    for (x, y) in [(3, 17), (18, 10), (23, 16), (5, 29), (15, 31), (27, 31), (40, 14), (44, 22), (30, 7)]:
+        m.prop("gulf_fang", x, y)
+    m.prop("gulf_tooth", 27, 24)
     m.npc("pip", 6, 7, "right", "if:h7.arrived,!h7.swallowed")
     m.npc("gulpling", 26, 21, "left", "if:boss.gulp", "mark:h7.done,!tale.gulpling", "mark:done.t_gulp_1,!tale.gulpling_done")
     m.npc("tock", 37, 27, "up", "if:boss.gulp", "mark:boss.gulp,!h7.tock", "mark:done.st2_strike,!h7.done",
@@ -303,7 +310,7 @@ def gulf():
     m.board(22, 23)
     m.patrol(12, 13)
     m.sign(4, 5, "The Gulf | (Someone has scratched underneath: DON'T)")
-    m.chest("gf_box", 44, 29, "gulp_scale", 3)
+    m.chest("gf_box", 39, 28, "gulp_scale", 3)
     gated_exit(m, 7, 42, "s", " ", "o", "nightmill", "from_gulf")
     m.spawn("start", 1, 6)
     m.spawn("from_midnight", 1, 6)
@@ -317,7 +324,7 @@ def gulf():
 
 
 def belly():
-    m = Map("belly", "Inside the Gulp", "belly", 40, 30, "u", 0.7, "deep", "gulf", seed=108)
+    m = Map("belly", "Inside the Gulp", "belly", 40, 30, "u", 0.56, "deep", "gulf", seed=108)
     m.noise(".", 0.15, on="u")
     m.border("W", 2, 1)
     m.disc(10, 22, 5, 3, "~", 0.3)
@@ -342,13 +349,13 @@ def belly():
 
 def nightmill():
     m = Map("nightmill", "The Night Mill", "mill", 48, 34, "o", 0.45, "night", "mill", seed=109)
-    m.noise("p", 0.3, on="o")
-    m.border("W", 2, 1)
+    m.border("W", 2, 0)
     m.opening(0, 3, 2, 6, "o")
     m.path([(6, 34), (8, 20)], "~", 3)
     m.path([(1, 4), (12, 6), (24, 16), (44, 16), (44, 5)], "_", 2)
     m.path([(24, 16), (24, 28)], "_", 2)
-    m.rect(7, 13, 10, 15, "p")
+    for (x0, y0, x1, y1) in ((15, 6, 22, 11), (28, 5, 41, 11), (30, 23, 42, 30), (12, 25, 20, 30), (4, 9, 10, 14)):
+        m.rect(x0, y0, x1, y1, "p")
     m.prop("mill_wheel", 8, 21)
     m.reserve_rect(4, 18, 12, 23)
     m.prop("dawn_oven", 18, 10)
@@ -382,7 +389,7 @@ def nightmill():
 
 
 def wolfhour():
-    m = Map("wolfhour", "The Fretting Fields", "worry", 46, 34, ":", 0.6, "night", "worry", seed=110)
+    m = Map("wolfhour", "The Fretting Fields", "worry", 46, 34, ":", 0.5, "night", "worry", seed=110)
     m.noise(".", 0.25, on=":")
     m.border("H", 2, 1)
     m.opening(0, 16, 2, 19, ":")
@@ -392,8 +399,7 @@ def wolfhour():
     m.reserve_rect(7, 2, 19, 10)
     m.prop("broken_clock", 32, 8)
     m.reserve_rect(29, 5, 35, 9)
-    for x in range(26, 40, 2):
-        m.prop("fence_h", x, 24)
+    m.fence(26, 39, 24, gaps=(33,))
     m.npc("fret", 16, 12, "down", "mark:h9.arrived,!h9.met", "mark:done.st2_worries,!h9.clock_told",
           "mark:h9.shadow_met,!h9.gift_given", "mark:done.st2_gift,!boss.wolf_at_three", "mark:boss.wolf_at_three,!h9.done",
           "mark:h9.done,!tale.fret", "mark:done.t_fret_1,!tale.fret2", "mark:done.t_fret_2,!tale.fret_done")
@@ -435,6 +441,8 @@ def rimeglass():
     m.npc("nocturne", 26, 12, "down", "if:h10.offer,!h10.refused")
     for i, (x, y) in enumerate([(16, 12), (22, 17), (28, 19), (33, 16), (37, 23), (42, 25)]):
         m.lamp(f"brazier{i + 1}", x, y, "brazier", "need:done.st2_warm")
+    m.prop("ice_spike", 8, 28)
+    m.reserve(8, 28)
     m.board(18, 6)
     m.patrol(38, 7)
     m.reserve_rect(35, 5, 41, 9)

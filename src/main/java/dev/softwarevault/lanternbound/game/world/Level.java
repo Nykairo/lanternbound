@@ -6,6 +6,7 @@ import java.util.List;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
+import dev.softwarevault.lanternbound.game.entity.Boss;
 import dev.softwarevault.lanternbound.game.entity.Enemy;
 import dev.softwarevault.lanternbound.game.entity.Entity;
 import dev.softwarevault.lanternbound.game.entity.Fx;
@@ -46,7 +47,7 @@ public final class Level {
 	private final boolean[] wallTile;
 	private final List<int[]>[] solidsByTile;
 	private final List<PropInstance> decals = new ArrayList<>();
-	private final GroundCache groundCache;
+	private final Ground groundPicture;
 	private final Lighting lighting;
 	/** Extra reach for the hero's light, from whatever walks with them (the sun, mostly). */
 	public float extraLight;
@@ -63,6 +64,11 @@ public final class Level {
 	/** True while a postcard is being taken: markers and speech bubbles step out of the picture. */
 	public boolean posing;
 	private static final float NIGHT_DARK = 0.66f;
+	/** Something besides the hero that the camera should keep in view, and how much of its attention it gets. */
+	private float lookX;
+	private float lookY;
+	private float lookWant;
+	private float lookShown;
 	private final List<Entity> pending = new ArrayList<>();
 	private final List<Object> drawList = new ArrayList<>();
 	private boolean firstTick = true;
@@ -87,7 +93,7 @@ public final class Level {
 		for (MapData.Placed p : map.props) {
 			addProp(atlas, Props.get(p.prop()), p.tx() * T + T / 2f, p.ty() * T + T - 1);
 		}
-		this.groundCache = new GroundCache(atlas, map);
+		this.groundPicture = new Ground(map, props);
 		this.lighting = new Lighting(atlas);
 		this.fx = new Fx(game);
 	}
@@ -122,6 +128,7 @@ public final class Level {
 	public void removeProp(PropInstance inst) {
 		props.remove(inst);
 		decals.remove(inst);
+		groundPicture.forget(inst);
 		if (inst.def.solid()) {
 			for (List<int[]> list : solidsByTile) {
 				if (list != null) {
@@ -345,6 +352,63 @@ public final class Level {
 		return new float[] {x, y};
 	}
 
+	/**
+	 * Where somebody who ought to be at (x, y) can stand and walk away from: right there if that works, else the
+	 * nearest spot that can be reached from the map's own entrances. Maps change between versions, and things get
+	 * put up where somebody saved their game, so a remembered place can't be trusted.
+	 */
+	public float[] openSpot(float x, float y, float r) {
+		boolean[] seen = new boolean[tw * th];
+		pathQueue.clear();
+		for (int[] s : map.spawns.values()) {
+			int i = s[1] * tw + s[0];
+			if (s[0] >= 0 && s[1] >= 0 && s[0] < tw && s[1] < th && !seen[i] && openTile(s[0], s[1], r)) {
+				seen[i] = true;
+				pathQueue.add(i);
+			}
+		}
+		while (!pathQueue.isEmpty()) {
+			int c = pathQueue.poll();
+			for (int k = 0; k < 4; k++) {
+				int nx = c % tw + (k == 0 ? 1 : k == 1 ? -1 : 0);
+				int ny = c / tw + (k == 2 ? 1 : k == 3 ? -1 : 0);
+				if (nx >= 0 && ny >= 0 && nx < tw && ny < th && !seen[ny * tw + nx] && openTile(nx, ny, r)) {
+					seen[ny * tw + nx] = true;
+					pathQueue.add(ny * tw + nx);
+				}
+			}
+		}
+		boolean stands = !blocked(x, y, r, false);
+		float[] best = null;
+		float bestD = Float.MAX_VALUE;
+		for (int i = 0; i < seen.length; i++) {
+			if (!seen[i]) {
+				continue;
+			}
+			float cx = i % tw * T + T / 2f;
+			float cy = i / tw * T + T / 2f;
+			float d = (cx - x) * (cx - x) + (cy - y) * (cy - y);
+			if (stands && d < T * T * 4 && clearPath(x, y, cx, cy, r)) {
+				return new float[] {x, y};
+			}
+			if (d < bestD) {
+				bestD = d;
+				best = new float[] {cx, cy};
+			}
+		}
+		return best != null ? best : nearestFree(x, y, r);
+	}
+
+	private boolean openTile(int tx, int ty, float r) {
+		return !blocked(tx * T + T / 2f, ty * T + T / 2f, r, false);
+	}
+
+	/** A free spot at (x, y) for whoever keeps the hero company, but never on the far side of a wall. */
+	public float[] beside(Entity who, float x, float y, float r) {
+		float[] p = nearestFree(x, y, r);
+		return clearPath(who.x, who.y, p[0], p[1], r) ? p : new float[] {who.x, who.y};
+	}
+
 	/** Straight-line visibility check over walls only, for ranged foes. */
 	public boolean lineOfSight(float x0, float y0, float x1, float y1) {
 		float d = (float) Math.hypot(x1 - x0, y1 - y0);
@@ -421,7 +485,8 @@ public final class Level {
 			}
 		}
 		if (pathDist[start] < 0) {
-			return new float[] {tx - fx, ty - fy};
+			float[] out = squeezeOut(fx, fy, r);
+			return out != null ? out : new float[] {tx - fx, ty - fy};
 		}
 		int best = -1;
 		int bestD = pathDist[start];
@@ -441,6 +506,50 @@ public final class Level {
 			return new float[] {tx - fx, ty - fy};
 		}
 		return new float[] {(best % tw) * T + T / 2f - fx, (best / tw) * T + T / 2f - fy};
+	}
+
+	/**
+	 * The way out of a nook that whole tiles are too coarse to see: feels around in steps of two pixels until it
+	 * reaches ground the search from the goal has been to. Null if there is none nearby.
+	 */
+	private float[] squeezeOut(float fx, float fy, float r) {
+		int reach = 28;
+		int side = reach * 2 + 1;
+		float step = 2;
+		int[] from = new int[side * side];
+		java.util.Arrays.fill(from, -1);
+		java.util.ArrayDeque<Integer> todo = new java.util.ArrayDeque<>();
+		int start = reach * side + reach;
+		from[start] = start;
+		todo.add(start);
+		while (!todo.isEmpty()) {
+			int c = todo.poll();
+			int cx = c % side;
+			int cy = c / side;
+			float px = fx + (cx - reach) * step;
+			float py = fy + (cy - reach) * step;
+			int tile = (int) (py / T) * tw + (int) (px / T);
+			if (tile >= 0 && tile < pathDist.length && pathDist[tile] >= 0) {
+				// as far along that way as can be walked in one go
+				int at = c;
+				while (from[at] != start && !clearPath(fx, fy, fx + (at % side - reach) * step, fy + (at / side - reach) * step, r)) {
+					at = from[at];
+				}
+				return new float[] {(at % side - reach) * step, (at / side - reach) * step};
+			}
+			for (int k = 0; k < 4; k++) {
+				int nx = cx + (k == 0 ? 1 : k == 1 ? -1 : 0);
+				int ny = cy + (k == 2 ? 1 : k == 3 ? -1 : 0);
+				int n = ny * side + nx;
+				if (nx < 0 || ny < 0 || nx >= side || ny >= side || from[n] >= 0
+						|| blocked(fx + (nx - reach) * step, fy + (ny - reach) * step, r, false)) {
+					continue;
+				}
+				from[n] = c;
+				todo.add(n);
+			}
+		}
+		return null;
 	}
 
 	// --- queries ------------------------------------------------------------------
@@ -528,15 +637,50 @@ public final class Level {
 			entities.addAll(pending);
 			pending.clear();
 		}
+		for (PropInstance p : props) {
+			p.tick(this, dt);
+		}
 		fx.tick(this, dt);
 		if (hero != null) {
 			if (firstTick) {
-				camera.snap(hero.x, hero.y - 8, viewW, viewH, pw, ph);
+				lookShown = lookWant;
+			}
+			lookShown += (lookWant - lookShown) * Math.min(1, dt * 2.6f);
+			float toX = hero.x + (lookX - hero.x) * lookShown;
+			float toY = hero.y - 8 + (lookY - hero.y + 8) * lookShown;
+			if (firstTick) {
+				camera.snap(toX, toY, viewW, viewH, pw, ph);
 				firstTick = false;
 			} else {
-				camera.follow(hero.x, hero.y - 8, viewW, viewH, pw, ph, dt);
+				camera.follow(toX, toY, viewW, viewH, pw, ph, dt);
 			}
 		}
+	}
+
+	/**
+	 * Eases a thing toward half clear while it stands in front of the hero, and back when it doesn't.
+	 * @param was   how clear it is now, 0 to 1
+	 * @param foot  where it touches the ground; the rest is the picture's place in the world
+	 */
+	public float veil(float was, float foot, float left, float top, float w, float h, float dt) {
+		boolean over = hero != null && hero.y < foot && hero.x > left + 4 && hero.x < left + w - 4 && hero.y - 6 > top + 4 && hero.y - 18 < top + h;
+		if (!over && was < 0.02f) {
+			return 0;
+		}
+		return was + ((over ? 1 : 0) - was) * Math.min(1, dt * 9);
+	}
+
+	/** Leans the camera toward a place, from 0 (only the hero counts) to 1 (only the place does). */
+	public void lookAt(float x, float y, float much) {
+		lookX = x;
+		lookY = y;
+		lookWant = much;
+	}
+
+	/** Lets the camera go this far up past the top of the map. */
+	public void roomAbove(int px) {
+		camera.above = px;
+		groundPicture.above = px;
 	}
 
 	public void snapCamera() {
@@ -566,15 +710,14 @@ public final class Level {
 	private void renderLevel(Canvas g, float alpha) {
 		viewW = g.width();
 		viewH = g.height();
-		float cx = Math.round(camera.viewX(alpha) * 4) / 4f;
-		float cy = Math.round(camera.viewY(alpha) * 4) / 4f;
+		float cx = g.snap(camera.viewX(alpha));
+		float cy = g.snap(camera.viewY(alpha));
 
-		String sky = map.sky;
-		if (nightShown > 0.5f && (sky.equals("day") || sky.equals("dusk"))) {
-			sky = "night";
+		if (groundPicture.skyShows) {
+			boolean dark = nightShown > 0.5f && (map.sky.equals("day") || map.sky.equals("dusk"));
+			Sky.draw(g, game.atlas(), dark ? "night" : map.sky, time, cx, cy);
 		}
-		Sky.draw(g, game.atlas(), sky, time, cx, cy);
-		groundCache.draw(g, cx, cy, time);
+		groundPicture.draw(g, cx, cy, time);
 
 		int left = (int) cx - 48;
 		int right = (int) cx + viewW + 48;
@@ -593,13 +736,14 @@ public final class Level {
 			float ex = e.lerpX(alpha);
 			float ey = e.lerpY(alpha);
 			if (ex > left && ex < right && ey > top && ey < bottom) {
-				e.renderGround(g, this, ex - cx, ey - cy);
+				e.renderGround(g, this, g.snap(ex - cx), g.snap(ey - cy));
 			}
 		}
 
 		drawList.clear();
 		for (PropInstance p : props) {
 			if (p.x > left - 32 && p.x < right + 32 && p.y > top && p.y < bottom) {
+				p.renderShadow(g, game.atlas(), p.x - cx, p.y - cy);
 				drawList.add(p);
 			}
 		}
@@ -616,7 +760,7 @@ public final class Level {
 				p.render(g, p.x - cx, p.y - cy, time);
 			} else {
 				Entity e = (Entity) o;
-				e.render(g, this, e.lerpX(alpha) - cx, e.lerpY(alpha) - cy);
+				e.render(g, this, g.snap(e.lerpX(alpha) - cx), g.snap(e.lerpY(alpha) - cy));
 			}
 		}
 		fx.render(g, this, cx, cy, alpha);
@@ -644,7 +788,19 @@ public final class Level {
 				}
 			}
 		}
-		fx.renderLit(g, this, cx, cy);
+		if (dark > 0.05f) {
+			// whoever the fight is about is never only half seen, except when the lights are out on purpose
+			for (Entity e : entities) {
+				if (e instanceof Boss b) {
+					b.renderAglow(g, this, g.snap(e.lerpX(alpha) - cx), g.snap(e.lerpY(alpha) - cy), dark * 0.8f * (1 - blackoutShown));
+					if (hero != null && hero.y > b.y && Math.abs(hero.x - b.x) < 80) {
+						// the hero stands in front of it, and in the middle of their own light
+						hero.render(g, this, g.snap(hero.lerpX(alpha) - cx), g.snap(hero.lerpY(alpha) - cy));
+					}
+				}
+			}
+		}
+		fx.renderLit(g, this, cx, cy, alpha);
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}

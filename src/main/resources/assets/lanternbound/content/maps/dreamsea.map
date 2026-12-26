@@ -6,40 +6,40 @@ dark 0.5
 sky night
 music dream
 ground
-~~~~~~~w~~~~~~~~~~~ssssss~~~~~~~~~~~~w~sss~~~~w~
-~~~~~w~~~~~~~~~~~~~ssssssw~~~~~~~~~~~~~sss~~~~~~
-~~~~~w~~~~~~~~~~~~~ssssssss~~~~w~~w~~w~sss~~w~~~
-~~~~~~~~~~~~~~~~~ssssssssssss~~w~~~w~~~sss~~~~w~
-~~~~~~~~~~~~~~~~~ssssssssssss~~~~~www~~sss~~~~~~
-~~~~w~~~~w~~~~~w~sssssssssss~~~~~~~~~~sssss~~~~~
-~~~~~~~sss~~~~~~~~ssssssssss~~~~~~~~~sssssssw~~~
-~~~~~~sssss~~~~~~~~sssss~~~~w~~~~~~~~~sssss~~~~~
-~~~~~ssssss~~~~w~~sssss~~~~~~~~~~~~~~~~sss~~~~~~
-w~~~~~sssss~~~~~~sssss~~~~~~~~~~~~~~~~~sss~~~~~~
-~~~~~~~~~sss~~~~sssss~~~~~~~~~~~~~~~~~~sss~~~~~~
-~~~~~~~~~~sss~~sssss~w~~~~~~~~~~~~~~~~~sss~~~~~~
-~~~~~~~~~~~ssssssss~~~~~w~~~w~~~~~~~~~ssss~~~~~~
-~~~~~~~~~~~~ssssss~~~~~~~~~~~~~~~~~~~~ssss~~~~~~
-~~~~~~~~~~~~~sssssss~~~~~~~~~~~~~~~~~~sss~~~~~~~
-~~~~w~~~~~~~sssssssssss~~~~~~~~~~~~w~wsss~~~w~~~
-~~~~~~w~~~w~sssssssssssssssss~~~~~ww~~sss~w~~~~~
-~~~~~~~~~~~~ssss~~sssssssssssss~~~~w~ssss~~~~~~~
-w~~~~~~~~~~~sss~~~~~~ssssssssssssssssssss~~~~~~~
-~~~~~ppppw~ssss~~~~~~~~ssssssssssssssssss~~~~~~~
-~~~~~ppppsssssss~~~~w~~sssssssssssssssssss~~~~ww
-~~~~~ppppsssssss~~~~~~~~ssss~~~~~~sssssssss~~~~~
-~w~~~~~~sssssssss~~~~~~~sss~~~~~~~~sssssssw~~~~~
-~~~~~~~sssssssssss~~~w~~sss~~~~w~w~~sssss~~~~~~~
-~~~~~~~ssssssssss~w~~~~~sss~~~~~~~ww~ss~~~~ww~~~
-~~w~~~~~sssssssss~~~~~~ssss~~w~~~~~~~~w~~~~~~~~~
-~~~~~~~~~~ssssss~~~~~~~ssss~~~~~~~~~~~~~ww~~~~~~
-ww~~~~~~~~~~~~~~~~~~~~~sssss~~s~~~~~~~~~~~~~~~~~
-~~~w~~~~~~~~~w~~~~~~~~~ssssssssssss~w~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~sssssssssssss~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~~~~ssssssssssss~~~~w~~~~~~~
-~~~~~~~~w~~~~~~~~~~~~~~~ssssssssssss~~~~w~~~~~~~
-~~~~~~~~~~~~~~~~~~~~~w~~~~ssssssss~~~~~~w~~~~~~~
-~~w~~~~~~~~~~w~~~~~~~~~~~~~~~~sss~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~ssssss~~~~~~~~~w~~~~sss~~~~~~
+~~~~~~~~~~~~~~~~~~~ssssss~~~~~~~~~~~~~~sss~~~~~w
+~~~~~~~~~~~~~~~~~~~ssssssss~~~~~~~~~~~~sss~~~~~w
+~~~~~~~~~~~~w~~~~ssssssssssss~~~~~~~~~~sss~~~~~~
+~~~~~~~~~w~w~~~~~ssssssssssss~~~~~~~~~~sss~~~~~~
+~~~~~~~~~~ww~~~~~sssssssssss~~~~~~~~~~sssss~~~~~
+~~~~~~~sssw~~~~~~~ssssssssss~~~~~~~~~sssssss~~~~
+~~~~~~sssss~~~~~~~~sssss~~~~~~ww~~~~~~sssss~~~~~
+~~~~~ssssss~~~~~~~sssss~~~~~~~~~~~~~~~~sss~~~~~~
+~~~~~~sssss~~~~~~sssss~~~~~~~~~~~~~~~~~sss~~~~~~
+~~~~~~~~~sss~~~~sssss~~~~~~~~~wwwww~~~~sss~~~~~~
+~~~~~~~~~~sss~~sssss~~~~~~~~~~~~~~w~~~~sss~~~~~~
+~~~~~~~~~~~ssssssss~~~~~~~~~~~~~~~~~~~ssss~~~~w~
+~~~~~~~~~~~~ssssss~~~~~~~~~~~~~~~~~~~wssssw~~~~~
+~~~~~~~~~~~~~sssssss~~~~~~~~~~~~~~~~~wssswww~~~~
+~~~~~~~~~~~~sssssssssss~~~~~~~~~~~~~~~sss~~~~~~~
+~~~~~~~~~~~~sssssssssssssssss~~~~~~~~~sss~~~~~~~
+~~~~~~~~~~~~ssss~~sssssssssssss~~~~~~ssss~~~~~~~
+~~~~~~~~~~~~sss~~~~~~ssssssssssssssssssss~~~~~~~
+w~~~~pppp~~ssss~~www~~~ssssssssssssssssss~~~~~~~
+w~~~~ppppssssssswwww~~~sssssssssssssssssss~~~~~~
+w~~~~ppppsssssss~www~~~~ssssw~~~~~sssssssss~~~~~
+ww~~~~~~sssssssss~~ww~~~sssww~~~~~~sssssss~~~~~~
+ww~~~~~sssssssssss~~ww~~sss~~~~~~~~~sssss~~~~~~~
+w~~~~~~ssssssssss~~~www~sss~~~~~~~~~~ss~~~w~~~~~
+~~~~~~~~sssssssss~~~~wwssss~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~ssssss~~~~~~wssss~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~ww~~~~~~~~sssss~~s~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~w~~~~~~~~~ssssssssssss~~~~~~~~~~~~~
+~~~~~~~~~~~~w~~~~~~~~~~sssssssssssss~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~ssssssssssss~~~w~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~ssssssssssss~~~www~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~ssssssss~~~~~w~~~~~~~~
+~~~~~~~~~~~~~~~~~w~~~~~~~~~~~~sss~~~~~~~~~~~~~~~
 things
 npc nell 8 20 right mark:h4.arrived,!h4.met mark:done.st2_dreams,!h4.bubbles_told mark:h4.dreams_done,!h4.lullaby_given mark:done.st2_lullaby,!boss.night_mare mark:boss.night_mare,!h4.done mark:h4.done,!tale.dream mark:done.t_dream_1,!tale.dream_done
 lamp dream1 8 8 dream if:done.st2_dreams
@@ -65,30 +65,31 @@ spawn from_owlwood 40 7
 exit 19 0 24 0 storybook from_dreamsea
 trigger ds_arrive 19 1 24 4 ds_arrive if:!h4.arrived
 trigger ds_sleep 36 19 40 22 ds_sleep if:done.st2_lullaby,!boss.night_mare
-use secret_ds_whale 27 16 secret_ds_whale Listen if:!secret.ds_whale
+use secret_ds_whale 28 16 secret_ds_whale Listen if:!secret.ds_whale
+prop rock_mossy 28 16
 prop lull_whale 30 11
-prop rock_mossy 25 31
-prop lily 17 3
-prop lily 8 24
-prop rock_mossy 19 6
-prop rock_mossy 27 16
+prop rock_mossy 14 26
+prop rock_mossy 10 20
+prop rock_mossy 27 3
+prop lily 17 12
+prop lily 15 16
+prop dream_coral 7 24
+prop lily 24 16
+prop dream_coral 19 6
 prop dream_coral 23 20
-prop lily 27 27
-prop dream_coral 15 20
-prop dream_coral 10 20
-prop dream_coral 20 5
-prop lily 17 11
-prop dream_coral 23 19
+prop lily 26 5
+prop lily 30 27
+prop dream_coral 17 5
+prop rock_mossy 36 22
+prop rock_mossy 42 6
 prop rock_mossy 14 22
-prop dream_coral 15 21
-prop dream_coral 35 22
-prop pebbles 29 18
-prop pebbles 16 13
-prop pebbles 40 18
-prop pebbles 11 10
-prop pebbles 26 5
-prop pebbles 11 20
-prop pebbles 18 14
-prop pebbles 20 10
-prop pebbles 26 29
-prop pebbles 8 6
+prop pebbles 21 16
+prop pebbles 14 17
+prop pebbles 27 27
+prop pebbles 25 24
+prop pebbles 39 18
+prop pebbles 13 15
+prop pebbles 34 18
+prop pebbles 18 6
+prop pebbles 30 20
+prop pebbles 24 24

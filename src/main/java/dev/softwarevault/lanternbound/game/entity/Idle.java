@@ -160,7 +160,7 @@ public final class Idle {
 		@Override
 		public void renderLit(Canvas g, Level level, float camX, float camY, float alpha) {
 			Sprite s = level.sprite("fx.firefly." + (int) (clock * 5) % 2);
-			g.draw(s, Math.round(lerpX(alpha) - camX), Math.round(lerpY(alpha) - camY));
+			g.draw(s, g.snap(lerpX(alpha) - camX), g.snap(lerpY(alpha) - camY));
 		}
 	}
 }

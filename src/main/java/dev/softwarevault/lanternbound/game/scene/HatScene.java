@@ -28,8 +28,7 @@ public final class HatScene extends Scene {
 	private final boolean stall;
 	private List<Hats.Hat> hats;
 	/** 0 is going bareheaded, the hats follow. */
-	private int index;
-	private int scroll;
+	private final ListCursor cursor = new ListCursor();
 	private String message = "";
 	private float messageTime;
 
@@ -37,14 +36,13 @@ public final class HatScene extends Scene {
 		super(game);
 		this.stall = stall;
 		fill();
+		int on = hats.isEmpty() ? 0 : 1;
 		for (int i = 0; i < hats.size(); i++) {
 			if (hats.get(i).id().equals(look().hat)) {
-				index = i + 1;
+				on = i + 1;
 			}
 		}
-		if (index == 0 && !hats.isEmpty()) {
-			index = 1;
-		}
+		cursor.pick(on, hats.size() + 1, rows());
 	}
 
 	private SaveGame.Look look() {
@@ -63,7 +61,7 @@ public final class HatScene extends Scene {
 	}
 
 	private Hats.Hat picked() {
-		return index == 0 ? null : hats.get(index - 1);
+		return cursor.index == 0 ? null : hats.get(cursor.index - 1);
 	}
 
 	private int price(Hats.Hat h) {
@@ -90,26 +88,9 @@ public final class HatScene extends Scene {
 			close();
 			return;
 		}
-		int n = hats.size() + 1;
-		int before = index;
-		if (in.repeat(Button.UP)) {
-			index = (index + n - 1) % n;
-		} else if (in.repeat(Button.DOWN)) {
-			index = (index + 1) % n;
-		}
 		int[] r = rect();
-		boolean hit = false;
-		for (int i = 0; i < rows() && scroll + i < n; i++) {
-			if (in.hover(r[0] + 8, r[1] + 26 + i * ROW, LIST_W, ROW)) {
-				index = scroll + i;
-				hit = true;
-			}
-		}
-		if (index != before) {
-			game.audio().play("tick", 0.3f, 1.1f);
-		}
-		scroll = Mth.clamp(scroll, Math.max(0, index - rows() + 1), index);
-		if (age > 0.12f && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit)) {
+		boolean hit = cursor.tick(game, hats.size() + 1, rows(), r[0] + 8, r[1] + 26, LIST_W, ROW);
+		if (age > 0.12f && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit)) {
 			choose();
 		}
 	}
@@ -164,10 +145,10 @@ public final class HatScene extends Scene {
 		String money = s.hero.glimmers + " glimmers";
 		f.draw(g, money, r[0] + r[2] - 10 - f.width(money), r[1] + 9, Colors.GOLD);
 		int n = hats.size() + 1;
-		for (int i = 0; i < rows() && scroll + i < n; i++) {
-			int at = scroll + i;
+		for (int i = 0; i < rows() && cursor.scroll + i < n; i++) {
+			int at = cursor.scroll + i;
 			int y = r[1] + 26 + i * ROW;
-			boolean sel = at == index;
+			boolean sel = at == cursor.index;
 			if (sel) {
 				g.rect(r[0] + 8, y, LIST_W, ROW - 1, 0x40F6B93B);
 			}

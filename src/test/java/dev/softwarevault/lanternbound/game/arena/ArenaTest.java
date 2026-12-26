@@ -12,6 +12,8 @@ import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.world.MapData;
+import dev.softwarevault.lanternbound.game.world.PropDef;
+import dev.softwarevault.lanternbound.game.world.Props;
 
 /** Every arena, with lots of different dice rolls: the hero starts on open ground and can walk to the boss. */
 class ArenaTest {
@@ -84,18 +86,42 @@ class ArenaTest {
 		if (reached < map.width * map.height / 4) {
 			problems.add(what + ": only " + reached + " open tiles to fight on");
 		}
-	}
-
-	/** Walkable ground with no prop standing on it. */
-	private static boolean open(MapData map, int x, int y) {
-		if (!map.at(x, y).walkable()) {
-			return false;
-		}
-		for (MapData.Placed p : map.props) {
-			if (p.tx() == x && p.ty() == y) {
-				return false;
+		// a hero who gets knocked about must never land somewhere that pinches
+		boolean[][] free = new boolean[map.height][map.width];
+		for (int y = 0; y < map.height; y++) {
+			for (int x = 0; x < map.width; x++) {
+				free[y][x] = open(map, x, y);
 			}
 		}
-		return true;
+		for (int y = 1; y < map.height - 1; y++) {
+			for (int x = 1; x < map.width - 1; x++) {
+				int ways = (free[y][x + 1] ? 1 : 0) + (free[y][x - 1] ? 1 : 0) + (free[y + 1][x] ? 1 : 0) + (free[y - 1][x] ? 1 : 0);
+				if (free[y][x] && ways < 2) {
+					problems.add(what + ": " + x + "," + y + " is a dead end");
+				} else if (free[y][x] && !seen[y][x]) {
+					problems.add(what + ": " + x + "," + y + " can't be walked to");
+				}
+			}
+		}
+	}
+
+	/** Whether a hero standing here would be inside something solid. */
+	private static boolean covered(MapData map, float cx, float cy) {
+		for (MapData.Placed p : map.props) {
+			PropDef d = Props.get(p.prop());
+			float left = p.tx() * T + T / 2f + d.sx();
+			float top = p.ty() * T + T + d.sy();
+			float dx = cx - Math.max(left, Math.min(cx, left + d.sw()));
+			float dy = cy - Math.max(top, Math.min(cy, top + d.sh()));
+			if (d.solid() && dx * dx + dy * dy < 36) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Walkable ground with nothing solid on it. */
+	private static boolean open(MapData map, int x, int y) {
+		return map.at(x, y).walkable() && !covered(map, x * T + T / 2f, y * T + T / 2f);
 	}
 }

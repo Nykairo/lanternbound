@@ -227,21 +227,7 @@ def extras(p, look, d):
 
 
 def frames(nid):
-    look = LOOKS[nid]
-    fr = people.H.frames()
-    out = {}
-    for d in ("d", "u", "l", "r"):
-        for f in (0, 1):
-            p = people.flatten(fr["idle%s%d" % (d, f)], look)
-            people.accessories(p, look, d, 0)
-            extras(p, look, d)
-            p.outline(INK)
-            if look.get("dwarf"):
-                p = people.dwarfify(p)
-            if look.get("small"):
-                p = people.shrink_child(p)
-            out[d + str(f)] = p
-    return out
+    return people.human_frames(LOOKS[nid], extras)
 
 
 def portrait_extras(p, look, mood):

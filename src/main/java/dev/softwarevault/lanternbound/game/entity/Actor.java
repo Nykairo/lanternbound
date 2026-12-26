@@ -47,7 +47,7 @@ public abstract class Actor extends Entity {
 		flash = 0.12f;
 		kbX += knockX;
 		kbY += knockY;
-		level.fx.damageNumber(x, y - 18 - z, amount, crit, friendly());
+		level.fx.damageNumber(x, y - chest() - z, amount, crit, friendly());
 		onHurt(level, amount, crit);
 		if (hp <= 0) {
 			onDeath(level);
@@ -73,6 +73,11 @@ public abstract class Actor extends Entity {
 		}
 	}
 
+	/** How high over its feet it gets hit, where the numbers come out. */
+	protected float chest() {
+		return 18;
+	}
+
 	protected void tickStatus(Level level, float dt) {
 		if (flash > 0) {
 			flash -= dt;
@@ -82,18 +87,22 @@ public abstract class Actor extends Entity {
 		}
 		if (burnTime > 0 && !dead()) {
 			burnTime -= dt;
+			if (level.rng.nextFloat() < 0.4f) {
+				level.fx.ember(x + level.rng.range(-radius, radius), y - 4 - radius * 0.5f - z);
+			}
 			burnTick -= dt;
 			if (burnTick <= 0) {
 				burnTick = 0.5f;
 				hp = Math.max(dead() ? 0 : 1, hp - burnDamage);
-				level.fx.damageNumber(x, y - 18, burnDamage, false, friendly());
+				level.fx.damageNumber(x, y - chest(), burnDamage, false, friendly());
 				level.fx.ember(x, y - 8);
 			}
 		}
 	}
 
 	public void ignite(int damagePerTick, float seconds) {
-		burnDamage = Math.max(burnDamage, damagePerTick);
+		// a hotter fire takes over a cooler one, but only while it burns
+		burnDamage = burnTime > 0 ? Math.max(burnDamage, damagePerTick) : damagePerTick;
 		burnTime = Math.max(burnTime, seconds);
 	}
 

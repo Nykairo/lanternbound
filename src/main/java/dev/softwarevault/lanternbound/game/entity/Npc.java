@@ -3,6 +3,7 @@ package dev.softwarevault.lanternbound.game.entity;
 import java.util.List;
 
 import dev.softwarevault.lanternbound.game.data.Npcs;
+import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
@@ -188,7 +189,23 @@ public final class Npc extends Entity {
 			return;
 		}
 		Sprite shadow = level.sprite(def.id().equals("grandmother") ? "fx.shadow_l" : "fx.shadow");
-		g.sprite(shadow, Math.round(ix) - shadow.w() / 2f, Math.round(iy) - shadow.h() / 2f, 1, 0x55000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x55000000);
+	}
+
+	/** The picture for this moment: two breaths while standing around, four steps on the way somewhere. */
+	private Sprite pose(Atlas atlas) {
+		String base = (look.isEmpty() ? def.sprite() : look) + ".";
+		String d = Actor.DIR[facing];
+		if (walking) {
+			// whoever has no legs to speak of just beats faster
+			Sprite step = atlas.find(base + d + (2 + (int) (clock / (walking() ? 0.11f : 0.17f)) % 4));
+			if (step != null) {
+				return step;
+			}
+		}
+		int frame = (int) (clock / (walking ? 0.16f : 0.7f)) % 2;
+		Sprite s = atlas.find(base + d + frame);
+		return s == null ? atlas.get(base + "d" + frame) : s;
 	}
 
 	@Override
@@ -196,28 +213,21 @@ public final class Npc extends Entity {
 		if (hidden) {
 			return;
 		}
-		String d = Actor.DIR[facing];
-		int frame = walking ? (int) (clock / 0.16f) % 2 : (int) (clock / 0.7f) % 2;
-		String base = look.isEmpty() ? def.sprite() : look;
-		String name = base + "." + d + frame;
-		Sprite s = level.game.atlas().find(name);
-		if (s == null) {
-			s = level.game.atlas().get(base + ".d" + frame);
-		}
+		Sprite s = pose(level.game.atlas());
 		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
 				: def.id().equals("sun") ? (float) Math.sin(clock * 2.4f) * 2 - 4 : 0;
-		g.sprite(s, Math.round(ix) - s.ox(), Math.round(iy + bob) - s.oy(), 1, Canvas.WHITE);
+		g.sprite(s, g.snap(ix) - s.ox(), g.snap(iy + bob) - s.oy(), 1, Canvas.WHITE);
 		if (level.posing) {
 			return;
 		}
-		float top = Math.round(iy + bob) - s.oy() - 4;
+		float top = g.snap(iy + bob) - s.oy() - 4;
 		if (emoteTime > 0 && !emote.isEmpty()) {
 			Sprite e = level.sprite("ui.emote." + emote);
-			g.sprite(e, Math.round(ix - e.w() / 2f), top - e.h() - 2, 1, Canvas.WHITE);
+			g.sprite(e, g.snap(ix - e.w() / 2f), top - e.h() - 2, 1, Canvas.WHITE);
 		} else if (!marker.isEmpty()) {
 			Sprite m = level.sprite(marker.equals("!") ? "ui.marker_story" : "ui.marker_quest");
 			float hover = (float) Math.sin(clock * 3.2) * 1.5f;
-			g.sprite(m, Math.round(ix - m.w() / 2f), Math.round(top - m.h() + hover), 1, Canvas.WHITE);
+			g.sprite(m, g.snap(ix - m.w() / 2f), g.snap(top - m.h() + hover), 1, Canvas.WHITE);
 		}
 	}
 
@@ -240,10 +250,10 @@ public final class Npc extends Entity {
 		w += 10;
 		int h = saidLines.size() * 10 * k + 6;
 		float a = Mth.clamp(Math.min(saidAge * 7, saidTime * 4), 0, 1);
-		int tip = Math.round(lerpX(alpha) - camX);
+		float tip = g.snap(lerpX(alpha) - camX);
 		// the bubble keeps inside the window, its tail stays over the speaker
-		int x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
-		int feet = Math.round(lerpY(alpha) - camY);
+		float x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
+		float feet = g.snap(lerpY(alpha) - camY);
 		if (fresh) {
 			// with the hero right behind the speaker it would hide them, so then it hangs under the feet;
 			// settled once per bubble, or it would jump about as the hero walks past
@@ -252,8 +262,8 @@ public final class Npc extends Entity {
 			float hy = h2 == null ? -999 : h2.lerpY(alpha) - camY;
 			saidBelow = hx + 9 > x && hx - 9 < x + w && hy > feet - 34 - h && hy - 26 < feet - 31 && feet + 10 + h < g.height() - 30;
 		}
-		int slide = Math.round((1 - a) * 4);
-		int y = saidBelow ? feet + 9 - slide : feet - 34 - h + slide;
+		float slide = g.snap((1 - a) * 4);
+		float y = saidBelow ? feet + 9 - slide : feet - 34 - h + slide;
 		int ink = Mth.withAlpha(0xFF1B1426, a * 0.92f);
 		int paper = Mth.withAlpha(0xFFF7F0DE, a * 0.96f);
 		g.rect(x + 1, y, w - 2, h, ink);
@@ -261,7 +271,7 @@ public final class Npc extends Entity {
 		g.rect(x + 1, y + 1, w - 2, h - 2, paper);
 		tip = Math.max(x + 5, Math.min(x + w - 6, tip));
 		// the tail grows out of the edge that is nearer to the speaker
-		int edge = saidBelow ? y : y + h - 1;
+		float edge = saidBelow ? y : y + h - 1;
 		int out = saidBelow ? -1 : 1;
 		g.rect(tip - 2, edge, 5, 1, paper);
 		g.rect(tip - 1, edge + out, 3, 1, paper);
@@ -273,7 +283,7 @@ public final class Npc extends Entity {
 		g.rect(tip - 1, edge + out * 2, 1, 1, ink);
 		g.rect(tip + 1, edge + out * 2, 1, 1, ink);
 		g.rect(tip, edge + out * 3, 1, 1, ink);
-		int ly = y + 4;
+		float ly = y + 4;
 		for (String l : saidLines) {
 			f.rich(g, l, x + 5, ly, k, Mth.withAlpha(0xFF3A2618, a), Integer.MAX_VALUE, 0, false);
 			ly += 10 * k;

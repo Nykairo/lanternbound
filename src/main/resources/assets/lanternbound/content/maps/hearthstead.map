@@ -8,32 +8,32 @@ music home
 ground
                                             
                                             
-  ...  ......  ...........   ...,.......    
-  ....,..,...........,,...,.;..........;..  
-  ..;...............,........,;...........  
-  ...................;.,.,....,.;,..;,....  
-  ..,.....;........................;......  
-  .....,.,..............................;.  
-  .......,.................,..............  
-   ...;..................;....,...........  
-   .......,....___.,.........,............  
-  ..........,..______........,....,......   
-  ....,......,._;__________,.....,........  
-  .......,...;__....________________________
-  ......;....._.......;..___________________
-  ...........__....;...;..............,.....
-  ..........._.;............................
-  ....,....._...,......;................,   
-  ....,...;_............,...sssss.........  
-  ........__......,;....,.ss~~~~~ss.......  
-  ......;._.......;...;;.ss~~~~~~~ss....;.  
-  .......__..............s~~~~~~~~ss......  
-  ...;..._.,...........,..s~~~~~~~s.;.....  
-  .,...._..,....,......,..ss~~~~~ss....,..  
-   ..,,__..................ssssss.........  
-   ...._...........,.............,.......   
-  ;...__.............,......,.......;....   
-  ...._.....,....,  .;..,......   ........  
+  ...  ;.....  .....,,....   .,,........    
+  .....;..........,,..,.......,,..........  
+  .....;......................,,..........  
+  ........;...............................  
+  .,,,,,..;;..............................  
+  ,,,,,,..;;.....;..;;;;,.................  
+  .,,,................;;..................  
+   .......................................  
+   .......;..;;___.......;;;..............  
+  ...........;;______.....;..............   
+  ............._.__________...............  
+  ............__....________________________
+  ........,..._..........___________________
+  ........,..__.........,............;......
+  .......,,.._..........,..,................
+  ......,,,,_;;..........,,,.............   
+  ........._.;;;........,,,,sssss.........  
+  .,,.....__.;;;;;........ss~~~~~ss.......  
+  .,,,...._..,,..........ss~~~~~~~ss..,...  
+  .,,....__..,,..........s~~~~~~~~ss..,...  
+  .,,...._....,...........s~~~~~~~s.......  
+  ,,,..._,,,..............ss~~~~~ss.......  
+   ,,,.__,,,,.......;;....;ssssss.;.......  
+   ,,,._.................................   
+  .,,.__.................................   
+  ...._...........  ...........   ........  
    ..__                                     
    .._.                                     
 things
@@ -74,77 +74,81 @@ prop well 21 17
 prop bench 13 13
 prop rocking_chair 19 10
 prop fence_h 24 11
+prop fence_h 25 11
 prop fence_h 26 11
+prop fence_h 27 11
 prop fence_h 28 11
 prop fence_h 30 11
+prop fence_h 31 11
 prop fence_h 32 11
-prop fence_post 34 11
-prop lamp 24 14
-prop lamp 32 12
-prop lamp 38 12
-prop tree_birch 15 24
-prop tree_birch 39 21
-prop tree_fruit 14 21
+prop fence_h 33 11
+prop fence_h 34 11
+prop lamp 22 11
+prop lamp 29 15
+prop lamp 39 12
+prop tree_oak 38 7
+prop tree_oak 41 20
 prop tree_birch 6 18
-prop tree_fruit 27 12
-prop tree_birch 17 3
-prop tree_fruit 13 24
-prop tree_birch 4 16
-prop tree_birch 14 27
-prop tree_birch 26 3
-prop tree_fruit 22 24
-prop tree_oak 35 6
-prop tree_birch 9 25
-prop tree_birch 21 26
-prop tree_birch 18 25
-prop tree_oak 31 12
-prop tree_birch 10 4
-prop tree_oak 4 3
-prop tree_fruit 11 23
-prop tree_fruit 2 18
-prop tree_oak 40 8
-prop tree_birch 8 3
-prop tree_oak 2 16
-prop tree_birch 22 7
-prop tree_birch 37 10
-prop tree_oak 15 18
-prop bush 12 27
-prop bush_berry 15 16
-prop bush_berry 4 8
-prop bush_berry 2 4
-prop rock_s 40 6
-prop bush_berry 21 2
-prop bush 12 4
-prop bush_berry 33 7
-prop rock_s 40 26
-prop bush_berry 27 27
-prop pebbles 17 15
-prop flowers_b 35 26
-prop flowers_b 30 10
-prop pebbles 24 24
-prop flowers_b 6 13
-prop flowers_b 38 21
-prop flowers_b 5 4
-prop pebbles 35 11
-prop flowers_c 20 2
-prop flowers_a 34 12
-prop flowers_a 35 4
-prop pebbles 10 26
-prop flowers_a 38 25
-prop flowers_b 38 23
-prop flowers_b 5 15
-prop pebbles 32 7
-prop flowers_a 41 20
-prop flowers_a 14 20
-prop flowers_c 16 25
-prop flowers_a 22 6
-prop flowers_c 41 6
-prop flowers_b 13 27
-prop flowers_c 11 2
-prop flowers_b 3 24
-prop flowers_a 13 21
-prop flowers_b 17 27
-prop flowers_a 21 21
-prop flowers_c 25 27
-prop flowers_a 27 16
-prop flowers_c 16 19
+prop tree_oak 11 20
+prop tree_oak 34 3
+prop tree_oak 3 7
+prop tree_oak 38 27
+prop tree_birch 34 8
+prop tree_fruit 15 17
+prop tree_birch 2 3
+prop tree_birch 41 7
+prop tree_oak 8 5
+prop tree_fruit 4 15
+prop tree_birch 12 22
+prop tree_oak 38 10
+prop tree_birch 39 21
+prop tree_oak 7 2
+prop tree_oak 25 3
+prop tree_birch 6 7
+prop tree_fruit 9 19
+prop tree_fruit 37 5
+prop tree_birch 15 27
+prop tree_oak 16 24
+prop tree_birch 11 24
+prop tree_birch 36 7
+prop tree_fruit 39 3
+prop bush 4 4
+prop bush_berry 3 17
+prop rock_s 27 27
+prop bush 14 24
+prop bush 4 2
+prop rock_s 22 22
+prop rock_s 31 12
+prop bush 20 2
+prop bush_berry 9 26
+prop rock_s 23 3
+prop pebbles 31 3
+prop flowers_a 6 3
+prop flowers_c 17 14
+prop flowers_a 29 15
+prop flowers_a 6 16
+prop flowers_a 15 23
+prop pebbles 40 22
+prop flowers_b 24 10
+prop flowers_b 40 7
+prop flowers_b 29 16
+prop flowers_b 38 11
+prop pebbles 9 5
+prop flowers_a 23 27
+prop flowers_b 5 9
+prop flowers_b 31 9
+prop pebbles 21 23
+prop flowers_a 21 3
+prop flowers_c 39 2
+prop flowers_c 37 12
+prop flowers_b 26 15
+prop flowers_a 10 26
+prop pebbles 41 4
+prop flowers_c 7 21
+prop flowers_a 12 23
+prop flowers_b 3 6
+prop flowers_c 18 25
+prop flowers_b 40 25
+prop pebbles 15 3
+prop pebbles 25 5
+prop flowers_a 30 7

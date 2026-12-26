@@ -24,13 +24,12 @@ public final class TrophyScene extends Scene {
 	private static final int INK = 0xFF3A2618;
 	private static final int FAINT = 0xFF8A6A50;
 
-	private int index;
-	private int scroll;
+	private final ListCursor cursor = new ListCursor();
 
 	/** @param start which one to open the ledger at, counted from the oldest */
 	public TrophyScene(Game game, int start) {
 		super(game);
-		this.index = Math.max(0, Math.min(start, list().size() - 1));
+		cursor.pick(start, list().size(), rows());
 	}
 
 	private List<SaveGame.Trophy> list() {
@@ -61,26 +60,8 @@ public final class TrophyScene extends Scene {
 			close();
 			return;
 		}
-		int n = list().size();
-		if (n == 0) {
-			return;
-		}
-		int before = index;
-		if (in.repeat(Button.UP)) {
-			index = (index + n - 1) % n;
-		} else if (in.repeat(Button.DOWN)) {
-			index = (index + 1) % n;
-		}
 		int[] r = rect();
-		for (int i = 0; i < rows() && scroll + i < n; i++) {
-			if (in.hover(r[0] + 10, r[1] + 26 + i * 13, 178, 13)) {
-				index = scroll + i;
-			}
-		}
-		if (index != before) {
-			game.audio().play("tick", 0.3f, 1.1f);
-		}
-		scroll = Mth.clamp(scroll, Math.max(0, index - rows() + 1), index);
+		cursor.tick(game, list().size(), rows(), r[0] + 10, r[1] + 26, 178, 13);
 	}
 
 	@Override
@@ -104,6 +85,8 @@ public final class TrophyScene extends Scene {
 			return;
 		}
 		ZoneId zone = ZoneId.systemDefault();
+		int scroll = cursor.scroll;
+		int index = cursor.index;
 		for (int i = 0; i < rows() && scroll + i < all.size(); i++) {
 			SaveGame.Trophy t = all.get(scroll + i);
 			int y = r[1] + 26 + i * 13;

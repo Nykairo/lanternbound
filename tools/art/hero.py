@@ -270,7 +270,6 @@ def _merge(into, other):
 
 def flat_body(layers):
     """The body group back in its painted colours, as one image (what "body" used to be)."""
-    from PIL import Image
     out = layers["body"].img.copy()
     px_ = out.load()
     for k in BODY_GROUP[1:]:

@@ -1,7 +1,7 @@
 """Every prop in the world: trees, rocks, furniture, buildings. Drawn in code, top-down 3/4 view."""
 import math
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise
+from px import Pix, rgba, darker, lighter, hash2, smooth_noise
 import palette as P
 
 INK = P.INK

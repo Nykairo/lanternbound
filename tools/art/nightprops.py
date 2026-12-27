@@ -6,7 +6,7 @@ feet. Things down here are darker and lit from inside: a lot of them glow.
 import math
 
 from clay import Clay, both, plates, rough
-from px import Pix, rgba, mix, darker, lighter, hash2
+from px import Pix, rgba, mix, darker, hash2
 import palette as P
 from houses import tone
 from props import finish, shaded_blob, sprinkle, foliage, bole, shade_under

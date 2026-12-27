@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.SignScene;
@@ -81,6 +83,31 @@ class WordsFitTest {
 		bot.game.input().beginTick(0.02f);
 		s.tick(0.02f);
 		bot.game.input().consumeAll();
+	}
+
+	/** Every quest there is, three at a time, in the corner of the screen where you keep an eye on them. */
+	@Test
+	void everyQuestFitsTheTracker() throws Exception {
+		eachWindow(() -> {
+			List<QuestDef> all = List.copyOf(bot.core.quests.all());
+			List<QuestState> active = bot.save().quests.active;
+			List<QuestState> before = List.copyOf(active);
+			for (int i = 0; i < all.size(); i += 3) {
+				active.clear();
+				for (QuestDef def : all.subList(i, Math.min(all.size(), i + 3))) {
+					QuestState q = new QuestState();
+					q.id = def.id;
+					q.target = new double[def.goals.size()];
+					q.progress = new double[def.goals.size()];
+					java.util.Arrays.fill(q.target, 100);
+					active.add(q);
+				}
+				check("tracker", bot.world());
+			}
+			active.clear();
+			active.addAll(before);
+		});
+		assertTrue(looked > 300, "looked at " + looked + " trackers");
 	}
 
 	@Test

@@ -29,6 +29,8 @@ public final class Hud {
 	private float hpShown = -1;
 	private float hpLag = -1;
 	private float expShown = -1;
+	/** The game's clock when the bars were last drawn, so they drain and fill at the same pace on every screen. */
+	private float barClock;
 
 	public Hud(Game game, WorldScene world) {
 		this.game = game;
@@ -143,8 +145,10 @@ public final class Hud {
 			hpShown = hpLag = hpFrac;
 		}
 		// the white "lag" part of the bar drains a moment after a hit
+		float dt = Math.max(0, Math.min(0.1f, game.time() - barClock));
+		barClock = game.time();
 		hpShown = hpFrac;
-		hpLag = hpLag > hpFrac ? Math.max(hpFrac, hpLag - 0.012f) : hpFrac;
+		hpLag = hpLag > hpFrac ? Math.max(hpFrac, hpLag - dt * 0.72f) : hpFrac;
 		int barX = x + 15;
 		int barW = 62;
 		ui.icon(g, "heart", x + 5, y + 14);
@@ -167,7 +171,7 @@ public final class Hud {
 		if (expShown < 0 || expShown > expFrac) {
 			expShown = expFrac;
 		}
-		expShown = Mth.approach(expShown, expFrac, 0.01f);
+		expShown = Mth.approach(expShown, expFrac, dt * 0.6f);
 		ui.bar(g, x + 5, y + 33, w - 10, 2, expShown, Colors.GOLD, 0xFF241A12);
 	}
 
@@ -192,7 +196,8 @@ public final class Hud {
 			return;
 		}
 		Font f = game.font();
-		int w = 126;
+		// a wide window has room for whole titles
+		int w = Mth.clamp(g.width() / 3 - 4, 126, 164);
 		int x = right - w;
 		int y = 4;
 		int shown = Math.min(3, active.size());
@@ -205,9 +210,10 @@ public final class Hud {
 				continue;
 			}
 			int qy = y + 4 + i * 21;
-			String name = clip(f, def.title, w - 26);
+			String stars = def.rank.starString();
+			String name = clip(f, def.title, w - 14 - f.width(stars));
 			f.shadow(g, name, x + 6, qy, q.done ? Colors.GOLD_LIGHT : Colors.TEXT);
-			f.draw(g, def.rank.starString(), x + w - 4 - f.width(def.rank.starString()), qy, def.rank.color);
+			f.draw(g, stars, x + w - 4 - f.width(stars), qy, def.rank.color);
 			float frac = q.fraction(def);
 			if (q.done) {
 				float p = 0.5f + 0.5f * (float) Math.sin(game.time() * 5);

@@ -24,16 +24,22 @@ public interface Canvas {
 		return Math.round(v * k) / (float) k;
 	}
 
+	/** The biggest size up to the one wanted at which every pixel of a picture still covers a whole number of real ones. */
+	default float fit(float wanted) {
+		int k = grain();
+		return Math.max(1, (float) Math.floor(wanted * k + 0.001f) / k);
+	}
+
 	/** False when nobody looks at this canvas, so there is no need to paint pictures for it. */
 	default boolean seen() {
 		return true;
 	}
 
 	/**
-	 * Draws a sprite with its top-left corner at (x, y), scaled by a whole number and
-	 * multiplied by an ARGB tint (white = untouched, alpha fades it).
+	 * Draws a sprite with its top-left corner at (x, y), scaled by a whole number (or by one that
+	 * {@link #fit} gave) and multiplied by an ARGB tint (white = untouched, alpha fades it).
 	 */
-	void sprite(Sprite s, float x, float y, int scale, int argb);
+	void sprite(Sprite s, float x, float y, float scale, int argb);
 
 	void rect(float x, float y, float w, float h, int argb);
 

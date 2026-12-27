@@ -200,8 +200,11 @@ public final class MapScene extends Scene {
 		}
 	}
 
+	/** Odile kept this one burning when every other lantern in the sky went out. */
+	private static final String NEVER_DARK = "hearthstead";
+
 	private boolean lit(SaveGame s, RegionDef r) {
-		if (s.world.flags.contains("lit." + r.id())) {
+		if (r.id().equals(NEVER_DARK) || s.world.flags.contains("lit." + r.id())) {
 			return true;
 		}
 		for (BossDef b : Bosses.all()) {
@@ -337,7 +340,7 @@ public final class MapScene extends Scene {
 		String lantern;
 		int lanternColor;
 		if (lit(s, sel)) {
-			lantern = "Lantern relit";
+			lantern = sel.id().equals(NEVER_DARK) ? "Never went out" : "Lantern relit";
 			lanternColor = Colors.GOLD;
 		} else if (s.coop != null && s.coop.sharedFlags.contains("lit." + sel.id()) && !s.coop.partnerName.isEmpty()) {
 			lantern = s.coop.partnerName + " relit theirs";

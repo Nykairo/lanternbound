@@ -62,23 +62,27 @@ public final class MemorialScene extends Scene {
 	public void render(Canvas g, float alpha) {
 		TitleScene.drawSky(g, game, game.time(), lx, ly, ls);
 		Font f = game.font();
-		Sprite stone = game.atlas().get("retire.stone");
 		int cx = g.width() / 2;
 		int sy = g.height() / 2 - 10;
-		g.sprite(stone, cx - stone.w(), sy - stone.h() * 2, 2, Canvas.WHITE);
 		f.big(g, save.hero.name, cx - f.bigWidth(save.hero.name, 2) / 2f, 14, 2, Colors.GOLD_LIGHT, 0xFF120D1C);
 		String ep = save.epitaph == null || save.epitaph.isEmpty() ? "Lamplighter of Hearthstead." : save.epitaph;
 		int y = 36;
 		for (String l : f.wrap(ep, 260)) {
-			f.centered(g, l, cx, y, Colors.TEXT);
+			f.shadow(g, l, cx - f.width(l) / 2f, y, Colors.TEXT);
 			y += 10;
 		}
 		long echoes = save.stats.get("quests");
 		String lvl = "Level " + save.hero.level + "  \u2022  " + echoes + (echoes == 1 ? " echo" : " echoes") + "  \u2022  "
 				+ PauseScene.playTime(save.playSeconds);
-		f.centered(g, lvl, cx, y + 2, Colors.TEXT_DIM);
+		f.shadow(g, lvl, cx - f.width(lvl) / 2f, y + 2, Colors.TEXT_DIM);
+		// the stone, as big as fits between the words and the menu, with a light in it that never quite goes out
+		Sprite stone = game.atlas().get("retire.stone");
+		float size = g.fit(Math.min(2, (sy - y - 14f) / stone.h()));
+		float sx = g.snap(cx - stone.w() * size / 2);
+		g.sprite(stone, sx, sy - stone.h() * size, size, Canvas.WHITE);
 		float glow = 0.6f + 0.4f * (float) Math.sin(game.time() * 1.5f);
-		g.rect(cx - 1, sy - stone.h() * 2 - 8, 2, 2, Mth.withAlpha(0xFFFFE07A, glow));
+		Sprite halo = game.atlas().get("fx.glow_s");
+		g.sprite(halo, sx + 12 * size - halo.w() / 2f, sy - (stone.h() - 11.5f) * size - halo.h() / 2f, 1, Mth.withAlpha(0xFFFFD27A, 0.5f * glow));
 		int mw = 170;
 		menu.x = cx - mw / 2;
 		menu.y = sy + 12;

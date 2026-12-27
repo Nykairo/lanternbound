@@ -8,6 +8,7 @@ import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.content.Rematch;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
+import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Boss;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
@@ -18,7 +19,7 @@ import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
-import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.world.Vignette;
 
 /** The board behind the rematch bell: everyone beaten so far, the best times, and who to ring for. */
 public final class RematchScene extends Scene {
@@ -128,14 +129,14 @@ public final class RematchScene extends Scene {
 		int cx = x + w / 2;
 		// as tall as the panel leaves room for; whoever is taller still loses the tips of their horns
 		int tall = r[3] - 110;
-		int foot = y + tall - 8;
-		for (int i = 0; i < 6; i++) {
-			g.rect(x, y + tall * i / 6f, w, tall / 6f + 1, Mth.lerpColor(0xFF100B1C, 0xFF2A1F42, i / 5f));
-		}
-		g.rect(x, foot - 7, w, 15, 0xFF34274E);
-		g.rect(x, foot - 7, w, 1, 0xFF483868);
 		Sprite s = game.atlas().get("boss." + b.id() + "." + Boss.breathing(game.time()));
-		Boss.disc(g, cx, foot - 1, Math.min(w / 2f - 6, s.w() * 0.36f), 0x60000000);
+		float under = Math.min(Math.min(w / 2f - 8, s.w() * 0.36f), 28);
+		int foot = y + tall - 6 - Math.round(under * 0.72f);
+		RegionDef home = Regions.get(b.region());
+		if (g.seen()) {
+			g.picture(Vignette.of(home.set(), home.arenaFloor(), w, tall, foot - y), x, y, 0, 0, w, tall);
+		}
+		Boss.disc(g, cx, foot - 1, under, 0x60000000);
 		Sprite shown = s.within(cx, foot, x + 1, y + 1, x + w - 1, y + tall - 1);
 		if (shown != null) {
 			g.draw(shown, cx, foot);

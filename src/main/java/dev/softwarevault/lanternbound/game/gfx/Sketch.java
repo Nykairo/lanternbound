@@ -73,10 +73,11 @@ public final class Sketch implements Canvas {
 	}
 
 	@Override
-	public void sprite(Sprite s, float x, float y, int scale, int argb) {
+	public void sprite(Sprite s, float x, float y, float size, int argb) {
 		if (s == null || argb >>> 24 == 0) {
 			return;
 		}
+		int scale = Math.max(1, Math.round(size));
 		int px = Math.round(x);
 		int py = Math.round(y);
 		if (px + s.w() * scale <= 0 || py + s.h() * scale <= 0 || px >= viewW || py >= viewH) {

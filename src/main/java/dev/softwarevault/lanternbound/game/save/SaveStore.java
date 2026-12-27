@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 import javax.crypto.Mac;
@@ -48,6 +49,9 @@ public final class SaveStore {
 	private final Consumer<Throwable> errors;
 	private final ExecutorService io;
 	private final long[] lastBackup = new long[SLOTS + 1];
+	/** Counts every save asked for, so one still waiting in line never lands on top of a newer one. */
+	private final AtomicLong asked = new AtomicLong();
+	private final long[] written = new long[SLOTS + 1];
 
 	public SaveStore(Path dataDir, UUID account, Consumer<Throwable> errors) {
 		this.account = account;
@@ -168,9 +172,10 @@ public final class SaveStore {
 	public void saveAsync(SaveGame save) {
 		final int slot = save.slot;
 		final String text = encode(save);
+		final long turn = asked.incrementAndGet();
 		io.execute(() -> {
 			try {
-				write(slot, text);
+				write(slot, text, turn);
 			} catch (IOException e) {
 				errors.accept(e);
 			}
@@ -178,7 +183,7 @@ public final class SaveStore {
 	}
 
 	public void saveNow(SaveGame save) throws IOException {
-		write(save.slot, encode(save));
+		write(save.slot, encode(save), asked.incrementAndGet());
 	}
 
 	String encode(SaveGame save) {
@@ -187,7 +192,10 @@ public final class SaveStore {
 		return MAGIC + " " + SaveGame.FORMAT + " " + sign(body) + "\n" + body;
 	}
 
-	private synchronized void write(int slot, String text) throws IOException {
+	private synchronized void write(int slot, String text, long turn) throws IOException {
+		if (turn < written[slot]) {
+			return;
+		}
 		Files.createDirectories(dir);
 		Path target = file(slot);
 		Path tmp = dir.resolve("slot" + slot + ".lbs.tmp");
@@ -207,6 +215,7 @@ public final class SaveStore {
 		} catch (AtomicMoveNotSupportedException e) {
 			Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
 		}
+		written[slot] = turn;
 	}
 
 	/** Deletes a slot and its backups. */

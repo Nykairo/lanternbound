@@ -39,13 +39,13 @@ final class NullCanvas implements Canvas {
 	}
 
 	@Override
-	public void sprite(Sprite s, float x, float y, int scale, int argb) {
+	public void sprite(Sprite s, float x, float y, float scale, int argb) {
 		sprites++;
 		if (s == null) {
 			note("null sprite drawn");
 		} else if (!Float.isFinite(x) || !Float.isFinite(y)) {
 			note("sprite " + s.name() + " drawn at " + x + "," + y);
-		} else if (scale < 1 || scale > 16) {
+		} else if (scale < 1 || scale > 16 || Math.abs(scale * grain() - Math.round(scale * grain())) > 0.01f) {
 			note("sprite " + s.name() + " drawn at scale " + scale);
 		}
 	}

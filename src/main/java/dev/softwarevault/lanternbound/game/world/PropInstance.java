@@ -11,6 +11,9 @@ public final class PropInstance {
 	public final float y;
 	public final float phase;
 	private final Sprite[] frames;
+	/** Where its chimneys end, across and up from where it stands, or null if it has none. */
+	private final float[][] chimneys;
+	private final Sprite[] puffs;
 	/** Bends with the wind: standing, pushed one way, pushed the other. */
 	private final boolean sways;
 	public int tint = Canvas.WHITE;
@@ -24,6 +27,18 @@ public final class PropInstance {
 		this.x = x;
 		this.y = y;
 		this.phase = phase;
+		chimneys = switch (def.name()) {
+			case "hearth_house" -> new float[][] {{16.5f, -57}};
+			case "house_cottage" -> new float[][] {{14.5f, -52}};
+			case "house_town" -> new float[][] {{20.5f, -62}};
+			case "house_smith" -> new float[][] {{-19, -59}};
+			case "house_inn" -> new float[][] {{22.5f, -69}, {-23.5f, -67}};
+			case "dwarf_house" -> new float[][] {{16, -51}};
+			case "snow_house" -> new float[][] {{15.5f, -54}};
+			default -> null;
+		};
+		puffs = chimneys == null ? null
+				: new Sprite[] {atlas.get("fx.puff.0"), atlas.get("fx.puff.1"), atlas.get("fx.puff.2"), atlas.get("fx.puff.3")};
 		String shape = shape(def.name(), atlas, x, y);
 		sways = def.sway() && def.frames() <= 1 && atlas.find("p." + shape + ".1") != null;
 		int n = sways ? 3 : Math.max(1, def.frames());
@@ -69,7 +84,7 @@ public final class PropInstance {
 		if (grounded || def.flat()) {
 			return;
 		}
-		Sprite s = atlas.get(def.sw() > 22 ? "fx.shadow_l" : def.sw() > 8 || wide() > 14 ? "fx.shadow" : "fx.shadow_s");
+		Sprite s = atlas.get(def.sw() > 22 || wide() > 20 ? "fx.shadow_l" : def.sw() > 8 || wide() > 14 ? "fx.shadow" : "fx.shadow_s");
 		g.sprite(s, sx - s.w() / 2f + 1, sy - s.h() / 2f, 1, 0x48000000);
 	}
 
@@ -86,5 +101,22 @@ public final class PropInstance {
 			s = frames[f];
 		}
 		g.sprite(s, g.snap(sx) - s.ox(), g.snap(sy) - s.oy(), 1, veil <= 0 ? tint : Math.round((tint >>> 24) * (1 - 0.5f * veil)) << 24 | tint & 0xFFFFFF);
+		if (chimneys != null) {
+			smoke(g, sx, sy, time);
+		}
+	}
+
+	/** Somebody is home: puffs that grow, thin out and lean with the wind. A function of time alone, like all weather here. */
+	private void smoke(Canvas g, float sx, float sy, float time) {
+		for (int c = 0; c < chimneys.length; c++) {
+			for (int i = 0; i < 5; i++) {
+				float p = (time * 0.15f + i / 5f + phase * 0.13f + c * 0.41f) % 1;
+				Sprite puff = puffs[Math.min(3, (int) (p * 4))];
+				float px = sx + chimneys[c][0] + (float) Math.sin(p * 5 + i + phase) * 2.2f * p + p * p * 13;
+				float py = sy + chimneys[c][1] - p * 25;
+				int a = Math.round(120 * (1 - p) * Math.min(1, p * 7) * (1 - 0.5f * veil));
+				g.sprite(puff, px - puff.w() / 2f, py - puff.h() / 2f, 1, a << 24 | 0xF6F2FA);
+			}
+		}
 	}
 }

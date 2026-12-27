@@ -31,13 +31,20 @@ final class ImageCanvas implements Canvas {
 
 	private final BufferedImage image;
 	private final Graphics2D g;
+	private final int grain;
 
 	ImageCanvas(Atlas atlas, int w, int h) {
+		this(atlas, w, h, 1);
+	}
+
+	/** The way a real screen shows it, with grain by grain real pixels for each of the game's. */
+	ImageCanvas(Atlas atlas, int w, int h, int grain) {
 		load(atlas);
-		image = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+		this.grain = grain;
+		image = new BufferedImage(w * grain, h * grain, BufferedImage.TYPE_INT_ARGB);
 		g = image.createGraphics();
 		g.setColor(new Color(0xFF0B0814, true));
-		g.fillRect(0, 0, w, h);
+		g.fillRect(0, 0, w * grain, h * grain);
 	}
 
 	private static synchronized void load(Atlas atlas) {
@@ -56,23 +63,29 @@ final class ImageCanvas implements Canvas {
 
 	@Override
 	public int width() {
-		return image.getWidth();
+		return image.getWidth() / grain;
 	}
 
 	@Override
 	public int height() {
-		return image.getHeight();
+		return image.getHeight() / grain;
 	}
 
 	@Override
-	public void sprite(Sprite s, float x, float y, int scale, int argb) {
+	public int grain() {
+		return grain;
+	}
+
+	@Override
+	public void sprite(Sprite s, float x, float y, float scale, int argb) {
 		if (s == null || s.w() <= 0 || s.h() <= 0 || (argb >>> 24) == 0) {
 			return;
 		}
 		BufferedImage src = tinted(s, argb);
-		g.drawImage(src, Math.round(x), Math.round(y), s.w() * scale, s.h() * scale, null);
+		int k = Math.max(1, Math.round(scale * grain));
+		g.drawImage(src, Math.round(x * grain), Math.round(y * grain), s.w() * k, s.h() * k, null);
 		if ((argb >>> 24) >= 0xD0 && s.w() * scale >= 12 && s.h() * scale >= 12 && solid(s)) {
-			LayoutProbe.cover(Math.round(x), Math.round(y), s.w() * scale, s.h() * scale);
+			LayoutProbe.cover(x, y, s.w() * scale, s.h() * scale);
 		}
 	}
 
@@ -123,17 +136,17 @@ final class ImageCanvas implements Canvas {
 
 	@Override
 	public void rect(float x, float y, float w, float h, int argb) {
-		int x0 = Math.round(x);
-		int y0 = Math.round(y);
-		int x1 = Math.round(x + w);
-		int y1 = Math.round(y + h);
+		int x0 = Math.round(x * grain);
+		int y0 = Math.round(y * grain);
+		int x1 = Math.round((x + w) * grain);
+		int y1 = Math.round((y + h) * grain);
 		if (x1 <= x0 || y1 <= y0 || (argb >>> 24) == 0) {
 			return;
 		}
 		g.setColor(new Color(argb, true));
 		g.fillRect(x0, y0, x1 - x0, y1 - y0);
-		if ((argb >>> 24) >= 0xD0 && x1 - x0 >= 4 && y1 - y0 >= 4) {
-			LayoutProbe.cover(x0, y0, x1 - x0, y1 - y0);
+		if ((argb >>> 24) >= 0xD0 && w >= 4 && h >= 4) {
+			LayoutProbe.cover(x, y, w, h);
 		}
 	}
 
@@ -149,9 +162,9 @@ final class ImageCanvas implements Canvas {
 				return made;
 			});
 		}
-		int px = Math.round(x);
-		int py = Math.round(y);
-		g.drawImage(src, px, py, px + w, py + h, u, v, u + w, v + h, null);
+		int px = Math.round(x * grain);
+		int py = Math.round(y * grain);
+		g.drawImage(src, px, py, px + w * grain, py + h * grain, u, v, u + w, v + h, null);
 	}
 
 	BufferedImage image() {

@@ -1077,7 +1077,79 @@ def icon(iid):
     return done(p)
 
 
+def niche():
+    """Where the ledger shows off a trophy: a velvet corner, a light from above and a wooden plinth."""
+    p = Pix(68, 70)
+    velvet = ramp("150f22", "221834", "32234a", "463262", "5e4680")
+    for y in range(70):
+        for x in range(68):
+            fold = math.sin(x * 0.52 + math.sin(y * 0.05) * 0.8) * 0.45
+            cone = abs(x - 33.5) / (6 + y * 0.42)
+            light = max(0.0, 1 - cone) ** 0.8 * max(0.25, 1 - y / 120)
+            k = 1.0 + fold * (0.5 + light * 0.5) + light * 1.7 - abs(x - 33.5) / 80
+            k = math.floor(k * 3 + (((x * 2 + y * 3) % 4) + 0.5) / 4) / 3
+            c = tone(velvet, k)
+            warm = math.floor(light * 8 + (((x * 2 + y * 3) % 4) + 0.5) / 4) / 8
+            p.set(x, y, mix(c, rgba("ffd98a"), min(0.42, warm * 0.34)))
+    # the plinth: a top seen a little from above, a front with a brass plate
+    for y in range(58, 70):
+        half = 23 if y < 63 else 21
+        for x in range(34 - half, 34 + half):
+            if y < 62:
+                k = 4.1 - abs(x - 30) * 0.05 - (y - 58) * 0.25
+            elif y == 62:
+                k = 2.4
+            else:
+                k = 2.9 - (x - 13) * 0.03 - (y - 63) * 0.16
+            p.set(x, y, tone(HONEY, k + (smooth_noise(x, y * 3, 6, 4) - 0.5) * 0.8))
+    for x in range(26, 43):
+        for y in range(65, 68):
+            p.set(x, y, BRASS[3 if y == 65 else 2 if x < 38 else 1])
+    for y in (0, 69):
+        p.hline(0, 67, y, HONEY[1])
+    for x in (0, 67):
+        p.vline(x, 0, 69, HONEY[1])
+    for y in (1, 68):
+        p.hline(1, 66, y, HONEY[3 if y == 1 else 0])
+    p.vline(1, 1, 68, HONEY[2])
+    p.vline(66, 1, 68, HONEY[0])
+    return p
+
+
+def tone(r, k):
+    k = max(0.0, min(len(r) - 1.0, round(k * 3) / 3.0))
+    i = int(k)
+    return r[i] if i >= len(r) - 1 else mix(r[i], r[i + 1], k - i)
+
+
+def card(dim=False):
+    """The frame a talking face sits in: a brass edge and a wall behind it with some lamp light on it."""
+    p = Pix(48, 48)
+    wall = ramp("120d20", "1a142c", "241c3c", "30264e") if dim else ramp("1e1734", "2c2249", "3d3062", "52437e", "6b5a9c")
+    for y in range(48):
+        for x in range(48):
+            edge = min(x, y, 47 - x, 47 - y)
+            if edge == 0:
+                c = INK
+            elif edge == 1:
+                c = BRASS[3 if x + y < 47 else 1] if not dim else HONEY[1 if x + y < 47 else 0]
+            elif edge == 2:
+                c = INK
+            else:
+                light = max(0.0, 1 - math.hypot((x - 13) / 34, (y - 9) / 36))
+                k = (0.7 + light * (2.2 if dim else 3.0)) - max(0, y - 34) * 0.06
+                k = math.floor(k * 3 + (((x * 2 + y * 3) % 4) + 0.5) / 4) / 3
+                c = tone(wall, k)
+            p.set(x, y, c)
+    for (x, y) in ((1, 1), (46, 1), (1, 46), (46, 46)):
+        p.set(x, y, BRASS[4] if not dim else HONEY[2])
+    return p
+
+
 def build_ui(sprites):
+    sprites["ui.card"] = (card().img, 0, 0)
+    sprites["ui.card_dim"] = (card(True).img, 0, 0)
+    sprites["ui.niche"] = (niche().img, 0, 0)
     for name in TABS:
         sprites["ui.tab." + name] = (tab(name).img, 0, 0)
     for t in range(4):

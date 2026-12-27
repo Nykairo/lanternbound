@@ -439,9 +439,7 @@ public final class DialogScene extends Scene {
 	}
 
 	private void drawPortrait(Canvas g, String who, String mood, int x, int y) {
-		g.rect(x - 1, y - 1, 46, 46, 0xFF120D1C);
-		g.rect(x, y, 44, 44, 0xFF3A2E56);
-		g.rect(x, y + 30, 44, 14, 0xFF2E2347);
+		g.sprite(game.atlas().get(who.equals("shadow") ? "ui.card_dim" : "ui.card"), x - 2, y - 2, 1, Canvas.WHITE);
 		if (who.equals("hero") || who.equals("partner")) {
 			SaveGame s = game.save();
 			SaveGame.Hero h = who.equals("hero") ? s.hero : s.coop != null ? s.coop.partner : s.hero;
@@ -450,7 +448,6 @@ public final class DialogScene extends Scene {
 		}
 		if (who.equals("shadow")) {
 			// the one up there: your own face, gone dim, on a darker card
-			g.rect(x, y, 44, 44, 0xFF1C1628);
 			drawHeroPortrait(g, game.save().hero.look, x + 2, y + 2, true);
 			return;
 		}

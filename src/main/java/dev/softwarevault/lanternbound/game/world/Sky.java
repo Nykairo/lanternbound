@@ -10,7 +10,7 @@ import dev.softwarevault.lanternbound.game.util.Noise;
  * What you see past the edge of a floating island: a painted sky, other islands a long way off, and
  * clouds passing below and above them. The painting never moves, so it is made once per window size.
  */
-final class Sky {
+public final class Sky {
 	private Sky() {
 	}
 
@@ -21,7 +21,8 @@ final class Sky {
 		NIGHT(true, 0xC0585C9C, 0xFF44427C, 0xFF090820, 0xFF13123A, 0xFF211E56, 0xFF332E74, 0xFF4A4490),
 		VOID(true, 0xE0FFFFFF, 0xFF4A3670, 0xFF06040E, 0xFF100A22, 0xFF1D1238, 0xFF2E1B52, 0xFF46286C),
 		DEEP(true, 0xB0B0A8D8, 0xFF2C2A54, 0xFF03020A, 0xFF070618, 0xFF0D0B28, 0xFF15123A, 0xFF1F1B4C),
-		DAWN(true, 0xE0E8A8B0, 0xFF9A6A94, 0xFF14163A, 0xFF33306A, 0xFF7A4C84, 0xFFCC7E84, 0xFFFBC48C);
+		DAWN(true, 0xE0E8A8B0, 0xFF9A6A94, 0xFF14163A, 0xFF33306A, 0xFF7A4C84, 0xFFCC7E84, 0xFFFBC48C),
+		TITLE(true, 0, 0, 0xFF090719, 0xFF100C28, 0xFF1C1440, 0xFF371D50, 0xFF6E3658, 0xFFBC6A5C, 0xFF6E3658);
 
 		final boolean stars;
 		final int clouds;
@@ -87,6 +88,67 @@ final class Sky {
 		}
 	}
 
+	/** Where the islands of the title hang: which one, how high (as a share of the window), how fast, and a head start. */
+	private static final float[][] TITLE_ISLES = {{4, 0.36f, 1.6f, 0.62f}, {3, 0.45f, 2.1f, 0.14f}, {1, 0.52f, 3.2f, 0.84f},
+			{2, 0.66f, 3.8f, 0.38f}, {0, 0.60f, 4.4f, 0.02f}};
+
+	/**
+	 * Behind the title, the memorial and the credits: islands asleep over a sea of cloud, in front of a
+	 * sunset that never ends, and lanterns on their way up.
+	 *
+	 * @param lx where every lantern is across the window, from 0 to 1
+	 * @param ly the same from top to bottom; it may run a little past both ends
+	 * @param ls how fast each one rises; the quick ones are the near ones
+	 */
+	public static void title(Canvas g, Atlas atlas, float time, float[] lx, float[] ly, float[] ls) {
+		int w = g.width();
+		int h = g.height();
+		if (g.seen()) {
+			g.picture(painting(Kind.TITLE, w, h), 0, 0, 0, 0, w, h);
+		}
+		Sprite star = atlas.get("fx.star");
+		for (int i = 0; i < 14; i++) {
+			// each one flares up now and then and is hardly there in between
+			float tw = Math.max(0, (float) Math.sin(time * (0.5 + i % 5 * 0.17) + i * 2.1));
+			g.sprite(star, Noise.unit(i, 1, 41) * w, Noise.unit(i, 2, 41) * h * 0.5f, 1, Math.round(14 + 170 * tw * tw) << 24 | 0xFFF6DE);
+		}
+		lanterns(g, atlas, time, lx, ly, ls, false);
+		for (int i = 0; i < TITLE_ISLES.length; i++) {
+			float[] q = TITLE_ISLES[i];
+			if (i == 2) {
+				strip(g, atlas.get("title.bank0"), time * 2.4f, h - 62);
+			}
+			Sprite isle = atlas.get("title.isle" + (int) q[0]);
+			float span = Math.max(w, 420) + isle.w() + 30;
+			float x = wrap(q[3] * span - time * q[2], span) - isle.w() - 15;
+			// the grass of every island lies a fixed way down its picture
+			g.sprite(isle, x, h * q[1] - isle.h() * 0.45f + (float) Math.sin(time * 0.4f + i * 1.9f) * 2, 1, Canvas.WHITE);
+		}
+		strip(g, atlas.get("title.bank1"), time * 6 + 90, h - 42);
+		lanterns(g, atlas, time, lx, ly, ls, true);
+	}
+
+	private static void strip(Canvas g, Sprite s, float gone, float y) {
+		for (float x = -(gone % s.w()); x < g.width(); x += s.w()) {
+			g.sprite(s, x, y, 1, Canvas.WHITE);
+		}
+	}
+
+	private static void lanterns(Canvas g, Atlas atlas, float time, float[] lx, float[] ly, float[] ls, boolean near) {
+		Sprite glow = atlas.get("fx.glow_s");
+		for (int i = 0; i < lx.length; i++) {
+			if (ls[i] > 1 != near) {
+				continue;
+			}
+			Sprite lantern = atlas.get(near ? "title.lantern_big" : "title.lantern");
+			float x = lx[i] * g.width() + (float) Math.sin(time * 0.8f + i) * 6;
+			float y = ly[i] * g.height();
+			float a = Math.max(0, Math.min(1, Math.min(ly[i] * 3, (1.1f - ly[i]) * 4)));
+			g.sprite(glow, x - glow.w() / 2f, y - glow.h() / 2f, 1, Math.round((near ? 90 : 55) * a) << 24 | 0xFFC060);
+			g.sprite(lantern, x - lantern.ox(), y - lantern.oy(), 1, Math.round(255 * a) << 24 | 0xFFFFFF);
+		}
+	}
+
 	private static float wrap(float v, float span) {
 		float r = v % span;
 		return r < 0 ? r + span : r;
@@ -128,6 +190,14 @@ final class Sky {
 						float n = Noise.soft(x * 0.3f, y * 2.6f, 26, 7) * 0.7f + Noise.soft(x * 0.5f, y * 3, 11, 8) * 0.3f;
 						at += n > 0.66f ? 4.5f : n > 0.56f ? 2.2f : 0;
 					}
+					case TITLE -> {
+						// a few long streaks over the last light, and the river of stars above them
+						float n = Noise.soft(x * 0.3f, y * 2.8f, 26, 7) * 0.7f + Noise.soft(x * 0.5f, y * 3, 11, 8) * 0.3f;
+						at += t > 0.78f ? 0 : (n > 0.66f ? 4 : n > 0.57f ? 2 : 0) * Math.max(0, Math.min(1, (t - 0.3f) * 4));
+						float off = (x - w * 0.5f) * 0.36f + (y - h * 0.24f);
+						float band = Math.max(0, 1 - Math.abs(off + 30 * (Noise.soft(x, y, 60, 9) - 0.5f)) / (h * 0.26f));
+						at += band * band * (2 + 5 * Noise.soft(x, y, 23, 10));
+					}
 					case NIGHT -> {
 						// a river of light from one corner to the other
 						float off = (x - w * 0.5f) * 0.42f + (y - h * 0.5f);
@@ -156,7 +226,8 @@ final class Sky {
 			for (int i = 0; i < n; i++) {
 				int x = (int) (Noise.unit(i, 3, 91) * w);
 				int y = (int) (Noise.unit(i, 4, 91) * h);
-				float bright = Noise.unit(i, 5, 91) * (kind == Kind.DAWN ? Math.max(0, 1 - 2.4f * y / h) : 1);
+				float bright = Noise.unit(i, 5, 91) * (kind == Kind.DAWN ? Math.max(0, 1 - 2.4f * y / h)
+						: kind == Kind.TITLE ? Math.max(0, 1 - 1.5f * y / h) : 1);
 				px[y * w + x] = Ramps.mix(px[y * w + x], i % 7 == 0 ? 0xFFFFE6B8 : 0xFFE8ECFF, bright * bright * 0.85f);
 			}
 		}

@@ -104,14 +104,15 @@ final class McCanvas implements Canvas {
 	}
 
 	@Override
-	public void sprite(Sprite s, float x, float y, int scale, int argb) {
+	public void sprite(Sprite s, float x, float y, float scale, int argb) {
 		if (s == null || (argb >>> 24) == 0) {
 			return;
 		}
 		int px = Math.round(x * grain);
 		int py = Math.round(y * grain);
-		int w = s.w() * scale * grain;
-		int h = s.h() * scale * grain;
+		int k = Math.max(1, Math.round(scale * grain));
+		int w = s.w() * k;
+		int h = s.h() * k;
 		if (outside(px, py, w, h)) {
 			return;
 		}

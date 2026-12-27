@@ -7,7 +7,7 @@ import random
 
 import numpy as np
 
-from px import Pix, rgba, mix, darker, lighter, hash2
+from px import rgba, mix, hash2
 from clay import Clay, joint, fur, rough, scales, plates, both, noise, hashes
 import palette as P
 

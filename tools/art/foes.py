@@ -1,7 +1,6 @@
 """Patrol foes. They come from the body plans in plans.py; the bosses are sculpted one by one in keepers.py."""
-import math
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise, silhouette, trim
+from px import rgba, silhouette, trim
 import palette as P
 from plans import humanoid, quadruped, bug, flyer, slime, golem, serpent, mushroom_foe, clock_foe, wisp
 

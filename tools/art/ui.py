@@ -3,7 +3,7 @@ import math
 
 from PIL import Image
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise
+from px import Pix, rgba, darker, hash2
 import palette as P
 
 INK = P.INK
@@ -490,12 +490,12 @@ def effects(sprites, bullets):
     sprites["fx.shadow"] = (ell(12, 5).img, 6, 2)
     sprites["fx.shadow_s"] = (ell(8, 3).img, 4, 1)
     sprites["fx.shadow_l"] = (ell(20, 7).img, 10, 3)
-    hole = radial(64, 0, 255, 2.2)
-    hp = hole.p
-    for y in range(64):
-        for x in range(64):
-            if math.hypot(x - 31.5, y - 31.5) > 31.5:
-                hp[x, y] = (255, 255, 255, 255)
+    # clear in the middle, dark outside, and no line anywhere in between
+    hole = Pix(160, 160)
+    for y in range(160):
+        for x in range(160):
+            d = min(1.0, math.hypot(x - 79.5, y - 79.5) / 79)
+            hole.p[x, y] = (255, 255, 255, int(round(255 * d * d * d * (d * (d * 6 - 15) + 10))))
     sprites["fx.dark_hole"] = (hole.img, 0, 0)
     sprites["fx.glow_s"] = (radial(40, 255, 0, 1.2).img, 0, 0)
     sprites["fx.glow_m"] = (radial(80, 255, 0, 1.2).img, 0, 0)

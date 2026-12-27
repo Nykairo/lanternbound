@@ -17,6 +17,7 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.save.SaveStore;
 import dev.softwarevault.lanternbound.game.story.Chapters;
 import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.world.Sky;
 
 /** The title screen: three story slots under a sky full of rising lanterns. */
 public final class TitleScene extends Scene {
@@ -197,10 +198,12 @@ public final class TitleScene extends Scene {
 		Font f = game.font();
 		Ui ui = game.ui();
 		Sprite logo = game.atlas().get("title.logo");
-		int scale = g.width() >= logo.w() * 2 + 40 ? 2 : 1;
+		// as large as the space above the stories allows, with some sky left on both sides
+		float scale = g.fit(Math.min(2, Math.min((g.width() - 110f) / logo.w(), (entryRect(0)[1] - 34f) / logo.h())));
 		float bob = (float) Math.sin(game.time() * 1.3f) * 2;
 		g.sprite(logo, (g.width() - logo.w() * scale) / 2f, 10 + bob, scale, Canvas.WHITE);
-		f.centered(g, "a story told in echoes", g.width() / 2f, 14 + logo.h() * scale, Colors.TEXT_DIM);
+		String under = "a story told in echoes";
+		f.outline(g, under, (g.width() - f.width(under)) / 2f, Math.round(14 + logo.h() * scale), Colors.TEXT_DIM, 0xB0120D1C);
 
 		for (int i = 0; i < slots.length; i++) {
 			drawSlot(g, i, entryRect(i), index == i);
@@ -256,30 +259,6 @@ public final class TitleScene extends Scene {
 
 	/** The night sky shared by the title, the memorial and the credits. */
 	static void drawSky(Canvas g, Game game, float time, float[] lx, float[] ly, float[] ls) {
-		int h = g.height();
-		int[] bands = {0xFF0B0820, 0xFF120D2C, 0xFF1C1238, 0xFF2A1740, 0xFF3D1E48, 0xFF5A2A4C};
-		int bandH = h / bands.length + 1;
-		for (int i = 0; i < bands.length; i++) {
-			g.rect(0, i * bandH, g.width(), bandH, bands[i]);
-		}
-		for (int i = 0; i < 90; i++) {
-			float sx = (float) ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * g.width();
-			float sy = (float) ((Math.sin(i * 78.233) * 12543.123) % 1 + 1) % 1 * h * 0.7f;
-			float tw = 0.5f + 0.5f * (float) Math.sin(time * (1 + i % 5 * 0.4f) + i);
-			g.rect(Math.round(sx), Math.round(sy), 1, 1, Mth.withAlpha(0xFFFFF6DE, 0.25f + tw * 0.6f));
-		}
-		Sprite isles = game.atlas().get("title.isles");
-		float drift = (time * 3) % isles.w();
-		for (float x = -drift; x < g.width(); x += isles.w()) {
-			g.sprite(isles, Math.round(x), h - isles.h(), 1, Canvas.WHITE);
-		}
-		Sprite lantern = game.atlas().get("title.lantern");
-		for (int i = 0; i < lx.length; i++) {
-			float sway = (float) Math.sin(time * 0.8f + i) * 6;
-			float x = lx[i] * g.width() + sway;
-			float y = ly[i] * h;
-			int a = Math.round(255 * Mth.clamp(Math.min(ly[i] * 3, (1.1f - ly[i]) * 4), 0, 1));
-			g.sprite(lantern, Math.round(x), Math.round(y), 1, (a << 24) | 0xFFFFFF);
-		}
+		Sky.title(g, game.atlas(), time, lx, ly, ls);
 	}
 }

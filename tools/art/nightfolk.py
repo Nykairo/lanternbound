@@ -6,7 +6,7 @@ the same recipe as the people up in the isles, with a few new hats.
 """
 import math
 
-from px import Pix, rgba, mix, darker, lighter, hash2
+from px import Pix, rgba, mix, darker
 import palette as P
 import people
 
@@ -95,87 +95,8 @@ def human_extras(p, look, d):
         put(13, 11, P.PINK[3])
 
 
-def human_portrait_extras(p, look, mood):
-    ex = look.get("extra", [])
-    cx, cy = 20, 18
-    if "nightcap" in ex:
-        for y in range(cy - 16, cy - 6):
-            for x in range(cx - 11, cx + 12):
-                if ((x - cx) / 11) ** 2 + ((y - cy + 6) / 10) ** 2 <= 1:
-                    p.set(x, y, P.VIOLET[4] if (x + y) % 6 < 3 else P.SILK[4])
-        p.line(cx + 8, cy - 14, cx + 16, cy - 4, P.VIOLET[4])
-        p.ellipse(cx + 16, cy - 3, 2.5, 2.5, P.WHITE)
-    if "clockface" in ex:
-        p.ellipse(cx, cy + 1, 10, 11, P.WHITE)
-        p.ellipse(cx, cy + 1, 9, 10, rgba("f4f0e6"))
-        for k in range(12):
-            a = k / 12 * math.pi * 2
-            p.set(int(cx + math.cos(a) * 7.5), int(cy + 1 + math.sin(a) * 8.5), P.STONE[2])
-        dark = mood not in ("happy",)
-        p.vline(cx, cy - 6, cy + 1, INK)
-        p.vline(cx + 1, cy - 5, cy + 1, INK if dark else P.RED[3])
-        if mood == "surprised":
-            p.ellipse(cx, cy + 5, 1.5, 2, INK)
-    if "veil" in ex:
-        for y in range(cy - 14, cy + 14):
-            for x in range(cx - 13, cx + 14):
-                c = p.get(x, y)
-                if c[3]:
-                    p.set(x, y, mix(c, rgba("1a1628"), 0.7))
-        for ex_ in (cx - 5, cx + 4):
-            p.rect(ex_, cy, 2, 2, P.LANTERN[5])
-    if look.get("paper"):
-        for y in range(4, 40, 5):
-            for x in range(0, 40):
-                c = p.get(x, y)
-                if c[3] and c[:3] != INK[:3]:
-                    p.set(x, y, darker(c, 0.08))
-    if "ears" in ex:
-        green = people.SKIN["green"]
-        for s in (-1, 1):
-            for i in range(6):
-                p.set(cx + s * (10 + i), cy - 2 - i, green)
-                p.set(cx + s * (10 + i), cy - 1 - i, darker(green, 0.2))
-    if "fez" in ex:
-        for y in range(cy - 19, cy - 10):
-            hw = 6 - (cy - 10 - y) // 4
-            for x in range(cx - hw, cx + hw + 1):
-                p.set(x, y, rgba("7a1c22") if y == cy - 19 else rgba("d8443c") if x < cx - 2 else rgba("b02a2e"))
-        p.line(cx + 2, cy - 19, cx + 8, cy - 13, INK)
-        p.ellipse(cx + 8, cy - 12, 1.5, 1.5, P.GOLD[3])
-    if "pencil" in ex:
-        p.line(cx + 12, 38, cx + 17, 22, P.LANTERN[3])
-        p.set(cx + 17, 21, P.STONE[1])
-
-
 def human_frames(nid):
     return people.human_frames(HUMANS[nid], human_extras)
-
-
-def human_portrait(nid, mood):
-    look = HUMANS[nid]
-    p = people.portrait_human(look, mood)
-    human_portrait_extras(p, look, mood)
-    if nid == "nocturne":
-        wings(p, 20, 30, 19, 14)
-    p.outline(INK)
-    return p
-
-
-def wings(p, cx, cy, rx, ry):
-    """Grey and silver wings behind someone, dusted with stars. Only fills empty pixels."""
-    wing = ramp("2a2840", "3e3c5a", "565474", "7a7898", "a8a6c4")
-    for y in range(int(cy - ry), int(cy + ry)):
-        for x in range(int(cx - rx * 2), int(cx + rx * 2)):
-            d = ((x - cx) / (rx * 2)) ** 2 + ((y - cy) / ry) ** 2
-            if d <= 1 and not p.get(x, y)[3]:
-                k = int((1 - d) * 4)
-                p.set(x, y, wing[max(0, min(4, k))])
-    for i in range(10):
-        x = int(cx + (hash2(i, 1, 9) - 0.5) * rx * 3.6)
-        y = int(cy + (hash2(i, 2, 9) - 0.5) * ry * 1.6)
-        if p.get(x, y)[:3] in [w[:3] for w in wing]:
-            p.set(x, y, P.LANTERN[5])
 
 
 # --- animal folk ---------------------------------------------------------------------------
@@ -542,213 +463,6 @@ def beast_frames(nid):
     return {d + str(f): beast_frame(look, d, f) for d in "dulr" for f in (0, 1)}
 
 
-def beast_portrait(nid, mood):
-    look = BEASTS[nid]
-    kind = look["kind"]
-    fur = look["fur"]
-    cl = look.get("clothes")
-    ex = look.get("extra", [])
-    p = Pix(40, 40)
-    cx, cy = 20, 19
-    face = fur[2]
-    # behind: wings, legs
-    if kind == "moth":
-        wing = mix(fur[2], P.WHITE, 0.2)
-        for s in (-1, 1):
-            p.ellipse(cx + s * 13, 26, 8, 12, wing)
-            p.ellipse(cx + s * 13, 26, 4, 6, fur[3])
-    if kind == "spider":
-        for s in (-1, 1):
-            for i in range(4):
-                p.line(cx + s * 8, 28 + i * 3, cx + s * 19, 24 + i * 4, fur[0])
-    # shoulders
-    sh = cl if cl is not None else fur[1]
-    for y in range(30, 40):
-        hw = 12 + (y - 30)
-        p.hline(cx - hw, cx + hw, y, sh if y > 31 else lighter(sh, 0.1))
-    if cl is None:
-        p.ellipse(cx, 37, 6, 5, fur[3])
-    if "apron_full" in ex:
-        p.rect(cx - 7, 32, 14, 8, P.WHITE)
-    if "tailcoat" in ex:
-        p.rect(cx - 2, 31, 4, 9, P.WHITE)
-    if "shawl" in ex:
-        for y in range(30, 35):
-            p.hline(cx - 14 + (y - 30), cx + 14 - (y - 30), y, mix(cl, P.WHITE, 0.3) if y < 32 else cl)
-    if "bandana" in ex:
-        p.rect(cx - 9, 29, 18, 3, P.RED[3])
-        p.ellipse(cx, 33, 3, 2, P.RED[2])
-    if "bowtie" in ex:
-        p.ellipse(cx - 3, 30, 2.5, 1.6, P.RED[3])
-        p.ellipse(cx + 3, 30, 2.5, 1.6, P.RED[3])
-        p.ellipse(cx, 30, 1.3, 1.3, P.RED[2])
-    if "gown" in ex:
-        p.line(cx - 10, 31, cx, 39, P.SILK[3])
-    # head
-    rx, ry = (12, 11) if kind not in ("toad",) else (14, 9)
-    if kind in ("owl", "bird", "crow"):
-        rx, ry = 12, 12
-    p.ellipse(cx, cy, rx, ry, face)
-    for y in range(cy - ry, cy + ry + 1):
-        for x in range(cx + 5, cx + rx + 1):
-            if p.get(x, y)[:3] == face[:3]:
-                p.set(x, y, fur[1])
-    top = cy - ry
-    if kind == "mouse":
-        for s in (-1, 1):
-            p.ellipse(cx + s * 10, top + 2, 6, 6, face)
-            p.ellipse(cx + s * 10, top + 2, 3.5, 3.5, P.PINK[3])
-    elif kind in ("badger", "bear", "otter"):
-        for s in (-1, 1):
-            p.ellipse(cx + s * 9, top + 2, 3.2, 3, fur[1])
-            p.ellipse(cx + s * 9, top + 2, 1.6, 1.5, fur[0])
-    elif kind in ("cat", "fox"):
-        for s in (-1, 1):
-            for k in range(8):
-                p.hline(cx + s * 8 - 4 + k // 2, cx + s * 8 + 4 - k // 2, top + 2 - k, face if k < 6 else fur[0])
-    elif kind == "hare":
-        for s in (-1, 1):
-            p.ellipse(cx + s * 5, top - 9, 3, 10, face)
-            p.ellipse(cx + s * 5, top - 9, 1.4, 7, P.PINK[3])
-    elif kind == "hedgehog":
-        for i in range(13):
-            a = math.pi * (0.05 + i * 0.075)
-            x0 = int(cx - math.cos(a) * (rx - 1))
-            y0 = int(cy - math.sin(a) * (ry - 1))
-            p.line(x0, y0, int(cx - math.cos(a) * (rx + 6)), int(cy - math.sin(a) * (ry + 6)), fur[0])
-        p.ellipse(cx, cy + 3, 8, 7, rgba("e8d6bc"))
-    elif kind == "moth":
-        for s in (-1, 1):
-            p.line(cx + s * 3, top + 1, cx + s * 9, top - 9, fur[3])
-            for k in range(4):
-                p.set(cx + s * (5 + k), top - 3 - k * 2, fur[3])
-                p.set(cx + s * (6 + k), top - 3 - k * 2, fur[3])
-    if "crest" in ex:
-        p.line(cx, top, cx + 3, top - 6, fur[1])
-        p.line(cx + 1, top, cx + 5, top - 5, fur[1])
-    if "mask_face" in ex:
-        p.ellipse(cx, cy + 1, 10, 9, fur[3])
-    if kind == "badger":
-        p.rect(cx - 2, top, 4, 14, P.WHITE)
-        for s in (-1, 1):
-            p.rect(cx + s * 6 - 2, top + 3, 4, 10, fur[0])
-    # face
-    if kind == "owl":
-        for s in (-1, 1):
-            ex0 = cx + s * 5
-            open_ = mood not in ("happy",)
-            p.ellipse(ex0, cy, 4.2, 4.2, P.WHITE)
-            if open_:
-                big = 2.6 if mood == "surprised" else 2
-                p.ellipse(ex0, cy, big, big, P.LANTERN[3] if "mask_face" in ex else INK)
-                p.ellipse(ex0, cy, 1, 1, INK)
-            else:
-                p.hline(ex0 - 2, ex0 + 2, cy, INK)
-            if mood == "angry":
-                p.line(ex0 - 4 * s, cy - 6, ex0 + 3 * s, cy - 4, fur[0])
-            if mood in ("sad", "worried"):
-                p.line(ex0 - 4 * s, cy - 4, ex0 + 3 * s, cy - 6, fur[0])
-        p.rect(cx - 1, cy + 4, 3, 2, P.GOLD[3])
-        p.set(cx, cy + 6, P.GOLD[2])
-    elif kind in ("bird", "crow"):
-        beak = P.GOLD[3] if kind == "bird" else P.STONE[2]
-        people.face_parts(p, cx, cy - 1, mood, face)
-        for k in range(5):
-            p.hline(cx - 2 + k // 2, cx + 2 - k // 2, cy + 4 + k, beak)
-        if mood in ("happy", "surprised"):
-            p.hline(cx - 1, cx + 1, cy + 7, P.RED[2])
-    elif kind == "spider":
-        open_ = mood != "happy"
-        for (x, y) in ((-5, 0), (4, 0), (-8, -3), (7, -3), (-2, -4), (1, -4)):
-            col = P.RED[4] if fur[0][0] < 80 else INK
-            if open_:
-                p.rect(cx + x, cy + y, 2, 2, col)
-            else:
-                p.hline(cx + x, cx + x + 1, cy + y + 1, col)
-        mouth = darker(face, 0.5)
-        if mood == "happy":
-            p.hline(cx - 2, cx + 2, cy + 6, mouth)
-        elif mood in ("sad", "worried"):
-            p.hline(cx - 1, cx + 1, cy + 7, mouth)
-        else:
-            p.hline(cx - 1, cx + 1, cy + 6, mouth)
-    elif kind == "toad":
-        for s in (-1, 1):
-            p.ellipse(cx + s * 7, top + 1, 4, 4, fur[3])
-            if mood == "happy":
-                p.hline(cx + s * 7 - 2, cx + s * 7 + 2, top + 1, INK)
-            else:
-                p.ellipse(cx + s * 7, top + 1, 1.8 if mood != "surprised" else 2.6, 2, INK)
-        m = darker(face, 0.45)
-        if mood == "happy":
-            p.line(cx - 8, cy + 3, cx, cy + 5, m)
-            p.line(cx, cy + 5, cx + 8, cy + 3, m)
-        elif mood in ("angry", "sad", "worried"):
-            p.line(cx - 8, cy + 5, cx, cy + 3, m)
-            p.line(cx, cy + 3, cx + 8, cy + 5, m)
-        else:
-            p.hline(cx - 8, cx + 8, cy + 4, m)
-    else:
-        people.face_parts(p, cx, cy, mood, face, eye=P.GRASS[5] if kind == "cat" else INK)
-        if kind in ("fox", "otter", "bear", "badger", "mouse", "mole", "cat", "hare", "hedgehog"):
-            p.ellipse(cx, cy + 4, 3.5, 2.2, fur[3] if kind != "badger" else P.WHITE)
-            nose = P.PINK[3] if kind in ("mouse", "mole", "hare") else INK
-            p.ellipse(cx - 0.5, cy + 3, 1.6, 1.2, nose)
-        if kind in ("cat", "mouse", "otter"):
-            for s in (-1, 1):
-                p.line(cx + s * 4, cy + 4, cx + s * 11, cy + 3, darker(face, 0.3))
-                p.line(cx + s * 4, cy + 5, cx + s * 11, cy + 6, darker(face, 0.3))
-    # hats and glasses
-    if "glasses" in ex:
-        for x0 in (cx - 8, cx + 2):
-            p.rect(x0, cy - 2, 6, 1, INK)
-            p.rect(x0, cy + 2, 6, 1, INK)
-            p.rect(x0, cy - 2, 1, 5, INK)
-            p.rect(x0 + 5, cy - 2, 1, 5, INK)
-        p.hline(cx - 2, cx + 2, cy - 1, INK)
-    if "hardhat" in ex:
-        p.ellipse(cx, top + 3, 12, 6, P.GOLD[3])
-        p.rect(cx - 13, top + 5, 26, 2, P.GOLD[2])
-        p.rect(cx - 1, top - 2, 3, 3, P.LANTERN[5])
-    if "chef" in ex:
-        p.ellipse(cx, top - 6, 10, 7, P.WHITE)
-        p.rect(cx - 9, top - 3, 18, 5, P.SILK[3])
-    if "thimble" in ex:
-        p.ellipse(cx, top + 2, 10, 7, P.STONE[4])
-        for x in range(cx - 8, cx + 9, 3):
-            for y in range(top - 3, top + 6, 3):
-                if p.get(x, y)[:3] == P.STONE[4][:3]:
-                    p.set(x, y, P.STONE[3])
-        p.rect(cx - 10, top + 6, 20, 2, P.STONE[2])
-    if "tophat" in ex:
-        p.rect(cx - 7, top - 12, 14, 12, rgba("2a2440"))
-        p.rect(cx - 7, top - 3, 14, 2, P.RED[2])
-        p.rect(cx - 12, top - 1, 24, 2, rgba("2a2440"))
-    if "watch" in ex:
-        p.ellipse(cx + 8, 35, 3, 3, P.GOLD[3])
-        p.ellipse(cx + 8, 35, 2, 2, P.WHITE)
-        p.set(cx + 8, 34, INK)
-    if "baton" in ex:
-        p.line(cx + 13, 39, cx + 19, 26, P.WHITE)
-    if "oar" in ex:
-        p.line(cx + 14, 39, cx + 18, 20, P.WOOD[2])
-    if "ladle" in ex:
-        p.line(cx + 14, 39, cx + 17, 24, P.STONE[3])
-        p.ellipse(cx + 17, 23, 3, 2, P.STONE[4])
-    if "cards" in ex:
-        for k in range(3):
-            p.rect(cx - 6 + k * 4, 33 - k, 4, 6, P.WHITE)
-            p.set(cx - 5 + k * 4, 35 - k, P.RED[3])
-    if "brushes" in ex:
-        for k in range(5):
-            p.line(cx + 10 + k, 39, cx + 12 + k * 2, 27, P.WOOD[3])
-            p.set(cx + 12 + k * 2, 26, P.WHITE)
-    if "toothpick" in ex:
-        p.line(cx + 14, 39, cx + 15, 22, P.SAND[3])
-    p.outline(INK)
-    return p
-
-
 # --- specials: the sun, Mote, the Gulpling, a cage, a shadow ------------------------------------
 
 SUN = [rgba("b25a17"), rgba("e08a22"), rgba("f6b93b"), rgba("ffe07a"), rgba("fff6d2")]
@@ -775,20 +489,6 @@ def sun_frame(stage, d, f):
         p.set(cx + ox - 1, cy + 2, darker(SUN[1], 0.3))
         p.set(cx + ox, cy + 3, darker(SUN[1], 0.3))
         p.set(cx + ox + 1, cy + 2, darker(SUN[1], 0.3))
-    p.outline(rgba("7a3410"))
-    return p
-
-
-def sun_portrait(mood):
-    p = Pix(40, 40)
-    cx, cy = 20, 20
-    for k in range(12):
-        a = k / 12 * math.pi * 2
-        p.line(int(cx + math.cos(a) * 13), int(cy + math.sin(a) * 13), int(cx + math.cos(a) * 18), int(cy + math.sin(a) * 18), SUN[2])
-    p.ellipse(cx, cy, 13, 13, SUN[1])
-    p.ellipse(cx - 1, cy - 1, 11.5, 11.5, SUN[2])
-    p.ellipse(cx - 4, cy - 4, 6, 6, SUN[3])
-    people.face_parts(p, cx, cy + 1, mood, SUN[2], eye=rgba("5a2a0a"))
     p.outline(rgba("7a3410"))
     return p
 
@@ -827,16 +527,6 @@ def mote_frame(d, f):
         p.set(9 + ox, cy, INK)
         p.set(7 + ox, cy + 2, darker(P.LANTERN[2], 0.3))
         p.set(8 + ox, cy + 2, darker(P.LANTERN[2], 0.3))
-    p.outline(rgba("7a3410"))
-    return p
-
-
-def mote_portrait(mood):
-    p = Pix(40, 40)
-    import nightprops
-    nightprops.star_shape(p, 20, 21, 17, P.LANTERN[3])
-    nightprops.star_shape(p, 19, 20, 11, P.LANTERN[4])
-    people.face_parts(p, 20, 20, mood, P.LANTERN[3], eye=rgba("5a2a0a"))
     p.outline(rgba("7a3410"))
     return p
 
@@ -909,18 +599,6 @@ def specials(nid):
         return beast_frames(nid)
     if nid in HUMANS:
         return human_frames(nid)
-    return None
-
-
-def portrait(nid, mood):
-    if nid == "sun":
-        return sun_portrait(mood)
-    if nid == "mote":
-        return mote_portrait(mood)
-    if nid in BEASTS:
-        return beast_portrait(nid, mood)
-    if nid in HUMANS:
-        return human_portrait(nid, mood)
     return None
 
 

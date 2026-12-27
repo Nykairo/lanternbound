@@ -122,6 +122,26 @@ class QuestGoalsTest {
 	}
 
 	@Test
+	void aQuestThatGainedOrLostAGoalSinceItWasTakenStillWorks() {
+		QuestDef two = one("t_changed", Goal.wander(2), Goal.levelUp(Skill.FARMING, 1));
+		QuestDef single = one("t_changed", Goal.wander(2));
+		for (QuestDef[] change : new QuestDef[][] {{single, two}, {two, single}}) {
+			QuestLog log = new QuestLog();
+			log.accept(change[0], k -> 20, 0);
+			Quests now = with(change[1]);
+			log.mend(now, k -> 20);
+			QuestState q = log.active.get(0);
+			assertEquals(change[1].goals.size(), q.target.length);
+			assertEquals(change[1].goals.size(), q.progress.length);
+			assertEquals(change[1].goals.size(), q.partner.length);
+			log.onEvent(new SbEvent.IslandEnter(Island.PARK), now, 1);
+			log.onEvent(new SbEvent.IslandEnter(Island.HUB), now, 1);
+			log.onEvent(new SbEvent.SkillLevelUp(Island.HUB, Skill.FARMING, 30), now, 1);
+			assertTrue(q.done, change[0].goals.size() + " goals before, " + change[1].goals.size() + " now");
+		}
+	}
+
+	@Test
 	void unknownLevelsStillGiveAConcreteAsk() {
 		Goal g = Goal.xp(Skill.ALCHEMY, 0.08, 1500);
 		assertEquals("Earn 8% of your next Alchemy level", g.describe(-1));

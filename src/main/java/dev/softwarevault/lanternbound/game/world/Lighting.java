@@ -48,8 +48,8 @@ final class Lighting {
 			g.rect(0, 0, w, h, argb);
 			return;
 		}
-		// the hole sprite is drawn at a whole-number scale; choose the one nearest the radius
-		int scale = Math.max(1, Math.round(hr * 2 / hole.w()));
+		// the light fades out so gently that its picture has to reach a good deal further than the radius
+		float scale = g.fit(hr * 2.9f / hole.w());
 		float size = hole.w() * scale;
 		float left = g.snap(hx - size / 2);
 		float top = g.snap(hy - size / 2);

@@ -5,7 +5,7 @@ All 16x16, anchored in the middle, outlined like the rest of the inventory.
 """
 import math
 
-from px import Pix, rgba, darker, lighter, hash2
+from px import Pix, rgba, darker, hash2
 import palette as P
 
 INK = P.INK

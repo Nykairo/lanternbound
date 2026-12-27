@@ -70,7 +70,7 @@ class MouseTest {
 		}
 
 		@Override
-		public void sprite(Sprite s, float x, float y, int scale, int argb) {
+		public void sprite(Sprite s, float x, float y, float scale, int argb) {
 		}
 
 		@Override

@@ -1,14 +1,13 @@
-"""Everyone you meet: small world sprites built on the hero's body, and 40x40 talking portraits."""
-import math
+"""Everyone you meet: small world sprites built on the hero's body. Their talking faces are in faces.py."""
 
 from PIL import Image
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise, silhouette
+from px import Pix, rgba, mix, darker, lighter
 import palette as P
+import faces
 import hero as H
 
 INK = P.INK
-MOODS = ("neutral", "happy", "sad", "angry", "surprised", "worried")
 
 SKIN = {"pale": rgba("f6d7bf"), "fair": rgba("f2c9a5"), "tan": rgba("d9a06e"), "brown": rgba("a8704a"),
         "dark": rgba("6e4630"), "green": rgba("8cc070"), "frog": rgba("7ab060"), "ghost": rgba("dcecff")}
@@ -555,397 +554,6 @@ def special(nid, d, f):
     raise KeyError(nid)
 
 
-# --- portraits -------------------------------------------------------------------------
-
-PW = 40
-
-
-def face_parts(p, cx, cy, mood, skin, eye=INK, wide=1.0, lashes=False):
-    """Eyes, brows and mouth for a mood. Faces are drawn simple and readable at 1x."""
-    lx, rx = cx - 5, cx + 4
-    ey = cy
-    brow = darker(skin, 0.45)
-    if mood == "happy":
-        for x in (lx, rx):
-            p.set(x - 1, ey, eye)
-            p.set(x, ey - 1, eye)
-            p.set(x + 1, ey - 1, eye)
-            p.set(x + 2, ey, eye)
-    elif mood == "surprised":
-        for x in (lx, rx):
-            p.rect(x - 1, ey - 2, 3, 4, P.WHITE)
-            p.rect(x, ey - 1, 2, 2, eye)
-    else:
-        for x in (lx, rx):
-            p.rect(x, ey - 1, 2, 3 if mood != "angry" else 2, eye)
-            p.set(x, ey - 1, P.WHITE)
-    # brows
-    if mood == "angry":
-        p.line(lx - 2, ey - 4, lx + 2, ey - 2, brow)
-        p.line(rx + 3, ey - 4, rx - 1, ey - 2, brow)
-    elif mood in ("sad", "worried"):
-        p.line(lx - 2, ey - 2, lx + 2, ey - 4, brow)
-        p.line(rx + 3, ey - 2, rx - 1, ey - 4, brow)
-    elif mood == "surprised":
-        p.hline(lx - 1, lx + 2, ey - 5, brow)
-        p.hline(rx - 1, rx + 2, ey - 5, brow)
-    else:
-        p.hline(lx - 1, lx + 2, ey - 3, brow)
-        p.hline(rx - 1, rx + 2, ey - 3, brow)
-    if lashes:
-        p.set(lx - 2, ey - 1, eye)
-        p.set(rx + 3, ey - 1, eye)
-    # cheeks
-    if mood == "happy":
-        p.set(lx - 2, ey + 3, P.PINK[3])
-        p.set(rx + 3, ey + 3, P.PINK[3])
-    # mouth
-    my = cy + 7
-    mc = darker(skin, 0.55)
-    if mood == "happy":
-        p.hline(cx - 3, cx + 2, my, mc)
-        p.set(cx - 4, my - 1, mc)
-        p.set(cx + 3, my - 1, mc)
-        p.hline(cx - 2, cx + 1, my + 1, P.RED[2])
-    elif mood == "sad":
-        p.hline(cx - 2, cx + 1, my, mc)
-        p.set(cx - 3, my + 1, mc)
-        p.set(cx + 2, my + 1, mc)
-    elif mood == "angry":
-        p.rect(cx - 3, my, 6, 2, mc)
-        p.hline(cx - 2, cx + 1, my, P.WHITE)
-    elif mood == "surprised":
-        p.ellipse(cx - 0.5, my + 1, 2, 2.2, mc)
-    elif mood == "worried":
-        p.set(cx - 3, my + 1, mc)
-        p.set(cx - 2, my, mc)
-        p.set(cx - 1, my + 1, mc)
-        p.set(cx, my, mc)
-        p.set(cx + 1, my + 1, mc)
-    else:
-        p.hline(cx - 2, cx + 1, my, mc)
-
-
-def portrait_human(look, mood):
-    p = Pix(PW, PW)
-    skin = SKIN[look["skin"]]
-    hair = look["hair"]
-    clothes = look["clothes"]
-    ex = look.get("extra", [])
-    cx, cy = 20, 18
-    old = look.get("age", 0)
-    # shoulders
-    for y in range(31, 40):
-        hw = 13 + (y - 31)
-        p.hline(cx - hw, cx + hw, y, clothes if y > 32 else lighter(clothes, 0.1))
-    p.rect(cx - 3, 27, 6, 5, darker(skin, 0.12))
-    hs = look.get("hairstyle")
-    if hs in ("long",) or "hood" in ex:
-        back = darker(clothes, 0.2) if "hood" in ex else darker(hair, 0.1)
-        p.ellipse(cx, cy + 3, 12, 14, back)
-    # head
-    p.ellipse(cx, cy + 1, 9.5, 11, skin)
-    for y in range(cy - 9, cy + 12):
-        for x in range(cx + 4, cx + 10):
-            if p.get(x, y)[:3] == skin[:3]:
-                p.set(x, y, darker(skin, 0.1))
-    p.set(cx - 10, cy + 2, skin)
-    p.set(cx + 10, cy + 2, darker(skin, 0.1))
-    # hair
-    if hs == "bald":
-        p.ellipse(cx - 3, cy - 7, 3, 1.5, lighter(skin, 0.15))
-    elif hs != "hood":
-        p.ellipse(cx, cy - 6, 10.5, 6, hair)
-        p.ellipse(cx - 2, cy - 8, 6, 3, lighter(hair, 0.15))
-        for x in range(cx - 9, cx + 10, 3):
-            p.set(x, cy - 1, hair)
-            p.set(x + 1, cy - 2, hair)
-        if hs == "bun":
-            p.ellipse(cx, cy - 13, 4, 3, hair)
-        if hs == "spiky":
-            for x in range(cx - 8, cx + 9, 4):
-                p.line(x, cy - 9, x + 2, cy - 14, hair)
-        if hs == "long":
-            p.rect(cx - 11, cy - 4, 3, 16, hair)
-            p.rect(cx + 9, cy - 4, 3, 16, darker(hair, 0.1))
-    if "hood" in ex:
-        hood = darker(clothes, 0.1)
-        for y in range(cy - 14, cy + 2):
-            for x in range(cx - 13, cx + 14):
-                d = ((x - cx) / 13) ** 2 + ((y - cy + 2) / 13) ** 2
-                inner = ((x - cx) / 9.5) ** 2 + ((y - cy - 1) / 10.5) ** 2
-                if d <= 1 and inner > 1:
-                    p.set(x, y, hood)
-    face_parts(p, cx, cy + 1, mood, skin, lashes=look.get("skin") in ("fair", "pale") and hs in ("bun", "long"))
-    if old:
-        p.line(cx - 8, cy + 4, cx - 6, cy + 6, darker(skin, 0.2))
-        p.line(cx + 7, cy + 4, cx + 5, cy + 6, darker(skin, 0.2))
-    # extras on top
-    if "beard" in ex or "beard_long" in ex or "beard_short" in ex:
-        n = 9 if "beard_long" in ex else 5 if "beard" in ex else 3
-        for y in range(cy + 5, cy + 6 + n):
-            hw = 8 - max(0, y - (cy + 6 + n - 4)) * 2
-            for x in range(cx - hw, cx + hw):
-                if not (y in (cy + 8, cy + 9) and abs(x - cx) < 3 and mood in ("happy", "surprised", "angry")):
-                    p.set(x, y, hair if (x + y) % 5 else darker(hair, 0.15))
-    if "moustache" in ex:
-        p.hline(cx - 5, cx + 4, cy + 6, hair)
-        p.set(cx - 6, cy + 7, hair)
-        p.set(cx + 5, cy + 7, hair)
-    if "glasses" in ex:
-        for x0 in (cx - 7, cx + 2):
-            p.rect(x0, cy - 1, 6, 1, INK)
-            p.rect(x0, cy + 3, 6, 1, INK)
-            p.rect(x0, cy - 1, 1, 5, INK)
-            p.rect(x0 + 5, cy - 1, 1, 5, INK)
-        p.hline(cx - 1, cx + 1, cy, INK)
-    if "blindfold" in ex:
-        p.rect(cx - 10, cy - 1, 21, 4, P.VIOLET[3])
-        p.hline(cx - 10, cx + 10, cy - 1, P.VIOLET[4])
-        p.set(cx + 2, cy, P.LANTERN[5])
-    if "warpaint" in ex:
-        p.rect(cx - 8, cy + 2, 3, 1, P.RED[3])
-        p.rect(cx + 6, cy + 2, 3, 1, P.RED[3])
-    if "freckles" in ex:
-        for (x, y) in ((cx - 7, cy + 3), (cx - 5, cy + 4), (cx + 5, cy + 3), (cx + 7, cy + 4)):
-            p.set(x, y, darker(skin, 0.25))
-    if "tophat" in ex:
-        p.rect(cx - 7, cy - 22, 14, 12, rgba("2a2440"))
-        p.rect(cx - 7, cy - 13, 14, 2, P.RED[2])
-        p.rect(cx - 12, cy - 11, 24, 2, rgba("2a2440"))
-    if "helmet" in ex:
-        p.ellipse(cx, cy - 7, 11, 7, P.STONE[3])
-        p.rect(cx - 11, cy - 5, 22, 2, P.STONE[2])
-        p.ellipse(cx - 3, cy - 10, 4, 2, P.STONE[4])
-    if "hardhat" in ex:
-        p.ellipse(cx, cy - 7, 11, 6, P.GOLD[3])
-        p.rect(cx - 12, cy - 4, 24, 2, P.GOLD[2])
-        p.rect(cx - 1, cy - 12, 3, 3, P.LANTERN[5])
-    if "crown" in ex:
-        p.rect(cx - 8, cy - 12, 16, 4, P.GOLD[3])
-        for x in (cx - 8, cx - 1, cx + 6):
-            p.rect(x, cy - 15, 2, 3, P.GOLD[4])
-        p.set(cx, cy - 10, P.RED[3])
-    if "strawhat" in ex:
-        p.ellipse(cx, cy - 8, 15, 4, P.SAND[2])
-        p.ellipse(cx, cy - 11, 8, 4, P.SAND[3])
-        p.rect(cx - 8, cy - 10, 16, 2, P.RED[3])
-    if "cap" in ex:
-        p.ellipse(cx, cy - 8, 10, 5, clothes)
-        p.rect(cx - 2, cy - 6, 12, 2, darker(clothes, 0.3))
-    if "chef" in ex:
-        p.ellipse(cx, cy - 14, 9, 6, P.WHITE)
-        p.rect(cx - 8, cy - 11, 16, 4, P.SILK[3])
-    if "winterhat" in ex:
-        p.ellipse(cx, cy - 9, 10, 6, P.RED[3])
-        p.rect(cx - 10, cy - 6, 20, 3, P.WHITE)
-        p.ellipse(cx + 1, cy - 16, 3, 3, P.WHITE)
-    if "horns" in ex:
-        for s in (-1, 1):
-            p.line(cx + s * 8, cy - 8, cx + s * 13, cy - 16, P.BONE[4])
-            p.line(cx + s * 9, cy - 8, cx + s * 14, cy - 15, P.BONE[3])
-    if "leafcrown" in ex:
-        for x in range(cx - 9, cx + 10, 3):
-            p.ellipse(x, cy - 9, 1.5, 1.2, P.LEAF[4])
-    if "fur" in ex:
-        for x in range(cx - 16, cx + 17):
-            p.set(x, 31 + (x % 3), P.BONE[3])
-            p.set(x, 32 + (x % 2), P.BONE[2])
-    if "scarf" in ex:
-        p.rect(cx - 10, 29, 20, 3, P.RED[3])
-    if "chain" in ex:
-        for x in range(cx - 8, cx + 9):
-            p.set(x, 34 + abs(x - cx) // 3, P.GOLD[3])
-    if "apron" in ex or "apron_leather" in ex:
-        c = P.WOOD[2] if "apron_leather" in ex else P.SILK[4]
-        p.rect(cx - 6, 34, 12, 6, c)
-    if "stars" in ex:
-        for (x, y) in ((cx - 11, 36), (cx + 9, 35), (cx + 4, 38)):
-            p.set(x, y, P.LANTERN[5])
-    if "satchel" in ex:
-        p.line(cx - 12, 31, cx + 8, 39, P.WOOD[2])
-    if "lantern_staff" in ex:
-        p.ellipse(cx + 14, 24, 3, 3, P.LANTERN[5])
-        p.rect(cx + 13, 27, 2, 13, P.WOOD[1])
-    if "braids" in ex:
-        p.rect(cx - 12, cy + 2, 3, 12, hair)
-        p.rect(cx + 10, cy + 2, 3, 12, hair)
-    if "bow" in ex:
-        p.line(cx + 15, 22, cx + 17, 38, P.WOOD[2])
-    p.outline(INK)
-    if look.get("ghost"):
-        px = p.p
-        for y in range(PW):
-            for x in range(PW):
-                c = px[x, y]
-                if c[3]:
-                    px[x, y] = (min(255, c[0] + 20), min(255, c[1] + 25), min(255, c[2] + 35), 190 if y < 32 else max(40, 190 - (y - 32) * 20))
-    return p
-
-
-def portrait_special(nid, mood):
-    p = Pix(PW, PW)
-    cx, cy = 20, 20
-    if nid == "pip":
-        for r, c in ((14, rgba("ffe07a", 70)), (11, P.LANTERN[3]), (9, P.LANTERN[4]), (5, P.LANTERN[5])):
-            p.ellipse(cx, cy + 2, r, r, c)
-        face_parts(p, cx, cy, mood, P.LANTERN[3])
-        p.outline(rgba("7a3410"))
-        return p
-    if nid == "burlap":
-        p.ellipse(cx, cy + 4, 12, 13, P.SAND[3])
-        for y in range(cy - 6, cy + 16, 4):
-            p.hline(cx - 9, cx + 9, y, P.SAND[2])
-        p.ellipse(cx, cy - 8, 17, 4, P.SAND[2])
-        p.ellipse(cx, cy - 12, 9, 5, P.SAND[3])
-        p.rect(cx - 9, cy - 10, 18, 2, P.RED[3])
-        face_parts(p, cx, cy + 3, mood, P.SAND[2])
-        for x in range(cx - 4, cx + 4, 2):
-            p.set(x, cy + 12, P.WOOD[1])
-        p.rect(cx - 12, 34, 24, 6, P.RED[2])
-        p.outline(INK)
-        return p
-    if nid == "grandmother":
-        for y in range(PW):
-            for x in range(PW):
-                n = smooth_noise(x, y * 3, 4, 5)
-                p.set(x, y, P.WOOD[1] if n < 0.3 else P.WOOD[2] if n < 0.7 else P.WOOD[3])
-        for x in range(PW):
-            for y in range(0, 6 + int(hash2(x, 1, 2) * 4)):
-                p.set(x, y, P.MOSS[3] if y % 2 else P.MOSS[2])
-        for ex in (cx - 7, cx + 7):
-            p.ellipse(ex, cy, 4, 3.5 if mood != "happy" else 1.5, INK)
-            if mood != "happy":
-                p.set(ex - 1, cy - 1, P.LANTERN[4])
-        mood_mouth = {"happy": (cx - 6, cx + 6, cy + 10), "sad": (cx - 4, cx + 4, cy + 12)}.get(mood, (cx - 5, cx + 5, cy + 11))
-        p.hline(mood_mouth[0], mood_mouth[1], mood_mouth[2], INK)
-        if mood == "happy":
-            p.set(mood_mouth[0] - 1, mood_mouth[2] - 1, INK)
-            p.set(mood_mouth[1] + 1, mood_mouth[2] - 1, INK)
-        return p
-    if nid == "nix":
-        look = dict(skin="pale", hair=rgba("3a2560"), clothes=P.VIOLET[2], extra=[], hairstyle="bun")
-        p = portrait_human(look, mood)
-        for (x, y) in ((16, 13), (23, 13), (18, 11), (21, 11)):
-            p.set(x, y, P.RED[3])
-        for s in (-1, 1):
-            for i in range(3):
-                p.line(cx + s * 14, 30 + i * 3, cx + s * 19, 26 + i * 4, INK)
-        return p
-    if nid == "vey":
-        p.ellipse(cx, cy + 4, 16, 14, P.VIOLET[1])
-        p.ellipse(cx, cy + 2, 13, 11, P.VIOLET[2])
-        eyes = [(cx - 6, cy - 2), (cx + 5, cy - 2), (cx - 3, cy - 5), (cx + 2, cy - 5), (cx - 9, cy + 1), (cx + 8, cy + 1), (cx - 2, cy + 1), (cx + 1, cy + 1)]
-        col = P.RED[4] if mood != "sad" else P.VIOLET[5]
-        for (x, y) in eyes:
-            if mood == "happy":
-                p.hline(x - 1, x + 1, y, col)
-            else:
-                p.rect(x - 1, y - 1, 2 if mood != "surprised" else 3, 2 if mood != "surprised" else 3, col)
-        for s in (-1, 1):
-            p.line(cx + s * 3, cy + 8, cx + s * 4, cy + 13, P.BONE[3])
-        p.outline(INK)
-        return p
-    if nid == "gizzle":
-        look = dict(skin="green", hair=rgba("2a1a16"), clothes=rgba("a2683e"), extra=["glasses"], hairstyle="bald")
-        p = portrait_human(look, mood)
-        for s in (-1, 1):
-            for i in range(6):
-                p.set(cx + s * (10 + i), cy - 2 - i, SKIN["green"])
-                p.set(cx + s * (10 + i), cy - 1 - i, darker(SKIN["green"], 0.2))
-        return p
-    if nid == "marigold":
-        p.ellipse(cx, cy + 8, 15, 11, P.GRASS[3])
-        p.ellipse(cx, cy + 12, 10, 6, P.SAND[4])
-        p.ellipse(cx, cy, 13, 9, P.GRASS[4])
-        for s in (-1, 1):
-            p.ellipse(cx + s * 7, cy - 8, 4.5, 4.5, P.GRASS[4])
-            p.ellipse(cx + s * 7, cy - 8, 3, 3, P.WHITE)
-        face_parts(p, cx, cy - 7, mood, P.GRASS[4], wide=1.4)
-        p.rect(cx - 10, 33, 20, 7, P.PINK[4])
-        p.ellipse(cx + 9, cy - 13, 3, 2, P.PINK[3])
-        p.outline(INK)
-        return p
-    if nid == "lumen":
-        for r, c in ((16, rgba("8db5f0", 50)), (12, rgba("8db5f0", 120)), (9, P.CRYSTAL[3]), (6, P.CRYSTAL[4]), (3, P.WHITE)):
-            p.ellipse(cx, cy, r, r * 1.1, c)
-        face_parts(p, cx, cy, mood, P.CRYSTAL[3])
-        return p
-    raise KeyError(nid)
-
-
-def hero_portrait_layers():
-    """Grey layers the game tints with the player's chosen colours."""
-    look = dict(skin="pale", hair=rgba("ffffff"), clothes=rgba("ffffff"), extra=[], hairstyle="short")
-    full = portrait_human(dict(look, skin="ghost"), "neutral")
-    skin_l = Pix(PW, PW)
-    hair_l = Pix(PW, PW)
-    cloak_l = Pix(PW, PW)
-    line_l = Pix(PW, PW)
-    cx, cy = 20, 18
-    for y in range(31, 40):
-        hw = 13 + (y - 31)
-        for x in range(cx - hw, cx + hw + 1):
-            cloak_l.set(x, y, rgba("d8d8d8") if y > 32 else rgba("ffffff"))
-    for y in range(27, 32):
-        for x in range(cx - 3, cx + 3):
-            skin_l.set(x, y, rgba("c8c8c8"))
-    for y in range(PW):
-        for x in range(PW):
-            dx = (x + 0.5 - cx) / 9.5
-            dy = (y + 0.5 - cy - 1) / 11
-            if dx * dx + dy * dy <= 1:
-                skin_l.set(x, y, rgba("e8e8e8") if x < cx + 4 else rgba("c8c8c8"))
-    hair_l.ellipse(cx, cy - 6, 10.5, 6, rgba("d0d0d0"))
-    hair_l.ellipse(cx - 2, cy - 8, 6, 3, rgba("ffffff"))
-    for x in range(cx - 9, cx + 10, 3):
-        hair_l.set(x, cy - 1, rgba("d0d0d0"))
-        hair_l.set(x + 1, cy - 2, rgba("d0d0d0"))
-    hair_l.rect(cx - 10, cy - 4, 2, 8, rgba("c0c0c0"))
-    hair_l.rect(cx + 9, cy - 4, 2, 8, rgba("b0b0b0"))
-    face_parts(line_l, cx, cy + 1, "neutral", rgba("e0b090"))
-    # the pupils get their own layer so they can take the colour of the player's eyes
-    eyes_l = Pix(PW, PW)
-    probe = Pix(PW, PW)
-    mark = rgba("ff00ff")
-    face_parts(probe, cx, cy + 1, "neutral", rgba("e0b090"), eye=mark)
-    for y in range(PW):
-        for x in range(PW):
-            if probe.p[x, y][:3] == mark[:3] and probe.p[x, y][3]:
-                line_l.p[x, y] = (0, 0, 0, 0)
-                eyes_l.set(x, y, rgba("ffffff"))
-    # a beard for skins that have one: the jaw below the mouth line, up the cheeks a little,
-    # leaving the mouth (on the line layer) showing
-    beard_l = Pix(PW, PW)
-    for y in range(23, 31):
-        for x in range(PW):
-            dx = (x + 0.5 - cx) / 9.5
-            dy = (y + 0.5 - cy - 1) / 11
-            if dx * dx + dy * dy > 1:
-                continue
-            side = abs(x + 0.5 - cx)
-            if y >= 26 or side >= 7 - (y - 23):
-                shade = "ffffff" if y < 29 else "cfcfcf"
-                beard_l.set(x, y, rgba(shade))
-    # the scarf, like the sprite's, tinted at runtime
-    scarf_l = Pix(PW, PW)
-    for x in range(cx - 10, cx + 10):
-        scarf_l.set(x, 29, rgba("ffffff"))
-        scarf_l.set(x, 30, rgba("cfcfcf"))
-    union = Pix(PW, PW)
-    for l in (cloak_l, skin_l, hair_l):
-        union.paste(l, 0, 0)
-    union.outline(INK)
-    # outline-only pixels go on the line layer
-    up = union.p
-    for y in range(PW):
-        for x in range(PW):
-            if up[x, y][:3] == INK[:3] and up[x, y][3]:
-                line_l.set(x, y, INK)
-    return {"skin": skin_l, "hair": hair_l, "cloak": cloak_l, "line": line_l, "scarf": scarf_l, "eyes": eyes_l,
-            "beard": beard_l}
-
-
 def hero_extra_frames(sprites):
     """Poses only the ending needs: sitting on the bench and asleep in bed."""
     fr = H.frames()
@@ -981,7 +589,6 @@ def build(sprites, npcs):
     import nightfolk  # the Night Road folk live in their own file; it imports this one
     import isles  # and so do the crier and the mayor's stand-ins
     for nid, (name, has_portrait) in npcs.items():
-        night = None
         if nid in SPECIAL:
             frames = special_frames(nid)
         elif nid in NPC:
@@ -989,7 +596,7 @@ def build(sprites, npcs):
         elif nid in isles.LOOKS:
             frames = isles.frames(nid)
         else:
-            night = frames = nightfolk.specials(nid)
+            frames = nightfolk.specials(nid)
             if frames is None:
                 raise KeyError("no look for npc " + nid)
         for key, pix in frames.items():
@@ -997,19 +604,9 @@ def build(sprites, npcs):
             oy = pix.h - 2
             sprites["npc.%s.%s" % (nid, key)] = (pix.img, ox, oy)
         if has_portrait:
-            for mood in MOODS:
-                if nid in isles.LOOKS:
-                    pt = isles.portrait(nid, mood)
-                elif night is not None:
-                    pt = nightfolk.portrait(nid, mood)
-                    if pt is None:
-                        raise KeyError("no portrait for npc " + nid)
-                elif nid in SPECIAL:
-                    pt = portrait_special(nid, mood)
-                else:
-                    pt = portrait_human(NPC[nid], mood)
-                sprites["portrait.%s.%s" % (nid, mood)] = (pt.img, 0, 0)
+            for mood in faces.MOODS:
+                sprites["portrait.%s.%s" % (nid, mood)] = (faces.portrait(nid, mood).img, 0, 0)
     nightfolk.sun_stages(sprites)
-    for layer, pix in hero_portrait_layers().items():
+    for layer, pix in faces.hero_layers().items():
         sprites["portrait.hero.%s" % layer] = (pix.img, 0, 0)
     hero_extra_frames(sprites)

@@ -3,9 +3,9 @@ houses (upper left), same outlines, and every one of them round or square enough
 """
 import math
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise
+from px import Pix, rgba, mix, darker, hash2, smooth_noise
 import palette as P
-from houses import tone, ramp, finish, shingle, SLATE, GLOW, TIMBER, THATCH
+from houses import tone, ramp, finish, shingle, GLOW, THATCH
 
 INK = P.INK
 IRON = ramp("1c1b2c", "2e2d42", "45445c", "63627c", "8a89a2", "b8b8cb")

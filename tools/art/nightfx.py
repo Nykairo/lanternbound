@@ -5,7 +5,7 @@ so a glance at a bullet tells you who fired it. Frames: 0 and 1, swapped twelve 
 """
 import math
 
-from px import Pix, rgba, darker, lighter
+from px import Pix, rgba, darker
 import palette as P
 
 INK = P.INK

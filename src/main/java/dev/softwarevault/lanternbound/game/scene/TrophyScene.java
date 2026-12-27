@@ -111,13 +111,7 @@ public final class TrophyScene extends Scene {
 		int cw = r[2] - 200 - 14;
 		int base = r[1] + 92;
 		// a little plinth with the light on it
-		g.rect(cx - 34, r[1] + 30, 68, 70, 0xFF2C2140);
-		g.frame(cx - 34, r[1] + 30, 68, 70, 0xFF6A4A30);
-		for (int i = 0; i < 4; i++) {
-			g.rect(cx - 7 - i * 6, r[1] + 31 + i * 14, 14 + i * 12, base - r[1] - 33 - i * 14, 0x10FFE9A8);
-		}
-		g.rect(cx - 22, base - 2, 44, 3, 0xFFB4824A);
-		g.rect(cx - 22, base + 1, 44, 6, 0xFF7C4A2C);
+		g.sprite(game.atlas().get("ui.niche"), cx - 34, r[1] + 30, 1, Canvas.WHITE);
 		Sprite big = game.atlas().get("trophy." + t.icon());
 		g.sprite(big, cx - big.ox() * 3, base - 3 - big.oy() * 3, 3, Canvas.WHITE);
 		float shine = game.time() % 2.4f;

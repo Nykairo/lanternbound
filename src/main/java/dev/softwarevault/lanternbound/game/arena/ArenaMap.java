@@ -111,11 +111,13 @@ final class ArenaMap {
 			if (!Props.exists(prop)) {
 				continue;
 			}
-			// nothing stands on top of or right behind something else; big things need more room
+			// nothing stands on top of something else; big things need more room, and one above the other
+			// they need more still, because they are taller than the ground they stand on
 			int wide = Props.get(prop).sw() > 22 ? 3 : 2;
 			boolean free = true;
 			for (int[] o : taken) {
-				free &= Math.abs(o[0] - x) >= Math.max(wide, o[2]) || Math.abs(o[1] - y) >= Math.max(wide, o[2]);
+				int room = Math.max(wide, o[2]);
+				free &= Math.abs(o[0] - x) >= room || Math.abs(o[1] - y) >= room + 2;
 			}
 			if (free && fits(open, Props.get(prop), x, y, sx, sy)) {
 				lines.add("prop " + prop + " " + x + " " + y);

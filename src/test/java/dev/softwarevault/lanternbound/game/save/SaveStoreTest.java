@@ -122,6 +122,23 @@ class SaveStoreTest {
 	}
 
 	@Test
+	void aSaveStillWaitingInLineNeverLandsOnANewerOne() throws Exception {
+		Path dir = Files.createTempDirectory("lb-store");
+		SaveStore store = new SaveStore(dir, ME, errors::add);
+		SaveGame s = make(1, ME, "Wren", 0);
+		for (int i = 1; i <= 200; i++) {
+			s.hero.glimmers = i;
+			store.saveAsync(s);
+		}
+		s.hero.glimmers = 5000;
+		store.saveNow(s);
+		store.flush();
+		assertEquals(5000, store.load(1).save().hero.glimmers);
+		store.close();
+		assertTrue(errors.isEmpty(), errors.toString());
+	}
+
+	@Test
 	void backgroundWritesFinishAndDeleteCleansUp() throws Exception {
 		Path dir = Files.createTempDirectory("lb-store");
 		SaveStore store = new SaveStore(dir, ME, errors::add);

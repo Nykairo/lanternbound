@@ -109,6 +109,7 @@ public final class Core {
 			SaveStore.Loaded l = store.load(slot);
 			if (l.save() != null && !l.save().retired) {
 				active = l.save();
+				active.quests.mend(quests, this::skillLevel);
 			}
 		}
 		if (game != null) {
@@ -164,6 +165,9 @@ public final class Core {
 			saveActive(true);
 		}
 		active = save;
+		if (save != null) {
+			save.quests.mend(quests, this::skillLevel);
+		}
 		accountData.activeSlot = save == null ? -1 : save.slot;
 		accountData.save(store.folder());
 		lastAccountSave = platform.now();

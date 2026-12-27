@@ -6,8 +6,8 @@ import math
 
 import numpy as np
 
-from px import Pix, rgba, mix, darker, lighter
-from clay import Clay, joint, fur, rough, scales, plates, both, noise
+from px import rgba, mix, darker, lighter
+from clay import Clay, joint, fur, rough, scales, plates
 import palette as P
 
 INK = P.INK

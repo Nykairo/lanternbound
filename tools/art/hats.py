@@ -2,12 +2,13 @@
 
   hat.<id>.<d|u|l|r><0|1>   worn; two frames so a propeller can spin and a candle can flicker
   hat.<id>.icon             24x24, for the stall and the hat stand
-  hat.<id>.big              worn on the 40x40 talking portrait
+  hat.<id>.big              worn on the 40x40 talking portrait; that one is sculpted in faces.py
 
 Rows are 20 wide. Column 2 is the left edge of the hero's 16x24 frame, and each view says which
 row of that frame its first line belongs to, so a tall hat can start well above the head.
 """
 
+import faces
 from px import Pix, rgba, trim
 import palette as P
 
@@ -454,71 +455,13 @@ def icon(hid):
     return out
 
 
-def big(hid):
-    """The hat on the talking portrait, cut to its 44x44 card like a photograph would be.
-
-    The portrait's head is one and a half times as wide as the walking one, so the hat is grown
-    three times without its outline, halved, and outlined afresh.
-    """
-    hat = HATS[hid]
-    start, rows = hat["d"]
-    small = Pix(20, len(rows))
-    for y, row in enumerate(rows):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                small.set(x, y, C[ch])
-    tall = _scale3(small)
-    out = Pix(CARD, CARD)
-    drop = 13 if hid == "pumpkin" else 11  # a pumpkin goes over the whole face
-    for y in range(0, tall.h - 1, 2):
-        for x in range(0, tall.w - 1, 2):
-            c = tall.p[x + 1, y + 1]
-            if c[3]:
-                # column 9.5 is the middle of the head; row 2 of the frame is where the hair starts
-                px_ = 22 + int(round((x // 2) - 9.5 * 1.5))
-                py_ = drop + int(round((start - 2) * 1.5)) + y // 2
-                out.set(px_, py_, c)
-    out.outline(INK)
-    return out
-
-
-def _scale3(p):
-    """Scale3x: three times the size with the stairs taken off the diagonals."""
-    w, h = p.w, p.h
-    sp = p.p
-
-    def at(x, y):
-        return sp[x, y] if 0 <= x < w and 0 <= y < h else (0, 0, 0, 0)
-
-    out = Pix(w * 3, h * 3)
-    for y in range(h):
-        for x in range(w):
-            a, b, c = at(x - 1, y - 1), at(x, y - 1), at(x + 1, y - 1)
-            d, e, f = at(x - 1, y), at(x, y), at(x + 1, y)
-            g, hh, i = at(x - 1, y + 1), at(x, y + 1), at(x + 1, y + 1)
-            cell = [e] * 9
-            if b != hh and d != f:
-                cell[0] = d if d == b else e
-                cell[1] = b if (d == b and e != c) or (b == f and e != a) else e
-                cell[2] = f if b == f else e
-                cell[3] = d if (d == b and e != g) or (d == hh and e != a) else e
-                cell[5] = f if (b == f and e != i) or (hh == f and e != c) else e
-                cell[6] = d if d == hh else e
-                cell[7] = hh if (d == hh and e != i) or (hh == f and e != g) else e
-                cell[8] = f if hh == f else e
-            for k, col in enumerate(cell):
-                if col[3]:
-                    out.p[x * 3 + k % 3, y * 3 + k // 3] = col
-    return out
-
-
 def build(sprites):
     for hid in ORDER:
         for d in ("d", "u", "l", "r"):
             for f in (0, 1):
                 sprites["hat.%s.%s%d" % (hid, d, f)] = trim(worn(hid, d, f).img, ANCHOR[0], ANCHOR[1])
         sprites["hat.%s.icon" % hid] = (icon(hid).img, 0, 0)
-        sprites["hat.%s.big" % hid] = (big(hid).img, 0, 0)
+        sprites["hat.%s.big" % hid] = (faces.stall_hat(hid).img, 0, 0)
 
 
 def preview(path):
@@ -558,8 +501,7 @@ def preview(path):
 
 def preview_big(path):
     from PIL import Image
-    import people
-    lay = people.hero_portrait_layers()
+    lay = faces.hero_layers()
     tint = dict(skin=rgba("f2c9a5"), hair=rgba("8a4f2d"), cloak=rgba("3b7fbf"), scarf=P.LANTERN[3], eyes=rgba("231a33"))
     face = Image.new("RGBA", (CARD, CARD), rgba("3a2e56"))
     for k in ("cloak", "skin", "hair", "scarf", "eyes", "line"):
@@ -576,7 +518,7 @@ def preview_big(path):
     sheet = Image.new("RGBA", (8 * 48, 2 * 48), (40, 30, 60, 255))
     for i, hid in enumerate(ORDER):
         card = face.copy()
-        card.alpha_composite(big(hid).img)
+        card.alpha_composite(faces.stall_hat(hid).img)
         sheet.alpha_composite(card, ((i % 8) * 48 + 2, (i // 8) * 48 + 2))
     sheet = sheet.resize((sheet.size[0] * 3, sheet.size[1] * 3), Image.NEAREST)
     sheet.save(path)

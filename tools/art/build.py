@@ -16,6 +16,7 @@ import hats
 import hero
 import home
 import javadata
+import memories
 import pack
 import people
 import pets
@@ -81,7 +82,7 @@ def check(sprites):
              for pose in pets.POSES + ("rest",) for o in ("", ".o")]
     need += ["hat.%s.%s%d" % (h, d, f) for h in javadata.hats() for d in "dulr" for f in (0, 1)]
     need += ["hat.%s.%s" % (h, v) for h in javadata.hats() for v in ("icon", "big")]
-    need += ["trophy." + t for t in javadata.trophy_icons()]
+    need += ["trophy." + t for t in javadata.trophy_icons()] + ["ui.niche", "ui.card", "ui.card_dim"]
     need += ["ui.tab." + t for t in home.TABS] + ["ui.medal.%d" % t for t in range(4)]
     need += ["fx.zed.0", "fx.zed.1", "fx.zed.2", "fx.firefly.0", "fx.firefly.1", "fx.heart.0", "fx.heart.1"]
     need += ["portrait.hero.%s" % l for l in ("skin", "hair", "cloak", "line", "scarf", "eyes", "beard")]
@@ -95,9 +96,12 @@ def check(sprites):
     need += ["fx.shadow", "fx.shadow_s", "fx.shadow_l", "fx.dark_hole", "fx.glow_s", "fx.glow_m", "fx.glow_l", "fx.echo_orb",
              "fx.warn_dot", "fx.warn_16", "fx.warn_32", "fx.warn_48", "fx.star", "fx.plus", "fx.petal", "fx.snow", "fx.ash",
              "fx.mote", "sky.cloud0", "sky.dark0", "sky.isle0", "fx.p_bolt.0", "fx.glimmer.0", "fx.puff.0", "fx.echo.0", "fx.swoosh.da.0"]
-    need += ["map.world", "map.fog", "map.node", "map.node_lit", "title.logo", "title.isles", "title.lantern"]
-    need += ["retire." + n for n in ("house", "planks", "bench", "bed", "window", "lantern", "stone", "crop0", "crop1", "crop2", "crop3")]
-    for v in scenes.VISIONS:
+    need += ["map.world", "map.fog", "map.node", "map.node_lit", "title.logo", "title.lantern", "title.lantern_big", "title.bank0", "title.bank1"]
+    need += ["title.isle%d" % i for i in range(5)]
+    need += ["retire." + n for n in ("house", "house_snow", "glow", "glow_snow", "planks", "bench", "bed", "quilt", "lantern", "stone",
+                                     "crop0", "crop1", "crop2", "crop3", "road", "hill0", "hill1", "hill2", "hill3", "dusk", "night",
+                                     "room", "shade", "patch", "soil")]
+    for v in memories.VISIONS:
         need.append("vision." + v)
     return [n for n in need if n not in sprites]
 

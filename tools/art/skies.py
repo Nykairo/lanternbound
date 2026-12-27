@@ -1,7 +1,7 @@
 """What drifts past the edge of the islands: clouds in three sizes and other islands, far away."""
 import math
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise
+from px import Pix, rgba, mix, hash2, smooth_noise
 import palette as P
 from houses import tone, ramp
 

@@ -92,8 +92,23 @@ public final class Font {
 		draw(g, text, x, y, argb);
 	}
 
+	/**
+	 * An outline is drawn in eight or nine copies. See-through ones would pile up into a dark smear that is still
+	 * there when the words have faded, so each copy gets only its share, and the line goes before the words do.
+	 */
+	private static int share(int outline) {
+		int a = outline >>> 24;
+		if (a >= 0xFE) {
+			return outline;
+		}
+		float whole = a / 255f;
+		float each = 1 - (float) Math.pow(1 - whole * whole, 0.25);
+		return Math.round(each * 255) << 24 | outline & 0xFFFFFF;
+	}
+
 	/** Text with a full one pixel outline, used over busy backgrounds. */
 	public void outline(Canvas g, String text, float x, float y, int argb, int outline) {
+		outline = share(outline);
 		for (int dy = -1; dy <= 1; dy++) {
 			for (int dx = -1; dx <= 1; dx++) {
 				if (dx != 0 || dy != 0) {
@@ -105,8 +120,9 @@ public final class Font {
 	}
 
 	/** Big text drawn at a whole-number scale with an outline, for titles. */
-	public void big(Canvas g, String text, float x, float y, int scale, int argb, int outline) {
+	public void big(Canvas g, String text, float x, float y, float scale, int argb, int outline) {
 		LayoutProbe.text(this, text, x, y, scale, argb);
+		outline = share(outline);
 		for (int pass = 0; pass < 2; pass++) {
 			float cx = x;
 			for (int i = 0; i < text.length(); i++) {
@@ -131,7 +147,7 @@ public final class Font {
 		}
 	}
 
-	private static float cy(float y, int dy, int scale) {
+	private static float cy(float y, int dy, float scale) {
 		return y + dy * scale;
 	}
 

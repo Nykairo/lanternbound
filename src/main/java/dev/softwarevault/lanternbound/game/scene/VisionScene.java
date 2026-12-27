@@ -141,12 +141,12 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF0B0814, Math.min(1, a * 1.3f)));
 		int cx = g.width() / 2;
 		// room for the words underneath: three lines, or four large ones
-		int words = game.settings().bigText ? 104 : 70;
-		int scale = Math.max(1, Math.min((g.width() - 20) / 192, (g.height() - words) / 108));
-		int iw = 192 * scale;
-		int ih = 108 * scale;
-		int ix = cx - iw / 2;
-		int iy = Math.max(8, (g.height() - ih) / 2 - (words - 26) / 2);
+		int words = game.settings().bigText ? 116 : 62;
+		float scale = g.fit(Math.min((g.width() - 20) / 192f, (g.height() - words) / 108f));
+		float iw = 192 * scale;
+		float ih = 108 * scale;
+		float ix = g.snap(cx - iw / 2);
+		float iy = Math.max(8, g.snap((g.height() - ih) / 2 - (words - 26) / 2f));
 		g.rect(ix - 2, iy - 2, iw + 4, ih + 4, Mth.withAlpha(0xFF3A2E56, a));
 		if (previous != null && swap < 1) {
 			g.sprite(previous, ix, iy, scale, Mth.withAlpha(0xFFFFFFFF, a * (1 - swap)));
@@ -162,7 +162,7 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		}
 		if (line != null) {
 			Font f = game.font();
-			int y = iy + ih + 10;
+			int y = Math.round(iy + ih) + 9;
 			int left = (int) reveal;
 			for (String l : lines) {
 				f.rich(g, l, cx - f.width(l) * this.scale / 2f, y, this.scale, Mth.withAlpha(0xFFE8DDF8, a), Math.max(0, left), game.time(), true);

@@ -699,7 +699,7 @@ public class Hero extends Actor {
 	}
 
 	/** Draws any look at any size, for menus and cutscenes. (sx, sy) is the feet position. */
-	public static void paint(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, int scale, int alpha, float age) {
+	public static void paint(Canvas g, Game game, SaveGame.Look look, String frame, float sx, float sy, float scale, int alpha, float age) {
 		Frame fr = frame(game, frame);
 		Sprite[] layers = fr.layers;
 		int[] mine = game.skinTones();
@@ -722,7 +722,7 @@ public class Hero extends Actor {
 	}
 
 	/** The hat from the stall, wherever this frame has the head. */
-	private static void paintHat(Canvas g, Game game, SaveGame.Look look, Frame fr, float sx, float sy, int scale, int argb) {
+	private static void paintHat(Canvas g, Game game, SaveGame.Look look, Frame fr, float sx, float sy, float scale, int argb) {
 		if (look.hat.isEmpty() || fr.view == 0 || !Hats.exists(look.hat)) {
 			return;
 		}

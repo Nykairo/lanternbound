@@ -78,12 +78,15 @@ public final class RetireScene extends Scene {
 		String name = save.hero.name;
 		String partner = save.coop != null && !save.coop.partnerName.isEmpty() ? save.coop.partnerName : null;
 		long quests = save.stats.get("quests");
+		String told = quests > 1 ? quests + " echoes from the sky, and made most of them sound easy."
+				: quests == 1 ? "the one echo they caught from the sky, and made it sound easy."
+				: "the echoes from the sky, and made catching them sound easy.";
 		this.captions = new String[] {
 				"When the last lantern was lit, " + name + " walked home.",
 				"On the hill above Hearthstead they built a small house, with a round door and a lantern by it.",
 				partner != null ? partner + " lived just down the road, and never once knocked before coming in."
 						: "Tamsin brought letters from every isle. Odile came by to argue about bread.",
-				"They told the children about " + quests + " echoes from the sky, and made most of them sound easy.",
+				"They told the children about " + told,
 				"The years went by like lanterns on the wind.",
 				"One quiet night, with the window open and the lantern turned low, " + name + " fell asleep.",
 				"And in the morning the light they had carried was not in the house anymore.",
@@ -176,9 +179,9 @@ public final class RetireScene extends Scene {
 	@Override
 	public void render(Canvas g, float alpha) {
 		g.rect(0, 0, g.width(), g.height(), 0xFF000000);
-		int scale = Math.max(1, Math.min(g.width() / W, g.height() / H));
+		float scale = g.fit(Math.min(g.width() / (float) W, g.height() / (float) H));
 		// everything is drawn on a 320x180 stage, then scaled up as a whole
-		Stage s = new Stage(g, (g.width() - W * scale) / 2, (g.height() - H * scale) / 2, scale);
+		Stage s = new Stage(g, g.snap((g.width() - W * scale) / 2), g.snap((g.height() - H * scale) / 2), scale);
 		if (g.width() >= W * scale + 8 && g.height() >= H * scale + 8) {
 			// a thin frame, like an old picture on a wall, when the window leaves room for one
 			g.rect(s.ox - 2, s.oy - 2, W * scale + 4, H * scale + 4, 0xFF2A2140);
@@ -209,8 +212,9 @@ public final class RetireScene extends Scene {
 			String key = game.input().key(Button.CONFIRM);
 			game.ui().hint(g, g.width() - game.ui().hintWidth(key, "Continue") - 8, g.height() - 14, key, "Continue");
 		} else if (age < 4) {
-			game.font().draw(g, "hold " + game.input().key(Button.CONFIRM) + " to speed up", 6, g.height() - 12,
-					Mth.withAlpha(Colors.TEXT_FAINT, Math.max(0, 1 - age / 4)));
+			// up in the corner, out of the way of the words
+			game.font().shadow(g, "hold " + game.input().key(Button.CONFIRM) + " to speed up", 6, 5,
+					Mth.withAlpha(Colors.TEXT_DIM, Math.max(0, 1 - age / 4)));
 		}
 	}
 
@@ -231,7 +235,7 @@ public final class RetireScene extends Scene {
 		float a = Mth.clamp((into - 0.8f) / 1.2f, 0, 1);
 		Font f = game.font();
 		var lines = f.wrap(captions[line], 280);
-		int y = H - 14 - lines.size() * 10;
+		int y = H - 7 - lines.size() * 10;
 		s.rect(0, y - 4, W, lines.size() * 10 + 8, Mth.withAlpha(0xFF000000, 0.45f * a));
 		for (String l : lines) {
 			s.text(l, (W - f.width(l)) / 2, y, Mth.withAlpha(0xFFF4EEDC, a));
@@ -239,46 +243,19 @@ public final class RetireScene extends Scene {
 		}
 	}
 
-	// sky colours from late afternoon to deep night
-	private static int skyTop(float night) {
-		return Mth.lerpColor(0xFF6E8FD0, 0xFF0B0820, night);
+	/** Where the house stands on the hill, and where its lamp, chimney and door are. */
+	private static final int HOUSE_X = 186;
+	private static final int HOUSE_Y = 71;
+	private static final int FEET = 145;
+
+	private Sprite art(String name) {
+		return game.atlas().get("retire." + name);
 	}
 
-	private static int skyLow(float night) {
-		return Mth.lerpColor(0xFFF3B27A, 0xFF2A1740, night);
-	}
-
-	private void sky(Stage s, float night, int groundY) {
-		int bands = 10;
-		for (int i = 0; i < bands; i++) {
-			s.rect(0, i * groundY / bands, W, groundY / bands + 1, Mth.lerpColor(skyTop(night), skyLow(night), i / (float) (bands - 1)));
-		}
-		if (night > 0.35f) {
-			for (int i = 0; i < 70; i++) {
-				int x = (int) (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % W);
-				int y = (int) (Math.abs(Math.sin(i * 78.233) * 12543.123) % (groundY - 20));
-				float tw = 0.5f + 0.5f * (float) Math.sin(t * (1 + i % 4) + i);
-				s.rect(x, y, 1, 1, Mth.withAlpha(0xFFFFF6DE, (night - 0.35f) * 1.5f * (0.4f + tw * 0.6f)));
-			}
-		}
-		// far hills, near hills
-		for (int x = 0; x < W; x += 2) {
-			int far = groundY - 18 - (int) (8 * Math.sin(x * 0.021) + 5 * Math.sin(x * 0.053 + 1));
-			s.rect(x, far, 2, groundY - far, Mth.lerpColor(0xFF7C88B8, 0xFF1A1430, night));
-			int near = groundY - 6 - (int) (5 * Math.sin(x * 0.035 + 2) + 3 * Math.sin(x * 0.09));
-			s.rect(x, near, 2, groundY - near, Mth.lerpColor(0xFF5E8A5A, 0xFF152018, night));
-		}
-	}
-
-	private void ground(Stage s, int groundY, int season, float night) {
-		int[] grass = {0xFF6FA84E, 0xFF5E9A40, 0xFFB0803A, 0xFFE8EEF4};
-		int base = Mth.lerpColor(grass[season], 0xFF101A14, night * 0.8f);
-		s.rect(0, groundY, W, H - groundY, base);
-		s.rect(0, groundY, W, 1, Mth.lerpColor(base, 0xFFFFFFFF, 0.25f));
-		for (int i = 0; i < 40; i++) {
-			int x = (i * 37) % W;
-			int y = groundY + 3 + (i * 13) % (H - groundY - 6);
-			s.rect(x, y, 2, 1, Mth.lerpColor(base, 0xFF000000, 0.18f));
+	/** One painting for the whole stage, let through the one that is there already by a. */
+	private void backdrop(Stage s, String name, float a) {
+		if (a > 0) {
+			s.sprite(art(name), 0, 0, Mth.withAlpha(0xFFFFFFFF, Math.min(1, a)));
 		}
 	}
 
@@ -286,190 +263,248 @@ public final class RetireScene extends Scene {
 		s.hero(save.hero.look, frame, x, y, age, alpha);
 	}
 
+	/** The house as it looks at this time of day. Its windows keep their own light. */
+	private void house(Stage s, boolean snow, int tint, float light) {
+		s.sprite(art(snow ? "house_snow" : "house"), HOUSE_X, HOUSE_Y, tint);
+		if (light > 0) {
+			s.sprite(art(snow ? "glow_snow" : "glow"), HOUSE_X, HOUSE_Y, Mth.withAlpha(0xFFFFFFFF, light));
+			s.glow(HOUSE_X + 50, HOUSE_Y + 46, 0, Mth.withAlpha(0xFFFFC870, 0.4f * light));
+		}
+	}
+
 	private void roadHome(Stage s, float lt) {
-		int gy = 130;
-		sky(s, 0.15f, gy);
-		ground(s, gy, 1, 0.1f);
-		s.rect(0, gy + 10, W, 6, 0xFFC9A46A);
-		float x = Mth.lerp(-20, 150, Math.min(1, lt / 9.5f));
+		backdrop(s, "road", 1);
 		boolean walking = lt < 9.5f;
-		String frame = walking ? "walkr" + ((int) (lt * 7) % 4) : "idled" + ((int) (lt * 2) % 2);
-		hero(s, frame, x, gy + 14, 0, 255);
+		float x = Mth.lerp(-20, 158, Math.min(1, lt / 9.5f));
+		s.shadow(x, FEET, 0.3f);
+		hero(s, walking ? "walkr" + ((int) (lt * 7) % 4) : "idlel" + ((int) (lt * 2) % 2), x, FEET, 0, 255);
 		// Pip, the little lantern spark, bobbing along
-		float px = x - 14;
-		float py = gy - 2 + (float) Math.sin(lt * 4) * 3;
-		s.sprite(game.atlas().get("npc.pip.d0"), px - 4, py - 8, 0xFFFFFFFF);
-		s.glow(px, py - 4, 10, 0x40FFE07A);
+		float px = x - 17;
+		float py = FEET - 6 + (float) Math.sin(lt * 4) * 2;
+		s.glow(px, py - 11, 0, 0x66FFD27A);
+		Sprite pip = game.atlas().get("npc.pip.r" + ((int) (lt * 4) % 2));
+		s.sprite(pip, px - pip.ox(), py - pip.oy(), 0xFFFFFFFF);
 	}
 
 	private void building(Stage s, float lt) {
-		int gy = 130;
-		sky(s, 0.25f, gy);
-		ground(s, gy, 1, 0.2f);
-		Sprite house = game.atlas().get("retire.house");
-		float hx = 190;
-		float rise = Mth.clamp((lt - 3) / 5f, 0, 1);
-		if (lt < 3) {
-			s.sprite(game.atlas().get("retire.planks"), hx + 4, gy - 10, 0xFFFFFFFF);
+		backdrop(s, "hill1", 1);
+		float rise = Mth.clamp((lt - 2.4f) / 6f, 0, 1);
+		if (rise <= 0) {
+			s.sprite(art("planks"), HOUSE_X + 16, HOUSE_Y + 46, 0xFFFFFFFF);
 		} else {
-			int a = Math.round(255 * rise);
-			s.sprite(house, hx, gy + 4 - house.h() + (1 - Mth.easeOutBack(rise)) * 10, (a << 24) | 0xFFFFFF);
+			// it goes up from the ground, a course at a time
+			Sprite whole = art("house");
+			int course = Math.round(whole.h() * rise / 4) * 4;
+			int top = Math.max(0, whole.h() - course);
+			Sprite built = whole.within(0, 0, 0, top, whole.w(), whole.h());
+			if (built != null) {
+				s.sprite(built, HOUSE_X, HOUSE_Y + top, 0xFFFFFFFF);
+			}
+			if (rise < 1) {
+				s.sprite(art("planks"), HOUSE_X - 34, HOUSE_Y + 52, 0xFFFFFFFF);
+				for (int i = 0; i < 5; i++) {
+					float p = (lt * 1.7f + i * 0.37f) % 1;
+					float dx = (i * 29 + (int) (lt * 1.7f + i * 0.37f) * 17) % 64;
+					s.puff((int) (p * 3), HOUSE_X + 4 + dx, HOUSE_Y + top - p * 5, Mth.withAlpha(0xFFE8DCC8, 0.6f * (1 - p)));
+				}
+			}
 		}
-		if (lt > 2 && lt < 8 && (int) (lt * 3) % 2 == 0) {
-			s.rect(hx + 10 + (int) (lt * 37) % 40, gy - 4 - (int) (lt * 13) % 8, 3, 3, 0x80E8DCC8);
-		}
-		boolean hammering = lt < 8;
-		String frame = hammering ? "atkr" + ((int) (lt * 5) % 3) : "idler" + ((int) (lt * 2) % 2);
-		hero(s, frame, hx - 14, gy + 14, 0, 255);
+		String frame = rise < 1 ? "atkr" + ((int) (lt * 5) % 3) : "idler" + ((int) (lt * 2) % 2);
+		s.shadow(HOUSE_X - 8, FEET, 0.3f);
+		hero(s, frame, HOUSE_X - 8, FEET, 0, 255);
 		if (rise >= 1) {
-			smoke(s, hx + 46, gy - house.h() + 8, lt);
-			s.glow(hx + 18, gy - 14, 14, 0x50FFD27A);
+			smoke(s, lt);
 		}
 	}
 
-	private void smoke(Stage s, float x, float y, float lt) {
+	private void smoke(Stage s, float lt) {
 		for (int i = 0; i < 6; i++) {
-			float p = (lt * 0.35f + i / 6f) % 1;
-			s.rect(x + (float) Math.sin(p * 6 + i) * 3 * p, y - p * 26, 3, 3, Mth.withAlpha(0xFFE6E2EE, 0.5f * (1 - p)));
+			float p = (lt * 0.22f + i / 6f) % 1;
+			float x = HOUSE_X + 56 + (float) Math.sin(p * 5 + i) * 3 * p + p * p * 12;
+			s.puff(Math.min(3, (int) (p * 4)), x, HOUSE_Y + 1 - p * 34, Mth.withAlpha(0xFFF4F0F8, 0.55f * (1 - p)));
 		}
 	}
 
 	private void seasons(Stage s, float lt) {
-		int gy = 130;
 		float len = length(2);
-		int season = Math.min(3, (int) (lt / (len / 4)));
+		float part = len / 4;
+		int season = Math.min(3, (int) (lt / part));
 		float age = Mth.clamp(lt / len, 0, 1) * 0.75f;
-		sky(s, 0.1f + season * 0.04f, gy);
-		ground(s, gy, season, 0.05f);
-		Sprite house = game.atlas().get("retire.house");
-		float hx = 190;
-		s.sprite(house, hx, gy + 4 - house.h(), season == 3 ? 0xFFF0F4FF : 0xFFFFFFFF);
+		// the next season comes in over the last one
+		float in = season == 0 ? 1 : Math.min(1, (lt - season * part) / 0.9f);
+		if (in < 1) {
+			backdrop(s, "hill" + (season - 1), 1);
+		}
+		backdrop(s, "hill" + season, in);
+		house(s, false, 0xFFFFFFFF, 0);
 		if (season == 3) {
-			s.rect(hx + 2, gy + 4 - house.h(), house.w() - 4, 3, 0xFFF4F8FF);
+			s.sprite(art("house_snow"), HOUSE_X, HOUSE_Y, Mth.withAlpha(0xFFFFFFFF, in));
 		}
-		smoke(s, hx + 46, gy - house.h() + 8, lt);
-		// the garden grows in spring and summer, gets harvested in autumn
-		Sprite crop = game.atlas().get("retire.crop" + Math.min(3, season == 3 ? 0 : season + 1));
-		for (int i = 0; i < 5; i++) {
-			s.sprite(crop, 92 + i * 14, gy + 2 - crop.h(), 0xFFFFFFFF);
+		smoke(s, lt);
+		// the garden grows in spring and summer, gets harvested in autumn and sleeps under the snow
+		s.sprite(art("soil"), 84, 128, season == 3 ? Mth.lerpColor(0xFFFFFFFF, 0xFFD8E4F4, in) : 0xFFFFFFFF);
+		if (season < 3) {
+			Sprite crop = art("crop" + (season + (season < 2 && lt - season * part > part * 0.5f ? 1 : season == 2 ? 1 : 0)));
+			for (int i = 0; i < 5; i++) {
+				s.sprite(crop, 85 + i * 16, 124 + i % 2 * 3, 0xFFFFFFFF);
+			}
 		}
-		s.sprite(game.atlas().get("retire.bench"), hx - 40, gy - 10, 0xFFFFFFFF);
+		s.sprite(art("bench"), HOUSE_X - 34, 122, 0xFFFFFFFF);
+		int sitX = HOUSE_X - 20;
 		switch (season) {
 			case 0 -> {
-				hero(s, "idlel" + ((int) (lt * 2) % 2), 130, gy + 14, age, 255);
-				petals(s, lt, 0xFFF4B8D0);
+				s.shadow(126, FEET + 4, 0.3f);
+				hero(s, "idleu" + ((int) (lt * 2) % 2), 126, FEET + 4, age, 255);
+				falling(s, lt, "fx.petal", 0xFFF8C4D8);
 			}
 			case 1 -> {
-				hero(s, "sit", hx - 30, gy + 2, age, 255);
-				visitor(s, save.coop != null && !save.coop.partnerName.isEmpty(), hx - 60, gy + 14, lt);
-				for (int i = 0; i < 8; i++) {
-					s.glow(60 + (i * 41) % 200, 90 + (float) Math.sin(lt + i) * 10, 3, 0x70FFF090);
+				hero(s, "sit", sitX, 137, age, 255);
+				visitor(s, save.coop != null && !save.coop.partnerName.isEmpty(), HOUSE_X - 48, FEET, lt);
+				for (int i = 0; i < 7; i++) {
+					// butterflies, or bees, or whatever it is that has nothing to do in summer
+					float x = 40 + (i * 41) % 230 + (float) Math.sin(lt * 1.3f + i * 2) * 9;
+					float y = 122 + (i * 17) % 34 + (float) Math.sin(lt * 3 + i) * 4;
+					s.rect(x, y, (int) (lt * 9 + i) % 2 == 0 ? 2 : 1, 1, i % 2 == 0 ? 0xFFFFFFFF : 0xFFFFD84A);
 				}
 			}
 			case 2 -> {
-				hero(s, "walkl" + ((int) (lt * 4) % 4), 120 + (float) Math.sin(lt * 0.6f) * 12, gy + 14, age, 255);
-				petals(s, lt, 0xFFD87A2A);
+				float x = 126 + (float) Math.sin(lt * 0.6f) * 12;
+				s.shadow(x, FEET + 4, 0.3f);
+				hero(s, (Math.cos(lt * 0.6f) > 0 ? "walkr" : "walkl") + ((int) (lt * 4) % 4), x, FEET + 4, age, 255);
+				falling(s, lt, "fx.leaf", 0xFFE08A2C);
 			}
 			default -> {
-				hero(s, "sit", hx - 30, gy + 2, age, 255);
+				hero(s, "sit", sitX, 137, age, 255);
 				for (int i = 0; i < snowX.length; i++) {
-					s.rect(snowX[i], snowY[i] * gy / H, 1, 1, 0xD0FFFFFF);
+					s.rect(snowX[i], snowY[i], i % 7 == 0 ? 2 : 1, i % 7 == 0 ? 2 : 1, Mth.withAlpha(0xFFFFFFFF, 0.85f * in));
 				}
 			}
 		}
 	}
 
 	private void visitor(Stage s, boolean partner, float x, float y, float lt) {
+		s.shadow(x, y, 0.3f);
 		if (partner) {
 			s.hero(save.coop.partner.look, "idler" + ((int) (lt * 2) % 2), x, y, 0.4f, 255);
 		} else {
 			Sprite v = game.atlas().get("npc.tamsin.r" + ((int) (lt * 2) % 2));
-			s.sprite(v, x - v.w() / 2f, y - v.h() + 2, 0xFFFFFFFF);
+			s.sprite(v, x - v.ox(), y - v.oy(), 0xFFFFFFFF);
 		}
 	}
 
-	private void petals(Stage s, float lt, int color) {
-		for (int i = 0; i < 18; i++) {
-			float p = (lt * 0.12f + i / 18f) % 1;
-			float x = (i * 53 + lt * 14) % W;
-			s.rect(x + (float) Math.sin(lt * 2 + i) * 4, p * 130, 2, 1, Mth.withAlpha(color, 0.8f));
+	/** Petals in spring, leaves in autumn, off the old tree and across the hill. */
+	private void falling(Stage s, float lt, String what, int color) {
+		Sprite leaf = game.atlas().get(what);
+		for (int i = 0; i < 20; i++) {
+			float p = (lt * 0.13f + i / 20f) % 1;
+			float x = (i * 53 + lt * 14) % (W + 20) - 10 + (float) Math.sin(lt * 2 + i) * 5;
+			int tint = i % 3 == 0 ? Mth.lerpColor(color, 0xFFFFFFFF, 0.35f) : color;
+			s.sprite(leaf, x, 60 + p * 100, Mth.withAlpha(tint, 0.9f * Math.min(1, (1 - p) * 5)));
 		}
 	}
 
 	private void evening(Stage s, float lt) {
-		int gy = 130;
-		float night = Mth.clamp(0.45f + lt / 12f * 0.45f, 0, 0.9f);
-		sky(s, night, gy);
-		ground(s, gy, 1, night);
-		Sprite house = game.atlas().get("retire.house");
-		float hx = 190;
-		s.sprite(house, hx, gy + 4 - house.h(), Mth.lerpColor(0xFFFFFFFF, 0xFF6A6080, night));
-		s.glow(hx + 18, gy - 14, 16, 0x60FFD27A);
-		s.sprite(game.atlas().get("retire.bench"), hx - 40, gy - 10, Mth.lerpColor(0xFFFFFFFF, 0xFF6A6080, night));
-		hero(s, "sit", hx - 30, gy + 2, 1, 255);
+		float night = Mth.clamp((lt - 1.5f) / (length(3) - 4), 0, 1);
+		backdrop(s, "dusk", 1);
+		backdrop(s, "night", night);
+		int tint = Mth.lerpColor(0xFFD8B4C0, 0xFF5C5488, night);
+		s.sprite(art("patch"), HOUSE_X - 40, 130, Mth.withAlpha(0xFFFFFFFF, 0.45f + 0.55f * night));
+		house(s, false, tint, 1);
+		smoke(s, lt);
+		s.sprite(art("bench"), HOUSE_X - 34, 122, tint);
+		hero(s, "sit", HOUSE_X - 20, 137, 1, 255);
 		// lanterns rising from the town below
-		Sprite lantern = game.atlas().get("title.lantern");
-		for (int i = 0; i < 14; i++) {
-			float p = (lt * 0.05f + i / 14f) % 1;
-			float x = 20 + (i * 47) % 150 + (float) Math.sin(lt * 0.7f + i) * 5;
-			float y = gy + 10 - p * 150;
-			s.sprite(lantern, x, y, Mth.withAlpha(0xFFFFFFFF, Math.min(1, (1 - p) * 2)));
+		for (int i = 0; i < 16; i++) {
+			float p = (lt * 0.045f + i / 16f) % 1;
+			boolean near = i % 3 == 0;
+			Sprite lantern = game.atlas().get(near ? "title.lantern_big" : "title.lantern");
+			float x = 16 + (i * 47) % 120 + p * 40 + (float) Math.sin(lt * 0.7f + i) * 5;
+			float y = 118 - p * 140;
+			float a = Math.min(1, Math.min(p * 8, (1 - p) * 4));
+			s.glow(x, y, 0, Mth.withAlpha(0xFFFFC060, (near ? 0.36f : 0.22f) * a));
+			s.sprite(lantern, x - lantern.ox(), y - lantern.oy(), Mth.withAlpha(0xFFFFFFFF, a));
+		}
+		fireflies(s, lt, night);
+	}
+
+	private void fireflies(Stage s, float lt, float much) {
+		for (int i = 0; i < 10; i++) {
+			float on = Math.max(0, (float) Math.sin(lt * 1.4f + i * 2.3f)) * much;
+			if (on > 0.05f) {
+				Sprite f = game.atlas().get("fx.firefly." + ((int) (lt * 5 + i) % 2));
+				s.sprite(f, 30 + (i * 67) % 250 + (float) Math.sin(lt * 0.7f + i) * 10, 134 + (i * 23) % 36 + (float) Math.cos(lt + i) * 4, Mth.withAlpha(0xFFFFFFFF, on));
+			}
 		}
 	}
 
+	/** Inside the little house, for the last time. */
 	private void night(Stage s, float lt) {
-		// inside the little house
 		float dim = Mth.clamp((lt - 4) / 5f, 0, 1);
-		s.rect(0, 0, W, H, Mth.lerpColor(0xFF3A2A3A, 0xFF120C18, dim));
-		s.rect(0, 120, W, 60, Mth.lerpColor(0xFF5A3E2E, 0xFF1C140E, dim));
-		Sprite window = game.atlas().get("retire.window");
-		s.sprite(window, 200, 36, 0xFFFFFFFF);
-		Sprite bed = game.atlas().get("retire.bed");
-		s.sprite(bed, 92, 124 - bed.h(), Mth.lerpColor(0xFFFFFFFF, 0xFF8070A0, dim));
-		hero(s, "sleep", 92 + bed.w() / 2f, 124 - bed.h() + 16, 1, 255);
-		Sprite lamp = game.atlas().get("retire.lantern");
-		float flicker = 0.85f + 0.15f * (float) Math.sin(lt * 9) * (float) Math.sin(lt * 5.3f);
+		backdrop(s, "room", 1);
+		int breath = (int) (lt * 0.8f) % 2;
+		s.sprite(art("bed"), 100, 96, 0xFFFFFFFF);
+		hero(s, "sleep", 122, 113 - (lt < 13 ? breath : 0), 1, 255);
+		s.sprite(art("quilt"), 124, 106 - (lt < 13 ? breath : 0), 0xFFFFFFFF);
+		float flicker = 0.88f + 0.12f * (float) Math.sin(lt * 9) * (float) Math.sin(lt * 5.3f);
 		float light = (1 - dim) * flicker;
-		s.glow(80, 98, 40 * light + 4, Mth.withAlpha(0xFFFFC870, 0.35f * light));
-		s.sprite(lamp, 74, 92, 0xFFFFFFFF);
-		if (light > 0.05f) {
-			s.rect(79, 96, 2, 3, Mth.withAlpha(0xFFFFE07A, light));
+		// the fire burns down along with the lamp
+		s.sprite(art("shade"), 0, 0, Mth.withAlpha(0xFFFFFFFF, 0.25f + 0.75f * dim));
+		s.glow(82, 87, 1, Mth.withAlpha(0xFFFFC870, 0.55f * light));
+		s.sprite(art("lantern"), 76, 83, Mth.lerpColor(0xFFFFFFFF, 0xFF585878, dim));
+		if (light > 0.04f) {
+			s.rect(81, 91, 3, 4, Mth.withAlpha(0xFFFFB84A, light));
+			s.rect(82, 90, 1, 4, Mth.withAlpha(0xFFFFF6DE, light));
 		}
 		// after the lamp goes out, a little light leaves through the window
 		float rise = Mth.clamp((lt - 9.5f) / 5f, 0, 1);
 		if (rise > 0 && rise < 1) {
-			float x = Mth.lerp(110, 216, rise);
-			float y = Mth.lerp(100, 40, Mth.easeOutCubic(rise));
-			s.glow(x, y, 7, 0x80FFF0B0);
-			s.rect(x - 1, y - 1, 2, 2, 0xFFFFF6DE);
+			float e = Mth.easeOutCubic(rise);
+			float x = Mth.lerp(116, 222, rise) + (float) Math.sin(rise * 9) * 4;
+			float y = Mth.lerp(104, 46, e);
+			for (int i = 1; i < 9; i++) {
+				float q = Math.max(0, rise - i * 0.014f);
+				s.rect(Mth.lerp(116, 222, q) + (float) Math.sin(q * 9) * 4, Mth.lerp(104, 46, Mth.easeOutCubic(q)), 1, 1, Mth.withAlpha(0xFFFFE9A8, 0.6f - i * 0.065f));
+			}
+			s.glow(x, y, 0, 0xA0FFE0A0);
+			s.rect(x - 1, y - 1, 2, 2, 0xFFFFFFF0);
 		}
 	}
 
 	private void star(Stage s, float lt) {
-		int gy = 140;
-		sky(s, 1, gy);
-		ground(s, gy, 3, 1);
-		Sprite house = game.atlas().get("retire.house");
-		s.sprite(house, 190, gy + 4 - house.h(), 0xFF4A4060);
+		backdrop(s, "night", 1);
+		house(s, false, 0xFF3C3660, 0);
+		s.sprite(art("bench"), HOUSE_X - 34, 122, 0xFF3C3660);
 		float rise = Mth.clamp(lt / 6f, 0, 1);
-		float x = Mth.lerp(214, 160, rise);
-		float y = Mth.lerp(gy - 40, 30, Mth.easeOutCubic(rise));
-		float pulse = 0.6f + 0.4f * (float) Math.sin(lt * 2);
-		s.glow(x, y, 6 + pulse * 4, Mth.withAlpha(0xFFFFE0A0, 0.4f * pulse));
-		s.rect(x - 1, y - 1, 3, 3, 0xFFFFF6DE);
-		if (rise >= 1) {
-			s.rect(x - 4, y, 9, 1, Mth.withAlpha(0xFFFFF6DE, 0.6f * pulse));
-			s.rect(x, y - 4, 1, 9, Mth.withAlpha(0xFFFFF6DE, 0.6f * pulse));
+		float x = Mth.lerp(HOUSE_X + 24, 160, rise);
+		float y = Mth.lerp(HOUSE_Y + 22, 30, Mth.easeOutCubic(rise));
+		newStar(s, x, y, rise, lt);
+	}
+
+	/** The warm one. */
+	private void newStar(Stage s, float x, float y, float grown, float lt) {
+		float pulse = 0.7f + 0.3f * (float) Math.sin(lt * 2);
+		s.glow(x, y, 1, Mth.withAlpha(0xFFFFD890, 0.34f * pulse * grown));
+		s.glow(x, y, 0, Mth.withAlpha(0xFFFFE8B8, 0.75f * pulse));
+		int ray = Math.round(9 * grown * (0.75f + 0.25f * pulse));
+		for (int i = ray; i > 0; i--) {
+			int c = Mth.withAlpha(0xFFFFF0C8, 0.75f * (1 - i / (float) (ray + 1)));
+			s.rect(x - i, y, 1, 1, c);
+			s.rect(x + i, y, 1, 1, c);
+			s.rect(x, y - i, 1, 1, c);
+			s.rect(x, y + i, 1, 1, c);
 		}
+		s.rect(x - 1, y - 1, 3, 3, 0xFFFFFFF4);
 	}
 
 	private void epitaphCard(Stage s, float lt) {
-		s.rect(0, 0, W, H, 0xFF0B0814);
+		s.sprite(art("night"), 0, 0, 0xFF4A4668);
+		s.rect(0, 0, W, H, 0x70080612);
+		newStar(s, 160, 14, 1, lt);
 		Font f = game.font();
 		String name = save.hero.name;
-		s.big(name, (W - f.bigWidth(name, 2)) / 2, 22, Colors.GOLD_LIGHT);
+		s.big(name, (W - f.bigWidth(name, 2)) / 2, 28, Colors.GOLD_LIGHT);
 		var lines = f.wrap(epitaph(), 260);
-		int y = 48;
+		int y = 52;
 		for (String l : lines) {
 			s.text(l, (W - f.width(l)) / 2, y, Colors.TEXT);
 			y += 10;
@@ -484,9 +519,9 @@ public final class RetireScene extends Scene {
 		}
 		String[] facts = {
 				"Reached level " + save.hero.level,
-				save.stats.get("quests") + " echoes gathered" + (ranks.length() > 0 ? " (" + ranks + ")" : ""),
-				save.stats.get("bosses") + " great foes calmed, " + save.stats.get("kills") + " smaller ones",
-				save.stats.get("patrols") + " patrols walked",
+				count("quests", " echo gathered", " echoes gathered") + (ranks.length() > 0 ? " (" + ranks + ")" : ""),
+				count("bosses", " great foe calmed, ", " great foes calmed, ") + count("kills", " smaller one", " smaller ones"),
+				count("patrols", " patrol walked", " patrols walked"),
 				"Played for " + PauseScene.playTime(save.playSeconds)};
 		for (String fact : facts) {
 			for (String l : f.wrap(fact, 280)) {
@@ -501,14 +536,20 @@ public final class RetireScene extends Scene {
 		s.text(by, (W - f.width(by)) / 2, H - 22, Mth.withAlpha(Colors.TEXT_FAINT, a));
 	}
 
+	/** "1 echo", "2 echoes": a number from the hero's life with the word that fits it. */
+	private String count(String stat, String one, String many) {
+		long n = save.stats.get(stat);
+		return n + (n == 1 ? one : many);
+	}
+
 	/** A 320x180 drawing surface placed and scaled inside the real canvas. */
 	private final class Stage {
 		final Canvas g;
-		final int ox;
-		final int oy;
-		final int scale;
+		final float ox;
+		final float oy;
+		final float scale;
 
-		Stage(Canvas g, int ox, int oy, int scale) {
+		Stage(Canvas g, float ox, float oy, float scale) {
 			this.g = g;
 			this.ox = ox;
 			this.oy = oy;
@@ -516,22 +557,43 @@ public final class RetireScene extends Scene {
 		}
 
 		void rect(float x, float y, float w, float h, int color) {
-			g.rect(ox + Math.round(x) * scale, oy + Math.round(y) * scale, Math.round(w) * scale, Math.round(h) * scale, color);
+			int x0 = Math.max(0, Math.round(x));
+			int y0 = Math.max(0, Math.round(y));
+			int x1 = Math.min(W, Math.round(x) + Math.round(w));
+			int y1 = Math.min(H, Math.round(y) + Math.round(h));
+			if (x1 > x0 && y1 > y0) {
+				g.rect(ox + x0 * scale, oy + y0 * scale, (x1 - x0) * scale, (y1 - y0) * scale, color);
+			}
 		}
 
+		/** With its corner at (x, y). Whatever would stick out over the edge of the picture is cut off. */
 		void sprite(Sprite s, float x, float y, int color) {
-			g.sprite(s, ox + Math.round(x) * scale, oy + Math.round(y) * scale, scale, color);
+			int ax = Math.round(x) + s.ox();
+			int ay = Math.round(y) + s.oy();
+			Sprite shown = s.within(ax, ay, 0, 0, W, H);
+			if (shown != null) {
+				g.sprite(shown, ox + (ax - shown.ox()) * scale, oy + (ay - shown.oy()) * scale, scale, color);
+			}
 		}
 
 		void hero(SaveGame.Look look, String frame, float x, float y, float age, int alpha) {
 			Hero.paint(g, game, look, frame, ox + Math.round(x) * scale, oy + Math.round(y) * scale, scale, alpha, age);
 		}
 
-		void glow(float x, float y, float r, int color) {
-			for (int i = 3; i >= 1; i--) {
-				float rr = r * i / 3f;
-				rect(x - rr, y - rr * 0.8f, rr * 2, rr * 1.6f, Mth.withAlpha(color, ((color >>> 24) / 255f) * (0.5f / i)));
-			}
+		/** Round light with its middle at (x, y): size 0 is as wide as a lantern's, 1 fills a corner of a room. */
+		void glow(float x, float y, int size, int color) {
+			Sprite glow = game.atlas().get(size == 0 ? "fx.glow_s" : "fx.glow_m");
+			sprite(glow, x - glow.w() / 2f, y - glow.h() / 2f, color);
+		}
+
+		void puff(int size, float x, float y, int color) {
+			Sprite p = game.atlas().get("fx.puff." + size);
+			sprite(p, x - p.w() / 2f, y - p.h() / 2f, color);
+		}
+
+		void shadow(float x, float y, float much) {
+			Sprite p = game.atlas().get("fx.shadow");
+			sprite(p, x - p.w() / 2f, y - p.h() / 2f, Mth.withAlpha(0xFF000000, much));
 		}
 
 		void text(String text, float x, float y, int color) {

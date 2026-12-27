@@ -7,9 +7,9 @@ import math
 
 import numpy as np
 
-from px import Pix, rgba, darker, lighter, smooth_noise
+from px import Pix, rgba, darker, lighter
 import palette as P
-from foes import blob, eye, pal, wisp, humanoid, quadruped, bug, flyer, slime, golem, serpent
+from foes import blob, pal, humanoid, quadruped, bug, flyer, slime, golem, serpent
 from clay import Clay, rough, both
 from plans import grow, edge
 

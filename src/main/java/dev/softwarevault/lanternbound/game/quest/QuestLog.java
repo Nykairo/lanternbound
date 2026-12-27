@@ -1,6 +1,7 @@
 package dev.softwarevault.lanternbound.game.quest;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -95,6 +96,24 @@ public final class QuestLog {
 			b.offers.remove(def.id);
 		}
 		return q;
+	}
+
+	/** A quest may have gained or lost a goal since it was taken in an older version: gives it the goals it has now. */
+	public void mend(Quests quests, ToIntFunction<Skill> levels) {
+		for (QuestState q : active) {
+			QuestDef def = quests.get(q.id);
+			int had = q.target.length;
+			if (def == null || had == def.goals.size()) {
+				continue;
+			}
+			q.target = Arrays.copyOf(q.target, def.goals.size());
+			q.progress = Arrays.copyOf(q.progress, def.goals.size());
+			q.partner = Arrays.copyOf(q.partner, def.goals.size());
+			for (int i = had; i < q.target.length; i++) {
+				Goal g = def.goals.get(i);
+				q.target[i] = g.target(g.levelFor(levels));
+			}
+		}
 	}
 
 	public boolean abandon(long uid) {

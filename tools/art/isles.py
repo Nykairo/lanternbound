@@ -7,7 +7,7 @@ anchored at their feet, item icons are 16x16, and everything is outlined in ink.
 """
 import math
 
-from px import Pix, rgba, mix, darker, lighter
+from px import Pix, rgba, darker
 import palette as P
 import people
 from people import INK
@@ -228,124 +228,6 @@ def extras(p, look, d):
 
 def frames(nid):
     return people.human_frames(LOOKS[nid], extras)
-
-
-def portrait_extras(p, look, mood):
-    """The same hats and things at portrait size, on their own layer so they get one outline."""
-    ex = look.get("extra", [])
-    cx, cy = 20, 18
-    if "tricorn" in ex:
-        dark = rgba("2a2440")
-        p.ellipse(cx, cy - 12, 9, 4, dark)
-        for y in range(cy - 11, cy - 7):
-            p.hline(cx - 12 + (cy - 7 - y), cx + 12 - (cy - 7 - y), y, dark)
-        p.line(cx - 13, cy - 14, cx - 9, cy - 8, dark)
-        p.line(cx + 13, cy - 14, cx + 9, cy - 8, dark)
-        p.hline(cx - 11, cx + 11, cy - 7, P.GOLD[3])
-        p.ellipse(cx - 4, cy - 14, 3, 1, lighter(dark, 0.15))
-    if "hatstack" in ex:
-        for (dy, brim, half, tall, c) in ((-6, 14, 9, 4, P.TEAL), (-11, 11, 7, 3, P.SAND), (-15, 8, 5, 3, P.RED)):
-            p.rect(cx - half, cy + dy - tall, half * 2, tall, c[3])
-            p.rect(cx - half, cy + dy - tall, 3, tall, lighter(c[3], 0.25))
-            p.hline(cx - half, cx + half - 1, cy + dy - 1, P.LANTERN[3] if c is not P.RED else P.BONE[4])
-            p.ellipse(cx, cy + dy, brim, 1.6, c[1])
-    if "tape" in ex:
-        for y in range(29, 40):
-            c = P.LANTERN[4] if y % 3 else P.LANTERN[1]
-            p.rect(cx - 9, y, 2, 1, c)
-            p.rect(cx + 7, y, 2, 1, c)
-    if "partyhat" in ex:
-        for y in range(cy - 22, cy - 7):
-            t = (y - (cy - 22)) / 15
-            hw = int(1 + t * 8)
-            for x in range(cx + 2 - hw - int(t * 2), cx + 2 + hw - int(t * 2) + 1):
-                p.set(x, max(0, y), PARTY[((x + y) // 3) % len(PARTY)])
-        p.ellipse(cx + 2, 1, 2.2, 2, W)
-    if "captain" in ex:
-        p.ellipse(cx, cy - 12, 10, 4.5, W)
-        p.rect(cx - 10, cy - 10, 20, 4, NAVY)
-        p.rect(cx - 11, cy - 6, 16, 2, darker(NAVY, 0.35))
-        p.rect(cx - 1, cy - 10, 3, 3, P.GOLD[4])
-        p.set(cx, cy - 9, P.GOLD[2])
-    if "candlehelm" in ex:
-        p.ellipse(cx, cy - 7, 11, 7, P.STONE[3])
-        p.rect(cx - 11, cy - 5, 22, 2, P.STONE[2])
-        p.ellipse(cx - 3, cy - 10, 4, 2, P.STONE[4])
-        p.rect(cx - 2, 1, 3, 4, P.BONE[4])
-        p.ellipse(cx - 0.5, 0.5, 1.3, 1.5, P.LANTERN[5])
-    if "propeller" in ex:
-        for y in range(cy - 13, cy - 5):
-            for x in range(cx - 10, cx + 11):
-                if ((x - cx) / 10) ** 2 + ((y - cy + 5) / 8) ** 2 <= 1:
-                    p.set(x, y, PARTY[((x + 30) // 4) % 3])
-        p.vline(cx, cy - 16, cy - 13, INK)
-        p.rect(cx - 7, cy - 17, 7, 2, P.RED[3])
-        p.rect(cx + 1, cy - 17, 7, 2, P.TEAL[3])
-    if "jester" in ex:
-        p.rect(cx - 10, cy - 10, 10, 3, P.RED[3])
-        p.rect(cx, cy - 10, 10, 3, P.GRASS[4])
-        for i in range(7):
-            p.ellipse(cx - 10 - i, cy - 11 - i, 2.5 - i * 0.2, 2, P.RED[3])
-            p.ellipse(cx + 10 + i, cy - 11 - i, 2.5 - i * 0.2, 2, P.GRASS[4])
-        p.ellipse(cx - 17, cy - 18, 1.8, 1.8, P.GOLD[4])
-        p.ellipse(cx + 17, cy - 18, 1.8, 1.8, P.GOLD[4])
-    if "bowler" in ex:
-        dark = rgba("16121e")
-        p.ellipse(cx, cy - 11, 8, 5.5, dark)
-        p.rect(cx - 8, cy - 9, 16, 2, P.VIOLET[2])
-        p.ellipse(cx, cy - 7, 13, 2, dark)
-        p.ellipse(cx - 3, cy - 14, 3, 1.2, lighter(dark, 0.2))
-    if "feather" in ex:
-        for i in range(12):
-            x = cx + 6 + i // 2
-            y = cy - 8 - i
-            p.set(x, y, INK if i == 0 else P.WOOD[2])
-            for k in range(1, 3):
-                p.set(x + k, y + 1, P.LANTERN[4] if i % 3 else P.GOLD[3])
-                p.set(x - k, y + 1, P.GOLD[3] if i % 3 else P.LANTERN[3])
-    if "circlet" in ex:
-        p.hline(cx - 9, cx + 9, cy - 5, P.GOLD[3])
-        p.hline(cx - 8, cx + 8, cy - 4, P.GOLD[2])
-        p.ellipse(cx, cy - 5, 1.6, 1.6, P.LANTERN[5])
-    if "monocle" in ex:
-        for k in range(16):
-            a = k / 16 * math.pi * 2
-            p.set(int(round(cx + 5 + math.cos(a) * 3.2)), int(round(cy + 1 + math.sin(a) * 3.2)), P.GOLD[3])
-        p.line(cx + 8, cy + 3, cx + 10, cy + 15, P.GOLD[2])
-    if "handbell" in ex:
-        p.rect(cx + 14, 25, 2, 5, P.WOOD[3])
-        p.ellipse(cx + 15, 33, 4, 4.5, P.GOLD[3])
-        p.rect(cx + 11, 34, 9, 4, P.GOLD[2])
-        p.ellipse(cx + 14, 31, 1.5, 1.5, P.GOLD[4])
-    if "pickaxe" in ex:
-        p.line(cx + 16, 22, cx + 9, 39, P.WOOD[2])
-        p.line(cx + 17, 22, cx + 10, 39, P.WOOD[3])
-        p.line(cx + 10, 20, cx + 20, 24, P.STONE[3])
-        p.line(cx + 10, 21, cx + 20, 25, P.STONE[2])
-    if "pitchfork" in ex:
-        p.rect(cx + 15, 16, 2, 24, P.WOOD[2])
-        p.rect(cx + 12, 14, 8, 2, P.STONE[3])
-        for x in (cx + 12, cx + 15, cx + 18):
-            p.rect(x, 6, 2, 8, P.STONE[4])
-    if "rod" in ex:
-        p.line(cx + 12, 39, cx + 19, 3, P.WOOD[2])
-        p.vline(cx + 19, 4, 17, P.SILK[3])
-    if "patches" in ex:
-        p.rect(cx - 10, 34, 4, 4, P.LANTERN[3])
-        p.rect(cx + 6, 35, 4, 3, P.VIOLET[3])
-    if "pack" in ex:
-        p.line(cx - 9, 31, cx - 7, 39, P.WOOD[1])
-        p.line(cx + 8, 31, cx + 6, 39, P.WOOD[1])
-
-
-def portrait(nid, mood):
-    look = LOOKS[nid]
-    p = people.portrait_human(look, mood)
-    layer = Pix(p.w, p.h)
-    portrait_extras(layer, look, mood)
-    layer.outline(INK)
-    p.paste(layer, 0, 0)
-    return p
 
 
 # --- props --------------------------------------------------------------------------------------

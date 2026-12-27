@@ -31,7 +31,11 @@ public sealed interface SbEvent {
 	record DungeonScore(Island island, String floor, int score, String rank) implements SbEvent {
 	}
 
-	record Commission(Island island, String name) implements SbEvent {
+	/** {@code area} is the zone it was finished in, empty when the sidebar hadn't named one. */
+	record Commission(Island island, String name, String area) implements SbEvent {
+		public Commission(Island island, String name) {
+			this(island, name, "");
+		}
 	}
 
 	record Visitor(Island island, String name, String rarity) implements SbEvent {

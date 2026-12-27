@@ -381,7 +381,7 @@ public final class StoryHost implements ScriptRunner.Host {
 			case "quest" -> {
 				QuestDef def = game.core.quests.get(a[0]);
 				if (def != null && !s.quests.isActive(def.id) && !flag("done." + def.id) && !s.quests.hasCompleted(def.id)) {
-					s.quests.accept(def, game.core::skillLevel, game.now());
+					s.quests.accept(def, game.core.sky(), game.now());
 					game.core.locateNow();
 					game.audio().play("quest_new", 0.6f, 1f);
 					world.banner(def.type == QuestDef.Type.TALE ? "New tale" : "New story quest", def.title);
@@ -565,7 +565,7 @@ public final class StoryHost implements ScriptRunner.Host {
 				Festival f = openFestival();
 				if (f != null && s.quests.hasFreeSlot(game.core.quests)) {
 					QuestDef def = game.core.quests.get(Festivities.noticeFor(f, s.quests));
-					s.quests.accept(def, game.core::skillLevel, game.now());
+					s.quests.accept(def, game.core.sky(), game.now());
 					s.world.marks.put("fest." + f.id, f.occurrence(game.now(), ZoneId.systemDefault()));
 					game.core.locateNow();
 					game.audio().play("quest_new", 0.6f, 1f);

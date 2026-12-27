@@ -22,6 +22,12 @@ public final class QuestState {
 	public double[] partner;
 	/** Places already found for exploring goals, as "goal index:place". */
 	public final Set<String> seen = new LinkedHashSet<>();
+	/** The goals the way they were fitted to the player, or null for a quest from before that was done. */
+	private List<Goal> fitted;
+	/** The SkyBlock profile they were fitted for, "" when it had no name yet. */
+	private String fittedFor = "";
+	/** How often its goals were traded for others because they couldn't be done. */
+	public int swaps;
 
 	public QuestState() {
 	}
@@ -33,6 +39,31 @@ public final class QuestState {
 		this.target = new double[def.goals.size()];
 		this.progress = new double[def.goals.size()];
 		this.partner = new double[def.goals.size()];
+	}
+
+	/** What this quest asks of this player: the goals it was written with, or the ones fitted to them. */
+	public List<Goal> goals(QuestDef def) {
+		return fitted != null && fitted.size() == def.goals.size() ? fitted : def.goals;
+	}
+
+	/** True once its goals have been looked over with the player in mind. */
+	boolean fitted() {
+		return fitted != null;
+	}
+
+	void fit(List<Goal> goals, String profile) {
+		fitted = List.copyOf(goals);
+		fittedFor = profile;
+	}
+
+	/** Whether its goals were picked for this SkyBlock profile. A short visit to another one changes nothing about them. */
+	boolean fittedFor(String profile) {
+		return fittedFor.isEmpty() || profile.isEmpty() || fittedFor.equals(profile);
+	}
+
+	/** What the giver says about it, with the tiers and places this player got. */
+	public String text(QuestDef def) {
+		return Words.text(def, goals(def));
 	}
 
 	/** Combined progress on one goal (own plus partner on co-op quests). */
@@ -87,6 +118,17 @@ public final class QuestState {
 		if (!seen.isEmpty()) {
 			m.put("seen", new ArrayList<Object>(seen));
 		}
+		if (fitted != null) {
+			List<Object> list = new ArrayList<>();
+			for (Goal g : fitted) {
+				list.add(g.toJson());
+			}
+			m.put("goals", list);
+			m.put("for", fittedFor);
+		}
+		if (swaps > 0) {
+			m.put("swaps", (long) swaps);
+		}
 		return m;
 	}
 
@@ -108,6 +150,21 @@ public final class QuestState {
 		q.doneAt = Json.num(m, "doneAt", 0);
 		for (Object o : Json.arr(m, "seen")) {
 			q.seen.add(String.valueOf(o));
+		}
+		q.swaps = (int) Json.num(m, "swaps", 0);
+		if (m.containsKey("goals")) {
+			List<Goal> goals = new ArrayList<>();
+			for (Object o : Json.arr(m, "goals")) {
+				@SuppressWarnings("unchecked")
+				Goal g = o instanceof Map ? Goal.fromJson((Map<String, Object>) o) : null;
+				if (g == null) {
+					// from another version: it is fitted afresh when the save is opened
+					return q;
+				}
+				goals.add(g);
+			}
+			q.fitted = goals;
+			q.fittedFor = Json.str(m, "for", "");
 		}
 		return q;
 	}

@@ -6,6 +6,7 @@ outcome="${1:-unknown}"
 work="$(mktemp -d)"
 mkdir -p "$work/libs" "$work/reports"
 cp build/libs/*.jar "$work/libs/" 2>/dev/null || true
+cp -r build/needs "$work/" 2>/dev/null || true
 cp -r build/reports/tests "$work/reports/" 2>/dev/null || true
 cp -r build/test-results "$work/reports/" 2>/dev/null || true
 cp build.log "$work/" 2>/dev/null || true

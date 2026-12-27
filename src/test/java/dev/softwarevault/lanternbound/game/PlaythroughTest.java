@@ -302,16 +302,17 @@ class PlaythroughTest {
 		assertTrue(!mine.isEmpty() && mine.size() <= 3, "notices for two taken: " + mine);
 		String shared = mine.get(0);
 		java.util.List<String> theirs = b.save().quests.offers(dev.softwarevault.lanternbound.game.quest.QuestLog.COOP_BOARD,
-				b.game.day(), b.save().coop.coopId.hashCode(), b.core.quests, b.save().world.flags);
+				b.game.day(), b.save().coop.coopId.hashCode(), b.core.quests, b.save().world.flags, b.core.sky());
 		assertTrue(theirs.contains(shared) || b.save().quests.isActive(shared), "the friend sees the same notice: " + theirs);
 		var def = b.core.quests.get(shared);
-		b.save().quests.accept(def, b.core::skillLevel, pb.now());
+		b.save().quests.accept(def, b.core.sky(), pb.now());
 
 		// each does a bit more than half
 		var qa = a.save().quests.byId(shared);
 		var qb = b.save().quests.byId(shared);
 		for (int i = 0; i < def.goals.size(); i++) {
-			var g = def.goals.get(i);
+			var g = qa.goals(def).get(i);
+			var h = qb.goals(def).get(i);
 			if (qa.target[i] < 0) {
 				for (SbEvent e : GameBot.events(g, 1)) {
 					a.core.inject(e);
@@ -326,7 +327,7 @@ class PlaythroughTest {
 				}
 			}
 			while (qb.progress[i] < half) {
-				for (SbEvent e : GameBot.events(g, half - qb.progress[i])) {
+				for (SbEvent e : GameBot.events(h, half - qb.progress[i])) {
 					b.core.inject(e);
 				}
 			}

@@ -24,6 +24,7 @@ import pets
 import props
 import scenes
 import skies
+import standing
 import ui
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -48,6 +49,7 @@ def main():
     ui.build(sprites, javadata.items(), javadata.boss_bullets())
     scenes.build(sprites)
     skies.build(sprites)
+    standing.build(sprites)
     missing = check(sprites)
     if missing:
         sys.exit("missing sprites:\n  " + "\n  ".join(missing))
@@ -86,6 +88,8 @@ def check(sprites):
     need += ["hat.%s.%s%d" % (h, d, f) for h in javadata.hats() for d in "dulr" for f in (0, 1)]
     need += ["hat.%s.%s" % (h, v) for h in javadata.hats() for v in ("icon", "big")]
     need += ["trophy." + t + big for t in javadata.trophy_icons() for big in ("", ".big")] + ["ui.niche", "ui.niche.hero", "ui.mirror", "ui.song_corner", "ui.gramophone", "ui.card", "ui.card_dim"]
+    need += ["sky.standing.%d" % i for i in range(6)] + ["sky.skill." + n for n in standing.SKILLS]
+    need += ["sky.slayer." + n for n in standing.SLAYERS] + ["sky.way." + n for n in standing.WAYS]
     need += ["ui.tab." + t for t in home.TABS] + ["ui.medal.%d" % t for t in range(4)]
     need += ["fx.zed.0", "fx.zed.1", "fx.zed.2", "fx.firefly.0", "fx.firefly.1", "fx.heart.0", "fx.heart.1", "fx.note.0", "fx.note.1"]
     need += ["ui.lucky.%d%s" % (t, o) for t in range(1, 5) for o in ("", ".open")]

@@ -1,30 +1,47 @@
 package dev.softwarevault.lanternbound.game.skyblock;
 
+import java.util.List;
 import java.util.Locale;
 
-/** SkyBlock skills and the XP each level costs. */
+/** SkyBlock skills, how far each one goes and the XP each level costs. */
 public enum Skill {
-	FARMING("Farming", 60, Table.DEFAULT),
+	FARMING("Farming", 50, 60, Table.DEFAULT),
 	MINING("Mining", 60, Table.DEFAULT),
 	COMBAT("Combat", 60, Table.DEFAULT),
-	FORAGING("Foraging", 54, Table.DEFAULT),
+	FORAGING("Foraging", 50, 57, Table.DEFAULT),
 	FISHING("Fishing", 50, Table.DEFAULT),
 	ENCHANTING("Enchanting", 60, Table.DEFAULT),
 	ALCHEMY("Alchemy", 50, Table.DEFAULT),
-	TAMING("Taming", 60, Table.DEFAULT),
+	TAMING("Taming", 50, 60, Table.DEFAULT),
 	CARPENTRY("Carpentry", 50, Table.DEFAULT),
 	RUNECRAFTING("Runecrafting", 25, Table.RUNECRAFTING),
 	SOCIAL("Social", 25, Table.SOCIAL),
-	HUNTING("Hunting", 25, Table.DEFAULT);
+	HUNTING("Hunting", 50, Table.DEFAULT);
+
+	/** The skills SkyBlock counts towards a player's skill average, and quests with "any skill" go by. */
+	public static final List<Skill> MAIN = List.of(FARMING, MINING, COMBAT, FORAGING, FISHING, ENCHANTING, ALCHEMY, TAMING, HUNTING, CARPENTRY);
 
 	public final String label;
+	/** Where the skill ends for everyone who hasn't had its limit raised. */
+	public final int baseCap;
+	/** The highest level there is. */
 	public final int cap;
 	private final long[] perLevel;
 
 	Skill(String label, int cap, long[] perLevel) {
+		this(label, cap, cap, perLevel);
+	}
+
+	Skill(String label, int baseCap, int cap, long[] perLevel) {
 		this.label = label;
+		this.baseCap = baseCap;
 		this.cap = cap;
 		this.perLevel = perLevel;
+	}
+
+	/** True for skills whose limit has to be raised by hand in SkyBlock, from {@link #baseCap} towards {@link #cap}. */
+	public boolean raisable() {
+		return cap > baseCap;
 	}
 
 	public static Skill byLabel(String label) {
@@ -35,6 +52,25 @@ public enum Skill {
 			}
 		}
 		return null;
+	}
+
+	/** All the XP it takes to reach a level from nothing. */
+	public long totalFor(int level) {
+		long sum = 0;
+		for (int i = 0; i < Math.min(level, Math.min(cap, perLevel.length)); i++) {
+			sum += perLevel[i];
+		}
+		return sum;
+	}
+
+	/** The level an amount of XP is good for, not counting any limit below {@link #cap}. */
+	public int levelFor(double xp) {
+		int level = 0;
+		double left = xp;
+		while (level < Math.min(cap, perLevel.length) && left >= perLevel[level]) {
+			left -= perLevel[level++];
+		}
+		return level;
 	}
 
 	/** XP needed to go from {@code level} to {@code level + 1}. Maxed skills use the last step. */

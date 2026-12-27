@@ -1,10 +1,12 @@
 package dev.softwarevault.lanternbound.game.skyblock;
 
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -37,7 +39,15 @@ public final class SkyblockTracker {
 	static final Pattern KUUDRA_TIER = Pattern.compile("Kuudra's Hollow \\(T(?<tier>[1-5])\\)");
 	static final Pattern TAB_AREA = Pattern.compile("(?:^|\\s)(?:Area|Dungeon): (?<name>.+)$");
 	static final Pattern TAB_PROFILE = Pattern.compile("(?:^|\\s)Profile: (?<name>[A-Za-z]+)");
-	static final Pattern TAB_SKILL = Pattern.compile("^(?<skill>" + SKILLS + ") (?<level>\\d+): ");
+	// " Farming 35: 12.4%", or " Farming 60: MAX" for one that can't go higher
+	static final Pattern TAB_SKILL = Pattern.compile("^(?<skill>" + SKILLS + ") (?<level>\\d+): (?<rest>.*)");
+	static final Pattern TAB_SKYBLOCK = Pattern.compile("^SB Level: \\[(?<level>\\d+)]");
+	// "Catacombs 32: 41.2%" on the tab list and "Catacombs XXXII" in the Dungeoneering menu
+	static final Pattern CATACOMBS = Pattern.compile("^(?:The )?Catacombs (?:Level )?(?<level>\\d+|[IVXLC]+)(?: ✯)?(?::|$)");
+	// "   Zombie Slayer LVL 7 - Next LVL in 41,250 XP!" and "- LVL MAXED OUT!"
+	static final Pattern SLAYER_LEVEL = Pattern.compile("^(?<family>Zombie|Spider|Wolf|Enderman|Blaze|Vampire) Slayer LVL (?<level>\\d+) - ");
+	// "Farming XXXII" or "Farming 32" in the skills menu
+	static final Pattern MENU_SKILL = Pattern.compile("^(?<skill>" + SKILLS + ")(?: (?<level>\\d+|[IVXLC]+))?$");
 	// "You summoned your Golden Dragon!", "You despawned your Bee!"; skinned pets carry a star
 	static final Pattern PET_CHAT = Pattern.compile("^You (?<what>summoned|despawned) your (?:\\[Lvl \\d+\\] )?(?<name>[^!]+?)(?: ✦)?!$");
 	static final Pattern AUTOPET = Pattern.compile("^Autopet equipped your \\[Lvl \\d+\\] (?<name>[^!]+?)(?: ✦)?! VIEW RULE$");
@@ -54,6 +64,8 @@ public final class SkyblockTracker {
 	private static final long SLAYER_DEDUPE_MS = 15_000;
 
 	private final Consumer<SbEvent> sink;
+	/** Where levels and the like are written down, for the profile being played. */
+	private final Function<String, SkyProfile> me;
 
 	private boolean onSkyblock;
 	private Island island = Island.UNKNOWN;
@@ -78,7 +90,29 @@ public final class SkyblockTracker {
 	}
 
 	public SkyblockTracker(Consumer<SbEvent> sink) {
+		this(sink, new Function<>() {
+			private final Map<String, SkyProfile> all = new HashMap<>();
+
+			@Override
+			public SkyProfile apply(String name) {
+				return all.computeIfAbsent(name, k -> new SkyProfile());
+			}
+		});
+	}
+
+	public SkyblockTracker(Consumer<SbEvent> sink, Function<String, SkyProfile> me) {
 		this.sink = sink;
+		this.me = me;
+	}
+
+	private SkyProfile me() {
+		return me.apply(profile);
+	}
+
+	/** A level read from SkyBlock itself. {@code top} when it can't go higher. */
+	private void read(Skill skill, int level, boolean top) {
+		levels.put(skill, level);
+		me().read(skill, level, top);
 	}
 
 	// --- state accessors --------------------------------------------------------
@@ -154,9 +188,15 @@ public final class SkyblockTracker {
 			if (m.group("cur") != null) {
 				current = parseNumber(m.group("cur"));
 				need = parseAbbreviated(m.group("need"));
-				int level = need == 0 ? skill.cap : skill.levelFromNeed(need);
-				if (level >= 0) {
-					levels.put(skill, level);
+				if (need == 0) {
+					// "(5,183,244/0)": this skill is as high as it goes, wherever that is
+					me().top(skill);
+					levels.put(skill, me().skill(skill));
+				} else {
+					int level = skill.levelFromNeed(need);
+					if (level >= 0) {
+						read(skill, level, false);
+					}
 				}
 				if (last != null && last.need == need && current > last.current && gain > 0) {
 					// several kills or blocks can land between two action bar updates
@@ -212,8 +252,15 @@ public final class SkyblockTracker {
 			Skill skill = Skill.byLabel(m.group("skill"));
 			int level = parseLevel(m.group("level"));
 			if (skill != null && level > 0) {
-				levels.put(skill, level);
+				read(skill, level, level >= skill.cap);
 				emit(new SbEvent.SkillLevelUp(island, skill, level));
+			}
+			return;
+		}
+		if ((m = SLAYER_LEVEL.matcher(text)).find()) {
+			SkyProfile.Slayer slayer = SkyProfile.Slayer.named(m.group("family"));
+			if (slayer != null) {
+				me().slayer(slayer, Integer.parseInt(m.group("level")));
 			}
 			return;
 		}
@@ -231,7 +278,7 @@ public final class SkyblockTracker {
 			return;
 		}
 		if ((m = COMMISSION.matcher(text)).find()) {
-			emit(new SbEvent.Commission(island, m.group("name").trim()));
+			emit(new SbEvent.Commission(island, m.group("name").trim(), area));
 			return;
 		}
 		if ((m = VISITOR.matcher(text)).find()) {
@@ -351,6 +398,14 @@ public final class SkyblockTracker {
 		if (!onSkyblock) {
 			return;
 		}
+		// whose levels these are comes first, wherever it stands in the list
+		for (String raw : lines) {
+			Matcher m = TAB_PROFILE.matcher(strip(raw).trim());
+			if (m.find()) {
+				switchProfile(m.group("name"));
+				break;
+			}
+		}
 		Island found = null;
 		boolean petNext = false;
 		for (String raw : lines) {
@@ -372,10 +427,6 @@ public final class SkyblockTracker {
 				found = Island.fromAreaName(m.group("name"));
 				continue;
 			}
-			if ((m = TAB_PROFILE.matcher(line)).find()) {
-				switchProfile(m.group("name"));
-				continue;
-			}
 			if ((m = TAB_BANK.matcher(line)).find()) {
 				String own = m.group("own");
 				bank = Math.max(0, parseAbbreviated(m.group("shared"))) + (own == null ? 0 : Math.max(0, parseAbbreviated(own)));
@@ -384,8 +435,16 @@ public final class SkyblockTracker {
 			if ((m = TAB_SKILL.matcher(line)).find()) {
 				Skill skill = Skill.byLabel(m.group("skill"));
 				if (skill != null) {
-					levels.put(skill, Integer.parseInt(m.group("level")));
+					read(skill, Integer.parseInt(m.group("level")), m.group("rest").startsWith("MAX"));
 				}
+				continue;
+			}
+			if ((m = TAB_SKYBLOCK.matcher(line)).find()) {
+				me().set(SkyProfile.Stat.SKYBLOCK, Integer.parseInt(m.group("level")));
+				continue;
+			}
+			if ((m = CATACOMBS.matcher(line)).find()) {
+				me().raise(SkyProfile.Stat.CATACOMBS, parseLevel(m.group("level")));
 			}
 		}
 		if (found != null && found != island) {
@@ -401,9 +460,49 @@ public final class SkyblockTracker {
 		}
 	}
 
+	/** One item in an open SkyBlock menu: its name and the lines under it. */
+	public record MenuItem(String name, List<String> lore) {
+	}
+
+	/** Whether it is worth reading out an open menu with this title. */
+	public static boolean readsMenu(String title) {
+		return title.equals("Your Skills") || title.startsWith("Dungeoneering");
+	}
+
+	/**
+	 * Called while one of those menus is open. The skills menu is the one place that says for
+	 * every skill how high it is and whether it can still go up.
+	 */
+	public void onMenu(String rawTitle, List<MenuItem> items) {
+		String title = strip(rawTitle).trim();
+		if (!onSkyblock || !readsMenu(title)) {
+			return;
+		}
+		boolean skills = title.equals("Your Skills");
+		for (MenuItem item : items) {
+			String name = strip(item.name()).trim();
+			Matcher m;
+			if (skills && (m = MENU_SKILL.matcher(name)).find()) {
+				Skill skill = Skill.byLabel(m.group("skill"));
+				boolean top = false;
+				for (String line : item.lore()) {
+					top |= strip(line).contains("Max Skill level reached");
+				}
+				if (skill != null) {
+					read(skill, m.group("level") == null ? 0 : parseLevel(m.group("level")), top);
+				}
+			} else if (!skills && (m = CATACOMBS.matcher(name)).find()) {
+				me().raise(SkyProfile.Stat.CATACOMBS, parseLevel(m.group("level")));
+			}
+		}
+	}
+
 	// --- helpers ----------------------------------------------------------------
 
-	private void switchProfile(String name) {
+	private void switchProfile(String shown) {
+		// in the Rift the tab list has everything back to front, "ognaM" for Mango
+		String name = Character.isLowerCase(shown.charAt(0)) && Character.isUpperCase(shown.charAt(shown.length() - 1))
+				? new StringBuilder(shown).reverse().toString() : shown;
 		if (!name.equals(profile)) {
 			profile = name;
 			levels.clear();

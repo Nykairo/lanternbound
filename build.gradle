@@ -11,28 +11,52 @@ base {
 
 repositories {
 	mavenCentral()
+	// the SkyBlock API is only on its makers' own repository
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "TeamResourceful"
+				url = "https://maven.teamresourceful.com/repository/maven-public/"
+			}
+		}
+		filter { includeGroup "tech.thatgravyboat" }
+	}
 }
 
-// The few Fabric API modules Lanternbound uses travel inside its jar, so the jar needs
-// nothing but Fabric Loader. When a full Fabric API is installed as well, the loader keeps
-// the newer copy of each module. tools/ci/check-bundled.py makes sure nothing declared is
-// missing; runOnlyThisMod below catches what is needed without being declared.
-def bundledApi = [
-		"fabric-api-base",
-		"fabric-key-mapping-api-v1",
-		"fabric-lifecycle-events-v1",
-		"fabric-message-api-v1",
-		"fabric-networking-api-v1",
-		"fabric-rendering-v1",
-		// rendering-v1 reaches into Minecraft classes that only this module opens up
-		"fabric-transitive-access-wideners-v1",
-]
+// What a player needs in the mods folder next to this jar: the SkyBlock API, which tells the
+// quests how far somebody is, and the two libraries that one is built on. The installers put
+// them there (see tools/package); tools/ci/check-needs.py makes sure they are all there is.
+configurations {
+	needs {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+		attributes {
+			attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+			attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+			attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling, Bundling.EXTERNAL))
+			attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements, LibraryElements.JAR))
+		}
+	}
+}
+
+def skyblockApi = "tech.thatgravyboat:skyblock-api:${project.skyblock_api_version}"
+def forThisMinecraft = {
+	// everything the API uses itself is inside its jar, or a mod of its own below
+	transitive = false
+	capabilities { requireCapability("tech.thatgravyboat:skyblock-api-${project.minecraft_version}") }
+}
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	bundledApi.each { include fabricApi.module(it, project.fabric_api_version) }
+	implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+	implementation skyblockApi, forThisMinecraft
+
+	needs "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	needs "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+	needs skyblockApi, forThisMinecraft
 
 	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -59,20 +83,29 @@ fabricApi {
 	}
 }
 
-// Minecraft with Fabric Loader and this jar and nothing else, the way a player gets it who
-// drops the jar into an empty mods folder. The mod looks itself over, writes a report and
-// quits (see SelfTest). CI runs this under a virtual display.
+// the mods a player needs, as files for the release
+tasks.register("collectNeeds", Sync) {
+	from(configurations.needs)
+	into(layout.buildDirectory.dir("needs"))
+}
+tasks.named("build") { dependsOn "collectNeeds" }
+
+// Minecraft with Fabric Loader, this jar and what it needs, the way the installers leave an
+// empty mods folder. The mod looks itself over, asks the SkyBlock API for everything once,
+// writes a report and quits (see SelfTest). CI runs this under a virtual display.
 tasks.register("runOnlyThisMod", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	useXVFB = false
+	mods.from(configurations.needs)
 	runDir = layout.buildDirectory.dir("only-this-mod")
 	jvmArgs.add(layout.buildDirectory.file("only-this-mod/self-test.txt").map { "-Dlanternbound.selfTest=" + it.asFile.absolutePath })
 }
 
-// The same next to what a SkyBlock player tends to have already: a newer Fabric API, Sodium
-// and Iris. CI downloads those into build/pack-mods first (Gradle clears the run
-// folder before a first run, so they cannot wait in its mods folder).
+// The same next to what a SkyBlock player tends to have already, Sodium and Iris. CI
+// downloads those into build/pack-mods first (Gradle clears the run folder before a first
+// run, so they cannot wait in its mods folder).
 tasks.register("runWithPack", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
 	useXVFB = false
+	mods.from(configurations.needs)
 	mods.from(fileTree(layout.buildDirectory.dir("pack-mods")) { include "*.jar" })
 	runDir = layout.buildDirectory.dir("with-pack")
 	jvmArgs.add(layout.buildDirectory.file("with-pack/self-test.txt").map { "-Dlanternbound.selfTest=" + it.asFile.absolutePath })

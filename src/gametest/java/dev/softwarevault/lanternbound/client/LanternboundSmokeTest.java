@@ -363,7 +363,7 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 				core.tracker.onTabList(java.util.List.of("Area: Hub", " Profile: Mango"));
 				var quests = core.active().quests;
 				quests.active.clear();
-				quests.accept(core.quests.get("lv_market"), skill -> 20, now);
+				quests.accept(core.quests.get("lv_market"), dev.softwarevault.lanternbound.game.quest.Sky.unknown(), now);
 				core.inject(new SbEvent.RareDrop(Island.HUB, 2, "VERY RARE DROP! Griffin Feather (+30% Magic Find)"));
 			});
 			ctx.waitTicks(15);

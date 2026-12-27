@@ -24,16 +24,22 @@ import dev.softwarevault.lanternbound.game.content.Statue;
 import dev.softwarevault.lanternbound.game.content.Trophies;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
+import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.quest.Quests;
+import dev.softwarevault.lanternbound.game.quest.Sky;
 import dev.softwarevault.lanternbound.game.save.Diary;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.save.SaveStore;
 import dev.softwarevault.lanternbound.game.skyblock.Election;
+import dev.softwarevault.lanternbound.game.skyblock.Festival;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
+import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
+import dev.softwarevault.lanternbound.game.skyblock.Zones;
 import dev.softwarevault.lanternbound.game.util.Json;
 
 /**
@@ -42,6 +48,7 @@ import dev.softwarevault.lanternbound.game.util.Json;
  * the little notices the HUD shows.
  */
 public final class Core {
+	private static final long ASK_FOR_SKILLS = 25_000;
 	private static final long AUTOSAVE_MS = 30_000;
 	/** The mayor only changes once a SkyBlock year, so a look every few hours is plenty. */
 	private static final long ELECTION_REFRESH = 6 * 3_600_000L;
@@ -80,12 +87,19 @@ public final class Core {
 	private boolean electionWarned;
 	/** When the time spent on SkyBlock was last written in the diary. */
 	private long skyMinute;
+	/** The profile the running quests were last looked over for, and how much was known then. */
+	private SkyProfile fittedFor;
+	private int fittedAt = -1;
+	private long fittedCheck;
+	/** Since when somebody has been up there without the game knowing all their skills; asked for once per session. */
+	private long skillsMissingSince = -1;
+	private boolean askedForSkills;
 
 	public Core(Platform platform) {
 		this.platform = platform;
 		this.settings = Settings.load(platform.dataDir());
 		this.quests = QuestTable.build();
-		this.tracker = new SkyblockTracker(this::onEvent);
+		this.tracker = new SkyblockTracker(this::onEvent, accountData::sky);
 		loadElection();
 	}
 
@@ -112,7 +126,7 @@ public final class Core {
 			SaveStore.Loaded l = store.load(slot);
 			if (l.save() != null && !l.save().retired) {
 				active = l.save();
-				active.quests.mend(quests, this::skillLevel);
+				active.quests.mend(quests, sky());
 			}
 		}
 		if (game != null) {
@@ -169,7 +183,7 @@ public final class Core {
 		}
 		active = save;
 		if (save != null) {
-			save.quests.mend(quests, this::skillLevel);
+			save.quests.mend(quests, sky());
 		}
 		accountData.activeSlot = save == null ? -1 : save.slot;
 		accountData.save(store.folder());
@@ -225,6 +239,11 @@ public final class Core {
 			nextElectionFetch = now + ELECTION_RETRY;
 			platform.fetch(Election.URL, text -> electionReply = text);
 		}
+		if (now - fittedCheck >= 2_000) {
+			fittedCheck = now;
+			refit();
+			askForSkills(now);
+		}
 		if (now - skyMinute >= 60_000) {
 			skyMinute = now;
 			SaveGame save = active;
@@ -233,6 +252,81 @@ public final class Core {
 				markDirty();
 			}
 		}
+	}
+
+	// --- fitting quests to the player ---------------------------------------------------
+
+	/** What is known about the player on the SkyBlock profile they play, or played last. */
+	public SkyProfile skyProfile() {
+		return accountData.sky(tracker.profile());
+	}
+
+	/** Everything a quest goes by when it is handed out right now. */
+	public Sky sky() {
+		long now = platform.now();
+		boolean workshop = Festival.active(now, ZoneId.systemDefault()).contains(Festival.WINTER);
+		return new Sky(skyProfile(), workshop, diana(), settings.challenge);
+	}
+
+	/** Diana's burrows can only be dug while she is mayor or minister with that perk. */
+	private int diana() {
+		Election e = election();
+		if (e == null || e.id().equals("jerry")) {
+			return -1;
+		}
+		String ritual = "Mythological Ritual";
+		return e.perks().contains(ritual) || ritual.equals(e.ministerPerk()) ? 1 : 0;
+	}
+
+	/** Whenever something new is known about the player, running quests that no longer suit them are put right. */
+	private void refit() {
+		SkyProfile me = skyProfile();
+		if (me == fittedFor && me.version() == fittedAt) {
+			return;
+		}
+		boolean first = me.known() && me.went("greeted");
+		fittedFor = me;
+		fittedAt = me.version();
+		SaveGame save = active;
+		if (save == null || save.retired) {
+			return;
+		}
+		if (first) {
+			notice(new Notice("Your quests know you now", me.standing().label + " up in the sky. They'll ask for what suits you.", GOLD, "quest_done", "ui.tab.skyblock"));
+		}
+		for (QuestState q : save.quests.mend(quests, sky())) {
+			QuestDef def = quests.get(q.id);
+			notice(new Notice("A quest was rewritten", def.title + " asked for something you can't do any more", GOLD, "quest_new", "ui.icon.rank" + def.rank.ordinal()));
+		}
+		markDirty();
+	}
+
+	/** Only the skills menu says for every skill how high it is and whether it can go higher, so somebody has to open it once. */
+	private void askForSkills(long now) {
+		SaveGame save = active;
+		if (askedForSkills || save == null || save.retired) {
+			return;
+		}
+		if (!tracker.onSkyblock() || skyProfile().knownSkills() >= Skill.MAIN.size()) {
+			skillsMissingSince = -1;
+			return;
+		}
+		if (skillsMissingSince < 0) {
+			skillsMissingSince = now;
+		} else if (now - skillsMissingSince >= ASK_FOR_SKILLS) {
+			askedForSkills = true;
+			notice(new Notice("Open your skills once", "Type /skills and your quests know what you can still gain", GOLD, "quest_new", "ui.tab.skyblock"));
+		}
+	}
+
+	/** Trades the jobs of a running quest for others just as hard. False if there is nothing to trade. */
+	public boolean trade(QuestState q) {
+		QuestDef def = quests.get(q.id);
+		if (def == null || active == null || !active.quests.trade(q, def, sky())) {
+			return false;
+		}
+		markDirty();
+		return true;
 	}
 
 	// --- the SkyBlock mayor -------------------------------------------------------------
@@ -315,7 +409,40 @@ public final class Core {
 
 	// --- SkyBlock ---------------------------------------------------------------------
 
+	/** Everything done up there says something about what the player can do. */
+	private void learn(SbEvent e) {
+		SkyProfile me = skyProfile();
+		switch (e) {
+			case SbEvent.SlayerKill k -> {
+				SkyProfile.Slayer s = SkyProfile.Slayer.of(Goal.slayerFamily(k.boss()));
+				if (s != null && k.tier() > 0) {
+					me.beat(s, k.tier());
+				}
+			}
+			case SbEvent.DungeonClear d -> me.raise(SkyProfile.Stat.FLOOR, Goal.floor(d.floor()));
+			case SbEvent.KuudraKill k -> me.raise(SkyProfile.Stat.KUUDRA, k.tier());
+			case SbEvent.IslandEnter i -> {
+				if (i.island() != Island.UNKNOWN) {
+					me.went(i.island().name());
+				}
+			}
+			case SbEvent.AreaEnter a -> {
+				if (Zones.known(a.area()) && Zones.islandOf(a.area()) == a.island()) {
+					me.went(Zones.key(a.area()));
+				}
+			}
+			case SbEvent.SoulFound f -> {
+				if (f.enigma() && me.stat(SkyProfile.Stat.ENIGMA) >= 0) {
+					me.raise(SkyProfile.Stat.ENIGMA, me.stat(SkyProfile.Stat.ENIGMA) + 1);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
 	private void onEvent(SbEvent e) {
+		learn(e);
 		SaveGame save = active;
 		if (save == null || save.retired) {
 			return;
@@ -557,14 +684,9 @@ public final class Core {
 		return notices.poll();
 	}
 
-	/** Levels known for the current SkyBlock profile, used to size skill quests. */
-	public int skillLevel(dev.softwarevault.lanternbound.game.skyblock.Skill skill) {
-		int live = tracker.level(skill);
-		if (live >= 0) {
-			accountData.remember(tracker.profile(), skill, live);
-			return live;
-		}
-		return accountData.recall(tracker.profile(), skill);
+	/** The level of a skill on the SkyBlock profile being played, or -1. */
+	public int skillLevel(Skill skill) {
+		return skyProfile().skill(skill);
 	}
 
 	/** The game's pictures, read once for the game itself and the overlay on Minecraft's screen. */

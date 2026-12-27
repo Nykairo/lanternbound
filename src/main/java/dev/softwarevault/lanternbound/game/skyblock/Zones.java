@@ -11,8 +11,9 @@ import java.util.Set;
 
 /**
  * The named places inside SkyBlock islands, as the sidebar shows them next to the ⏣ sign.
- * Names follow the SkyBlock wiki's zone list. Quests use them for "do this in the
- * Graveyard" and "find your way around the Dwarven Mines".
+ * Names follow the SkyBlock wiki and the SkyBlock API, as they are since the mining islands
+ * were rebuilt in December 2026. Quests use them for "do this in the Graveyard" and "find
+ * your way around the Dwarven Mines".
  */
 public final class Zones {
 	private static final Map<Island, Set<String>> BY_ISLAND = new EnumMap<>(Island.class);
@@ -46,38 +47,47 @@ public final class Zones {
 				"Fishing Outpost", "Fisherman's Hut", "Forest", "Foraging Camp", "Graveyard", "Tavern", "Mining District",
 				"Blacksmith", "Mountain", "Ruins", "Unincorporated", "Wilderness", "Wizard Tower", "Catacombs Entrance",
 				"Combat Settlement", "Archery Range", "Trade Center", "Thaumaturgist", "Canvas Room", "Weaponsmith", "Pet Care",
-				"Rabbit House", "Artist's Abode", "Weather Station", "Hexatorum", "Sewer");
+				"Rabbit House", "Artist's Abode", "Weather Station", "Hexatorum", "Sewer", "Abiphones & Co.", "Security Hall",
+				"Fashion Shop", "Shen's Auction", "Regalia Room", "Taylor's Shop");
 		add(Island.PARK, "The Park", "Birch Park", "Spruce Woods", "Dark Thicket", "Trials of Fire", "Savanna Woodland",
 				"Jungle Island", "Howling Cave", "Soul Cave", "Spirit Cave", "Melody's Plateau", "Lonely Island", "Viking Longhouse");
 		add(Island.SPIDERS_DEN, "Spider's Den", "Arachne's Burrow", "Arachne's Sanctuary", "Archaeologist's Camp",
-				"Grandma's House", "Gravel Mines", "Spider Mound");
+				"Grandma's House", "Gravel Mines", "Spider Mound", "Michael's Crib");
 		add(Island.END, "The End", "Dragon's Nest", "Void Slate", "Zealot Bruiser Hideout", "Void Sepulture");
-		add(Island.DEEP_CAVERNS, "Deep Caverns", "Gunpowder Mines", "Lapis Quarry", "Pigmen's Den", "Slimehill",
-				"Diamond Reserve", "Obsidian Sanctuary");
-		add(Island.DWARVEN_MINES, "Dwarven Village", "Dwarven Tavern", "The Lift", "Palace Bridge", "Royal Palace",
+		add(Island.GOLEMFORGE, "Golemforge", "Copper Mine", "Iron Mine", "Gold Mine", "The Mint", "Golemheart Mine", "Golemforge Bank",
+				"Cole's Home", "Rock Petting Zoo", "Poppy Garden", "Rusty's Closet", "Pickaxes 'N More");
+		add(Island.DEEP_CAVERNS, "Deep Caverns", "Hidden Cavern", "Lapis Quarry", "Enchanted Cultgrounds", "Enchanting Shop", "Cult Library",
+				"Cult Baths", "Redstone Caverns", "Piglin's Den", "Piglin's Den Bank", "Slimehill", "Slimehold", "Diamond Reserve");
+		add(Island.DWARVEN_MINES, "Dwarven Mines", "Dwarven Village", "Dwarven Tavern", "The Lift", "Palace Bridge", "Royal Palace",
 				"Royal Quarters", "Barracks of Heroes", "Grand Library", "Hanging Court", "Lava Springs", "Forge Basin", "The Forge",
 				"Rampart's Quarry", "Upper Mines", "Cliffside Veins", "Divan's Gateway", "Great Ice Wall", "Aristocrat Passage",
-				"Royal Mines", "Goblin Burrows", "Far Reserve", "Miner's Guild", "Hanging Terrace", "C&C Minecarts Co.",
-				"Gates to the Mines", "The Mist", "Abandoned Quarry", "Dwarven Base Camp", "Glacite Tunnels", "Great Glacite Lake");
-		add(Island.CRYSTAL_HOLLOWS, "Jungle", "Jungle Temple", "Mithril Deposits", "Mines of Divan", "Goblin Holdout",
+				"Royal Mines", "Goblin Burrows", "Far Reserve", "Ironman's Guild", "Gates to the Mines", "The Mist", "Abandoned Quarry",
+				"Dwarven Base Camp", "Fossil Research Center", "Glacite Tunnels", "Great Glacite Lake", "Grandpa Wolf's Cave");
+		add(Island.CRYSTAL_HOLLOWS, "Crystal Hollows", "Jungle", "Jungle Temple", "Mithril Deposits", "Mines of Divan", "Goblin Holdout",
 				"Goblin Queen's Den", "Precursor Remnants", "Lost Precursor City", "Crystal Nucleus", "Magma Fields", "Khazad-dûm",
 				"Fairy Grotto", "Dragon's Lair");
 		add(Island.CRIMSON_ISLE, "Crimson Isle", "Stronghold", "Scarleton", "Scarleton Plaza", "Dojo", "Burning Desert",
 				"Blazing Volcano", "Mystic Marsh", "Dragontail", "Dragontail Townsquare", "Forgotten Skull", "Smoldering Tomb",
 				"The Wasteland", "Cathedral", "Barbarian Outpost", "Mage Outpost", "Magma Chamber", "Crimson Fields",
 				"Ruins of Ashfang", "Plhlegblast Pool", "Belly of the Beast", "Matriarch's Lair", "Odger's Hut", "Courtyard",
-				"The Dukedom", "The Bastion", "Chief's Hut", "Aura's Lab");
+				"The Dukedom", "The Bastion", "Chief's Hut", "Aura's Lab", "Throne Room", "Mage Council", "Dojo Arena", "Minion Shop",
+				"Igrupan's House", "Igrupan's Chicken Coop", "Dragontail Bank", "Dragontail Bazaar", "Dragontail Auction House",
+				"Dragontail Blacksmith", "Scarleton Bank", "Scarleton Bazaar", "Scarleton Auction House", "Scarleton Blacksmith",
+				"Scarleton Minion Shop");
 		add(Island.FARMING_ISLANDS, "The Barn", "Windmill", "Mushroom Desert", "Oasis", "Desert Settlement", "Trapper's Den",
 				"Shepherd's Keep", "Jake's House", "The Observatory", "Mushroom Gorge", "Overgrown Mushroom Cave",
-				"Glowing Mushroom Cave", "Archaeological Site", "Desert Mountain", "Underground Lab");
+				"Glowing Mushroom Cave", "Archaeological Site", "Desert Mountain", "Underground Lab", "Treasure Hunter Camp");
 		add(Island.GALATEA, "Moonglade Marsh", "Tangleburg", "Tangleburg's Path", "Evergreen Plateau", "North Reaches",
 				"South Reaches", "West Reaches", "Verdant Summit", "Murkwater Outpost", "Moonglade's Edge", "Tranquil Pass",
 				"Tranquility Sanctum", "North Wetlands", "South Wetlands", "Westbound Wetlands", "Murkwater Loch",
 				"Murkwater Shallows", "Murkwater Depths", "Driptoad Pass", "Driptoad Delve", "Kelpwoven Tunnels",
 				"Reefguard Pass", "Drowned Reliquary", "Ancient Ruins", "Forest Temple", "Squid Cave", "Red House",
-				"Wyrmgrove Tomb", "Restless Cave", "Fusion House");
+				"Wyrmgrove Tomb", "Restless Cave", "Fusion House", "Tangleburg Bank", "Tangleburg Library", "SwampCut Inc.",
+				"Dive-Ember Pass", "Stride-Ember Fissure", "Side-Ember Way", "Reefguard Depths", "Bubbleboost Column", "Tomb Floodway");
 		add(Island.TORRHUS, "Torrhus Canyon", "Torrhus Heights", "Miria's Hut", "Spring Path", "Torrhus Springs",
-				"Spring Shallows", "Spring Depths", "Ant's Cave", "Desert Temple", "Hotspot Haven", "Pangolin Hideaway");
+				"Spring Shallows", "Spring Depths", "Ant's Cave", "Desert Temple", "Hotspot Haven", "Pangolin Hideaway",
+				"Critter Safari Entrance");
+		add(Island.SAFARI, "Critter Safari");
 		add(Island.WINTER, "Jerry's Workshop", "Glacial Cave", "Hot Springs", "Jerry Pond", "Mount Jerry", "Reflective Pond",
 				"Sunken Jerry Pond", "Gary's Shack", "Terry's Shack", "Einary's Emporium", "Sherry's Showroom");
 		add(Island.RIFT, "Wyld Woods", "Broken Cage", "Enigma's Crib", "Pumpgrotto", "Shifted Tavern", "Black Lagoon",
@@ -86,7 +96,9 @@ public final class Zones {
 				"Half-Eaten Cave", "Lonely Terrace", "Barry Center", "Book in a Book", "Living Cave", "Living Stillness",
 				"Barrier Street", "Photon Pathway", "Stillgore Château", "Oubliette", "Fairylosophy Tower", "The Mountaintop",
 				"Continuum", "Time Chamber", "Trial Grounds", "Time-Torn Isles", "Rose's End", "Cerebral Citadel",
-				"Walk of Fame", "Wizardman Bureau", "Otherside");
+				"Walk of Fame", "Wizardman Bureau", "Otherside", "Rift Gallery", "Rift Gallery Entrance", "Around Colosseum", "Barry HQ",
+				"The Vents", "Wizardman Brawl");
+		add(Island.DUNGEON_HUB, "Dungeon Hub");
 		add(Island.BACKWATER_BAYOU, "Backwater Bayou");
 		add(Island.LOTUS_ATOLL, "Lotus Atoll", "Lotus Eater's Cave", "Tewtil Tunnel", "Lotus Highlands");
 
@@ -100,12 +112,17 @@ public final class Zones {
 		inside("The Barn", "Windmill");
 		inside("Mushroom Desert", "Mushroom Gorge", "Overgrown Mushroom Cave", "Glowing Mushroom Cave", "Desert Settlement", "Oasis",
 				"Trapper's Den", "Shepherd's Keep", "Jake's House", "The Observatory", "Archaeological Site", "Desert Mountain");
+		inside("Gold Mine", "The Mint");
+		inside("Lapis Quarry", "Enchanted Cultgrounds", "Enchanting Shop", "Cult Library", "Cult Baths");
+		inside("Redstone Caverns", "Piglin's Den", "Piglin's Den Bank");
+		inside("Slimehill", "Slimehold");
 		inside("Mithril Deposits", "Mines of Divan");
 		inside("Precursor Remnants", "Lost Precursor City");
 
 		say("Mountain", "on the Mountain");
 		say("Spider Mound", "on the Spider Mound");
 		say("Slimehill", "on Slimehill");
+		say("Slimehold", "in Slimehold");
 		say("Jungle Island", "on Jungle Island");
 		say("Lonely Island", "on Lonely Island");
 		say("Melody's Plateau", "on Melody's Plateau");
@@ -124,7 +141,7 @@ public final class Zones {
 		// places named after someone go without "the"
 		for (String own : new String[] {"Arachne's Burrow", "Arachne's Sanctuary", "Grandma's House", "Rampart's Quarry",
 				"Divan's Gateway", "Jake's House", "Miria's Hut", "Gary's Shack", "Terry's Shack", "Einary's Emporium",
-				"Sherry's Showroom", "Odger's Hut", "Aura's Lab", "Enigma's Crib", "Rose's End", "Jerry's Workshop"}) {
+				"Sherry's Showroom", "Odger's Hut", "Aura's Lab", "Michael's Crib", "Cole's Home", "Rusty's Closet", "Igrupan's House", "Enigma's Crib", "Rose's End", "Jerry's Workshop"}) {
 			say(own, "in " + own);
 		}
 	}
@@ -169,7 +186,7 @@ public final class Zones {
 		return PROPER.getOrDefault(key(name), name);
 	}
 
-	/** "in the Graveyard", "in the Pigmen's Den", "in Arachne's Burrow", "on the Mountain". */
+	/** "in the Graveyard", "in the Piglin's Den", "in Arachne's Burrow", "on the Mountain". */
 	public static String where(String name) {
 		String key = key(name);
 		String phrase = PHRASE.get(key);

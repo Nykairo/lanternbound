@@ -96,7 +96,7 @@ public final class Regions {
 		add("silkthorn", "Silkthorn Hollow", "Webs over everything, and someone weaving still", EnumSet.of(Island.SPIDERS_DEN),
 				15, List.of("spiderling", "webspitter"), "broodguard", "silk", "motes", 112, 146,
 				':', 'W', List.of("bush_thorn", "cocoon", "rock_s"), "silk", false);
-		add("anvilheart", "Anvilheart", "The kingdom under the mountain", EnumSet.of(Island.GOLD_MINE, Island.DEEP_CAVERNS, Island.DWARVEN_MINES, Island.MINESHAFT),
+		add("anvilheart", "Anvilheart", "The kingdom under the mountain", EnumSet.of(Island.GOLEMFORGE, Island.DEEP_CAVERNS, Island.DWARVEN_MINES, Island.MINESHAFT),
 				19, List.of("rockmite", "goblin_sneak", "glimmer_golem"), "forge_sentinel", "mines", "motes", 200, 134,
 				'o', 'W', List.of("ore_rock", "support_beam", "mine_cart", "crate"), "mine", false);
 		add("prismdeep", "Prismdeep", "Caves that split the light", EnumSet.of(Island.CRYSTAL_HOLLOWS),
@@ -149,7 +149,7 @@ public final class Regions {
 		hour(0, "belly", "Inside the Gulp", "Warm, dark, and full of lost things", EnumSet.of(Island.END),
 				61, List.of("gutworm", "acid_blob"), "maw", "gulf", "bubbles",
 				'u', 'W', List.of("rib_arch", "rock_s"), "belly");
-		hour(8, "nightmill", "The Night Mill", "Where the morning is made", EnumSet.of(Island.DWARVEN_MINES, Island.MINESHAFT, Island.GOLD_MINE),
+		hour(8, "nightmill", "The Night Mill", "Where the morning is made", EnumSet.of(Island.DWARVEN_MINES, Island.MINESHAFT, Island.GOLEMFORGE),
 				63, List.of("cogbug", "steam_wisp", "flour_golem"), "overseer", "mill", "motes",
 				'p', 'W', List.of("crate", "sack_pile", "support_beam"), "mill");
 		hour(9, "wolfhour", "The Fretting Fields", "Every worry walks here at three in the morning", EnumSet.of(Island.SPIDERS_DEN, Island.CRIMSON_ISLE, Island.RIFT),

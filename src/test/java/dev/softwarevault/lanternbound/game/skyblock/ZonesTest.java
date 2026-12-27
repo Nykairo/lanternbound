@@ -24,9 +24,20 @@ class ZonesTest {
 		assertEquals("in the Graveyard", Zones.where("Graveyard"));
 		assertEquals("in the Forge", Zones.where("The Forge"));
 		assertEquals("in Arachne's Burrow", Zones.where("Arachne's Burrow"));
-		assertEquals("in the Pigmen's Den", Zones.where("Pigmen's Den"));
+		assertEquals("in the Piglin's Den", Zones.where("Piglin's Den"));
 		assertEquals("on the Mountain", Zones.where("Mountain"));
 		assertEquals("at the Great Ice Wall", Zones.where("Great Ice Wall"));
+	}
+
+	@Test
+	void placesTakenOutOfSkyBlockAreGone() {
+		// the update of 8 December 2026 rebuilt the mining islands
+		for (String gone : List.of("Gunpowder Mines", "Pigmen's Den", "Obsidian Sanctuary")) {
+			assertEquals(false, Zones.known(gone), gone);
+		}
+		assertEquals(Island.GOLEMFORGE, Zones.islandOf("Golemheart Mine"));
+		assertEquals(Island.GOLEMFORGE, Island.fromAreaName("Golemforge"));
+		assertEquals(Island.GOLEMFORGE, Island.fromAreaName("Gold Mine"), "older servers and other mods still say so");
 	}
 
 	@Test

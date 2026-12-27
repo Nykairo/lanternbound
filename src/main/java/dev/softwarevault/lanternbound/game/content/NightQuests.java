@@ -34,7 +34,6 @@ import static dev.softwarevault.lanternbound.game.quest.Goal.trophy;
 import static dev.softwarevault.lanternbound.game.quest.Goal.visit;
 import static dev.softwarevault.lanternbound.game.quest.Goal.visitor;
 import static dev.softwarevault.lanternbound.game.quest.Goal.xp;
-import static dev.softwarevault.lanternbound.game.quest.Goal.xpFixed;
 import static dev.softwarevault.lanternbound.game.quest.Rank.BRUTAL;
 import static dev.softwarevault.lanternbound.game.quest.Rank.EASY;
 import static dev.softwarevault.lanternbound.game.quest.Rank.HARD;
@@ -48,7 +47,7 @@ import static dev.softwarevault.lanternbound.game.skyblock.Island.DWARVEN_MINES;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.END;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.GALATEA;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.GARDEN;
-import static dev.softwarevault.lanternbound.game.skyblock.Island.GOLD_MINE;
+import static dev.softwarevault.lanternbound.game.skyblock.Island.GOLEMFORGE;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.HUB;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.LOTUS_ATOLL;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.MINESHAFT;
@@ -57,6 +56,7 @@ import static dev.softwarevault.lanternbound.game.skyblock.Island.PRIVATE_ISLAND
 import static dev.softwarevault.lanternbound.game.skyblock.Island.RIFT;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.SAFARI;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.SPIDERS_DEN;
+import static dev.softwarevault.lanternbound.game.skyblock.Island.TORRHUS;
 import static dev.softwarevault.lanternbound.game.skyblock.Island.WINTER;
 import static dev.softwarevault.lanternbound.game.skyblock.Skill.ALCHEMY;
 import static dev.softwarevault.lanternbound.game.skyblock.Skill.CARPENTRY;
@@ -102,73 +102,73 @@ final class NightQuests {
 	private static void mainStory() {
 		story("st2_stars", "gloaming", MEDIUM, "Stars to See By", "gloam",
 				"The sun can't walk the Night Road in the dark. Bring Gloam an echo, and he'll show you which end of the pole goes up.",
-				xp(ENCHANTING, 0.08, 6000), hits(MINING, 500), xpFixed(null, 120000));
+				xp(ENCHANTING, 0.08, 6000), hits(MINING, 500), xp(null, 0.24, 6000));
 		story("st2_hinge", "gloaming", HARD, "A Rusty Hinge", "gloam",
 				"The Old Hinge has rusted solid. Rust wants warmth and hard work: picks, anvils, the deep mines.",
-				commission(8), xp(MINING, 0.15, 12000), xpFixed(null, 200000));
+				commission(8), xp(MINING, 0.15, 12000), xp(null, 0.4, 10000));
 		story("st2_supper", "longtable", MEDIUM, "Supper of the Century", "ladle",
 				"Mother Ladle hasn't a carrot to cook. Bring her something grown, caught or picked, and she'll make the supper of the century.",
-				hits(FARMING, 2000), seaCreature(Rarity.COMMON, 20), hits(FORAGING, 600), xpFixed(null, 150000));
+				hits(FARMING, 2000), seaCreature(Rarity.COMMON, 20), hits(FORAGING, 600), xp(null, 0.3, 7500));
 		story("st2_seconds", "longtable", HARD, "Seconds", "ladle",
 				"If the first supper's ruined, you make seconds. Something good this time, with a bit of fight in it.",
-				slayer("", 2, 2), seaCreature(Rarity.RARE, 3), xpFixed(null, 220000));
+				slayer("", 2, 2), seaCreature(Rarity.RARE, 3), xp(null, 0.44, 11000));
 		story("st2_ink", "storybook", MEDIUM, "Ink for the Endings", "nan",
 				"Nan Hush could write new endings, if she had ink. Real ink, the kind you get from doing, learning and making things.",
-				xp(ENCHANTING, 0.1, 8000), xp(ALCHEMY, 0.12, 6000), xp(CARPENTRY, 0.15, 5000), xpFixed(null, 160000));
+				xp(ENCHANTING, 0.1, 8000), xp(ALCHEMY, 0.12, 6000), xp(CARPENTRY, 0.15, 5000), xp(null, 0.32, 8000));
 		story("st2_bedtime", "storybook", HARD, "Before the Big Bad", "nan",
 				"When the stories end, the Big Bad comes. Get strong, and bring Nan one more echo for the ink. A big one.",
-				levelUp(null, 1), dungeon(5, false, 2), xpFixed(null, 260000));
+				levelUp(null, 1), dungeon(5, false, 2), xp(null, 0.52, 13000));
 		story("st2_dreams", "dreamsea", MEDIUM, "What the Whale Dreams", "nell",
 				"Lull the whale is having a bad dream. To see dreams, you fish for them. Cast a line up there and bring Nell what bites.",
-				seaCreature(Rarity.UNCOMMON, 15), xp(FISHING, 0.1, 8000), trophy(0, 3), xpFixed(null, 180000));
+				seaCreature(Rarity.UNCOMMON, 15), xp(FISHING, 0.1, 8000), trophy(0, 3), xp(null, 0.36, 9000));
 		story("st2_lullaby", "dreamsea", HARD, "Bone-Deep Tired", "nell",
 				"You can't lie down by the whale until you're properly tired. Do a long day's work up there first.",
-				levelUp(null, 1), xpFixed(null, 300000));
+				levelUp(null, 1), xp(null, 0.6, 15000));
 		story("st2_hunt", "owlwood", HARD, "Hunters Give to Hunters", "talon",
 				"Lady Talon wants proof you're a hunter before you face her. Hunt up in your world, properly.",
-				xp(HUNTING, 0.12, 2000), slayer("wolf", 3, 2), hits(COMBAT, 800), xpFixed(null, 280000));
+				xp(HUNTING, 0.12, 2000), slayer("wolf", 3, 2), hits(COMBAT, 800), xp(null, 0.56, 14000));
 		story("st2_due", "owlwood", HARD, "The Hunter's Due", "talon",
 				"A hunter always shares the catch. Hunt something worth the name, and the hollow tree will open.",
-				slayer("", 3, 2), dragon("", 1), kuudra(1, 1), xpFixed(null, 320000));
+				slayer("", 3, 2), dragon("", 1), kuudra(1, 1), xp(null, 0.64, 16000));
 		story("st2_paddle", "midnight", MEDIUM, "A Bidding Paddle", "twelve",
 				"Paddles go to people who've found something worth having, up there in your world.",
-				visitor(2, 3), rareDrop(1, 2), xpFixed(null, 200000));
+				visitor(2, 3), rareDrop(1, 2), xp(null, 0.4, 10000));
 		story("st2_after", "midnight", HARD, "Closing Time", "twelve",
 				"Closing a market that's been open a thousand years takes a proper day's work, the feet-up kind.",
-				levelUp(null, 1), xpFixed(null, 340000));
+				levelUp(null, 1), xp(null, 0.68, 17000));
 		story("st2_deep", "gulf", HARD, "Somewhere Dark", "sun",
 				"The sun is frightened of the Gulf. Bring it a big echo, a deep one, from somewhere dark up there.",
-				commission(10, DWARVEN_MINES, CRYSTAL_HOLLOWS, MINESHAFT), dungeon(5, false, 2), xpFixed(null, 300000));
+				commission(10, DWARVEN_MINES, CRYSTAL_HOLLOWS, MINESHAFT), dungeon(5, false, 2), xp(null, 0.6, 15000));
 		story("st2_strike", "gulf", HARD, "Striking One", "tock",
 				"A thousand years of winding is a lot of winding. Do something long and patient up there, for Tock's watch.",
-				seaCreature(Rarity.COMMON, 40), hits(FARMING, 8000), xpFixed(null, 340000));
+				seaCreature(Rarity.COMMON, 40), hits(FARMING, 8000), xp(null, 0.68, 17000));
 		story("st2_mill", "nightmill", HARD, "Parts and Fuel", "grist",
 				"The mill's seized solid. Grist needs ore and coal from up there: commissions if they've got them, hard digging if not.",
-				commission(12), xp(MINING, 0.2, 20000), xpFixed(null, 360000));
+				commission(12), xp(MINING, 0.2, 20000), xp(null, 0.72, 18000));
 		story("st2_shift", "nightmill", HARD, "Ingredients for a Morning", "grist",
 				"Grain for the oven, timber for the loom. Farm and chop up there, then the big one starts.",
-				xp(FARMING, 0.15, 15000), xp(FORAGING, 0.15, 15000), xpFixed(null, 380000));
+				xp(FARMING, 0.15, 15000), xp(FORAGING, 0.15, 15000), xp(null, 0.76, 19000));
 		story("st2_worries", "wolfhour", HARD, "Wear the Worries Out", "fret",
 				"You can't reason with a worry, but you can wear one out. Fight something up there, and win.",
-				slayer("", 3, 2), dungeonRank("S", 4, 1), hits(COMBAT, 1200), xpFixed(null, 400000));
+				slayer("", 3, 2), dungeonRank("S", 4, 1), hits(COMBAT, 1200), xp(null, 0.8, 20000));
 		story("st2_gift", "wolfhour", BRUTAL, "Everything I've Got", "shadow",
 				"Your shadow can't come down. It'll send you everything it has instead: a whole new level of something, all at once.",
-				levelUp(null, 1), xpFixed(null, 600000));
+				levelUp(null, 1), xp(null, 1.2, 30000));
 		story("st2_warm", "rimeglass", HARD, "Fuel for the Braziers", "hoar",
 				"The sun is freezing. Old Hoar needs fuel from up there: a forge, a furnace, a hard day in the deep tunnels.",
-				commission(10), kuudra(1, 1), xp(MINING, 0.2, 25000), xpFixed(null, 420000));
+				commission(10), kuudra(1, 1), xp(MINING, 0.2, 25000), xp(null, 0.84, 21000));
 		story("st2_frost", "rimeglass", HARD, "The Right White", "hoar",
 				"For a coat of frost-gold, Hoar needs the right white: snow and ice and the cold places up in your world.",
-				seaCreature(Rarity.COMMON, 15, WINTER), hitsIn(MINING, 300, "Glacial Cave"), hits(MINING, 2500, MINESHAFT), xpFixed(null, 440000));
+				seaCreature(Rarity.COMMON, 15, WINTER), hitsIn(MINING, 300, "Glacial Cave"), hits(MINING, 2500, MINESHAFT), xp(null, 0.88, 22000));
 		story("st2_notes", "choir", MEDIUM, "Something to Sing About", "lark",
 				"The frozen notes will only sing for something lovely. Something growing. Something green.",
-				xp(FARMING, 0.1, 12000), xp(FORAGING, 0.1, 12000), visitor(0, 5), xpFixed(null, 300000));
+				xp(FARMING, 0.1, 12000), xp(FORAGING, 0.1, 12000), visitor(0, 5), xp(null, 0.6, 15000));
 		story("st2_rehearse", "choir", BRUTAL, "From the Top", "lark",
 				"A thousand-year rehearsal takes everything the Maestro has and everything you have. Your very best day's work.",
-				levelUp(null, 2), xpFixed(null, 800000));
+				levelUp(null, 2), xp(null, 1.6, 40000));
 		story("st2_last", "daybreak", BRUTAL, "Everything Warm", "sun",
 				"One more echo, the biggest you've ever brought. Every bit of warm you can find, so the sun can climb.",
-				levelUp(null, 2), dungeon(6, false, 3), kuudra(3, 2), xpFixed(null, 1_000_000));
+				levelUp(null, 2), dungeon(6, false, 3), kuudra(3, 2), xp(null, 2, 50000));
 	}
 
 	// --- tales on the Night Road ---------------------------------------------------------
@@ -206,7 +206,7 @@ final class NightQuests {
 		tale("t_nan_1", "storybook", HARD, "The Lamplighter's Story", "nan",
 				"Nan Hush wants to write your story. A very long book takes a very long day's work, and a lot of ink.",
 				"That's plenty of ink, dearie. Come and sit. Chapter one is waiting.",
-				xpFixed(null, 250000));
+				xp(null, 0.5, 12500));
 		tale("t_nan_2", "storybook", EASY, "Six Lost Pages", "nan",
 				"A gust took the first chapters all over the vale. Fetch back the six pages with you in them.",
 				"All six! Bring them in before the wind changes its mind.",
@@ -319,9 +319,9 @@ final class NightQuests {
 				"I walked the whole stair without treading on a single one. First time in a thousand years.",
 				hunt("wickling", 20));
 		notice(r, EASY, "gl_kindling", "Kindling", "gloam",
-				"A star lights better with a bit of kindling under it. Chop some on your own island up there.",
+				"A star lights better with a bit of kindling under it. Chop some {place}.",
 				"Lovely dry stuff. Smell that? That's a star waiting to happen.",
-				hits(FORAGING, 300, PRIVATE_ISLAND));
+				hits(FORAGING, 300, PRIVATE_ISLAND).or(QuestTable.woods(300)));
 		notice(r, MEDIUM, "gl_wicks", "Spare Wicks", "gloam",
 				"Every post needs a wick, and wicks wear out. Gather star wicks on patrol; the lampwisps shed them.",
 				"That's a year of wicks. Two, if nobody sneezes near the posts.",
@@ -545,11 +545,11 @@ final class NightQuests {
 				"Crisp as a winter morning. I'll hang that one on the line.",
 				seaCreature(Rarity.COMMON, 10, WINTER), hits(FISHING, 60));
 		notice(r, HARD, "ds_trophy", "The One That Got Away", "nell",
-				"Every fisher has a story about the one that got away. Bring me three silver trophy fish so you don't need one.",
+				"Every fisher has a story about the one that got away. Bring me three trophy fish, {rarityup}, so you don't need one.",
 				"Silver! And all three stayed caught. You'll never have to tell a sad fish story again.",
 				trophy(1, 3));
 		notice(r, HARD, "ds_deep", "Something From the Deep", "nell",
-				"Down at the bottom of every sea is something rare. Reel up four rare sea creatures and I'll believe you've seen it.",
+				"Down at the bottom of every sea is something rare. Reel up four sea creatures, {rarityup}, and I'll believe you've seen it.",
 				"You've been to the bottom and come back. Most folk don't. Have a cup of tea.",
 				seaCreature(Rarity.RARE, 4));
 		notice(r, HARD, "ds_insomniacs", "Can't Sleep, Won't Sleep", "nell",
@@ -603,9 +603,9 @@ final class NightQuests {
 				"The size of a HOUSE? I knew it. Burrow said I was making it up.",
 				xp(HUNTING, 0.06, 600, SAFARI));
 		notice(r, MEDIUM, "ow_perches", "Timber for Perches", "talon",
-				"My hunters need new perches. Fell some timber up in your world's park. Straight, mind. Owls are fussy.",
+				"My hunters need new perches. Fell some timber {place}. Straight, mind. Owls are fussy.",
 				"Straight as a dive. The hunters approve. They'll never say so.",
-				hits(FORAGING, 600, PARK));
+				hits(FORAGING, 600, PARK).or(hits(FORAGING, 600, GALATEA), hits(FORAGING, 600, TORRHUS)));
 		notice(r, MEDIUM, "ow_share", "The Hunter's Share", "talon",
 				"A hunter walks the wood every night, not just when it suits her. Three patrols. Bring the wood its share.",
 				"Three nights. You walk like one of us now. Quieter, at least.",
@@ -673,7 +673,7 @@ final class NightQuests {
 				"Shown out. Ever so politely. The door is very relieved.",
 				elites(r, 2));
 		notice(r, HARD, "mm_lucky", "Feeling Lucky", "madame_moth",
-				"The cards say you're lucky this week. Prove the cards right. Two rare drops, up in your world.",
+				"The cards say you're lucky this week. Prove the cards right. Two {drop} drops, up in your world.",
 				"The cards were right. Of course they were. They're insufferable when they're right.",
 				rareDrop(1, 2));
 		notice(r, HARD, "mm_gold", "Gold, Running", "fizzle",
@@ -685,7 +685,7 @@ final class NightQuests {
 				"Locked up tight. Not a customer in sight. I could get used to closing.",
 				hardPatrols(r, 2));
 		notice(r, BRUTAL, "mm_bid", "The Highest Bid", "twelve",
-				"Something crazy rare, from up there. The rarest lot I've ever seen. I'd auction it, but I'd never part with it.",
+				"{adrop} drop, from up there. The rarest lot I've ever seen. I'd auction it, but I'd never part with it.",
 				"SOLD! To nobody. I'm keeping the memory of it. That's the only thing I don't sell.",
 				rareDrop(3, 1));
 		notice(r, BRUTAL, "mm_watch", "The Late, Late Market", "vesper",
@@ -735,7 +735,7 @@ final class NightQuests {
 				"A whole dragon! I'll strike thirteen for that. Don't tell anyone. Thirteen's not allowed.",
 				dragon("", 1));
 		notice(r, HARD, "gf_down", "Down and Down", "tock",
-				"Your world has catacombs that go down and down. Clear two runs on the fourth floor or deeper.",
+				"Your world has catacombs that go down and down. Clear two runs for me, {floorup}.",
 				"Deeper than the Gulf? I don't believe it. I do believe it. I don't want to.",
 				dungeon(4, false, 2));
 		notice(r, HARD, "gf_endermen", "Endermen", "sun",
@@ -747,7 +747,7 @@ final class NightQuests {
 				"Tick! That was me ticking encouragingly. Did it help? It helped.",
 				hardPatrols(r, 2));
 		notice(r, BRUTAL, "gf_perfect", "A Perfect Run", "tock",
-				"Two perfect runs in the deep catacombs: S rank or better, fifth floor down. Precision. I admire precision.",
+				"Two perfect runs in the deep catacombs: {rank} rank or better, {floorup}. Precision. I admire precision.",
 				"Perfect. Both of them. I've adjusted my watch by you.",
 				dungeonRank("S", 5, 2));
 		notice(r, BRUTAL, "gf_watch", "One O'Clock, All Night", "tock",
@@ -763,7 +763,7 @@ final class NightQuests {
 		notice(r, EASY, "nm_coal", "Coal for the Furnace", "grist",
 				"The furnace eats coal like the moles eat biscuits. Dig some up in your world's mines.",
 				"That'll keep her roaring till Thursday. Union rules say I have to thank you. Thank you.",
-				hits(MINING, 800, GOLD_MINE, DWARVEN_MINES));
+				hits(MINING, 800, GOLEMFORGE, DWARVEN_MINES).or(hits(MINING, 800, CRYSTAL_HOLLOWS), hitsIn(MINING, 800, "Glacite Tunnels")));
 		notice(r, EASY, "nm_bugs", "Bugs in the Works", "pim",
 				"Cogbugs! In the gears! Again! Pim's not allowed to squash them, Pim's too little. You can squash them.",
 				"All gone! Pim's going to tell everyone you're Pim's friend. Pim is telling everyone now.",
@@ -857,7 +857,7 @@ final class NightQuests {
 		notice(r, MEDIUM, "wh_spiders", "Spiders Under the Bed", "fret",
 				"Every worrier knows about spiders under the bed. Your world has a whole den of them. Fight them so I don't have to.",
 				"No spiders under my bed tonight. I checked eleven times.",
-				hits(COMBAT, 300, SPIDERS_DEN));
+				hits(COMBAT, 300, SPIDERS_DEN).or(QuestTable.arachne(300)));
 		notice(r, MEDIUM, "wh_calm", "A Calm Night", "fret",
 				"Two quiet patrols in the fields. Just two. Just to see what a calm night feels like. What if I don't like it?",
 				"I liked it. I really did. I'm almost worried about how much.",
@@ -883,7 +883,7 @@ final class NightQuests {
 				"It's still three in the morning. But it's a better three in the morning. Thank you.",
 				hardPatrols(r, 2));
 		notice(r, BRUTAL, "wh_unworried", "Not Worried at All", "fret",
-				"One big brave thing up there: a tier four slayer boss. What if it goes wrong? It won't. What if it does? Go anyway.",
+				"One big brave thing up there: a slayer boss, {tierup}. What if it goes wrong? It won't. What if it does? Go anyway.",
 				"It didn't go wrong! It went RIGHT! Things can go right! Nobody told me!",
 				slayer("", 4, 1));
 		notice(r, BRUTAL, "wh_watch", "Till the Clock Moves", "fret",
@@ -1057,7 +1057,7 @@ final class NightQuests {
 				"We held it. Right up to the edge. Now there's only the gate left.",
 				hardPatrols(r, 2));
 		noticeAll(r, BRUTAL, "db_light", "Every Kind of Light", "sun",
-				"Every kind of light your world has: a tier four slayer, a sixth-floor catacomb and a Kuudra of the second tier.",
+				"Every kind of light your world has: a slayer boss, {1tierup}, a catacomb, {2floorup}, and a Kuudra, {3tierup}.",
 				"All of it! All the light there is! I think I could rise right now. Nearly.",
 				slayer("", 4, 1), dungeon(6, false, 1), kuudra(2, 1));
 		notice(r, BRUTAL, "db_watch", "The Last Watch", "sun",

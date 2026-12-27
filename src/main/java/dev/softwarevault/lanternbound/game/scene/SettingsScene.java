@@ -17,6 +17,7 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 /** Options that are saved per computer, not per save slot. */
 public final class SettingsScene extends Scene {
 	private static final String[] SPEEDS = {"Slow", "Normal", "Fast", "Very fast"};
+	private static final String[] CHALLENGES = {"Gentler", "Just right", "Bolder"};
 	private int index;
 
 	public SettingsScene(Game game) {
@@ -28,6 +29,7 @@ public final class SettingsScene extends Scene {
 		List<String[]> rows = new ArrayList<>(List.of(
 				new String[] {"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
 				new String[] {"Fights", s.autoCombat ? "Auto" : "Manual"},
+				new String[] {"SkyBlock quests", CHALLENGES[s.challenge + 1]},
 				new String[] {"Music", s.music ? "On" : "Off"},
 				new String[] {"Dialogue text", s.bigText ? "Large" : "Normal"},
 				new String[] {"Screen shake", s.calm ? "Off (calm)" : s.screenShake ? "On" : "Off"},
@@ -92,6 +94,7 @@ public final class SettingsScene extends Scene {
 		switch (row) {
 			case "Text speed" -> s.textSpeed = Math.floorMod(s.textSpeed + dir, SPEEDS.length);
 			case "Fights" -> s.autoCombat = !s.autoCombat;
+			case "SkyBlock quests" -> s.challenge = Math.floorMod(s.challenge + 1 + dir, 3) - 1;
 			case "Music" -> {
 				s.music = !s.music;
 				var w = game.world();

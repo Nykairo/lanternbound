@@ -22,7 +22,7 @@ class QuestGoalsTest {
 	private static final Quests QUESTS = QuestTable.build();
 
 	private static QuestState take(QuestLog log, QuestDef def) {
-		return log.accept(def, s -> 25, 0);
+		return log.accept(def, Sky.unknown(), 0);
 	}
 
 	private static QuestDef one(String id, Goal... goals) {
@@ -81,10 +81,28 @@ class QuestGoalsTest {
 		List<QuestState> done = log.onEvent(new SbEvent.SkillXp(Island.HUB, Skill.COMBAT, 5, 1, 10, "graveyard"), quests, 1);
 		assertEquals(List.of(q), done);
 		assertEquals("Defeat 3 creatures in the Graveyard", def.goals.get(0).describe(3), "the Tavern is part of the Graveyard");
-		assertEquals("Mine 5 blocks in the Gunpowder Mines or the Lapis Quarry",
-				Goal.hitsIn(Skill.MINING, 5, "Gunpowder Mines", "Lapis Quarry").describe(5));
+		assertEquals("Mine 5 blocks in the Diamond Reserve or the Lapis Quarry",
+				Goal.hitsIn(Skill.MINING, 5, "Diamond Reserve", "Lapis Quarry").describe(5));
 		assertEquals("Mine 9 blocks in the mithril veins",
 				Goal.hitsIn(Skill.MINING, 9, "Royal Mines", "Upper Mines").called("in the mithril veins").describe(9));
+	}
+
+	@Test
+	void shortLinesLeaveOutTheSmallWords() {
+		assertEquals("Defeat 400 creatures, Crimson Isle", Goal.hits(Skill.COMBAT, 400, Island.CRIMSON_ISLE).brief(400));
+		assertEquals("Mine 5 blocks, Diamond Reserve or Lapis Quarry", Goal.hitsIn(Skill.MINING, 5, "Diamond Reserve", "Lapis Quarry").brief(5));
+		assertEquals("Farming XP, 8% of a level", Goal.xp(Skill.FARMING, 0.08, 100).brief(5));
+		assertEquals("3 Inferno Demonlords, tier III+", Goal.slayer("blaze", 3, 3).brief(3));
+		assertEquals("1 Inferno Demonlord, tier IV", Goal.slayer("blaze", 4, 1).brief(1));
+		assertEquals("Defeat 1 Inferno Demonlord (Tier IV)", Goal.slayer("blaze", 4, 1).describe(1), "there is none above it");
+		assertEquals("Defeat Kuudra 2 times (Tier II or higher)", Goal.kuudra(2, 2).describe(2));
+		assertEquals("Defeat Kuudra 2 times, tier II+", Goal.kuudra(2, 2).brief(2));
+		assertEquals("Defeat Kuudra 1 time", Goal.kuudra(1, 1).brief(1));
+		assertEquals("Clear 3 dungeon runs, floor 6+", Goal.dungeon(6, false, 3).brief(3));
+		assertEquals("Clear 3 dungeon runs", Goal.dungeon(0, false, 3).brief(3));
+		assertEquals("Clear 1 dungeon run, Master floor 2+", Goal.dungeon(2, true, 1).brief(1));
+		assertEquals("2 dungeon runs, S rank, floor 5+", Goal.dungeonRank("S", 5, 2).brief(2));
+		assertEquals("Catch 5 Diamond trophy fish", Goal.trophy(3, 5).describe(5));
 	}
 
 	@Test
@@ -154,9 +172,9 @@ class QuestGoalsTest {
 		QuestDef single = one("t_changed", Goal.wander(2));
 		for (QuestDef[] change : new QuestDef[][] {{single, two}, {two, single}}) {
 			QuestLog log = new QuestLog();
-			log.accept(change[0], k -> 20, 0);
+			log.accept(change[0], Sky.unknown(), 0);
 			Quests now = with(change[1]);
-			log.mend(now, k -> 20);
+			log.mend(now, Sky.unknown());
 			QuestState q = log.active.get(0);
 			assertEquals(change[1].goals.size(), q.target.length);
 			assertEquals(change[1].goals.size(), q.progress.length);
@@ -191,9 +209,9 @@ class QuestGoalsTest {
 			QuestLog log = new QuestLog();
 			List<String> yesterday = List.of();
 			for (long day = 100; day < 220; day++) {
-				List<String> offers = List.copyOf(log.offers(region, day, 42L, QUESTS, Set.of()));
-				assertEquals(new QuestLog().offers(region, day, 42L, QUESTS, Set.of()),
-						new QuestLog().offers(region, day, 42L, QUESTS, Set.of()), "a first look at a board is the same for everyone");
+				List<String> offers = List.copyOf(log.offers(region, day, 42L, QUESTS, Set.of(), Sky.unknown()));
+				assertEquals(new QuestLog().offers(region, day, 42L, QUESTS, Set.of(), Sky.unknown()),
+						new QuestLog().offers(region, day, 42L, QUESTS, Set.of(), Sky.unknown()), "a first look at a board is the same for everyone");
 				Set<String> sorts = new HashSet<>();
 				boolean dup = false;
 				for (String id : offers) {
@@ -218,9 +236,9 @@ class QuestGoalsTest {
 		QuestLog theirs = new QuestLog();
 		for (long day = 300; day < 320; day++) {
 			// one partner looks every day, the other only now and then
-			List<String> a = List.copyOf(mine.offers(QuestLog.COOP_BOARD, day, 7L, QUESTS, Set.of()));
+			List<String> a = List.copyOf(mine.offers(QuestLog.COOP_BOARD, day, 7L, QUESTS, Set.of(), Sky.unknown()));
 			if (day % 5 == 0) {
-				assertEquals(a, theirs.offers(QuestLog.COOP_BOARD, day, 7L, QUESTS, Set.of()));
+				assertEquals(a, theirs.offers(QuestLog.COOP_BOARD, day, 7L, QUESTS, Set.of(), dev.softwarevault.lanternbound.game.Skies.of(dev.softwarevault.lanternbound.game.Skies.everything())));
 			}
 		}
 	}

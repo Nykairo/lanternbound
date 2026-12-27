@@ -103,7 +103,7 @@ class MouseTest {
 			}
 		});
 		bot.settle();
-		bot.core.quests.boardQuests("lanternvale").stream().limit(3).forEach(q -> bot.save().quests.accept(q, k -> 20, bot.game.now()));
+		bot.core.quests.boardQuests("lanternvale").stream().limit(3).forEach(q -> bot.save().quests.accept(q, bot.core.sky(), bot.game.now()));
 		return bot;
 	}
 

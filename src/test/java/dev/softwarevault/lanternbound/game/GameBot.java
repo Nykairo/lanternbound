@@ -1015,7 +1015,7 @@ final class GameBot {
 	void doSkyblock(QuestState q, QuestDef def) {
 		boolean waiting = false;
 		for (int i = 0; i < def.goals.size() && !q.done; i++) {
-			Goal g = def.goals.get(i);
+			Goal g = q.goals(def).get(i);
 			if (g.kind == Goal.Kind.DEED) {
 				// done down here, not up in SkyBlock: patrols, lamps, or somebody to talk to
 				if (!doDeed(q, i, g)) {
@@ -1032,6 +1032,8 @@ final class GameBot {
 					throw stuck("quest " + q.id + " goal " + i + " (" + g.kind + ") never filled up");
 				}
 				double need = q.target[i] < 0 ? 1 : q.target[i] - q.total(i);
+				// what the game learns along the way can turn a job into another one
+				g = q.goals(def).get(i);
 				for (SbEvent e : events(g, need)) {
 					core.inject(e);
 				}

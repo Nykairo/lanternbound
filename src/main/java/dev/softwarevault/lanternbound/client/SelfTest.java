@@ -16,9 +16,10 @@ import dev.softwarevault.lanternbound.game.look.HeroLook;
 
 /**
  * A look at itself for CI, in a game started with -Dlanternbound.selfTest=report.txt and
- * nothing else installed: once the first menu is up it checks that everything the mod needs
- * was found, opens the Lanternbound window, waits for the player's skin to be read, closes the
- * window again, writes what it saw to the report and quits. Without the property it never runs.
+ * nothing installed but what the mod needs: once the first menu is up it checks that all of
+ * that was found and that the SkyBlock API answers, opens the Lanternbound window, waits for
+ * the player's skin to be read, closes the window again, writes what it saw to the report and
+ * quits. Without the property it never runs.
  */
 final class SelfTest {
 	private static final int TITLE_TIMEOUT = 20 * 90;
@@ -49,6 +50,7 @@ final class SelfTest {
 					if (mc.gui.overlay() == null && mc.gui.screen() != null && ticks > 40) {
 						ok("menu up after " + ticks + " ticks: " + mc.gui.screen().getClass().getSimpleName());
 						dependencies();
+						skyblockApi(mc);
 						mc.gui.setScreen(LanternboundClient.newScreen());
 						next();
 					} else if (ticks > TITLE_TIMEOUT) {
@@ -92,7 +94,7 @@ final class SelfTest {
 		}
 	}
 
-	/** Everything in "depends" is there, and who brought it: this jar, or a Fabric API of its own. */
+	/** Everything in "depends" is there, and who brought it. */
 	private void dependencies() {
 		FabricLoader loader = FabricLoader.getInstance();
 		ModContainer self = loader.getModContainer("lanternbound").orElseThrow();
@@ -109,7 +111,16 @@ final class SelfTest {
 			String from = mod.getContainingMod().map(c -> " inside " + c.getMetadata().getId()).orElse("");
 			ok(dep.getModId() + " " + mod.getMetadata().getVersion().getFriendlyString() + from);
 		}
-		ok("full Fabric API installed: " + loader.isModLoaded("fabric-api"));
+	}
+
+	/** The SkyBlock API answers everything the quests go by. */
+	private void skyblockApi(Minecraft mc) {
+		List<String> silent = LanternboundClient.unanswered(mc);
+		if (silent.isEmpty()) {
+			ok("the SkyBlock API answers");
+		} else {
+			fail("the SkyBlock API has no answer for " + String.join(", ", silent));
+		}
 	}
 
 	private void next() {

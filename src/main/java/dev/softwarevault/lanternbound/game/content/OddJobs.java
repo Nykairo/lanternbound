@@ -130,7 +130,7 @@ final class OddJobs {
 				"Gravelguts, down for good. I'll have the fence men stand down. They'll be devastated.",
 				wanted("old_gravelguts"));
 		noticeAll(r, EASY, "lv_beat", "Walking the Beat", "brin",
-				"The watch is three short. Walk a patrol for them, and bring down a few things in the sky-town while you're at it.",
+				"The watch is three short. Walk a patrol for them, and bring down a few things up there while you're at it.",
 				"Good. The watch owes you a shift. They'll never pay it back, but they owe it.",
 				patrols(r, 1), hits(COMBAT, 40));
 		notice(r, EASY, "lv_wisps", "Dim the Dimwisps", "quill",
@@ -178,7 +178,7 @@ final class OddJobs {
 				"The names are staying put. The trees say thank you. Well. They rustle.",
 				hunt("barkbeetle", 14));
 		noticeAll(r, MEDIUM, "ww_rangers", "Ranger's Round", "sable",
-				"Walk the ranger's round with me: two patrols in the wood, and a good armful of logs from the park up there.",
+				"Walk the ranger's round with me: two patrols in the wood, and a good armful of logs from up there.",
 				"Two rounds and a woodpile. You'd make a good ranger. Terrible at whistling, though.",
 				patrols(r, 2), hits(FORAGING, 300));
 		notice(r, HARD, "ww_elites", "Old Growth", "grandmother",

@@ -233,7 +233,7 @@ public final class Overlay {
 		if (full) {
 			double target = tracked.target[goal];
 			numbers = target > 0 ? Mth.compact((long) tracked.total(goal)) + "/" + Mth.compact((long) target) : "";
-			String text = def.goals.get(goal).brief(target < 0 ? -1 : target);
+			String text = tracked.goals(def).get(goal).brief(target < 0 ? -1 : target);
 			int behind = numbers.isEmpty() ? 0 : font.width(numbers) + 8;
 			// one line if it fits with the numbers behind it, else two
 			what = 11 + font.width(text) + behind <= most ? List.of(text) : font.wrap(text, most - 11);

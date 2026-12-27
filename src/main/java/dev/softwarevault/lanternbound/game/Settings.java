@@ -37,6 +37,8 @@ public final class Settings {
 	public boolean calm = false;
 	/** Dialogue, signs and story scenes in letters twice the size. */
 	public boolean bigText = false;
+	/** Quests a little gentler (-1) or bolder (1) than the player's SkyBlock levels and equipment would suggest. */
+	public int challenge = 0;
 	public String coopServer = "";
 
 	private transient Path file;
@@ -65,6 +67,7 @@ public final class Settings {
 				s.petFollows = Json.bool(m, "petFollows", true);
 				s.calm = Json.bool(m, "calm", false);
 				s.bigText = Json.bool(m, "bigText", false);
+				s.challenge = (int) Math.max(-1, Math.min(1, Json.num(m, "challenge", 0)));
 				s.coopServer = Json.str(m, "coopServer", "");
 			} catch (IOException | RuntimeException e) {
 				// a broken settings file just means defaults
@@ -89,6 +92,7 @@ public final class Settings {
 		m.put("petFollows", petFollows);
 		m.put("calm", calm);
 		m.put("bigText", bigText);
+		m.put("challenge", (long) challenge);
 		m.put("coopServer", coopServer);
 		try {
 			Files.createDirectories(file.getParent());

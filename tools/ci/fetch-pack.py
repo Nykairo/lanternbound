@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Downloads Fabric API, Sodium and Iris from Modrinth into a folder, for the run that checks
+"""Downloads Sodium and Iris from Modrinth into a folder, for the run that checks
 Lanternbound gets along with them. The versions are a set that works together, taken from a
 real SkyBlock instance (the newest of each do not always agree with each other).
 
@@ -12,7 +12,6 @@ import urllib.parse
 import urllib.request
 
 PACK = {
-    "fabric-api": "fabric-api-0.161.0+26.2.jar",
     "sodium": "sodium-fabric-0.9.2+mc26.2.jar",
     "iris": "iris-fabric-1.11.4+mc26.2.jar",
 }

@@ -208,7 +208,7 @@ class IslesTest {
 			}
 		}
 		assertNotNull(fishy, "some notice wants fish");
-		s.quests.accept(fishy, bot.core::skillLevel, p.now());
+		s.quests.accept(fishy, bot.core.sky(), p.now());
 		var state = s.quests.byId(fishy.id);
 		bot.core.inject(new SbEvent.SkillXp(Island.HUB, Skill.FISHING, 30, 1, 10));
 		bot.settle();

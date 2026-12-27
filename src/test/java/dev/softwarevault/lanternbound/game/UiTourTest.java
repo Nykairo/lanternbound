@@ -36,6 +36,8 @@ import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.look.SkinPainter;
 import dev.softwarevault.lanternbound.game.quest.QuestLog;
+import dev.softwarevault.lanternbound.game.quest.QuestDef;
+import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
 import dev.softwarevault.lanternbound.game.scene.ChoiceScene;
@@ -66,6 +68,7 @@ import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
 import dev.softwarevault.lanternbound.game.skyblock.SkyCalendar;
+import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /**
@@ -200,6 +203,19 @@ class UiTourTest {
 		 * The things that follow the sky: the mayor's stand-in, each festival's dressing, the
 		 * diary with a day written in it, golden echoes and their chests, and the secrets tab.
 		 */
+		/** Both pages of the SkyBlock tab. */
+		void sky(String name) {
+			MenuScene menu = new MenuScene(bot.game, bot.world(), MenuScene.Tab.SKYBLOCK);
+			bot.game.push(menu);
+			bot.ticks(20);
+			snap(name);
+			bot.press(Button.DOWN);
+			bot.ticks(4);
+			snap(name + "-2");
+			bot.game.pop(menu);
+			bot.ticks(2);
+		}
+
 		/** Hands the game an election whose winner is in office at the platform's current time. */
 		void elect(Game g, String name, String key) {
 			SkyCalendar.Date d = SkyCalendar.at(((TestPlatform) g.core.platform).clock);
@@ -219,7 +235,11 @@ class UiTourTest {
 			TestPlatform p = (TestPlatform) g.core.platform;
 			long start = p.clock;
 			elect(g, "Foxy", "events");
-			show(new MenuScene(g, bot.world(), MenuScene.Tab.SKYBLOCK), "45-menu-skyblock-mayor", 20);
+			sky("45-menu-skyblock-nobody");
+			for (SkyProfile who : List.of(Skies.beginner(), Skies.early(), Skies.middle(), Skies.everything())) {
+				Skies.teach(g.core, who);
+				sky("45-menu-skyblock-" + who.standing().label.toLowerCase());
+			}
 			for (String[] when : new String[][] {{"autumn", "46-spooky", "Foxy", "events"}, {"zoo", "47-zoo", "Marina", "fishing"},
 					{"newyear", "48-new-year", "Jerry", "jerry"}}) {
 				int y = SkyCalendar.at(p.clock).year() + 1;
@@ -597,7 +617,7 @@ class UiTourTest {
 			pin("stillcourt", "sc_shine", "sc_steady", "sc_lanterns", "sc_small");
 			show(new BoardScene(g, bot.world(), "stillcourt"), "43-board-endgame", 30);
 			for (String id : List.of("lv_market", "sc_steady", "sc_shine")) {
-				save.quests.accept(g.core.quests.get(id), sk -> -1, g.now());
+				save.quests.accept(g.core.quests.get(id), dev.softwarevault.lanternbound.game.quest.Sky.unknown(), g.now());
 			}
 			MenuScene log = new MenuScene(g, bot.world(), MenuScene.Tab.QUESTS);
 			g.push(log);
@@ -607,6 +627,27 @@ class UiTourTest {
 			}
 			bot.ticks(5);
 			snap("44-log-several-goals");
+			// every quest there is, for somebody at the very top and for somebody on their first day
+			for (SkyProfile who : List.of(Skies.everything(), Skies.middle(), Skies.beginner())) {
+				if (w == 512 || w == 640) {
+					break; // the panel is the same size in every window but the smallest
+				}
+				List<QuestDef> all = new ArrayList<>(g.core.quests.all());
+				List<QuestState> before = new ArrayList<>(save.quests.active);
+				for (int from = 0; from < all.size(); from += 12) {
+					save.quests.active.clear();
+					for (QuestDef d : all.subList(from, Math.min(all.size(), from + 12))) {
+						save.quests.accept(d, Skies.of(who), g.now());
+					}
+					for (int i = 0; i < 12; i++) {
+						bot.press(Button.DOWN);
+						bot.ticks(1);
+						snap("44-log-" + who.standing().label.toLowerCase(), from == 60 && i == 6);
+					}
+				}
+				save.quests.active.clear();
+				save.quests.active.addAll(before);
+			}
 			g.pop(log);
 			bot.ticks(2);
 

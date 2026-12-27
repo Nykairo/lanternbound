@@ -16,7 +16,8 @@ public enum Island {
 	END("The End", "the end"),
 	CRIMSON_ISLE("Crimson Isle", "crimson isle"),
 	KUUDRA("Kuudra", "kuudra", "kuudra's hollow"),
-	GOLD_MINE("Gold Mine", "gold mine"),
+	/** The first mining island; it was called the Gold Mine until December 2026. */
+	GOLEMFORGE("Golemforge", "golemforge", "gold mine"),
 	DEEP_CAVERNS("Deep Caverns", "deep caverns"),
 	DWARVEN_MINES("Dwarven Mines", "dwarven mines"),
 	CRYSTAL_HOLLOWS("Crystal Hollows", "crystal hollows"),
@@ -53,7 +54,7 @@ public enum Island {
 			case END -> "in the End";
 			case CRIMSON_ISLE -> "on the Crimson Isle";
 			case KUUDRA -> "in Kuudra's Hollow";
-			case GOLD_MINE -> "in the Gold Mine";
+			case GOLEMFORGE -> "in the Golemforge";
 			case DEEP_CAVERNS -> "in the Deep Caverns";
 			case DWARVEN_MINES -> "in the Dwarven Mines";
 			case CRYSTAL_HOLLOWS -> "in the Crystal Hollows";

@@ -44,7 +44,7 @@ class OverlayTest {
 	}
 
 	private static QuestState take(GameBot bot, String id) {
-		return bot.save().quests.accept(bot.core.quests.get(id), sk -> 20, bot.platform.clock);
+		return bot.save().quests.accept(bot.core.quests.get(id), dev.softwarevault.lanternbound.game.quest.Sky.unknown(), bot.platform.clock);
 	}
 
 	private boolean look(Overlay o, GameBot bot, long later) {
@@ -120,7 +120,7 @@ class OverlayTest {
 		bot.game.push(new SettingsScene(bot.game));
 		bot.ticks(5);
 		// the tracker row goes round through off, name and goal, name only
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < 8; i++) {
 			bot.press(Button.DOWN);
 			bot.ticks(3);
 		}

@@ -3,7 +3,9 @@ package dev.softwarevault.lanternbound.game.scene;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
@@ -16,10 +18,13 @@ import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.quest.Fit;
 import dev.softwarevault.lanternbound.game.quest.Goal;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestLog;
+import dev.softwarevault.lanternbound.game.quest.Sky;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /** A town's notice board: four requests a day, from easy to "who would even try that". */
@@ -27,6 +32,9 @@ public final class BoardScene extends Scene {
 	private final WorldScene world;
 	private final String region;
 	private List<String> offers;
+	/** What the player can do up there, and each notice the way they would get it. */
+	private Sky sky;
+	private final Map<String, List<Goal>> fitted = new HashMap<>();
 	private int index;
 	private String message = "";
 	private float messageTime;
@@ -48,7 +56,15 @@ public final class BoardScene extends Scene {
 			// the shared id, so both friends find the same three notices today
 			seed = s.coop.coopId.hashCode();
 		}
-		offers = s.quests.offers(region, game.day(), seed, game.core.quests, s.world.flags);
+		sky = game.core.sky();
+		offers = s.quests.offers(region, game.day(), seed, game.core.quests, s.world.flags, sky);
+		for (String id : offers) {
+			goals(game.core.quests.get(id));
+		}
+		if (!sky.me().known() && !region.equals(QuestLog.COOP_BOARD)) {
+			say("Open /skills on SkyBlock once, and these will suit you.");
+			messageTime = 5;
+		}
 		game.audio().play("board", 0.5f, 1f);
 	}
 
@@ -119,7 +135,7 @@ public final class BoardScene extends Scene {
 			game.audio().play("deny", 0.4f, 1f);
 			return;
 		}
-		s.quests.accept(def, game.core::skillLevel, game.now());
+		s.quests.accept(def, sky, game.now());
 		game.core.locateNow();
 		offers.remove(id);
 		held = -1;
@@ -127,6 +143,14 @@ public final class BoardScene extends Scene {
 		game.audio().play("quest_new", 0.6f, 1f);
 		say("Taken: " + def.title);
 		index = Math.max(0, Math.min(index, offers.size() - 1));
+	}
+
+	private List<Goal> goals(QuestDef def) {
+		return def == null ? List.of() : fitted.computeIfAbsent(def.id, k -> Fit.goals(def, sky));
+	}
+
+	private double target(Goal goal) {
+		return goal.target(goal.levelFor(sky.me()::skill));
 	}
 
 	private void say(String text) {
@@ -208,7 +232,16 @@ public final class BoardScene extends Scene {
 			String slots = "Quest log " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
 			f.outline(g, slots, bx + 8, by + bh - 13, 0xFFF0E2C4, 0xFF3A2416);
 			String key = game.input().key(Button.CONFIRM);
-			ui.hint(g, bx + bw - ui.hintWidth(key, "Take request") - 8, by + bh - 14, key, "Take request");
+			int take = ui.hintWidth(key, "Take request");
+			SkyProfile.Standing standing = sky.me().standing();
+			if (standing != null && !region.equals(QuestLog.COOP_BOARD)) {
+				// between the two: whom these were picked for
+				String who = "for a " + standing.label;
+				float from = bx + 8 + f.width(slots);
+				float to = bx + bw - 8 - take;
+				f.draw(g, who, Math.round((from + to - f.width(who)) / 2), by + bh - 13, 0xFFD8BE94);
+			}
+			ui.hint(g, bx + bw - take - 8, by + bh - 14, key, "Take request");
 		}
 	}
 
@@ -244,11 +277,11 @@ public final class BoardScene extends Scene {
 	private List<String> goalLines(QuestDef def, int width, int maxLines) {
 		Font f = game.font();
 		List<String> out = new java.util.ArrayList<>();
-		boolean list = def.goals.size() > 1 && !def.anyOf;
-		for (int i = 0; i < def.goals.size(); i++) {
-			Goal goal = def.goals.get(i);
-			double target = goal.target(goal.levelFor(game.core::skillLevel));
-			String text = goal.describe(target);
+		List<Goal> goals = goals(def);
+		boolean list = goals.size() > 1 && !def.anyOf;
+		for (int i = 0; i < goals.size(); i++) {
+			Goal goal = goals.get(i);
+			String text = goal.describe(target(goal));
 			if (def.anyOf && i > 0) {
 				text = "or: " + text;
 			}
@@ -262,15 +295,15 @@ public final class BoardScene extends Scene {
 		}
 		// too long to wrap: one clipped line per goal, so every part of the job is on the card
 		List<String> brief = new java.util.ArrayList<>();
-		int shown = def.goals.size() <= maxLines ? def.goals.size() : maxLines - 1;
+		int shown = goals.size() <= maxLines ? goals.size() : maxLines - 1;
 		for (int i = 0; i < shown; i++) {
-			Goal goal = def.goals.get(i);
-			String text = goal.brief(goal.target(goal.levelFor(game.core::skillLevel)));
+			Goal goal = goals.get(i);
+			String text = goal.brief(target(goal));
 			String lead = def.anyOf ? (i > 0 ? "or: " : "") : list ? "\u2022 " : "";
 			brief.add(Hud.clip(f, lead + text, width));
 		}
-		if (shown < def.goals.size()) {
-			brief.add((list ? "\u2022 " : "") + "and " + (def.goals.size() - shown) + " more");
+		if (shown < goals.size()) {
+			brief.add((list ? "\u2022 " : "") + "and " + (goals.size() - shown) + " more");
 		}
 		return brief;
 	}

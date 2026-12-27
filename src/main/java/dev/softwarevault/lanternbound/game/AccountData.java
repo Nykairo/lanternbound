@@ -13,18 +13,22 @@ import java.util.Set;
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.util.Json;
 
 /**
- * Small per-account notes: which slot is active, the SkyBlock skill levels last seen on each
- * profile (so quests can be sized before Hypixel shows the level again), the colours read
+ * Small per-account notes: which slot is active, what is known about the player on each of
+ * their SkyBlock profiles (so quests can be fitted before Hypixel shows it again), the colours read
  * from the player's skin (so the hero wears them from the first frame) and the music heard so
  * far, for the songbook, which stays with the account from one story to the next.
  */
 final class AccountData {
 	/** The slot SkyBlock progress counts toward, or -1 for none. */
 	int activeSlot = -1;
-	private final Map<String, Map<String, Object>> levels = new LinkedHashMap<>();
+	/** What is known about each SkyBlock profile, by its name; "default" until SkyBlock has said one. */
+	private final Map<String, SkyProfile> sky = new LinkedHashMap<>();
+	private final Map<String, Integer> skySaved = new LinkedHashMap<>();
+	private String lastProfile = "default";
 	/** Which skin the colours were read from; null when they should be read again. */
 	private String skinKey;
 	private int[] skinTones;
@@ -34,7 +38,9 @@ final class AccountData {
 	@SuppressWarnings("unchecked")
 	void load(Path folder) {
 		activeSlot = -1;
-		levels.clear();
+		sky.clear();
+		skySaved.clear();
+		lastProfile = "default";
 		skinKey = null;
 		skinTones = null;
 		songs.clear();
@@ -45,11 +51,25 @@ final class AccountData {
 		try {
 			Map<String, Object> m = Json.parseObject(Files.readString(f, StandardCharsets.UTF_8));
 			activeSlot = (int) Json.num(m, "activeSlot", -1);
-			for (Map.Entry<String, Object> e : Json.obj(m, "skillLevels").entrySet()) {
+			for (Map.Entry<String, Object> e : Json.obj(m, "skyblock").entrySet()) {
 				if (e.getValue() instanceof Map) {
-					levels.put(e.getKey(), new LinkedHashMap<>((Map<String, Object>) e.getValue()));
+					sky.put(e.getKey(), named(e.getKey(), SkyProfile.fromJson((Map<String, Object>) e.getValue())));
 				}
 			}
+			// before 1.5 only the skill levels were kept
+			for (Map.Entry<String, Object> e : Json.obj(m, "skillLevels").entrySet()) {
+				if (e.getValue() instanceof Map && !sky.containsKey(e.getKey())) {
+					SkyProfile old = new SkyProfile();
+					for (Skill s : Skill.values()) {
+						int level = (int) Json.num((Map<String, Object>) e.getValue(), s.name(), -1);
+						if (level >= 0) {
+							old.learn(s, level);
+						}
+					}
+					sky.put(e.getKey(), named(e.getKey(), old));
+				}
+			}
+			lastProfile = Json.str(m, "lastProfile", sky.isEmpty() ? "default" : sky.keySet().iterator().next());
 			for (Object o : Json.arr(m, "songs")) {
 				songs.add(String.valueOf(o));
 			}
@@ -68,7 +88,13 @@ final class AccountData {
 	void save(Path folder) {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("activeSlot", activeSlot);
-		m.put("skillLevels", new LinkedHashMap<String, Object>(levels));
+		Map<String, Object> all = new LinkedHashMap<>();
+		sky.forEach((name, p) -> {
+			all.put(name, p.toJson());
+			skySaved.put(name, p.version());
+		});
+		m.put("skyblock", all);
+		m.put("lastProfile", lastProfile);
 		m.put("songs", new java.util.ArrayList<Object>(songs));
 		if (skinTones != null) {
 			Map<String, Object> skin = new LinkedHashMap<>();
@@ -86,24 +112,29 @@ final class AccountData {
 		}
 	}
 
-	void remember(String profile, Skill skill, int level) {
-		String key = profile.isEmpty() ? "default" : profile;
-		Map<String, Object> p = levels.computeIfAbsent(key, k -> new LinkedHashMap<>());
-		Object old = p.put(skill.name(), (long) level);
-		if (old == null || ((Number) old).intValue() != level) {
-			changed = true;
-		}
+	private static SkyProfile named(String name, SkyProfile p) {
+		return p.named(name.equals("default") ? "" : name);
 	}
 
-	int recall(String profile, Skill skill) {
-		Map<String, Object> p = levels.get(profile.isEmpty() ? "default" : profile);
-		if (p == null && !profile.isEmpty()) {
-			p = levels.get("default");
+	/**
+	 * What is known about a SkyBlock profile. An empty name means nobody is up there right now,
+	 * and then it is the one played last.
+	 */
+	SkyProfile sky(String profile) {
+		if (profile.isEmpty()) {
+			return sky.computeIfAbsent(lastProfile, k -> new SkyProfile());
 		}
-		if (p != null && p.get(skill.name()) instanceof Number n) {
-			return n.intValue();
+		if (!sky.containsKey(profile)) {
+			// what was seen before SkyBlock named the profile belongs to the first one it names
+			SkyProfile nameless = sky.remove("default");
+			sky.put(profile, named(profile, nameless != null ? nameless : new SkyProfile()));
+			changed = true;
 		}
-		return -1;
+		if (!profile.equals(lastProfile)) {
+			lastProfile = profile;
+			changed = true;
+		}
+		return sky.get(profile);
 	}
 
 	String skinKey() {
@@ -134,6 +165,13 @@ final class AccountData {
 	}
 
 	boolean changed() {
+		if (!changed) {
+			for (Map.Entry<String, SkyProfile> e : sky.entrySet()) {
+				if (e.getValue().version() != skySaved.getOrDefault(e.getKey(), 0)) {
+					return true;
+				}
+			}
+		}
 		return changed;
 	}
 }

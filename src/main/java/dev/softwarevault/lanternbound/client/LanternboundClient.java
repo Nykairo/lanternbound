@@ -28,6 +28,7 @@ public final class LanternboundClient implements ClientModInitializer {
 	private static McAudio audio;
 	private static McPlatform platform;
 	private static SkyblockFeed feed;
+	private static SkyApi api;
 	private static KeyMapping openKey;
 	private static SelfTest selfTest;
 	private static final List<Runnable> LATER = new ArrayList<>();
@@ -39,6 +40,12 @@ public final class LanternboundClient implements ClientModInitializer {
 		platform.tracker = core.tracker;
 		audio = new McAudio();
 		feed = new SkyblockFeed(core.tracker);
+		try {
+			api = new SkyApi(core);
+		} catch (LinkageError e) {
+			// a SkyBlock API so different that nothing can be asked: the game itself still runs
+			platform.warn("This SkyBlock API isn't one Lanternbound knows", e);
+		}
 		selfTest = SelfTest.fromSystem();
 
 		KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("lanternbound", "main"));
@@ -69,6 +76,11 @@ public final class LanternboundClient implements ClientModInitializer {
 		return core;
 	}
 
+	/** What the SkyBlock API mod can't answer, by name; for the self test. */
+	static List<String> unanswered(Minecraft mc) {
+		return api == null ? List.of("anything") : api.check(mc);
+	}
+
 	/** The key that opens the game as it is written on the keyboard, or nothing for one with a long name. */
 	private static String openKeyName() {
 		if (openKey.isUnbound()) {
@@ -90,6 +102,9 @@ public final class LanternboundClient implements ClientModInitializer {
 			now.forEach(Runnable::run);
 		}
 		feed.tick(mc, System.currentTimeMillis());
+		if (api != null) {
+			api.tick(mc);
+		}
 		core.clientTick();
 		while (openKey.consumeClick()) {
 			if (mc.gui.screen() == null) {

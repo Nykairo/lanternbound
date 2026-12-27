@@ -54,23 +54,23 @@ jobs:
         continue-on-error: true
         timeout-minutes: 20
 
-      # the jar on its own: Minecraft, Fabric Loader and nothing else in the mods folder
-      - name: Run with nothing but Fabric Loader
+      # an empty mods folder with what the installers put in it: the mod and the three it needs
+      - name: Run with nothing but what the mod needs
         id: alone
         if: ${{ steps.gradle.outcome == 'success' }}
         run: |
           jar="build/libs/lanternbound-$(grep ^mod_version= gradle.properties | cut -d= -f2)+$(grep ^minecraft_version= gradle.properties | cut -d= -f2).jar"
-          python3 tools/ci/check-bundled.py "$jar" 2>&1 | tee alone.log
+          python3 tools/ci/check-needs.py "$jar" build/needs 2>&1 | tee alone.log
           test "${PIPESTATUS[0]}" -eq 0
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runOnlyThisMod --no-daemon --stacktrace >> alone.log 2>&1 || true
           report=build/only-this-mod/self-test.txt
           cat "$report" | tee -a alone.log
-          grep -qx done "$report" && ! grep -q '^fail' "$report" && grep -qx 'ok full Fabric API installed: false' "$report"
+          grep -qx done "$report" && ! grep -q '^fail' "$report" && grep -qx 'ok the SkyBlock API answers' "$report"
         continue-on-error: true
         timeout-minutes: 15
 
       # and next to what SkyBlock players tend to have already
-      - name: Run next to a newer Fabric API, Sodium and Iris
+      - name: Run next to Sodium and Iris
         id: pack
         if: ${{ steps.gradle.outcome == 'success' }}
         run: |
@@ -79,7 +79,7 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1080x24" ./gradlew runWithPack --no-daemon --stacktrace >> pack.log 2>&1 || true
           report=build/with-pack/self-test.txt
           cat "$report" | tee -a pack.log
-          grep -qx done "$report" && ! grep -q '^fail' "$report" && grep -qx 'ok full Fabric API installed: true' "$report"
+          grep -qx done "$report" && ! grep -q '^fail' "$report" && grep -qx 'ok the SkyBlock API answers' "$report"
         continue-on-error: true
         timeout-minutes: 15
 

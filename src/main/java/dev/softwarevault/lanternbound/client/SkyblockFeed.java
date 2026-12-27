@@ -4,9 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerScoreEntry;
@@ -16,8 +21,9 @@ import net.minecraft.world.scores.Scoreboard;
 import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
 
 /**
- * Reads the sidebar and the tab list now and then and hands the text to the tracker.
- * Chat and the action bar arrive as events instead; see {@link LanternboundClient}.
+ * Reads the sidebar and the tab list now and then, and the skills menu while it is open, and
+ * hands the text to the tracker. Chat and the action bar arrive as events instead; see
+ * {@link LanternboundClient}.
  */
 final class SkyblockFeed {
 	private final SkyblockTracker tracker;
@@ -29,7 +35,11 @@ final class SkyblockFeed {
 
 	/** Called every client tick; does real work once a second, the tab list every five. */
 	void tick(Minecraft mc, long now) {
-		if (++clock % 20 != 0) {
+		clock++;
+		if (clock % 10 == 0 && tracker.onSkyblock() && mc.gui.screen() instanceof AbstractContainerScreen<?> open) {
+			menu(open);
+		}
+		if (clock % 20 != 0) {
 			return;
 		}
 		ClientPacketListener conn = mc.getConnection();
@@ -61,5 +71,26 @@ final class SkyblockFeed {
 			}
 			tracker.onTabList(tab);
 		}
+	}
+
+	/** The few SkyBlock menus that say something about the player's levels. */
+	private void menu(AbstractContainerScreen<?> open) {
+		String title = open.getTitle().getString();
+		if (!SkyblockTracker.readsMenu(title)) {
+			return;
+		}
+		List<SkyblockTracker.MenuItem> items = new ArrayList<>();
+		for (Slot slot : open.getMenu().slots) {
+			ItemStack stack = slot.getItem();
+			ItemLore lore = stack.isEmpty() ? null : stack.get(DataComponents.LORE);
+			if (lore != null) {
+				List<String> lines = new ArrayList<>(lore.lines().size());
+				for (Component line : lore.lines()) {
+					lines.add(line.getString());
+				}
+				items.add(new SkyblockTracker.MenuItem(stack.getHoverName().getString(), lines));
+			}
+		}
+		tracker.onMenu(title, items);
 	}
 }

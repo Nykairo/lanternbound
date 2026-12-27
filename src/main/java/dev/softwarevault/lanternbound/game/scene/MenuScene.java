@@ -1,7 +1,6 @@
 package dev.softwarevault.lanternbound.game.scene;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -13,7 +12,6 @@ import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.content.Bestiary;
-import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.Secrets;
 import dev.softwarevault.lanternbound.game.content.ShadowDiary;
 import dev.softwarevault.lanternbound.game.content.Songs;
@@ -37,11 +35,7 @@ import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.quest.Rank;
 import dev.softwarevault.lanternbound.game.save.Diary;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
-import dev.softwarevault.lanternbound.game.skyblock.Election;
-import dev.softwarevault.lanternbound.game.skyblock.Festival;
-import dev.softwarevault.lanternbound.game.skyblock.Skill;
-import dev.softwarevault.lanternbound.game.skyblock.SkyCalendar;
-import dev.softwarevault.lanternbound.game.skyblock.SkyblockTracker;
+import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /**
@@ -79,7 +73,7 @@ public final class MenuScene extends Scene {
 	private int pickerSlot;
 	private String message = "";
 	private float messageTime;
-	/** Which page of the diary is open: 0 is the newest. */
+	/** Which page of the diary or of the SkyBlock tab is open: 0 is the newest day, or the player. */
 	private int page;
 
 	public MenuScene(Game game, WorldScene world, Tab tab) {
@@ -165,9 +159,9 @@ public final class MenuScene extends Scene {
 			opened();
 			return;
 		}
-		if (tab == Tab.DIARY) {
-			int pages = save().diary.pages().size();
-			// a click on the right half of the page leafs back in time, one on the left half forward again
+		if (tab == Tab.DIARY || tab == Tab.SKYBLOCK) {
+			int pages = tab == Tab.DIARY ? save().diary.pages().size() : SkyPage.PAGES;
+			// a click on the right half of the page leafs on (in the diary that is back in time), one on the left half back
 			boolean turn = in.clicked() && in.mouseIn(r[0], r[1] + 26, r[2], r[3] - 26);
 			boolean right = in.mouseX() > r[0] + r[2] / 2f;
 			if ((in.repeat(Button.DOWN) || in.scrolled() > 0 || turn && right) && page < pages - 1) {
@@ -281,24 +275,63 @@ public final class MenuScene extends Scene {
 			case SONGS -> playSong(Songs.all().get(cursor.index).track());
 			case QUESTS -> {
 				QuestState q = save().quests.active.get(cursor.index);
-				QuestDef def = game.core.quests.get(q.id);
-				if (q.done) {
-					say("This one is finished. Its echo arrives when you close the menu.");
-					return;
-				}
-				if (def != null && def.told()) {
-					say(def.type == QuestDef.Type.TALE ? "A tale stays with you until it's told." : "The story waits for you. It can't be given up.");
-					return;
-				}
-				String what = def == null ? "this quest" : "\"" + def.title + "\"";
-				game.push(new ConfirmScene(game, "Give up " + what + "? Progress on it is lost.", "Give up", "Keep it", () -> {
-					save().quests.abandon(q.uid);
-					game.core.markDirty();
-					cursor.reset();
-				}));
+				questChoices(q, game.core.quests.get(q.id));
 			}
 			default -> {
 			}
+		}
+	}
+
+	/** What can be done about a quest: ask for another job in SkyBlock, or give the whole thing up. */
+	private void questChoices(QuestState q, QuestDef def) {
+		if (q.done) {
+			say("This one is finished. Its echo arrives when you close the menu.");
+			return;
+		}
+		boolean told = def != null && def.told();
+		boolean jobs = def != null && def.type != QuestDef.Type.COOP && !def.deedsOnly();
+		if (!jobs) {
+			if (told) {
+				say(def.type == QuestDef.Type.TALE ? "A tale stays with you until it's told." : "The story waits for you. It can't be given up.");
+			} else {
+				giveUp(q, def);
+			}
+			return;
+		}
+		List<String> options = new ArrayList<>(List.of("Keep at it", "Ask for another job"));
+		if (!told) {
+			options.add("Give up");
+		}
+		game.push(new ChoiceScene(game, def.title, options, i -> {
+			if (i == 1) {
+				trade(q, def);
+			} else if (i == 2) {
+				giveUp(q, def);
+			}
+		}));
+	}
+
+	private void giveUp(QuestState q, QuestDef def) {
+		String what = def == null ? "this quest" : "\"" + def.title + "\"";
+		game.push(new ConfirmScene(game, "Give up " + what + "? Progress on it is lost.", "Give up", "Keep it", () -> {
+			save().quests.abandon(q.uid);
+			game.core.markDirty();
+			cursor.reset();
+		}));
+	}
+
+	/** Another job just as hard, for when one can't be done or is no fun. What was done on it is gone. */
+	private void trade(QuestState q, QuestDef def) {
+		Runnable swap = () -> {
+			if (game.core.trade(q)) {
+				game.audio().play("quest_new", 0.5f, 1.1f);
+				say("Rewritten. Just as hard, but something else.");
+			}
+		};
+		if (q.percent(def) > 0) {
+			game.push(new ConfirmScene(game, "Trade it for another job that's just as hard? What you've done on this one so far is lost.", "Trade it", "Keep it", swap));
+		} else {
+			swap.run();
 		}
 	}
 
@@ -465,7 +498,7 @@ public final class MenuScene extends Scene {
 			case SECRETS -> renderSecrets(g, r);
 			case BEASTS -> renderBeasts(g, r);
 			case SONGS -> renderSongs(g, r);
-			case SKYBLOCK -> renderSkyblock(g, r);
+			case SKYBLOCK -> new SkyPage(game).render(g, r, page);
 		}
 		renderTabs(g);
 		if (tab != Tab.DIARY && tab != Tab.SECRETS && tab != Tab.BEASTS) {
@@ -678,7 +711,7 @@ public final class MenuScene extends Scene {
 		int lx = r[0] + 10;
 		int top = r[1] + 30;
 		String slots = "Slots " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
-		f.draw(g, slots, r[0] + r[2] - 10 - f.width(slots), r[1] + 30, Colors.TEXT_DIM);
+		f.draw(g, slots, r[0] + r[2] - 10 - f.width(slots), r[1] + 9, Colors.TEXT_DIM);
 		if (active.isEmpty()) {
 			f.draw(g, "No quests right now.", lx + 4, top + 4, Colors.TEXT_FAINT);
 			f.draw(g, "Notice boards in each town have new ones every day.", lx + 4, top + 16, Colors.TEXT_FAINT);
@@ -720,8 +753,14 @@ public final class MenuScene extends Scene {
 			default -> "";
 		};
 		f.draw(g, kind + def.rank.label + "  " + def.rank.starString(), x, y + 11, def.type == QuestDef.Type.TALE ? Colors.TEAL : def.rank.color);
+		SkyProfile.Standing suits = def.deedsOnly() ? null : game.core.skyProfile().standing();
+		if (suits != null) {
+			// whom the jobs were picked for
+			String who = "for a " + suits.label;
+			f.draw(g, who, x + w - f.width(who), y + 11, Colors.TEXT_FAINT);
+		}
 		int ly = y + 24;
-		for (String l : f.wrap(def.text, w)) {
+		for (String l : f.wrap(q.text(def).replace("{hero}", save().hero.name), w)) {
 			if (ly > y + 64) {
 				break;
 			}
@@ -731,28 +770,37 @@ public final class MenuScene extends Scene {
 		ly += 4;
 		String spoils = BoardScene.spoils(def);
 		// every goal in full if there is room for it, else in short words, else on one line each
+		// with the "or" in front of it
 		int left = bottom - ly - 12 - (spoils.isEmpty() ? 0 : 10);
+		boolean apart = def.anyOf;
 		List<List<String>> goals = goalLines(def, q, w - 4, false);
-		if (goalHeight(goals, def, q, w) > left) {
+		if (goalHeight(goals, apart, q, w) > left) {
 			goals = goalLines(def, q, w - 4, true);
 		}
-		if (goalHeight(goals, def, q, w) > left) {
-			goals = goals.stream().map(l -> l.size() == 1 ? l : List.of(Hud.clip(f, String.join(" ", l), w - 4))).toList();
+		if (goalHeight(goals, apart, q, w) > left) {
+			apart = false;
+			int most = w - 4 - (def.anyOf ? OR : 0);
+			goals = goals.stream().map(l -> List.of(Hud.clip(f, String.join(" ", l), most))).toList();
 		}
 		for (int i = 0; i < def.goals.size(); i++) {
 			double target = q.target[i];
+			int in = 4;
 			if (def.anyOf && i > 0) {
-				f.draw(g, "or", x, ly, Colors.TEXT_FAINT);
-				ly += 9;
+				f.draw(g, "or", apart ? x : x + 4, ly, Colors.TEXT_FAINT);
+				if (apart) {
+					ly += 9;
+				} else {
+					in += OR;
+				}
 			}
 			for (String l : goals.get(i)) {
-				f.draw(g, l, x + 4, ly, Colors.TEXT);
+				f.draw(g, l, x + in, ly, Colors.TEXT);
 				ly += 10;
 			}
 			if (target > 0) {
 				// the numbers go behind the last words if they fit there, else beside the bar
 				String p = progress(q, i);
-				boolean beside = beside(goals.get(i), p, w);
+				boolean beside = beside(goals.get(i), p, w - in + 4);
 				f.draw(g, p, x + w - f.width(p), beside ? ly - 10 : ly, Colors.TEXT_DIM);
 				float frac = (float) Math.min(1, q.total(i) / target);
 				game.ui().bar(g, x + 4, beside ? ly : ly + 2, beside ? w - 4 : w - 60, 3, frac, def.rank.color, 0xFF1A1426);
@@ -770,11 +818,14 @@ public final class MenuScene extends Scene {
 		}
 	}
 
+	/** Room for an "or" in front of a line. */
+	private static final int OR = 14;
+
 	private List<List<String>> goalLines(QuestDef def, QuestState q, int w, boolean brief) {
 		List<List<String>> out = new ArrayList<>();
 		for (int i = 0; i < def.goals.size(); i++) {
 			double target = q.target[i] < 0 ? -1 : q.target[i];
-			Goal goal = def.goals.get(i);
+			Goal goal = q.goals(def).get(i);
 			out.add(game.font().wrap(brief ? goal.brief(target) : goal.describe(target), w));
 		}
 		return out;
@@ -790,95 +841,13 @@ public final class MenuScene extends Scene {
 		return 4 + f.width(lines.get(lines.size() - 1)) + 8 + f.width(numbers) <= w;
 	}
 
-	/** Every line of the goals and the bar under each, with an "or" between choices. */
-	private int goalHeight(List<List<String>> goals, QuestDef def, QuestState q, int w) {
-		int h = def.anyOf ? (goals.size() - 1) * 9 : 0;
+	/** Every line of the goals and the bar under each, with an "or" between choices if they stand apart. */
+	private int goalHeight(List<List<String>> goals, boolean apart, QuestState q, int w) {
+		int h = apart ? (goals.size() - 1) * 9 : 0;
 		for (int i = 0; i < goals.size(); i++) {
 			h += goals.get(i).size() * 10 + (q.target[i] > 0 && beside(goals.get(i), progress(q, i), w) ? 8 : 10);
 		}
 		return h;
-	}
-
-	private void renderSkyblock(Canvas g, int[] r) {
-		Font f = game.font();
-		SkyblockTracker t = game.core.tracker;
-		int x = r[0] + 14;
-		int y = r[1] + 32;
-		boolean on = t.onSkyblock();
-		f.shadow(g, on ? "Connected to SkyBlock" : "Not on SkyBlock right now", x, y, on ? Colors.GREEN_LIGHT : Colors.TEXT_DIM);
-		y += 12;
-		if (on) {
-			f.draw(g, "Island: " + t.island().where() + "   Profile: " + (t.profile().isEmpty() ? "?" : t.profile()), x, y, Colors.TEXT);
-		} else {
-			f.draw(g, "Join Hypixel SkyBlock and your quests start counting.", x, y, Colors.TEXT_FAINT);
-		}
-		y += 16;
-		f.draw(g, "Skill levels the mod has seen", x, y, Colors.GOLD);
-		y += 12;
-		Skill[] skills = Skill.values();
-		int col = 0;
-		for (Skill sk : skills) {
-			int lvl = game.core.skillLevel(sk);
-			String v = lvl < 0 ? "?" : "" + lvl;
-			int cx = x + col * 118;
-			f.draw(g, sk.label, cx, y, Colors.TEXT_DIM);
-			f.draw(g, v, cx + 100 - f.width(v), y, lvl < 0 ? Colors.TEXT_FAINT : Colors.TEXT);
-			col++;
-			if (col == 3) {
-				col = 0;
-				y += 11;
-			}
-		}
-		y += 14;
-		f.draw(g, "Up in the sky", x, y, Colors.GOLD);
-		y += 12;
-		long now = game.now();
-		SkyCalendar.Date date = SkyCalendar.at(now);
-		f.draw(g, "Sky date: " + date.label(), x, y, Colors.TEXT);
-		y += 10;
-		int w = r[2] - 28;
-		Election e = game.core.election();
-		String mayor;
-		String perk;
-		if (e != null) {
-			Mayors.Office office = Mayors.of(e);
-			Mayors.Office acting = game.core.office();
-			mayor = "Mayor: " + e.name() + (e.minister().isEmpty() ? "" : ", with " + e.minister() + " as minister");
-			perk = office.id().equals("jerry")
-					? "In the isles: " + acting.title() + " for another " + SkyCalendar.until(now, Mayors.nextShift(e, now)) + ". " + acting.text()
-					: "In the isles: " + office.title() + ". " + office.text();
-		} else if (!game.settings().mayorNews) {
-			mayor = "Mayor: not asked (mayor news is off in the settings)";
-			perk = "";
-		} else {
-			mayor = "Mayor: waiting for word from the Hypixel API";
-			perk = "";
-		}
-		f.draw(g, Hud.clip(f, mayor, w), x, y, Colors.TEXT);
-		y += 10;
-		if (!perk.isEmpty()) {
-			for (String l : f.wrap(perk, w)) {
-				f.draw(g, l, x, y, Colors.GREEN_LIGHT);
-				y += 10;
-			}
-		}
-		List<Festival> festivals = Festival.active(now, ZoneId.systemDefault());
-		String fest;
-		if (!festivals.isEmpty()) {
-			fest = "Festival: " + festivals.get(0).title + (festivals.size() > 1 ? " and " + festivals.get(1).title : "");
-		} else {
-			Festival next = null;
-			long when = Long.MAX_VALUE;
-			for (Festival fe : Festival.values()) {
-				long at = fe.nextStart(now);
-				if (at < when) {
-					when = at;
-					next = fe;
-				}
-			}
-			fest = "Next festival: " + next.title + " in " + SkyCalendar.until(now, when);
-		}
-		f.draw(g, Hud.clip(f, fest, w), x, y, Colors.TEXT_DIM);
 	}
 
 	// --- the shadow's diary ------------------------------------------------------------------

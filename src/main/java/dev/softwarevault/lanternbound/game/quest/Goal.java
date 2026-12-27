@@ -1,16 +1,22 @@
 package dev.softwarevault.lanternbound.game.quest;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.ToIntFunction;
 
 import dev.softwarevault.lanternbound.game.skyblock.Island;
 import dev.softwarevault.lanternbound.game.skyblock.SbEvent;
 import dev.softwarevault.lanternbound.game.skyblock.Skill;
+import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.skyblock.Zones;
+import dev.softwarevault.lanternbound.game.util.Json;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /** One thing a quest asks you to do in SkyBlock. Immutable, shared by every save. */
@@ -43,6 +49,11 @@ public final class Goal {
 	public final int min;
 	public final double amount;
 	public final double scale;
+	/**
+	 * The same job in other places, for players who are further along or not there yet: as
+	 * much of it, only somewhere tougher or gentler. Which one somebody gets is up to {@link Fit}.
+	 */
+	public final List<Goal> elsewhere;
 
 	private Goal(Kind kind, Skill skill, Set<Island> islands, String filter, int min, double amount, double scale) {
 		this(kind, skill, islands, Set.of(), filter, min, amount, scale);
@@ -54,6 +65,12 @@ public final class Goal {
 
 	private Goal(Kind kind, Skill skill, Set<Island> islands, Set<String> areas, String place, String filter, int min, double amount,
 			double scale) {
+		this(kind, skill, islands, areas, place, filter, min, amount, scale, List.of());
+	}
+
+	private Goal(Kind kind, Skill skill, Set<Island> islands, Set<String> areas, String place, String filter, int min, double amount,
+			double scale, List<Goal> elsewhere) {
+		this.elsewhere = elsewhere;
 		this.kind = kind;
 		this.skill = skill;
 		this.islands = islands;
@@ -192,7 +209,50 @@ public final class Goal {
 
 	/** The same goal, with its places described in a few words, like "in the mithril veins". */
 	public Goal called(String place) {
-		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale);
+		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale, elsewhere);
+	}
+
+	/** Commissions finished while standing in one of these zones. */
+	public static Goal commissionIn(int count, String... zones) {
+		return new Goal(Kind.COMMISSION, null, Set.of(), zones(zones), null, 0, count, 0);
+	}
+
+	/** Skill XP earned in particular zones, as a share of a level like {@link #xp}. */
+	public static Goal xpIn(Skill skill, double scale, double floor, String... zones) {
+		return new Goal(Kind.SKILL_XP, skill, Set.of(), zones(zones), null, 0, floor, scale);
+	}
+
+	/**
+	 * The same goal, but it may also be done in the places of these other ones, one after the
+	 * other from the gentlest to the toughest. They have to be the same job and just as much of it.
+	 */
+	public Goal or(Goal... others) {
+		for (Goal o : others) {
+			if (o.kind != kind || o.skill != skill || o.amount != amount || o.scale != scale) {
+				throw new IllegalArgumentException("another place has to ask for the same job and as much of it: " + describe(amount) + " / " + o.describe(o.amount));
+			}
+		}
+		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale, List.of(others));
+	}
+
+	/** The same goal in the places of another one. */
+	Goal in(Goal other) {
+		return new Goal(kind, skill, other.islands, other.areas, other.place, filter, min, amount, scale);
+	}
+
+	/** As many of the same, but from another tier, floor or rarity up. */
+	Goal from(int min) {
+		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale, elsewhere);
+	}
+
+	/** As many of the same, counted by another word: a rank, a family. */
+	Goal by(String filter) {
+		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale, elsewhere);
+	}
+
+	/** The same share of a level, written out as a fixed amount of XP. */
+	Goal flat() {
+		return new Goal(kind, skill, islands, areas, place, filter, min, amount, 0, elsewhere);
 	}
 
 	/** Set foot in one zone. */
@@ -271,7 +331,7 @@ public final class Goal {
 			case DUNGEON -> e instanceof SbEvent.DungeonClear d && floorMatches(d.floor()) ? 1 : 0;
 			case DUNGEON_RANK -> e instanceof SbEvent.DungeonScore d && floorMatches(d.floor())
 					&& rankValue(d.rank()) >= rankValue(filter) ? 1 : 0;
-			case COMMISSION -> e instanceof SbEvent.Commission c && where(c.island()) ? 1 : 0;
+			case COMMISSION -> e instanceof SbEvent.Commission c && where(c.island(), c.area()) ? 1 : 0;
 			case VISITOR -> e instanceof SbEvent.Visitor v && visitorRarity(v.rarity()) >= min ? 1 : 0;
 			case SEA_CREATURE -> e instanceof SbEvent.SeaCreature s && s.rarity().ordinal() >= min && where(s.island()) ? 1 : 0;
 			case TROPHY_FISH -> e instanceof SbEvent.TrophyFish t && trophyTier(t.tier()) >= min ? 1 : 0;
@@ -361,6 +421,14 @@ public final class Goal {
 		return effective >= min;
 	}
 
+	/** A floor as a number: 0 for the Entrance, 1 to 7, 8 to 14 for Master Mode; -1 for no floor. */
+	public static int floor(String floor) {
+		if (floor == null || floor.isEmpty()) {
+			return -1;
+		}
+		return floor.equals("E") ? 0 : parseInt(floor.substring(1)) + (floor.startsWith("M") ? 7 : 0);
+	}
+
 	private static int parseInt(String s) {
 		try {
 			return Integer.parseInt(s);
@@ -427,7 +495,7 @@ public final class Goal {
 		return sb.toString();
 	}
 
-	/** "in the Graveyard" or "in the Gunpowder Mines or the Lapis Quarry" for zone goals. */
+	/** "in the Graveyard" or "in the Diamond Reserve or the Lapis Quarry" for zone goals. */
 	private String placeText() {
 		if (!place.isEmpty()) {
 			return place;
@@ -461,23 +529,87 @@ public final class Goal {
 		return (Math.abs(p - Math.round(p)) < 0.05 ? Long.toString(Math.round(p)) : String.format(Locale.ROOT, "%.1f", p)) + "%";
 	}
 
-	/**
-	 * A shorter form for one-line lists, with the skill up front so two level-scaled goals
-	 * don't read the same once the line is cut.
-	 */
-	public String brief(double target) {
-		if (target < 0 && scaled() && kind == Kind.SKILL_XP) {
-			return (skill == null ? "Any skill" : skill.label) + " XP, " + percent(scale) + " of a level" + whereText();
-		}
-		return describe(target);
+	private static String trim(double v) {
+		return Math.abs(v - Math.round(v)) < 0.05 ? Long.toString(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v);
 	}
 
 	/**
-	 * Objective text in SkyBlock terms. A {@code target} of -1 means the player's level isn't
-	 * known yet; level-scaled goals then say how big a share of a level they ask for.
+	 * A shorter form for one-line lists: the skill up front, so two level-scaled goals don't
+	 * read the same once the line is cut, and tiers and places in as few words as they take.
+	 */
+	public String brief(double target) {
+		if (scaled() && kind == Kind.SKILL_XP) {
+			return (skill == null ? "Any skill" : skill.label) + " XP, " + percent(scale) + " of a level" + whereShort();
+		}
+		long t = (long) Math.max(0, target < 0 ? amount : target);
+		String full = describe(target);
+		return switch (kind) {
+			case SLAYER -> min > 1 ? Mth.group(t) + " " + slayerName(t != 1) + ", tier " + roman(min) + (min < tiers() ? "+" : "") : full;
+			case KUUDRA -> full.replace(tierText(), min > 1 ? ", tier " + roman(min) + (min < tiers() ? "+" : "") : "");
+			case DUNGEON -> full.replace(floorText(), floorShort());
+			case DUNGEON_RANK -> Mth.group(t) + " dungeon run" + (t == 1 ? "" : "s") + ", " + filter + " rank" + floorShort();
+			case DRAGON -> full;
+			default -> {
+				String where = whereText();
+				yield where.isEmpty() ? full : full.replace(where, whereShort());
+			}
+		};
+	}
+
+	/** The highest tier a slayer boss or Kuudra comes in. */
+	private int tiers() {
+		SkyProfile.Slayer s = SkyProfile.Slayer.of(filter);
+		return kind == Kind.SLAYER && s != null ? s.tiers : 5;
+	}
+
+	/** " (Tier III or higher)", or just the tier when there is none above it. */
+	private String tierText() {
+		return min > 1 ? " (Tier " + roman(min) + (min < tiers() ? " or higher)" : ")") : "";
+	}
+
+	/** Where to do it without the small words: ", Crimson Isle", ", Goblin Holdout or Goblin Burrows". */
+	private String whereShort() {
+		String w = whereText().trim();
+		for (String lead : new String[] {"in the ", "on the ", "at the ", "in a ", "in your ", "on your ", "in ", "on ", "at "}) {
+			if (w.startsWith(lead)) {
+				w = w.substring(lead.length());
+				break;
+			}
+		}
+		return w.isEmpty() ? "" : ", " + w.replace(", the ", ", ").replace(" or the ", " or ");
+	}
+
+	/** ", floor 3+" or ", Master floor 2+". */
+	private String floorShort() {
+		if (min <= 0) {
+			return filter.equals("M") ? ", Master Mode" : "";
+		}
+		boolean master = filter.equals("M") && kind == Kind.DUNGEON || min > 7;
+		int floor = min > 7 ? min - 7 : min;
+		return ", " + (master ? "Master floor " : "floor ") + floor + (floor < 7 || !master ? "+" : "");
+	}
+
+	/** "on floor 3 or higher", or for the floors past the seventh "on Master Mode floor 2 or higher". */
+	private String floorText() {
+		if (min <= 0) {
+			return filter.equals("M") ? " in Master Mode" : "";
+		}
+		boolean master = filter.equals("M") && kind == Kind.DUNGEON || min > 7;
+		int floor = min > 7 ? min - 7 : min;
+		return " on " + (master ? "Master Mode " : "") + "floor " + floor + (floor < 7 || !master ? " or higher" : "");
+	}
+
+	/**
+	 * Objective text in SkyBlock terms. Level-scaled goals say how big a share of a level they
+	 * ask for: that is the same for everybody, while the XP behind it differs. A {@code target}
+	 * of -1 means the player's level isn't known yet.
 	 */
 	public String describe(double target) {
-		if (target < 0 && scaled() && kind == Kind.SKILL_XP) {
+		if (scaled() && kind == Kind.SKILL_XP) {
+			if (scale > 0.995) {
+				String levels = scale < 1.005 ? "a whole level's worth" : trim(scale) + " levels' worth";
+				return "Earn " + levels + " of " + (skill == null ? "XP in any skill" : skill.label + " XP") + whereText();
+			}
 			String share = percent(scale);
 			return skill == null ? "Earn " + share + " of a level in any skill" + whereText()
 					: "Earn " + share + " of your next " + skill.label + " level" + whereText();
@@ -497,21 +629,19 @@ public final class Goal {
 				default -> "Earn " + skill.label + " XP " + n + " time" + s + whereText();
 			};
 			case LEVEL_UP -> "Gain " + n + " " + (skill == null ? "skill" : skill.label) + " level" + s + (min > 0 ? " (level " + min + "+)" : "");
-			case SLAYER -> "Defeat " + n + " " + slayerName(t != 1) + (min > 1 ? " (Tier " + roman(min) + " or higher)" : "");
-			case DUNGEON -> "Clear " + n + " " + (filter.equals("M") ? "Master Mode " : "") + "dungeon run" + s
-					+ (min > 0 ? " on floor " + min + " or higher" : "");
-			case DUNGEON_RANK -> "Finish " + n + " dungeon run" + s + " with " + filter + " rank or better"
-					+ (min > 0 ? " on floor " + min + "+" : "");
+			case SLAYER -> "Defeat " + n + " " + slayerName(t != 1) + tierText();
+			case DUNGEON -> "Clear " + n + " dungeon run" + s + floorText();
+			case DUNGEON_RANK -> "Finish " + n + " dungeon run" + s + " with " + filter + " rank" + (filter.equals("S+") ? "" : " or better") + floorText();
 			case COMMISSION -> "Complete " + n + " commission" + s + whereText();
 			case VISITOR -> "Accept " + n + " Garden visitor offer" + s + (min > 0 ? " from " + visitorRarityName(min) + "+ visitors" : "");
 			case SEA_CREATURE -> "Reel in " + n + " " + (min > 0 ? SbEvent.Rarity.values()[min].name().charAt(0)
-					+ SbEvent.Rarity.values()[min].name().substring(1).toLowerCase(Locale.ROOT) + "+ " : "") + "sea creature" + s + whereText();
-			case TROPHY_FISH -> "Catch " + n + " " + (min > 0 ? new String[] {"Bronze", "Silver", "Gold", "Diamond"}[min] + "+ " : "") + "trophy fish";
+					+ SbEvent.Rarity.values()[min].name().substring(1).toLowerCase(Locale.ROOT) + (min < 5 ? "+ " : " ") : "") + "sea creature" + s + whereText();
+			case TROPHY_FISH -> "Catch " + n + " " + (min > 0 ? new String[] {"Bronze", "Silver", "Gold", "Diamond"}[min] + (min < 3 ? "+ " : " ") : "") + "trophy fish";
 			case RARE_DROP -> filter.equals("PET") ? "Get " + n + " PET DROP" + s
 					: "Get " + n + " " + new String[] {"", "RARE", "VERY RARE", "CRAZY RARE", "INSANE"}[Mth.clamp(min, 1, 4)] + " DROP" + s + (min < 4 ? " or better" : "") + whereText();
 			case SOUL -> "Find " + n + " " + (filter.equals("enigma") ? "Enigma" : "Fairy") + " Soul" + s;
 			case DRAGON -> "Defeat " + n + " " + (filter.isEmpty() ? "" : cap(filter) + " ") + "dragon" + s + " in the End";
-			case KUUDRA -> "Defeat Kuudra " + n + " time" + s + (min > 1 ? " (Tier " + min + "+)" : "");
+			case KUUDRA -> "Defeat Kuudra " + n + " time" + s + tierText();
 			case PEST -> "Squash " + n + " Garden pest" + s;
 			case GOLDEN_GOBLIN -> "Uncover " + n + " Golden Goblin" + s;
 			case BURROW -> "Dig up " + n + " Griffin Burrow" + s + " (Diana's event)";
@@ -563,19 +693,81 @@ public final class Goal {
 		if (skill != null) {
 			return levels.applyAsInt(skill);
 		}
-		// any skill: go by the player's usual level across the main skills
+		// any skill: people do these with their best one, so go by halfway between that and their usual level
 		int sum = 0;
 		int n = 0;
-		for (Skill s : MAIN_SKILLS) {
+		int best = -1;
+		for (Skill s : Skill.MAIN) {
 			int l = levels.applyAsInt(s);
 			if (l >= 0) {
 				sum += l;
 				n++;
+				best = Math.max(best, l);
 			}
 		}
-		return n == 0 ? -1 : Math.round(sum / (float) n);
+		return n == 0 ? -1 : Math.round((sum / (float) n + best) / 2);
 	}
 
-	private static final Skill[] MAIN_SKILLS = {
-			Skill.FARMING, Skill.MINING, Skill.COMBAT, Skill.FORAGING, Skill.FISHING, Skill.ENCHANTING, Skill.ALCHEMY, Skill.TAMING};
+	// --- saving -------------------------------------------------------------------
+
+	/** For quests in a log: a goal that was fitted to somebody has to be kept with their quest. */
+	Map<String, Object> toJson() {
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("kind", kind.name());
+		if (skill != null) {
+			m.put("skill", skill.name());
+		}
+		if (!islands.isEmpty()) {
+			List<Object> l = new ArrayList<>();
+			islands.forEach(i -> l.add(i.name()));
+			m.put("islands", l);
+		}
+		if (!areas.isEmpty()) {
+			m.put("areas", new ArrayList<Object>(areas));
+		}
+		if (!place.isEmpty()) {
+			m.put("place", place);
+		}
+		if (!filter.isEmpty()) {
+			m.put("filter", filter);
+		}
+		m.put("min", (long) min);
+		m.put("amount", amount);
+		m.put("scale", scale);
+		return m;
+	}
+
+	/** Null for something this version doesn't know. */
+	static Goal fromJson(Map<String, Object> m) {
+		try {
+			Set<Island> islands = EnumSet.noneOf(Island.class);
+			for (Object o : Json.arr(m, "islands")) {
+				islands.add(Island.valueOf(String.valueOf(o)));
+			}
+			Set<String> areas = new LinkedHashSet<>();
+			for (Object o : Json.arr(m, "areas")) {
+				areas.add(String.valueOf(o));
+			}
+			String skill = Json.str(m, "skill", "");
+			return new Goal(Kind.valueOf(Json.str(m, "kind", "")), skill.isEmpty() ? null : Skill.valueOf(skill), islands, areas, Json.str(m, "place", ""),
+					Json.str(m, "filter", ""), (int) Json.num(m, "min", 0), decimal(m, "amount"), decimal(m, "scale"));
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	private static double decimal(Map<String, Object> m, String key) {
+		return m.get(key) instanceof Number n ? n.doubleValue() : 0;
+	}
+
+	/** The same job in every respect. */
+	boolean same(Goal o) {
+		return o != null && kind == o.kind && skill == o.skill && islands.equals(o.islands) && areas.equals(o.areas) && place.equals(o.place)
+				&& filter.equals(o.filter) && min == o.min && amount == o.amount && scale == o.scale;
+	}
+
+	/** Where the job is, for the words of a quest: "in the Graveyard", or nothing when it can be done anywhere. */
+	public String placeWords() {
+		return whereText().trim();
+	}
 }

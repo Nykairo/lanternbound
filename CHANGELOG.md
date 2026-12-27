@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.5.0: Made to Measure
+
+Quests know who they are talking to now. The mod works together with the SkyBlock API, which
+knows your levels, and every quest is cut to your measure before you get it.
+
+**Quests that know you**
+
+- **Nothing impossible.** No more level in a skill that is at its limit, no floor, island or
+  slayer tier you can't get into, no Jerry's Workshop in summer. If a skill reaches its limit
+  while you are on a quest for it, the rest is asked of its neighbour and what you did counts.
+- **Harder, not more.** The better your levels and equipment, the higher the slayer tier, the
+  deeper the floor, the rarer the catch and the rougher the place. The amounts stay as they
+  were, for everyone.
+- **Boards hang what suits you.** Notices that can't be done don't turn up at all.
+- **Another job.** Press Enter on a quest in the log to trade its job for one that is just
+  as hard.
+- **SkyBlock quests** in Settings: gentler, just right or bolder.
+- Quests you already have are fitted as soon as the mod knows your levels.
+
+**The SkyBlock tab**
+
+- A page about you up there, with a lantern for how far you have come, your skills (the ones
+  at the top in gold), slayers, Catacombs, trees, accessory power and best equipment.
+- A page about the sky, with the whole SkyBlock year on a ribbon and every festival on it.
+
+**What it needs now**
+
+- The SkyBlock API, Fabric API and Fabric Language Kotlin, and Fabric Loader 0.20.1. The
+  Windows setup and the Linux installer put the mods in for you, keep newer ones you have
+  and set older ones aside.
+- Open `/skills` on SkyBlock once, so that the game sees which skills are at their limit.
+
+**Fixed**
+
+- Quests that asked for places SkyBlock's update of 8 December took away (the Gunpowder Mines,
+  the Pigmen's Den, the Obsidian Sanctuary) or renamed (the Gold Mine is Golemforge now) ask
+  for today's places.
+- Going into the Rift no longer mixes up your profiles: the tab list writes everything
+  backwards there.
+- Foraging and Hunting go as high as SkyBlock lets them now.
+- Long quest names no longer run into the number of slots, and quests with four choices fit
+  their page.
+- Your hero's name stands in quest texts where it said {hero}.
+
 ## 1.4.0: A Fresh Coat of Paint
 
 The same game in the same style, looked at pixel by pixel. Everything on the isles has been

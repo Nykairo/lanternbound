@@ -534,12 +534,16 @@ public final class Goal {
 	}
 
 	/**
-	 * A shorter form for one-line lists: the skill up front, so two level-scaled goals don't
-	 * read the same once the line is cut, and tiers and places in as few words as they take.
+	 * A shorter form for one-line lists, with skills, tiers and places in as few words as they
+	 * take, so that two goals never read the same because the end of the line was cut off.
 	 */
 	public String brief(double target) {
 		if (scaled() && kind == Kind.SKILL_XP) {
-			return (skill == null ? "Any skill" : skill.label) + " XP, " + percent(scale) + " of a level" + whereShort();
+			if (scale > 0.995) {
+				return trim(scale) + (scale < 1.005 ? " level" : " levels") + " of " + (skill == null ? "any" : skill.label) + " XP" + whereShort();
+			}
+			String a = skill != null && "AE".indexOf(skill.label.charAt(0)) >= 0 ? "an " : "a ";
+			return percent(scale) + " of " + (skill == null ? "a level, any skill" : a + skill.label + " level") + whereShort();
 		}
 		long t = (long) Math.max(0, target < 0 ? amount : target);
 		String full = describe(target);

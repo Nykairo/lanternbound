@@ -2,7 +2,7 @@
 # Lanternbound installer for Linux.
 #
 # Double-click it, or run ./install.sh from a terminal. It finds Minecraft, puts the mod
-# in the mods folder and adds a "Lanternbound" profile to the launcher.
+# and the mods it needs in the mods folder and adds a "Lanternbound" profile to the launcher.
 #
 #   ./install.sh                  ask which Minecraft to use
 #   ./install.sh --yes            use the first Minecraft found, ask nothing
@@ -92,6 +92,8 @@ MODJAR="$(cd "$FILES" 2> /dev/null && ls lanternbound-*.jar 2> /dev/null | head 
 PROFILE_JSON="$(cd "$FILES" 2> /dev/null && ls fabric-loader-*.json 2> /dev/null | head -n 1)"
 PROFILE_ID="${PROFILE_JSON%.json}"
 MC_VERSION="${PROFILE_ID##*-}"
+LOADER_VERSION="${PROFILE_ID#fabric-loader-}"
+LOADER_VERSION="${LOADER_VERSION%-*}"
 
 YES=0 REMOVE=0 TARGET=""
 while [ $# -gt 0 ]; do
@@ -236,11 +238,142 @@ if data.get("profiles", {}).pop("lanternbound", None) is not None:
 PY
 }
 
+# ---------------------------------------------------------------- the mods it needs
+
+# What was put into the mods folder, so that --remove can put everything back.
+RECORD="$TARGET/config/lanternbound/added-mods.txt"
+
+# The fabric.mod.json of a jar, with whatever this system has to look into one.
+mod_json() {
+	if have_python; then
+		python3 -c 'import sys, zipfile; sys.stdout.write(zipfile.ZipFile(sys.argv[1]).read("fabric.mod.json").decode("utf-8", "replace"))' "$1" 2> /dev/null
+	elif command -v unzip > /dev/null 2>&1; then
+		unzip -p "$1" fabric.mod.json 2> /dev/null
+	elif command -v bsdtar > /dev/null 2>&1; then
+		bsdtar -xOf "$1" fabric.mod.json 2> /dev/null
+	fi
+}
+
+# Prints "id version minecraft" of a jar, "-" for what it doesn't say. Without a way into the
+# jar the file name has to do: name-1.2.3+26.2.jar.
+mod_info() {
+	local json id version mc name
+	json="$(mod_json "$1" | tr '\n\r\t' '   ')"
+	if [ -n "$json" ]; then
+		id="$(printf '%s' "$json" | grep -oE '"id" *: *"[^"]+"' | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')"
+		version="$(printf '%s' "$json" | grep -oE '"version" *: *"[^"]+"' | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')"
+		mc="$(printf '%s' "$json" | grep -oE '"minecraft" *: *"[~=]?[0-9]+\.[0-9]+' | head -n 1 | sed 's/.*"[~=]*//')"
+	else
+		name="$(basename "$1" .jar)"
+		id="$(printf '%s' "$name" | sed -E 's/-[0-9].*$//')"
+		version="${name#"$id"-}"
+		mc=""
+	fi
+	case "$version" in
+		*+[0-9]*.[0-9]*) mc="${version##*+}" ;;
+		*+mc[0-9]*.[0-9]*) mc="${version##*+mc}" ;;
+	esac
+	printf '%s %s %s\n' "${id:--}" "${version:--}" "${mc:--}"
+}
+
+# Whether version $1 is $2 or newer; what stands behind a plus or minus sign doesn't count.
+at_least() {
+	local have="${1%%[+-]*}" want="${2%%[+-]*}"
+	[ "$have" = "$want" ] || [ "$(printf '%s\n%s\n' "$have" "$want" | sort -V | tail -n 1)" = "$have" ]
+}
+
+recorded() { [ -f "$RECORD" ] && grep -qxF "$1 $2" "$RECORD"; }
+note_down() { recorded "$1" "$2" || printf '%s %s\n' "$1" "$2" >> "$RECORD"; }
+strike_out() {
+	grep -vxF "$1 $2" "$RECORD" > "$RECORD.tmp"
+	mv "$RECORD.tmp" "$RECORD"
+}
+
+needs_add() {
+	local jar name id version mc other oid oversion omc good
+	mkdir -p "$(dirname "$RECORD")" || return 1
+	[ -f "$RECORD" ] || printf '# what the Lanternbound installer put into the mods folder, for taking it out again\n' > "$RECORD"
+	for jar in "$FILES"/needs/*.jar; do
+		name="$(basename "$jar")"
+		read -r id version mc <<< "$(mod_info "$jar")"
+		good=""
+		local same=()
+		for other in "$TARGET"/mods/*.jar; do
+			[ -f "$other" ] || continue
+			read -r oid oversion omc <<< "$(mod_info "$other")"
+			[ "$oid" = "$id" ] || continue
+			same+=("$other")
+			if at_least "$oversion" "$version" && { [ "$omc" = "-" ] || [ "$mc" = "-" ] || [ "$omc" = "$mc" ]; }; then
+				good="$other"
+			fi
+		done
+		if [ -n "$good" ]; then
+			note "already there: mods/$(basename "$good")"
+			continue
+		fi
+		for other in "${same[@]}"; do
+			if recorded added "$(basename "$other")"; then
+				rm -f "$other"
+				strike_out added "$(basename "$other")"
+				continue
+			fi
+			# Fabric doesn't look at .jar.old files
+			read -r oid oversion omc <<< "$(mod_info "$other")"
+			mv -f "$other" "$other.old" || return 1
+			if at_least "$oversion" "$version"; then
+				note_down swapped "$(basename "$other")"
+				note "for Minecraft $omc, set aside as $(basename "$other").old"
+			else
+				note_down replaced "$(basename "$other")"
+				note "too old, set aside as $(basename "$other").old"
+			fi
+		done
+		cp "$jar" "$TARGET/mods/" || return 1
+		note_down added "$name"
+		fine "mods/$name"
+	done
+}
+
+needs_remove() {
+	local f what name id rest others=0
+	[ -f "$RECORD" ] || return 0
+	# what was made for another Minecraft comes back in any case, in place of ours
+	while read -r what name; do
+		[ "$what" = swapped ] && [ -f "$TARGET/mods/$name.old" ] || continue
+		read -r id rest <<< "$(mod_info "$TARGET/mods/$name.old")"
+		for f in "$TARGET"/mods/*.jar; do
+			[ -f "$f" ] && recorded added "$(basename "$f")" && [[ "$(mod_info "$f")" == "$id "* ]] && rm -f "$f"
+		done
+		mv "$TARGET/mods/$name.old" "$TARGET/mods/$name"
+		note "back again: mods/$name"
+	done < "$RECORD"
+	for f in "$TARGET"/mods/*.jar; do
+		[ -f "$f" ] && ! recorded added "$(basename "$f")" && others=1
+	done
+	if [ "$others" = 1 ]; then
+		note "The SkyBlock API and its libraries stay, your other mods may use them."
+	else
+		while read -r what name; do
+			case "$what" in
+				added) rm -f "$TARGET/mods/$name" ;;
+				replaced) [ -f "$TARGET/mods/$name.old" ] && mv "$TARGET/mods/$name.old" "$TARGET/mods/$name" ;;
+			esac
+		done < "$RECORD"
+	fi
+	rm -f "$RECORD"
+}
+
+# The Fabric Loader version of a Prism or MultiMC instance.
+instance_loader() {
+	tr -d '\n' < "$1/../mmc-pack.json" 2> /dev/null | grep -oE '"uid" *: *"net\.fabricmc\.fabric-loader" *, *"version" *: *"[^"]+"' | sed 's/.*"\([^"]*\)"$/\1/' | head -n 1
+}
+
 # ---------------------------------------------------------------- taking it out
 
 if [ "$REMOVE" = 1 ]; then
 	step "Taking Lanternbound out"
 	rm -f "$TARGET"/mods/lanternbound-*.jar
+	needs_remove
 	profile_remove
 	fine "Done. Fabric and your saved stories (config/lanternbound) were left alone."
 	echo
@@ -260,10 +393,21 @@ rm -f "$TARGET"/mods/lanternbound-*.jar
 cp "$FILES/$MODJAR" "$TARGET/mods/" || fail "could not copy $MODJAR"
 fine "mods/$MODJAR"
 
+step "Adding the SkyBlock API and what it needs"
+needs_add || fail "could not put the needed mods into $TARGET/mods"
+
 if is_instance "$TARGET"; then
 	step "Launcher instance"
 	note "This is a Prism or MultiMC instance, so it keeps its own Fabric setting."
-	note "Make sure the instance runs Minecraft $MC_VERSION with Fabric Loader (Edit, Version, Install Fabric)."
+	loader="$(instance_loader "$TARGET")"
+	if [ -z "$loader" ]; then
+		note "Make sure it runs Minecraft $MC_VERSION with Fabric Loader $LOADER_VERSION or newer (Edit, Version, Install Fabric)."
+	elif at_least "$loader" "$LOADER_VERSION"; then
+		fine "Fabric Loader $loader"
+	else
+		printf '    %sIt has Fabric Loader %s, but the SkyBlock API needs %s or newer.%s\n' "$RED" "$loader" "$LOADER_VERSION" "$RESET"
+		note "In the launcher: Edit, Version, click Fabric Loader, Change Version."
+	fi
 else
 	step "Adding Fabric Loader for Minecraft $MC_VERSION"
 	vdir="$TARGET/versions/$PROFILE_ID"
@@ -288,6 +432,11 @@ fi
 
 echo
 printf '  %sYour lantern is lit.%s\n' "$GOLD$BOLD" "$RESET"
-note "Start Minecraft $MC_VERSION with the Lanternbound profile and press J in game."
+if is_instance "$TARGET"; then
+	note "Start this instance and press J in game."
+else
+	note "Start Minecraft $MC_VERSION with the Lanternbound profile and press J in game."
+fi
+note "Up in SkyBlock, open /skills once: from then on your quests know what you can do."
 note "Each Minecraft account keeps its own three stories."
 echo

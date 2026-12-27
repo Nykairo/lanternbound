@@ -1,12 +1,20 @@
-Lanternbound ships with one piece of someone else's work:
+Lanternbound ships with three mods made by other people, each as its own file and unchanged.
+The setup and install.sh put them into the mods folder unless you have them already:
 
-A few Fabric API modules, unchanged, inside the mod jar (META-INF/jars): fabric-api-base,
-fabric-key-mapping-api-v1, fabric-lifecycle-events-v1, fabric-message-api-v1,
-fabric-networking-api-v1, fabric-rendering-v1 and fabric-transitive-access-wideners-v1. They are what lets the mod run with
-nothing but Fabric Loader; with a full Fabric API installed, Fabric Loader keeps the newer
-copy of each.
+The SkyBlock API (skyblock-api-*.jar), which knows how far you are in SkyBlock. It carries
+a few small libraries of its own inside its jar, among them the Hypixel Mod API.
+  by its contributors, https://github.com/SkyblockAPI/SkyblockAPI
+  MIT License: https://github.com/SkyblockAPI/SkyblockAPI/blob/main/LICENSE.txt (a copy is in the licenses folder)
+
+Fabric API (fabric-api-*.jar)
   by the FabricMC team, https://github.com/FabricMC/fabric
   Licensed under the Apache License, Version 2.0
+  https://www.apache.org/licenses/LICENSE-2.0
+
+Fabric Language Kotlin (fabric-language-kotlin-*.jar), which lets mods written in Kotlin run
+  by the FabricMC team, https://github.com/FabricMC/fabric-language-kotlin
+  Licensed under the Apache License, Version 2.0; the Kotlin libraries inside it are by
+  JetBrains, under the same license
   https://www.apache.org/licenses/LICENSE-2.0
 
 Fabric Loader itself is not inside this package. The Minecraft Launcher downloads it

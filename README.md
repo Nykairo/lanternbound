@@ -4,10 +4,11 @@ A little story RPG that lives inside Minecraft. Its people hand you quests, you 
 while playing Hypixel SkyBlock, and every finished quest falls back into the game as an
 echo that levels up your wanderer. Press **J** anywhere in Minecraft to open it.
 
-Fabric mod for **Minecraft 26.2** (Fabric Loader 0.19.3 or newer, Java 25). The jar is
-all it needs: the bits of Fabric API it uses travel inside it, so it runs in an otherwise
-empty mods folder and just as well next to a full Fabric API, Sodium, Iris and friends.
-Client side only, so it is fine on any server.
+Fabric mod for **Minecraft 26.2** (Fabric Loader 0.20.1 or newer, Java 25). It needs the
+[SkyBlock API](https://github.com/SkyblockAPI/SkyblockAPI) next to it, the mod that knows what
+level you are in what, and that one needs Fabric API and Fabric Language Kotlin. Both
+installers bring all three along and leave alone what you already have. It gets on with
+Sodium, Iris and friends, and it is client side only, so it is fine on any server.
 
 ![](tools/package/branding/profile-icon.png)
 
@@ -37,6 +38,12 @@ Client side only, so it is fine on any server.
   parts, and some let you pick how to do them. About 460 notices over 27 boards, which
   change every day and rarely repeat. The mod reads the sidebar, the tab list and chat
   to see you do them. Nothing about you is sent anywhere.
+- **Quests cut to your measure.** Before it lands in your log, every quest is fitted to who
+  you are up there: your skill levels and their limits, slayers, Catacombs, Heart of the
+  Mountain, accessories, armour and tools. Nothing asks for what you can't do any more (one
+  more Enchanting level when you are at 60) or can't do yet (Master Mode on day three). The
+  *amount* never changes; what gets harder is the slayer tier, the dungeon floor, the kind of
+  sea creature or the place you are sent to. See [Quests that know you](#quests-that-know-you).
 - **Tales, deeds and bounties.** 44 tale quests are little side stories told in parts
   (a scarecrow learning to scare, the sun's lost sparks, a choir that needs one more
   voice). Some steps are deeds you do down in the game rather than up in SkyBlock:
@@ -44,8 +51,8 @@ Client side only, so it is fine on any server.
   Lady Talon keeps a board of bounties: named beasts that only turn up on patrol when you
   are looking for them.
 - **Five ranks.** Easy, Medium, Hard, Brutal and Impossible. Impossible really means it.
-  Targets follow your skill level, so a Medium notice is about an evening's work at any
-  stage, and the harder ones pay out crafting materials and echo crates on top.
+  Easy is something you could do half asleep, Medium is about where you stand, and the ranks
+  above reach past it. The harder ones pay out crafting materials and echo crates on top.
 - **Patrols.** Once your wanderer has a few levels, go out and fight. Patrols give items
   and a pinch of experience; the real experience comes from SkyBlock quests.
 - **Fight by hand or let it fight.** Fights are real time: attack, dodge, four skills, a
@@ -82,6 +89,36 @@ Client side only, so it is fine on any server.
   music and effects from those in `tools/audio`). Everybody talks in little text blips,
   each at their own pitch.
 
+## Quests that know you
+
+The SkyBlock tab of the menu shows how the game sees you: a lantern for your standing, from
+a candle end in a jam jar (Newcomer) to a star behind glass (Legend), all your skills with the
+ones at their limit in gold, your slayers, Catacombs, mountain, forest and accessory power,
+and the best equipment it has seen you with. Its second page is about the sky itself: the
+date, the mayor, and the whole SkyBlock year on a ribbon with the festivals on it.
+
+- **Open `/skills` once.** Only that menu says how high every skill is and whether it can
+  still go higher. Until then quests go by what the sidebar and the tab list give away. The
+  mod reminds you once per session if it hasn't seen the menu yet.
+- **At the top.** A level-up or a share of a level in a skill that is at its limit turns into
+  its nearest neighbour (Enchanting and Alchemy, Mining and Foraging, Fishing and Hunting...),
+  just as much of it. That includes a quest you already have: reach the limit halfway and the
+  other half is asked of the neighbour, with what you did still counted.
+- **As hard as you are strong.** The same notice asks a newcomer for any Revenant Horror, a
+  veteran for tier IV and a legend for tier V. Farming in general becomes farming in the
+  Garden, a fight anywhere becomes a fight on the Crimson Isle. Never more of it.
+- **Closed doors.** Islands, zones, slayer tiers, floors and Kuudra tiers are only asked for
+  when you have what SkyBlock wants for them, Jerry's Workshop only when it is open and
+  Diana's burrows only while she is mayor.
+- **Another job.** Press Enter on a quest in the log to ask for something else just as hard,
+  for when you simply don't feel like it (or have found every fairy soul there is).
+- **Gentler or bolder.** *SkyBlock quests* in Settings shifts all of it a little.
+- **Every profile is its own.** Your ironman's first week is not judged by your main.
+
+Your levels stay in Lanternbound's folder on your computer. The SkyBlock API is a mod of its
+own that keeps its own notes in `config/skyblockapi`, and it downloads lists it needs itself (levels and
+their XP from Hypixel, items from its makers).
+
 ## News from the sky
 
 Five small things that let what happens up in SkyBlock spill down into the isles.
@@ -112,7 +149,8 @@ Five small things that let what happens up in SkyBlock spill down into the isles
   | Aura | A tenth more glimmers from echoes and foes |
   | Anyone new | Echoes bring a little more experience |
 
-  The SkyBlock tab of the menu shows the sky date, the mayor, the minister and the perk.
+  The SkyBlock tab of the menu shows the sky date, the mayor, the minister and the perk on
+  its second page.
 - **Festival nights.** The mod keeps the SkyBlock calendar itself. During the Spooky
   Festival every lamp in the towns wears a pumpkin and bats come out; Jerry's Workshop
   (and the whole of real December) brings snow and presents by the lamps; the New Year
@@ -128,7 +166,7 @@ Five small things that let what happens up in SkyBlock spill down into the isles
   charm for finding 10, another for 20 and a last one for all of them.
 
 **What goes over the internet.** Apart from your skin (see above), the mayor is the only
-thing the mod fetches: a plain request to `api.hypixel.net/v2/resources/skyblock/election`
+thing Lanternbound itself fetches: a plain request to `api.hypixel.net/v2/resources/skyblock/election`
 about every six hours, with no key, no account and nothing about you in it. Switch
 **Mayor news from Hypixel** off in Settings and the mod never asks; the mayor just
 doesn't come down.
@@ -212,22 +250,26 @@ everything else, and stay in your save on your computer.
 
 Close Minecraft first.
 
-**Windows:** run `Lanternbound-1.4.0-Setup.exe`. It finds your `.minecraft` folder,
-puts the mod in `mods`, adds Fabric Loader and gives the Minecraft
+**Windows:** run `Lanternbound-1.5.0-Setup.exe`. It finds your `.minecraft` folder,
+puts the mod and the three it needs in `mods`, adds Fabric Loader and gives the Minecraft
 Launcher a **Lanternbound** profile. Uninstall it from Windows settings like any other
 program; your saved stories stay.
 
-**Linux:** unzip `Lanternbound-1.4.0.zip` and double-click `install.sh` (or run it in a
+**Linux:** unzip `Lanternbound-1.5.0.zip` and double-click `install.sh` (or run it in a
 terminal). It opens its own window, finds the official launcher, the Flatpak launcher and
 Prism or MultiMC instances, and asks which one to use. `./install.sh --help` lists the
 options, `./install.sh --remove` takes it out again.
 
-**Any other launcher** (Prism, MultiMC, Modrinth App and friends): make a Minecraft 26.2
-instance with Fabric Loader, then copy `lanternbound-1.4.0+26.2.jar` from the ZIP's `files`
-folder into its `mods` folder. That is all; no Fabric API needed (it does no harm if one
-is there already).
+Both keep a Fabric API, Kotlin or SkyBlock API you already have if it is new enough. One that is
+too old, or made for another Minecraft, is set aside as `.jar.old`, and removing Lanternbound
+brings back what it can.
 
-Then start the Lanternbound profile, join SkyBlock and press **J**.
+**Any other launcher** (Prism, MultiMC, Modrinth App and friends): make a Minecraft 26.2
+instance with Fabric Loader 0.20.1 or newer, then copy `lanternbound-1.5.0+26.2.jar` from the
+ZIP's `files` folder and the three jars from `files/needs` into its `mods` folder. Without
+them Fabric tells you what is missing instead of starting.
+
+Then start the Lanternbound profile, join SkyBlock, open `/skills` once and press **J**.
 
 ## Controls
 
@@ -272,6 +314,12 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
   head. Another bot talks to every person and walks into every door, and one more
   plays each of the three ways the morning can come. A co-op run swaps partner cards
   between two accounts.
+- **Nothing impossible.** `FitTest` hands every quest in the game to two dozen different
+  players, from somebody's first day to everything maxed, each skill at its limit on its own
+  and each one lagging behind, and fails if anything can't be done, asks for more or less
+  than it should, or gets easier for a stronger player. `KnownPlayerTest` goes the whole way
+  from SkyBlock's screens to the quest log, and `SkyProfileTest` checks levels, limits and
+  how equipment is weighed.
 - **Balance runs.** `BossBalanceTest` and `PatrolBalanceTest` let a deliberately
   so-so player fight every boss and patrol many times and check the win rates and fight
   lengths stay in a fair band.
@@ -296,13 +344,14 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
   size and corner, and fails if anything is cut off or in the way.
 - **Every sound exists.** The playthroughs fail if the game ever asks for a sound or a
   song that has no file.
-- **A real Minecraft client.** CI boots Minecraft 26.2 with the mod under a virtual
-  screen, opens Lanternbound with real key presses, walks through the start of a story,
+- **A real Minecraft client.** CI boots Minecraft 26.2 with the mod and the SkyBlock API under
+  a virtual screen, asks the API for everything the quests go by, opens Lanternbound with real key presses, walks through the start of a story,
   the house and its shelf, a boss fight (by hand and with auto combat) and the ending, takes
   a postcard, and screenshots every stop.
 - **The Windows setup is run on Windows.** CI installs into a scratch `.minecraft`,
   installs again over it, uninstalls, and checks the files, the launcher profile, the
-  other profiles and the saves after each step.
+  other profiles and the saves after each step, then does it again in a mods folder that
+  already has older, newer and foreign mods in it.
 
 ## Where things are
 
@@ -339,5 +388,6 @@ Still open:
 
 ## License
 
-MIT, see `LICENSE`. The Fabric API modules inside the jar are Apache 2.0 and unchanged;
-see `tools/package/THIRD-PARTY.txt`.
+MIT, see `LICENSE`. The three mods that come along with the installers are unchanged and
+belong to their makers: the SkyBlock API is MIT, Fabric API and Fabric Language Kotlin are
+Apache 2.0; see `tools/package/THIRD-PARTY.txt`.

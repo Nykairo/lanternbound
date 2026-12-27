@@ -4,14 +4,24 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemLore;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
@@ -385,7 +395,86 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 				core.settings.hudCorner = dev.softwarevault.lanternbound.game.Settings.Corner.TOP_RIGHT;
 				core.settings.chatNotices = false;
 			});
+			skillsMenu(ctx, world);
 		}
+	}
+
+	/**
+	 * A chest that looks like SkyBlock's skills menu, opened by the server the way SkyBlock does
+	 * it: one look at it and the quests know that Enchanting is at its limit.
+	 */
+	private static void skillsMenu(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		ctx.runOnClient(mc -> {
+			var core = LanternboundClient.core();
+			core.active().quests.active.clear();
+			core.active().quests.accept(core.quests.get("sb_longbook"), core.sky(), System.currentTimeMillis());
+			core.active().quests.accept(core.quests.get("lv_slayer"), core.sky(), System.currentTimeMillis());
+		});
+		world.getServer().runOnServer(server -> {
+			SimpleContainer chest = new SimpleContainer(54);
+			int slot = 19;
+			for (Skill s : Skill.MAIN) {
+				boolean top = s == Skill.ENCHANTING;
+				ItemStack item = new ItemStack(Items.PAPER);
+				item.set(DataComponents.CUSTOM_NAME, Component.literal(s.label + (top ? " LX" : " XXXI")));
+				item.set(DataComponents.LORE, new ItemLore(java.util.List.of(Component.literal("Some words about it."),
+						Component.literal(top ? "Max Skill level reached!" : "Progress to Level XXXII: 12%"))));
+				chest.setItem(slot++, item);
+			}
+			ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+			player.openMenu(new SimpleMenuProvider((id, bag, p) -> ChestMenu.sixRows(id, bag, chest), Component.literal("Your Skills")));
+		});
+		ctx.waitTicks(20);
+		shot(ctx, "lanternbound-31-skills-menu");
+		String level = "";
+		for (int i = 0; i < 20 && !level.equals("60 max"); i++) {
+			ctx.runOnClient(mc -> {
+				var tracker = LanternboundClient.core().tracker;
+				tracker.onScoreboard("SKYBLOCK", java.util.List.of(" \u23E3 Village"), System.currentTimeMillis());
+				tracker.onTabList(java.util.List.of("Area: Hub", " Profile: Mango", " SB Level: [184] 12/100 XP", " Catacombs 27: 41.2%"));
+			});
+			ctx.waitTicks(4);
+			level = ctx.computeOnClient(mc -> {
+				var me = LanternboundClient.core().skyProfile();
+				return me.skill(Skill.ENCHANTING) + (me.maxed(Skill.ENCHANTING) ? " max" : "");
+			});
+		}
+		if (!level.equals("60 max") || ctx.computeOnClient(mc -> LanternboundClient.core().skillLevel(Skill.MINING)) != 31) {
+			throw new AssertionError("the skills menu was not read, Enchanting is " + level);
+		}
+		ctx.waitTicks(60);
+		String jobs = ctx.computeOnClient(mc -> {
+			var core = LanternboundClient.core();
+			StringBuilder sb = new StringBuilder();
+			for (var q : core.active().quests.active) {
+				for (var goal : q.goals(core.quests.get(q.id))) {
+					sb.append(q.id).append(": ").append(goal.describe(goal.amount)).append("; ");
+				}
+			}
+			return sb.toString();
+		});
+		System.out.println("[lanternbound-smoke] with Enchanting at 60: " + jobs);
+		if (jobs.contains("Enchanting level")) {
+			throw new AssertionError("a quest still asks for an Enchanting level: " + jobs);
+		}
+		ctx.runOnClient(mc -> mc.player.closeContainer());
+		ctx.waitTicks(10);
+		ctx.setScreen(LanternboundClient::newScreen);
+		ctx.waitTicks(40);
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.push(new MenuScene(g, g.world(), MenuScene.Tab.SKYBLOCK));
+		});
+		ctx.waitTicks(15);
+		expect(ctx, "MenuScene");
+		shotFullHd(ctx, "lanternbound-32-skyblock-you");
+		press(ctx, InputConstants.KEY_DOWN, 10);
+		shotFullHd(ctx, "lanternbound-32b-skyblock-sky");
+		press(ctx, InputConstants.KEY_ESCAPE, 10);
+		press(ctx, InputConstants.KEY_L, 15);
+		shotFullHd(ctx, "lanternbound-33-fitted-quests");
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		ctx.waitTicks(10);
 	}
 
 	@Override

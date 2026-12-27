@@ -236,6 +236,7 @@ public final class MenuScene extends Scene {
 	private int visibleRows() {
 		int spare = switch (tab) {
 			case SECRETS, SONGS -> 60;
+			case QUESTS -> 57;
 			case BEASTS -> 62 + Bestiary.MILESTONES.length * 10 + 11;
 			default -> 44;
 		};
@@ -289,8 +290,7 @@ public final class MenuScene extends Scene {
 			return;
 		}
 		boolean told = def != null && def.told();
-		boolean jobs = def != null && def.type != QuestDef.Type.COOP && !def.deedsOnly();
-		if (!jobs) {
+		if (def == null || !jobs(def)) {
 			if (told) {
 				say(def.type == QuestDef.Type.TALE ? "A tale stays with you until it's told." : "The story waits for you. It can't be given up.");
 			} else {
@@ -309,6 +309,11 @@ public final class MenuScene extends Scene {
 				giveUp(q, def);
 			}
 		}));
+	}
+
+	/** Whether it has jobs up in SkyBlock that can be traded. A co-op quest belongs to two, so nobody changes it alone. */
+	private static boolean jobs(QuestDef def) {
+		return def.type != QuestDef.Type.COOP && !def.deedsOnly();
 	}
 
 	private void giveUp(QuestState q, QuestDef def) {
@@ -731,6 +736,10 @@ public final class MenuScene extends Scene {
 			QuestDef def = game.core.quests.get(q.id);
 			if (def != null) {
 				questDetail(g, def, q, lx + listWidth() + 14, top, r[0] + r[2] - (lx + listWidth() + 14) - 10, r[1] + r[3] - 17);
+				String can = q.done ? "" : jobs(def) ? def.told() ? "ask for another job" : "trade or give up" : def.told() ? "" : "give up";
+				if (!can.isEmpty()) {
+					game.ui().hint(g, lx, r[1] + r[3] - 28, game.input().key(Button.CONFIRM), can);
+				}
 			}
 		}
 		int cy = r[1] + r[3] - 14;

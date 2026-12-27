@@ -91,7 +91,10 @@ class QuestGoalsTest {
 	void shortLinesLeaveOutTheSmallWords() {
 		assertEquals("Defeat 400 creatures, Crimson Isle", Goal.hits(Skill.COMBAT, 400, Island.CRIMSON_ISLE).brief(400));
 		assertEquals("Mine 5 blocks, Diamond Reserve or Lapis Quarry", Goal.hitsIn(Skill.MINING, 5, "Diamond Reserve", "Lapis Quarry").brief(5));
-		assertEquals("Farming XP, 8% of a level", Goal.xp(Skill.FARMING, 0.08, 100).brief(5));
+		assertEquals("8% of a Farming level", Goal.xp(Skill.FARMING, 0.08, 100).brief(5));
+		assertEquals("20% of an Alchemy level", Goal.xp(Skill.ALCHEMY, 0.2, 100).brief(5));
+		assertEquals("50% of a level, any skill", Goal.xp(null, 0.5, 100).brief(5));
+		assertEquals("1.6 levels of any XP", Goal.xp(null, 1.6, 100).brief(5));
 		assertEquals("3 Inferno Demonlords, tier III+", Goal.slayer("blaze", 3, 3).brief(3));
 		assertEquals("1 Inferno Demonlord, tier IV", Goal.slayer("blaze", 4, 1).brief(1));
 		assertEquals("Defeat 1 Inferno Demonlord (Tier IV)", Goal.slayer("blaze", 4, 1).describe(1), "there is none above it");

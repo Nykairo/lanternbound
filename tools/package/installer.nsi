@@ -1,6 +1,7 @@
 ; Lanternbound setup for Windows, built by tools/package/package.sh with makensis.
-; It puts the mod into .minecraft\mods, adds Fabric Loader as a version
-; and gives the Minecraft Launcher a "Lanternbound" profile. Saved stories are never touched.
+; It puts the mod and the three mods it needs (the SkyBlock API, Fabric API and Fabric Language
+; Kotlin) into .minecraft\mods, adds Fabric Loader as a version and gives the Minecraft
+; Launcher a "Lanternbound" profile. Saved stories are never touched.
 
 Unicode true
 !include "MUI2.nsh"
@@ -44,7 +45,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_ABORTWARNING_TEXT "Leave without lighting the lantern?"
 
 !define MUI_WELCOMEPAGE_TITLE "Light a lantern in your game"
-!define MUI_WELCOMEPAGE_TEXT "Lanternbound is a little story RPG that lives inside Minecraft ${MC}. Its people hand you quests, you do them in Hypixel SkyBlock, and your wanderer grows.$\r$\n$\r$\nThis puts Lanternbound and Fabric Loader into your Minecraft folder and adds a Lanternbound profile to the Minecraft Launcher.$\r$\n$\r$\nClose Minecraft before you go on."
+!define MUI_WELCOMEPAGE_TEXT "Lanternbound is a little story RPG that lives inside Minecraft ${MC}. Its people hand you quests, you do them in Hypixel SkyBlock, and your wanderer grows.$\r$\n$\r$\nThis puts Lanternbound, Fabric Loader and the SkyBlock API, which tells the quests how far you are, into your Minecraft folder and adds a Lanternbound profile to the Minecraft Launcher.$\r$\n$\r$\nClose Minecraft before you go on."
 !insertmacro MUI_PAGE_WELCOME
 
 !define MUI_PAGE_HEADER_TEXT "Where is Minecraft?"
@@ -59,7 +60,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 !define MUI_FINISHPAGE_TEXT "Open the Minecraft Launcher, pick the Lanternbound profile next to the Play button and play.$\r$\n$\r$\nIn game, press J to open Lanternbound. Each Minecraft account keeps its own three stories."
 !insertmacro MUI_PAGE_FINISH
 
-!define MUI_UNCONFIRMPAGE_TEXT_TOP "This takes the Lanternbound mod and its launcher profile out again. Fabric stays, and so do your saved stories, in case you come back."
+!define MUI_UNCONFIRMPAGE_TEXT_TOP "This takes Lanternbound, the mods that came with it and its launcher profile out again. Fabric stays, and so do your saved stories, in case you come back."
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
@@ -81,6 +82,20 @@ Section "Lanternbound"
 	SetOutPath "$INSTDIR\mods"
 	File "${STAGE}/${MODJAR}"
 	DetailPrint "Lanternbound: mods\${MODJAR}"
+
+	; the mods it needs, unless somebody has them already
+	SetOutPath "$LOCALAPPDATA\Lanternbound"
+	File "mods.ps1"
+	SetOutPath "$LOCALAPPDATA\Lanternbound\needs"
+	!include "${STAGE}/needs.nsh"
+	SetOutPath "$LOCALAPPDATA\Lanternbound"
+	nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$LOCALAPPDATA\Lanternbound\mods.ps1" -Mods "$INSTDIR\mods" -Needs "$LOCALAPPDATA\Lanternbound\needs" -Record "$INSTDIR\config\lanternbound\added-mods.txt"'
+	Pop $0
+	${If} $0 != "0"
+		DetailPrint "Could not look into the mods folder (code $0), so everything goes in"
+		CopyFiles /SILENT "$LOCALAPPDATA\Lanternbound\needs\*.jar" "$INSTDIR\mods"
+	${EndIf}
+	RMDir /r "$LOCALAPPDATA\Lanternbound\needs"
 
 	SetOutPath "$INSTDIR\versions\${PROFILE}"
 	File "${STAGE}/${PROFILE}.json"
@@ -124,12 +139,15 @@ Section "Uninstall"
 	${If} $0 != ""
 		Delete "$0\mods\lanternbound-*.jar"
 		DetailPrint "Removed the mod from $0\mods"
+		nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\mods.ps1" -Mods "$0\mods" -Record "$0\config\lanternbound\added-mods.txt" -Remove'
+		Pop $1
 		${If} ${FileExists} "$0\launcher_profiles.json"
 			nsExec::ExecToLog 'powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\profile.ps1" -Dir "$0" -Remove'
 			Pop $1
 		${EndIf}
 	${EndIf}
 	Delete "$INSTDIR\profile.ps1"
+	Delete "$INSTDIR\mods.ps1"
 	Delete "$INSTDIR\icon.png"
 	Delete "$INSTDIR\Uninstall Lanternbound.exe"
 	RMDir "$INSTDIR"

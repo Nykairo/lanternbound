@@ -9,6 +9,7 @@ import math
 
 from px import Pix, rgba, darker
 import palette as P
+import chests
 import people
 from people import INK
 
@@ -427,56 +428,6 @@ def mayor_board():
     return done(p), 17, 31
 
 
-def lucky_chest(frame):
-    p = Pix(20, 17)
-    for y in range(8, 15):
-        for x in range(3, 17):
-            p.set(x, y, GOLDEN[2] if x < 10 else GOLDEN[1])
-    for y in range(4, 8):
-        w = [5, 6, 7, 7][y - 4]
-        for x in range(10 - w, 10 + w):
-            p.set(x, y, GOLDEN[4] if y == 4 else GOLDEN[3])
-    for x in range(3, 17):
-        p.set(x, 8, P.WOOD[1])
-    for y in range(4, 15):
-        p.set(6, y, P.WOOD[2])
-        p.set(13, y, P.WOOD[2])
-    p.rect(9, 8, 2, 3, P.RED[3])
-    p.set(9, 8, P.RED[5])
-    spots = [((2, 3), (17, 9)), ((16, 2), (4, 11)), ((18, 6), (1, 5)), ((5, 1), (15, 13))][frame]
-    for i, (x, y) in enumerate(spots):
-        sparkle(p, x, y, 1 if i else 2, P.LANTERN[5], W)
-    return done(p), 10, 16
-
-
-def lucky_chest_open():
-    p = Pix(20, 22)
-    for y in range(4, 8):
-        for x in range(3, 17):
-            p.set(x, y, GOLDEN[3] if y == 4 else GOLDEN[2])
-    p.hline(3, 16, 7, P.WOOD[1])
-    for y in range(13, 20):
-        for x in range(3, 17):
-            p.set(x, y, GOLDEN[2] if x < 10 else GOLDEN[1])
-    for y in range(9, 13):
-        for x in range(4, 16):
-            p.set(x, y, P.LANTERN[5] if y > 9 else W)
-    for x in range(3, 17):
-        p.set(x, 13, P.WOOD[1])
-    for y in range(13, 20):
-        p.set(6, y, P.WOOD[2])
-        p.set(13, y, P.WOOD[2])
-    done(p)
-    # the light pouring up out of it goes on after the outline, so it stays soft
-    for x, top in ((6, 1), (9, 0), (12, 2)):
-        for y in range(top, 9):
-            if not p.get(x, y)[3]:
-                p.set(x, y, rgba("ffd860", 60 + (y - top) * 20))
-    sparkle(p, 16, 9, 1, P.LANTERN[5], W)
-    sparkle(p, 3, 10, 1, P.LANTERN[5], W)
-    return p, 10, 21
-
-
 def props_made():
     return {
         "gift_small": gift_small(),
@@ -484,7 +435,7 @@ def props_made():
         "cake_stall": cake_stall(),
         "zoo_wagon": zoo_wagon(),
         "mayor_board": mayor_board(),
-        "lucky_chest_open": lucky_chest_open(),
+        "lucky_chest_open": chests.small(0, True),
     }
 
 
@@ -492,7 +443,7 @@ def props_animated():
     return {
         "pumpkin_lantern": pumpkin_lantern,
         "bunting": bunting,
-        "lucky_chest": lucky_chest,
+        "lucky_chest": chests.small,
     }
 
 

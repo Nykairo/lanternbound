@@ -73,6 +73,12 @@ public final class Ui {
 		}
 	}
 
+	/** A picture with its middle at (cx, cy), so small icons sit in line with big ones. */
+	public void centered(Canvas g, String name, float cx, float cy, int argb) {
+		Sprite s = atlas.get(name);
+		g.sprite(s, Math.round(cx - s.w() / 2f), Math.round(cy - s.h() / 2f), 1, argb);
+	}
+
 	/** A horizontal bar with a dark frame; frac 0..1. */
 	public void bar(Canvas g, float x, float y, float w, float h, float frac, int color, int back) {
 		frac = Math.max(0, Math.min(1, frac));

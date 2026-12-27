@@ -86,6 +86,9 @@ public final class ResultsScene extends Scene {
 		}
 	}
 
+	/** From one find to the next. */
+	private static final int ROW = 14;
+
 	@Override
 	public void render(Canvas g, float alpha) {
 		Font f = game.font();
@@ -93,14 +96,14 @@ public final class ResultsScene extends Scene {
 		g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF07050F, Math.min(0.75f, age * 2)));
 		int w = 210;
 		int rows = Math.max(1, loot.size());
-		int h = 74 + Math.min(rows, 8) * 12;
+		int h = 72 + Math.min(rows, 8) * ROW + (loot.size() > 8 ? 10 : 0);
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - h) / 2 + Math.round((1 - Mth.easeOutCubic(Math.min(1, age * 3))) * 16);
 		ui.panel(g, x, y, w, h, good ? Ui.Style.GOLD : Ui.Style.NORMAL);
 		f.centered(g, title, x + w / 2f, y + 8, good ? Colors.GOLD_LIGHT : Colors.RED_LIGHT);
 		f.centered(g, sub, x + w / 2f, y + 19, Colors.TEXT_DIM);
 
-		int ly = y + 34;
+		int ly = y + 36;
 		if (loot.isEmpty()) {
 			f.centered(g, "Nothing picked up", x + w / 2f, ly, Colors.TEXT_FAINT);
 		}
@@ -114,11 +117,11 @@ public final class ResultsScene extends Scene {
 			String id = e.getKey();
 			String name = id.equals("glimmers") ? "Glimmers" : Items.exists(id) ? Items.get(id).name() : id;
 			String icon = id.equals("glimmers") ? "ui.icon.glimmer" : Items.exists(id) ? Items.get(id).icon() : "ui.missing";
-			g.sprite(game.atlas().get(icon), x + 16, ly - 2, 1, (a << 24) | 0xFFFFFF);
+			ui.centered(g, icon, x + 23, ly + 4, (a << 24) | 0xFFFFFF);
 			f.shadow(g, name, x + 34, ly, (a << 24) | (Colors.TEXT & 0xFFFFFF));
 			String n = "x" + e.getValue();
 			f.shadow(g, n, x + w - 16 - f.width(n), ly, (a << 24) | (Colors.GOLD_LIGHT & 0xFFFFFF));
-			ly += 12;
+			ly += ROW;
 		}
 		if (loot.size() > 8) {
 			f.draw(g, "and " + (loot.size() - 8) + " more", x + 34, ly, Colors.TEXT_FAINT);
@@ -130,8 +133,9 @@ public final class ResultsScene extends Scene {
 			frac = 1;
 		}
 		f.shadow(g, "Lv " + Math.min(lvl, HeroStats.MAX_LEVEL), x + 12, by, Colors.GOLD_LIGHT);
-		ui.bar(g, x + 44, by + 2, w - 100, 4, frac, Colors.GOLD, 0xFF241A12);
-		String gain = "+" + exp + " exp";
+		String gain = "+" + Mth.group(exp) + " exp";
+		// the bar takes what the number leaves
+		ui.bar(g, x + 44, by + 2, Math.min(w - 100, w - 44 - 12 - f.width(gain) - 8), 4, frac, Colors.GOLD, 0xFF241A12);
 		f.draw(g, gain, x + w - 12 - f.width(gain), by, exp > 0 ? Colors.GOLD : Colors.TEXT_FAINT);
 		if (endLevel > startLevel && shownLevel >= endLevel) {
 			float p = 0.5f + 0.5f * (float) Math.sin(game.time() * 6);

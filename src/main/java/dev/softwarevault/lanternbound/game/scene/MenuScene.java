@@ -26,6 +26,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
@@ -519,12 +520,11 @@ public final class MenuScene extends Scene {
 			f.draw(g, SLOT_NAMES[i], lx + 20, y, Colors.TEXT_FAINT);
 			row(g, lx, y + 9, listWidth(), cursor.index == i, d == null ? "ui.icon.empty" : d.icon(), label, "", d == null ? Colors.TEXT_FAINT : Colors.TEXT);
 		}
-		// the hero, big, with room over the head for a hat
+		// the hero in full, with room over the head for a hat
 		int px = r[0] + 190;
 		int py = r[1] + 106;
-		g.rect(px - 30, r[1] + 26, 60, 88, 0x60120D1C);
-		String frame = "idled" + ((int) (game.time() * 2) % 2);
-		Hero.paint(g, game, s.hero.look, frame, px, py, 3, 255, 0);
+		g.sprite(game.atlas().get("ui.niche.hero"), px - 30, r[1] + 26, 1, Canvas.WHITE);
+		Hero.paintTall(g, game, s.hero.look, px, py, false, false);
 		f.centered(g, s.hero.name, px, py + 10, Colors.TEXT);
 		f.centered(g, "Level " + s.hero.level, px, py + 21, Colors.GOLD_LIGHT);
 		long need = HeroStats.expToNext(s.hero.level);
@@ -671,7 +671,7 @@ public final class MenuScene extends Scene {
 			QuestState q = active.get(Math.min(cursor.index, active.size() - 1));
 			QuestDef def = game.core.quests.get(q.id);
 			if (def != null) {
-				questDetail(g, def, q, lx + listWidth() + 14, top, r[0] + r[2] - (lx + listWidth() + 14) - 10);
+				questDetail(g, def, q, lx + listWidth() + 14, top, r[0] + r[2] - (lx + listWidth() + 14) - 10, r[1] + r[3] - 17);
 			}
 		}
 		int cy = r[1] + r[3] - 14;
@@ -684,7 +684,8 @@ public final class MenuScene extends Scene {
 		}
 	}
 
-	private void questDetail(Canvas g, QuestDef def, QuestState q, int x, int y, int w) {
+	/** Everything about one quest between y and bottom. */
+	private void questDetail(Canvas g, QuestDef def, QuestState q, int x, int y, int w, int bottom) {
 		Font f = game.font();
 		f.shadow(g, Hud.clip(f, def.title, w), x, y, Colors.GOLD_LIGHT);
 		String kind = switch (def.type) {
@@ -702,28 +703,34 @@ public final class MenuScene extends Scene {
 			ly += 10;
 		}
 		ly += 4;
-		// several goals get one line each so they all fit; a single goal may wrap
-		boolean compact = def.goals.size() > 2;
+		String spoils = BoardScene.spoils(def);
+		// every goal in full if there is room for it, else in short words, else on one line each
+		int left = bottom - ly - 12 - (spoils.isEmpty() ? 0 : 10);
+		List<List<String>> goals = goalLines(def, q, w - 4, false);
+		if (goalHeight(goals, def, q, w) > left) {
+			goals = goalLines(def, q, w - 4, true);
+		}
+		if (goalHeight(goals, def, q, w) > left) {
+			goals = goals.stream().map(l -> l.size() == 1 ? l : List.of(Hud.clip(f, String.join(" ", l), w - 4))).toList();
+		}
 		for (int i = 0; i < def.goals.size(); i++) {
-			Goal goal = def.goals.get(i);
 			double target = q.target[i];
-			String desc = compact ? goal.brief(target < 0 ? -1 : target) : goal.describe(target < 0 ? -1 : target);
 			if (def.anyOf && i > 0) {
 				f.draw(g, "or", x, ly, Colors.TEXT_FAINT);
 				ly += 9;
 			}
-			List<String> lines = compact ? List.of(Hud.clip(f, desc, w - 4)) : f.wrap(desc, w - 4);
-			for (String l : lines) {
+			for (String l : goals.get(i)) {
 				f.draw(g, l, x + 4, ly, Colors.TEXT);
 				ly += 10;
 			}
 			if (target > 0) {
-				// the bar and its numbers share a row of their own under the goal
+				// the numbers go behind the last words if they fit there, else beside the bar
+				String p = progress(q, i);
+				boolean beside = beside(goals.get(i), p, w);
+				f.draw(g, p, x + w - f.width(p), beside ? ly - 10 : ly, Colors.TEXT_DIM);
 				float frac = (float) Math.min(1, q.total(i) / target);
-				game.ui().bar(g, x + 4, ly + 2, w - 60, 3, frac, def.rank.color, 0xFF1A1426);
-				String p = Mth.compact((long) q.total(i)) + "/" + Mth.compact((long) target);
-				f.draw(g, p, x + w - f.width(p), ly, Colors.TEXT_DIM);
-				ly += 10;
+				game.ui().bar(g, x + 4, beside ? ly : ly + 2, beside ? w - 4 : w - 60, 3, frac, def.rank.color, 0xFF1A1426);
+				ly += beside ? 8 : 10;
 			} else {
 				f.draw(g, "Target set on your next SkyBlock visit", x + 4, ly, Colors.TEXT_FAINT);
 				ly += 10;
@@ -732,10 +739,38 @@ public final class MenuScene extends Scene {
 		String reward = "+" + def.exp + " exp  +" + def.glimmers + " glimmers";
 		int ry = Math.max(ly + 4, y + 110);
 		f.draw(g, reward, x, ry, Colors.GOLD);
-		String spoils = BoardScene.spoils(def);
 		if (!spoils.isEmpty()) {
 			f.draw(g, Hud.clip(f, spoils, w), x, ry + 10, Colors.GREEN_LIGHT);
 		}
+	}
+
+	private List<List<String>> goalLines(QuestDef def, QuestState q, int w, boolean brief) {
+		List<List<String>> out = new ArrayList<>();
+		for (int i = 0; i < def.goals.size(); i++) {
+			double target = q.target[i] < 0 ? -1 : q.target[i];
+			Goal goal = def.goals.get(i);
+			out.add(game.font().wrap(brief ? goal.brief(target) : goal.describe(target), w));
+		}
+		return out;
+	}
+
+	private static String progress(QuestState q, int i) {
+		return Mth.compact((long) q.total(i)) + "/" + Mth.compact((long) q.target[i]);
+	}
+
+	/** Whether the numbers fit behind the last line of a goal. */
+	private boolean beside(List<String> lines, String numbers, int w) {
+		Font f = game.font();
+		return 4 + f.width(lines.get(lines.size() - 1)) + 8 + f.width(numbers) <= w;
+	}
+
+	/** Every line of the goals and the bar under each, with an "or" between choices. */
+	private int goalHeight(List<List<String>> goals, QuestDef def, QuestState q, int w) {
+		int h = def.anyOf ? (goals.size() - 1) * 9 : 0;
+		for (int i = 0; i < goals.size(); i++) {
+			h += goals.get(i).size() * 10 + (q.target[i] > 0 && beside(goals.get(i), progress(q, i), w) ? 8 : 10);
+		}
+		return h;
 	}
 
 	private void renderSkyblock(Canvas g, int[] r) {
@@ -822,6 +857,9 @@ public final class MenuScene extends Scene {
 
 	// --- the shadow's diary ------------------------------------------------------------------
 
+	/** From one ruled line of the diary to the next; the writing keeps to it. */
+	private static final int RULE = 11;
+
 	private void renderDiary(Canvas g, int[] r) {
 		Font f = game.font();
 		List<Diary.Day> pages = save().diary.pages();
@@ -834,8 +872,8 @@ public final class MenuScene extends Scene {
 		g.rect(px, py, pw, ph, 0xFFF0E2C4);
 		g.rect(px, py, pw, 1, 0xFFFFF6DE);
 		g.frame(px, py, pw, ph, 0xFF8A6A50);
-		for (int ly = py + 22; ly < py + ph - 6; ly += 10) {
-			g.rect(px + 8, ly + 8, pw - 96, 1, 0x30A08060);
+		for (int ly = py + 22 + RULE; ly < py + ph - 14; ly += RULE) {
+			g.rect(px + 8, ly - 3, pw - 96, 1, 0x38A08060);
 		}
 		g.rect(px + 22, py + 1, 1, ph - 2, 0x40C05050);
 		int ink = 0xFF3A2618;
@@ -844,15 +882,14 @@ public final class MenuScene extends Scene {
 		// the shadow itself, in the margin, waving now and then
 		int sx = px + pw - 46;
 		int sy = py + ph - 22;
-		String frame = (int) (game.time() * 1.5f) % 4 == 0 ? "idled1" : "idled0";
-		dev.softwarevault.lanternbound.game.entity.Hero.paintShadow(g, game, save().hero.look, frame, sx, sy, 3, 200);
+		Hero.paintTall(g, game, save().hero.look, sx, sy, game.time() % 7 < 1.6f, true);
 		if (pages.isEmpty()) {
 			f.draw(g, "your shadow", sx - f.width("your shadow") / 2f, sy + 6, 0xFF8A6A50);
 			f.draw(g, "The Shadow's Diary", textX, py + 7, 0xFF8C5A10);
 			int y = py + 22;
 			for (String l : f.wrap("Nothing written yet. Go up to SkyBlock and do anything at all: your shadow keeps a page for every day.", textW)) {
 				f.draw(g, l, textX, y, ink);
-				y += 10;
+				y += RULE;
 			}
 			return;
 		}
@@ -868,18 +905,18 @@ public final class MenuScene extends Scene {
 		f.draw(g, count, px + pw - 10 - f.width(count), py + 7, 0xFF8A6A50);
 		List<String> lines = ShadowDiary.write(day);
 		int y = py + 22;
-		int bottom = py + ph - 16;
+		int bottom = py + ph - 14 - RULE;
 		for (int i = 0; i < lines.size(); i++) {
 			boolean signature = i == lines.size() - 1;
 			List<String> wrapped = f.wrap(lines.get(i), textW);
-			if (y + wrapped.size() * 10 > bottom && !signature) {
+			// the last line belongs to whoever signs
+			if (y + wrapped.size() * RULE > bottom && !signature) {
 				continue;
 			}
 			for (String l : wrapped) {
-				f.draw(g, l, signature ? textX + textW - f.width(l) : textX, Math.min(y, bottom), signature ? 0xFF6A4A30 : ink);
-				y += 10;
+				f.draw(g, l, signature ? textX + textW - f.width(l) : textX, y, signature ? 0xFF6A4A30 : ink);
+				y += RULE;
 			}
-			y += 2;
 		}
 		String hint = pages.size() > 1 ? game.input().key(Button.UP) + "/" + game.input().key(Button.DOWN) + " turn the page" : "";
 		if (!hint.isEmpty()) {
@@ -1058,22 +1095,30 @@ public final class MenuScene extends Scene {
 		int cx = dx + dw / 2;
 		int by = top + 82;
 		// the music box from home, on a shelf, with the notes coming out of it while it plays
-		g.rect(dx, top, dw, 84, 0xFF150F22);
+		Sprite corner = game.atlas().get("ui.song_corner").within(cx, top, dx, top, dx + dw, top + 84);
+		g.draw(corner, cx, top);
 		g.frame(dx, top, dw, 84, 0xFF3D2F57);
-		g.rect(dx + 1, by - 8, dw - 2, 9, 0xFF3A2620);
-		g.rect(dx + 1, by - 8, dw - 2, 1, 0xFF7C4A2C);
-		var box = game.atlas().get("p.music_box");
 		int hop = plays && (int) (game.time() * 4) % 2 == 0 ? 1 : 0;
-		g.sprite(box, cx - box.w(), by - 2 - box.h() * 2 + hop, 2, has ? Canvas.WHITE : 0xFF4A3E5E);
+		int foot = by - 5;
+		g.draw(game.atlas().get("ui.gramophone"), cx, foot - hop, has ? Canvas.WHITE : 0xFF4A3E5E);
 		if (plays) {
-			for (int i = 0; i < 4; i++) {
-				float t = (game.time() * 0.45f + i * 0.25f) % 1f;
-				int a = (int) (230 * (1 - t));
-				g.sprite(game.atlas().get("ui.emote.music"), cx + 14 + t * 30 + (float) Math.sin(t * 9 + i) * 4, by - 60 - t * 16, 1,
-						a << 24 | new int[] {0xFFE07A, 0xB4D86B, 0x62B6DF, 0xE486AD}[i]);
+			// the light runs round on the record
+			for (int i = 0; i < 2; i++) {
+				double turn = game.time() * 4.2 + i * Math.PI;
+				for (int k = 0; k < 3; k++) {
+					float far = 9 + k * 3.4f;
+					g.rect(Math.round(cx - 3 + Math.cos(turn) * far), Math.round(foot - hop - 23.2f + Math.sin(turn) * far * 0.27f), 2, 1, 0x70FFFFFF);
+				}
 			}
-			bars(g, dx + 8, by - 12, 22, Colors.GREEN_LIGHT);
-			bars(g, dx + 20, by - 12, 16, Colors.TEAL);
+			for (int i = 0; i < 5; i++) {
+				float t = (game.time() * 0.4f + i * 0.2f) % 1f;
+				int a = (int) (240 * Math.min(1, (1 - t) * 1.6f));
+				float side = i % 2 == 0 ? 1 : -1;
+				g.draw(game.atlas().get("fx.note." + i % 2), g.snap(cx + side * (18 + t * 56) + (float) Math.sin(t * 9 + i) * 3), g.snap(foot - 50 - (float) Math.sin(t * 2.6f) * 18),
+						a << 24 | new int[] {0xFFE07A, 0xB4D86B, 0x62B6DF, 0xE486AD, 0xF6B93B}[i]);
+			}
+			bars(g, dx + 8, by - 9, 22, Colors.GREEN_LIGHT);
+			bars(g, dx + 20, by - 9, 16, Colors.TEAL);
 		}
 		int y = top + 90;
 		f.shadow(g, Hud.clip(f, has ? sel.title() : "Not heard yet", dw), dx, y, has ? Colors.GOLD_LIGHT : Colors.TEXT_DIM);

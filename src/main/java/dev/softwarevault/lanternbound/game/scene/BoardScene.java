@@ -30,6 +30,9 @@ public final class BoardScene extends Scene {
 	private int index;
 	private String message = "";
 	private float messageTime;
+	/** The notice in hand, and how long it has been there: one with a lot to say unfolds after a moment. */
+	private int held = -1;
+	private float heldTime;
 
 	public BoardScene(Game game, WorldScene world, String region) {
 		super(game);
@@ -82,6 +85,11 @@ public final class BoardScene extends Scene {
 			}
 		}
 		index = Math.min(index, n - 1);
+		if (held != index) {
+			held = index;
+			heldTime = 0;
+		}
+		heldTime += dt;
 		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked() && hit) {
 			accept(offers.get(index));
 		}
@@ -114,6 +122,7 @@ public final class BoardScene extends Scene {
 		s.quests.accept(def, game.core::skillLevel, game.now());
 		game.core.locateNow();
 		offers.remove(id);
+		held = -1;
 		game.core.markDirty();
 		game.audio().play("quest_new", 0.6f, 1f);
 		say("Taken: " + def.title);
@@ -162,11 +171,17 @@ public final class BoardScene extends Scene {
 		if (offers.isEmpty()) {
 			f.centered(g, "Nothing left today. Come back tomorrow!", g.width() / 2f, by + bh / 2f, 0xFFF0E2C4);
 		}
+		// the one in hand goes on last, over whatever hangs in its way
+		int[] open = index < offers.size() ? unfolded(index) : null;
 		for (int i = 0; i < offers.size(); i++) {
 			QuestDef def = game.core.quests.get(offers.get(i));
-			if (def != null) {
-				drawCard(g, def, card(i), i == index);
+			if (def != null && i != index) {
+				boolean under = open != null && i % 2 == index % 2;
+				drawCard(g, def, card(i), false, under ? open[1] : 0, under ? open[1] + open[3] : 0);
 			}
+		}
+		if (open != null && game.core.quests.get(offers.get(index)) != null) {
+			drawCard(g, game.core.quests.get(offers.get(index)), open, true, 0, 0);
 		}
 		SaveGame s = game.save();
 		if (region.equals(QuestLog.COOP_BOARD) && s.coop != null && offers.size() < 4) {
@@ -198,10 +213,33 @@ public final class BoardScene extends Scene {
 	}
 
 	private static final int CARD_H = 84;
+	private static final int LINE = 9;
+
+	/** The place of a notice, larger while it is in hand and its goals do not fit the folded card. */
+	private int[] unfolded(int i) {
+		int[] c = card(i);
+		QuestDef def = game.core.quests.get(offers.get(i));
+		if (def == null || held != i) {
+			return c;
+		}
+		int more = (goalLines(def, c[2] - 10, Integer.MAX_VALUE).size() - room(def)) * LINE;
+		float open = game.settings().calm ? 1 : Mth.ease(Mth.clamp((heldTime - 0.25f) / 0.15f, 0, 1));
+		if (more <= 0 || heldTime < 0.25f) {
+			return c;
+		}
+		more = Math.round(more * open / LINE) * LINE;
+		// the upper row unfolds downward, the lower one upward
+		return new int[] {c[0], i < 2 ? c[1] : c[1] - more, c[2], c[3] + more};
+	}
+
+	/** Lines of goals on a folded notice: one less with a material reward under them. */
+	private static int room(QuestDef def) {
+		return spoils(def).isEmpty() ? 4 : 3;
+	}
 
 	/**
 	 * What a notice asks for, as lines that fit the card: one goal plainly, several as a short
-	 * list, choices joined with "or". Cut with "..." if it runs long; the quest log has it all.
+	 * list, choices joined with "or". Cut with "..." if it runs long; the notice in hand has it all.
 	 */
 	private List<String> goalLines(QuestDef def, int width, int maxLines) {
 		Font f = game.font();
@@ -237,7 +275,8 @@ public final class BoardScene extends Scene {
 		return brief;
 	}
 
-	private void drawCard(Canvas g, QuestDef def, int[] c, boolean selected) {
+	/** One notice. Rows between {@code hideFrom} and {@code hideTo} lie under another one and are left out. */
+	private void drawCard(Canvas g, QuestDef def, int[] c, boolean selected, int hideFrom, int hideTo) {
 		Font f = game.font();
 		int lift = selected ? 2 : 0;
 		int x = c[0];
@@ -251,23 +290,34 @@ public final class BoardScene extends Scene {
 		}
 		// rows: stars and rank, title, giver, up to four lines of goals (three with a material
 		// reward under them), then exp and glimmers along the bottom
-		f.draw(g, def.rank.starString(), x + 5, y + 4, Mth.lerpColor(def.rank.color, 0xFF000000, 0.25f));
-		String rank = def.rank.label;
-		f.draw(g, rank, x + c[2] - 5 - f.width(rank), y + 4, Mth.lerpColor(def.rank.color, 0xFF000000, 0.3f));
-		f.draw(g, Hud.clip(f, def.title, c[2] - 10), x + 5, y + 14, 0xFF3A2618);
+		java.util.function.IntPredicate free = ry -> ry + 9 <= hideFrom || ry >= hideTo;
+		if (free.test(y + 4)) {
+			f.draw(g, def.rank.starString(), x + 5, y + 4, Mth.lerpColor(def.rank.color, 0xFF000000, 0.25f));
+			String rank = def.rank.label;
+			f.draw(g, rank, x + c[2] - 5 - f.width(rank), y + 4, Mth.lerpColor(def.rank.color, 0xFF000000, 0.3f));
+		}
+		if (free.test(y + 14)) {
+			f.draw(g, Hud.clip(f, def.title, c[2] - 10), x + 5, y + 14, 0xFF3A2618);
+		}
 		String giver = def.giver.isEmpty() ? "" : "from " + (Npcs.exists(def.giver) ? Npcs.get(def.giver).name() : def.giver);
-		f.draw(g, giver, x + 5, y + 24, 0xFF8A6A50);
+		if (free.test(y + 24)) {
+			f.draw(g, giver, x + 5, y + 24, 0xFF8A6A50);
+		}
 		int ly = y + 35;
+		for (String line : goalLines(def, c[2] - 10, room(def) + (c[3] - CARD_H) / LINE)) {
+			if (free.test(ly)) {
+				f.draw(g, line, x + 5, ly, 0xFF4A3424);
+			}
+			ly += LINE;
+		}
+		int foot = y + c[3];
 		String spoils = spoils(def);
-		for (String line : goalLines(def, c[2] - 10, spoils.isEmpty() ? 4 : 3)) {
-			f.draw(g, line, x + 5, ly, 0xFF4A3424);
-			ly += 9;
+		if (!spoils.isEmpty() && free.test(foot - 21)) {
+			f.draw(g, Hud.clip(f, spoils, c[2] - 10), x + 5, foot - 21, 0xFF2E7A5A);
 		}
-		if (!spoils.isEmpty()) {
-			f.draw(g, Hud.clip(f, spoils, c[2] - 10), x + 5, y + 63, 0xFF2E7A5A);
+		if (free.test(foot - 10)) {
+			f.draw(g, "+" + def.exp + " exp  +" + def.glimmers + " glimmers", x + 5, foot - 10, 0xFF8C5A10);
 		}
-		String reward = "+" + def.exp + " exp  +" + def.glimmers + " glimmers";
-		f.draw(g, reward, x + 5, y + 74, 0xFF8C5A10);
 	}
 
 	/** "+2 Ore Chunk, +1 Echo Crate", or nothing for notices that pay only exp and glimmers. */

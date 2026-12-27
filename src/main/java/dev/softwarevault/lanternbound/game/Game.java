@@ -60,7 +60,7 @@ public final class Game {
 
 	Game(Core core) {
 		this.core = core;
-		this.atlas = Atlas.load();
+		this.atlas = core.atlas();
 		this.font = new Font(atlas);
 		this.ui = new Ui(atlas, font);
 		this.script = Script.loadAll();

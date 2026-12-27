@@ -7,6 +7,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
@@ -275,17 +276,18 @@ public final class CreateScene extends Scene {
 			case NAME, PARTNER_NAME -> {
 				boolean partner = step == Step.PARTNER_NAME;
 				f.shadow(g, partner ? "Who travels with you?" : "What is your name, little lamplighter?", x + 12, y + 12, Colors.GOLD_LIGHT);
-				ui.panel(g, x + 40, y + 50, w - 80, 22, Ui.Style.LIGHT);
+				ui.panel(g, x + 12, y + 44, w - 96, 22, Ui.Style.LIGHT);
 				String text = field().toString();
 				boolean blink = (int) (game.time() * 2) % 2 == 0;
-				f.draw(g, text + (blink && text.length() < MAX_NAME ? "_" : ""), x + 50, y + 57, 0xFF3A2618);
-				f.draw(g, "Type a name. Up and down for ideas.", x + 12, y + 86, Colors.TEXT_DIM);
-				f.draw(g, "Enter to go on, Esc to go back.", x + 12, y + 98, Colors.TEXT_FAINT);
+				f.draw(g, text + (blink && text.length() < MAX_NAME ? "_" : ""), x + 22, y + 51, 0xFF3A2618);
+				f.draw(g, "Type a name. Up and down for", x + 12, y + 80, Colors.TEXT_DIM);
+				f.draw(g, "ideas.", x + 12, y + 90, Colors.TEXT_DIM);
+				f.draw(g, "Enter to go on, Esc to go back.", x + 12, y + 104, Colors.TEXT_FAINT);
 				for (int i = 0; i < 2; i++) {
 					int[] b = button(i);
 					ui.button(g, b[0], b[1], b[2], b[3], i == 0 ? "Go on" : "Back", game.input().mouseIn(b[0], b[1], b[2], b[3]), true);
 				}
-				Hero.paint(g, game, partner ? partnerLook : look, "idled" + ((int) (game.time() * 2) % 2), x + w - 30, y + 120, 2, 255, 0);
+				stand(g, partner ? partnerLook : look, x + w - 40, y + 30, true);
 			}
 			case LOOK, PARTNER_LOOK -> drawLook(g, x, y, w, step == Step.PARTNER_LOOK ? partnerLook : look,
 					step == Step.PARTNER_LOOK ? partnerName.toString() : name.toString());
@@ -313,7 +315,7 @@ public final class CreateScene extends Scene {
 			}
 			case CARD -> {
 				f.shadow(g, "Partner found!", x + 12, y + 12, Colors.GOLD_LIGHT);
-				Hero.paint(g, game, card.look(), "walkd" + ((int) (game.time() * 6) % 4), x + w / 2f, y + 90, 3, 255, 0);
+				Hero.paintTall(g, game, card.look(), x + w / 2, y + 93, true, false);
 				f.centered(g, card.name() + ", level " + card.level(), x + w / 2f, y + 98, Colors.TEXT);
 				if (!card.player().isEmpty()) {
 					f.centered(g, "played by " + card.player(), x + w / 2f, y + 110, Colors.TEXT_DIM);
@@ -323,12 +325,22 @@ public final class CreateScene extends Scene {
 		}
 	}
 
+	/** Someone in full in a lit corner, with its top edge at y. */
+	private void stand(Canvas g, SaveGame.Look l, int cx, int y, boolean wave) {
+		g.sprite(game.atlas().get("ui.niche.hero"), cx - 30, y, 1, Canvas.WHITE);
+		Hero.paintTall(g, game, l, cx, y + 80, wave && game.time() % 6 < 1.5f, false);
+	}
+
 	private void drawLook(Canvas g, int x, int y, int w, SaveGame.Look l, String who) {
 		Font f = game.font();
 		f.shadow(g, who, x + 12, y + 12, Colors.GOLD_LIGHT);
 		String[] dirs = {"d", "r", "u", "l"};
 		String dir = dirs[(int) (game.time() / 1.4f) % 4];
-		Hero.paint(g, game, l, "walk" + dir + ((int) (game.time() * 6) % 4), x + 196, y + 112, 4, 255, 0);
+		stand(g, l, x + 188, y + 30, false);
+		// the same hero the size they walk the isles, going round
+		Sprite dark = game.atlas().get("fx.shadow");
+		g.sprite(dark, x + 236 - dark.w() / 2f, y + 117 - dark.h() / 2f, 1, 0x60000000);
+		Hero.paint(g, game, l, "walk" + dir + ((int) (game.time() * 6) % 4), x + 236, y + 117, 1, 255, 0);
 		boolean known = game.skinTones() != null;
 		String[] labels = {"Wear", "Skin", "Hair", "Cloak", "Done"};
 		String[] values = {l.ownSkin ? known ? "Your skin" : "Your skin..." : "Chosen", (l.skin + 1) + " / " + Hero.SKIN.length,

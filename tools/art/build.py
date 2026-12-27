@@ -9,6 +9,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import doll
 import font
 import foes
 import ground
@@ -38,6 +39,7 @@ def main():
     meta = {}
     font.build(sprites, meta)
     hero.build(sprites, meta)
+    doll.build(sprites)
     props.build(sprites, javadata.props(), javadata.swaying())
     people.build(sprites, javadata.npcs())
     pets.build(sprites)
@@ -78,13 +80,15 @@ def check(sprites):
     for layer in hero.LAYERS:
         need += ["hero.%s.sit" % layer, "hero.%s.sleep" % layer]
         need += ["hero.%s.%s" % (layer, f) for f in ("yawnd0", "yawnd1", "sitd0", "sitd1", "dozed0", "dozed1")]
+    need += ["hero.%s.doll%s" % (layer, pose) for layer in doll.LAYERS for pose in doll.POSES]
     need += ["pet.%s.%s.%s%s" % (k, d, pose, o) for k in javadata.pet_kinds() for d in "lr"
              for pose in pets.POSES + ("rest",) for o in ("", ".o")]
     need += ["hat.%s.%s%d" % (h, d, f) for h in javadata.hats() for d in "dulr" for f in (0, 1)]
     need += ["hat.%s.%s" % (h, v) for h in javadata.hats() for v in ("icon", "big")]
-    need += ["trophy." + t for t in javadata.trophy_icons()] + ["ui.niche", "ui.card", "ui.card_dim"]
+    need += ["trophy." + t + big for t in javadata.trophy_icons() for big in ("", ".big")] + ["ui.niche", "ui.niche.hero", "ui.mirror", "ui.song_corner", "ui.gramophone", "ui.card", "ui.card_dim"]
     need += ["ui.tab." + t for t in home.TABS] + ["ui.medal.%d" % t for t in range(4)]
-    need += ["fx.zed.0", "fx.zed.1", "fx.zed.2", "fx.firefly.0", "fx.firefly.1", "fx.heart.0", "fx.heart.1"]
+    need += ["fx.zed.0", "fx.zed.1", "fx.zed.2", "fx.firefly.0", "fx.firefly.1", "fx.heart.0", "fx.heart.1", "fx.note.0", "fx.note.1"]
+    need += ["ui.lucky.%d%s" % (t, o) for t in range(1, 5) for o in ("", ".open")]
     need += ["portrait.hero.%s" % l for l in ("skin", "hair", "cloak", "line", "scarf", "eyes", "beard")]
     need += ["skill.%d" % i for i in range(4)]
     need += ["ui.icon." + n for n in ("heart", "spark", "lock", "empty", "glimmer", "mended", "rank0", "rank1", "rank2", "rank3", "rank4",

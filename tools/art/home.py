@@ -6,9 +6,14 @@ house are flat (they are drawn with the ground), everything else stands and is s
 """
 import math
 
+import numpy as np
+
 from px import Pix, rgba, mix, darker, lighter, smooth_noise, hash2
 import palette as P
+from clay import Clay
+import chests
 import hats
+import trophies
 
 INK = P.INK
 W = P.WHITE
@@ -228,27 +233,74 @@ def trophy_case():
     return done(p), 27, 50
 
 
+def _horn(p, cx, cy, rx, ry, turn, petals):
+    """The mouth of the horn, looking at you: ribbed like a flower, bright at the rim and dark down the throat."""
+    ca, sa = math.cos(turn), math.sin(turn)
+    for y in range(p.h):
+        for x in range(p.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            u, v = (dx * ca + dy * sa) / rx, (-dx * sa + dy * ca) / ry
+            a = math.atan2(v, u)
+            edge = 1.0 - 0.06 * (1 - abs(math.cos(a * petals / 2)))
+            d = math.hypot(u, v) / edge
+            if d > 1:
+                continue
+            # the inside of a funnel is lit on the side away from the lamp
+            k = 1.0 + 2.2 * d + 0.9 * (u * 0.6 + v * 0.75) * d + 0.45 * math.cos(a * petals) * d
+            if d > 1 - 1.5 / min(rx, ry):
+                k = 4.4 - 1.5 * max(0, u * 0.5 + v * 0.7)
+            c2 = mix(tone(BRASS, k), rgba("2a1410"), max(0.0, min(0.9, 1.25 - d * 2.6)))
+            p.p[x, y] = c2
+
+
+def gramophone(w, h, s, ox, oy):
+    """The music box from home. s is its size, ox and oy where the middle of the record lies."""
+    c = Clay(w, h, steps=3)
+    at = lambda x, y, r: (ox + x * s, oy + y * s, r * s)
+    wood = lambda x, y: (np.sin(y / s * 1.9 + np.sin(x / s * 0.16) * 2) * 0.35)
+    # the case: a lid, a body and a foot
+    c.slab([at(-22, 3, 0)[:2], at(22, 3, 0)[:2], at(20.6, 17, 0)[:2], at(-20.6, 17, 0)[:2]], HONEY, z=2, mid=2.5, across=0.9, down=0.7, look=wood)
+    c.slab([at(-24, -2.4, 0)[:2], at(24, -2.4, 0)[:2], at(24, 3.4, 0)[:2], at(-24, 3.4, 0)[:2]], HONEY, z=4, mid=3.3, across=0.8, bevel=0.4)
+    c.slab([at(-24, 16, 0)[:2], at(24, 16, 0)[:2], at(24, 19.6, 0)[:2], at(-24, 19.6, 0)[:2]], HONEY, z=4, mid=2.9, across=0.8, bevel=0.4)
+    # the record: grooves round the middle and two wedges of lamp light on them
+    mx, my = at(-1, -2.2, 0)[:2]
+    ring = lambda x, y: np.hypot((x - mx) / 19.5, (y - my) / 5.2) / s
+    wedge = lambda x, y: np.where(np.abs(np.sin(np.arctan2((y - my) / 5.2, (x - mx) / 19.5) - 0.7)) < 0.2, 1.0, 0) + np.where(np.sin(ring(x, y) * 34) > 0.3, 0.35, 0)
+    c.ball(mx, my, 19.5 * s, 5.2 * s, [rgba("0c0a12"), rgba("1a1626"), rgba("302a40"), rgba("5e5674")], z=6, rz=2 * s, mid=0.9, gain=0.8,
+           look=wedge if s > 0.8 else None)
+    c.ball(*at(-1, -2.6, 0)[:2], 5.4 * s, 1.7 * s, [P.RED[1], P.RED[2], P.RED[3], P.RED[4]], z=9, mid=2)
+    # the crank and the pipe up to the horn
+    c.limb([at(21, 9, 1.1), at(28, 9, 1.1), at(28, 14, 1.1)], BRASS, z=8)
+    c.ball(*at(28, 15.6, 0)[:2], 2.0 * s, 2.4 * s, HONEY, z=9)
+    c.limb([at(17, 0, 2.1), at(20.6, -8, 1.9), at(20, -17, 2.3), at(14, -25, 3.6)], BRASS, z=8, mid=2.5)
+    c.limb([at(18.4, -4.6, 1.2), at(8, -6.4, 1.0), at(2, -3.6, 1.2)], BRASS, z=10, mid=3)
+    p = c.done(outline=None, line=0.5)
+    _horn(p, ox + 0.5 * s, oy - 32 * s, 25 * s, 20.5 * s, -0.24, 9)
+    if s > 0.8:
+        # a brass plate with a note on the front
+        x0, y0 = int(ox - 4 * s), int(oy + 6.6 * s)
+        p.rect(x0, y0, int(8 * s), int(6 * s), BRASS[2])
+        p.hline(x0, x0 + int(8 * s) - 1, y0, BRASS[4])
+        p.hline(x0, x0 + int(8 * s) - 1, y0 + int(6 * s) - 1, BRASS[1])
+        p.rect(x0 + 2, y0 + 3, 2, 1, INK)
+        p.vline(x0 + 3, y0 + 1, y0 + 3, INK)
+        p.rect(x0 + 5, y0 + 3, 2, 1, INK)
+        p.vline(x0 + 6, y0 + 1, y0 + 3, INK)
+        p.hline(x0 + 3, x0 + 6, y0 + 1, INK)
+    return p
+
+
 def music_box():
-    """A little gramophone on a stand; the songbook opens from it."""
-    p = Pix(30, 40)
-    p.rect(5, 24, 18, 3, HONEY[4])
-    p.rect(6, 27, 16, 2, HONEY[2])
-    p.rect(7, 29, 2, 9, HONEY[1])
-    p.rect(19, 29, 2, 9, HONEY[1])
-    p.rect(7, 18, 13, 6, HONEY[2])
-    p.hline(7, 19, 18, HONEY[4])
-    p.ellipse(12, 18, 5, 1.6, rgba("1c1622"))
-    p.set(12, 17, P.RED[3])
-    # the horn
-    for i in range(12):
-        r = 1 + i * 0.55
-        cx = 18 + i * 0.45
-        cy = 16 - i
-        for x in range(int(cx - r), int(cx + r) + 1):
-            p.set(x, int(cy), BRASS[2] if x < cx else BRASS[3])
-    p.ellipse(23, 5, 6, 3, BRASS[4])
-    p.ellipse(23, 5.4, 4.2, 1.9, BRASS[1])
-    return done(p), 14, 37
+    """The gramophone on its little stand; the songbook opens from it."""
+    p = Pix(34, 46)
+    for x in (9, 21):
+        p.rect(x, 34, 2, 10, HONEY[1])
+        p.vline(x, 34, 43, HONEY[2])
+    p.rect(9, 39, 14, 1, HONEY[1])
+    p.rect(6, 32, 20, 2, HONEY[4])
+    p.rect(7, 34, 18, 1, HONEY[2])
+    p.paste(gramophone(34, 46, 0.46, 15.5, 23.4), 0, 0)
+    return done(p), 16, 43
 
 
 def hat_stand():
@@ -1077,42 +1129,133 @@ def icon(iid):
     return done(p)
 
 
-def niche():
-    """Where the ledger shows off a trophy: a velvet corner, a light from above and a wooden plinth."""
-    p = Pix(68, 70)
+def _dither(k, x, y, steps=3):
+    return math.floor(k * steps + (((x * 2 + y * 3) % 4) + 0.5) / 4) / steps
+
+
+def _velvet(p, w, h, cx, wide=0.42):
+    """A curtain with a light from above on it."""
     velvet = ramp("150f22", "221834", "32234a", "463262", "5e4680")
-    for y in range(70):
-        for x in range(68):
+    for y in range(h):
+        for x in range(w):
             fold = math.sin(x * 0.52 + math.sin(y * 0.05) * 0.8) * 0.45
-            cone = abs(x - 33.5) / (6 + y * 0.42)
-            light = max(0.0, 1 - cone) ** 0.8 * max(0.25, 1 - y / 120)
-            k = 1.0 + fold * (0.5 + light * 0.5) + light * 1.7 - abs(x - 33.5) / 80
-            k = math.floor(k * 3 + (((x * 2 + y * 3) % 4) + 0.5) / 4) / 3
-            c = tone(velvet, k)
-            warm = math.floor(light * 8 + (((x * 2 + y * 3) % 4) + 0.5) / 4) / 8
-            p.set(x, y, mix(c, rgba("ffd98a"), min(0.42, warm * 0.34)))
+            cone = abs(x - cx) / (6 + y * wide)
+            light = max(0.0, 1 - cone) ** 0.8 * max(0.25, 1 - y / (h * 1.7))
+            k = 1.0 + fold * (0.5 + light * 0.5) + light * 1.7 - min(0.6, abs(x - cx) / 80)
+            p.set(x, y, mix(tone(velvet, _dither(k, x, y)), rgba("ffd98a"), min(0.42, _dither(light, x, y, 8) * 0.34)))
+
+
+def _framed(p):
+    w, h = p.w, p.h
+    for y in (0, h - 1):
+        p.hline(0, w - 1, y, HONEY[1])
+    for x in (0, w - 1):
+        p.vline(x, 0, h - 1, HONEY[1])
+    for y in (1, h - 2):
+        p.hline(1, w - 2, y, HONEY[3 if y == 1 else 0])
+    p.vline(1, 1, h - 2, HONEY[2])
+    p.vline(w - 2, 1, h - 2, HONEY[0])
+    return p
+
+
+def niche(w=68, h=70, half=23, plate=True):
+    """Where a trophy, or a hero, is shown off: a velvet corner, a light from above and a wooden plinth."""
+    p = Pix(w, h)
+    mid = w // 2
+    _velvet(p, w, h, mid - 0.5)
     # the plinth: a top seen a little from above, a front with a brass plate
-    for y in range(58, 70):
-        half = 23 if y < 63 else 21
-        for x in range(34 - half, 34 + half):
-            if y < 62:
-                k = 4.1 - abs(x - 30) * 0.05 - (y - 58) * 0.25
-            elif y == 62:
+    top = h - 12
+    for y in range(top, h):
+        side = half if y < top + 5 else half - 2
+        for x in range(mid - side, mid + side):
+            if y < top + 4:
+                k = 4.1 - abs(x - mid + 4) * 0.05 - (y - top) * 0.25
+            elif y == top + 4:
                 k = 2.4
             else:
-                k = 2.9 - (x - 13) * 0.03 - (y - 63) * 0.16
+                k = 2.9 - (x - mid + 21) * 0.03 - (y - top - 5) * 0.16
             p.set(x, y, tone(HONEY, k + (smooth_noise(x, y * 3, 6, 4) - 0.5) * 0.8))
-    for x in range(26, 43):
-        for y in range(65, 68):
-            p.set(x, y, BRASS[3 if y == 65 else 2 if x < 38 else 1])
-    for y in (0, 69):
-        p.hline(0, 67, y, HONEY[1])
-    for x in (0, 67):
-        p.vline(x, 0, 69, HONEY[1])
-    for y in (1, 68):
-        p.hline(1, 66, y, HONEY[3 if y == 1 else 0])
-    p.vline(1, 1, 68, HONEY[2])
-    p.vline(66, 1, 68, HONEY[0])
+    if plate:
+        for x in range(mid - 8, mid + 9):
+            for y in range(h - 5, h - 2):
+                p.set(x, y, BRASS[3 if y == h - 5 else 2 if x < mid + 4 else 1])
+    return _framed(p)
+
+
+def song_corner():
+    """Velvet and a shelf, wide enough for any screen; the gramophone stands in the middle of it."""
+    w, h = 260, 84
+    p = Pix(w, h)
+    _velvet(p, w, h, w / 2 - 0.5, 0.9)
+    for y in range(h - 11, h):
+        for x in range(w):
+            k = 4.0 - (y - h + 11) * 0.2 if y < h - 6 else 2.2 if y == h - 6 else 2.6 - (y - h + 5) * 0.2
+            k -= min(1.6, abs(x - w / 2) / 60)
+            p.set(x, y, tone(HONEY, k + (smooth_noise(x, y * 3, 9, 4) - 0.5) * 0.8))
+    return p
+
+
+def mirror():
+    """The tall mirror at the hat stand: a carved golden frame, and the room behind you in the glass."""
+    w, h = 82, 96
+    p = Pix(w, h)
+    wall = ramp("232a4a", "303a60", "3f4b76", "54628e", "7482aa")
+    for y in range(4, h - 4):
+        for x in range(4, w - 4):
+            far = math.hypot((x - 26) / 60.0, (y - 14) / 80.0)
+            if y < h - 20:
+                k = 2.9 - far * 2.1 + (0.35 if (x // 6) % 2 else 0)
+                # little lanterns on the wallpaper
+                if (x - 6) % 12 == 3 and (y + (x // 12) * 5) % 13 in (4, 5):
+                    k += 0.7
+                c = tone(wall, _dither(k, x, y))
+            elif y < h - 17:
+                c = tone(HONEY, 2.2 - far * 0.6 if y > h - 20 else 3.2)
+            else:
+                line = (x - 41) / (1 + (y - h + 20) * 0.075)
+                k = 2.0 - far * 0.7 + (-0.9 if abs(line / 9 - round(line / 9)) < 0.05 else 0)
+                c = tone(HONEY, _dither(k, x, y))
+            p.set(x, y, c)
+    # a round rug to stand on
+    for y in range(h - 17, h - 4):
+        for x in range(8, w - 8):
+            d = math.hypot((x - 40.5) / 28.0, (y - h + 10.5) / 5.6)
+            if d <= 1:
+                p.set(x, y, P.RED[1] if d > 0.93 else P.LANTERN[2] if d > 0.82 else P.RED[3] if d < 0.5 else P.RED[2])
+    # the glass catches the light in two slanted bands
+    for y in range(4, h - 4):
+        for x in range(4, w - 4):
+            s = x + y * 0.62
+            if 34 < s < 42 or 45 < s < 48 or 92 < s < 102:
+                p.p[x, y] = mix(p.p[x, y], (222, 232, 255, 255), 0.13)
+    # the frame, rounded like a rail
+    for y in range(h):
+        for x in range(w):
+            e = min(x, y, w - 1 - x, h - 1 - y)
+            if e < 4:
+                lit = (x < y and x < w - 1 - y + h - w) if min(x, w - 1 - x) == e else y < h / 2
+                k = (1.6, 3.6, 2.7, 1.2)[e] if lit else (0.6, 2.2, 2.6, 3.0)[e]
+                k += 0.5 * math.sin((x + y) * 0.9) if e in (1, 2) else 0
+                p.set(x, y, tone(BRASS, k) if e else INK)
+    for x in range(4, w - 4):
+        p.p[x, 4] = mix(p.p[x, 4], INK, 0.55)
+    for y in range(4, h - 4):
+        p.p[4, y] = mix(p.p[4, y], INK, 0.55)
+    # knobs in the corners and a crest with a small flame
+    for (x, y) in ((3, 3), (w - 4, 3), (3, h - 4), (w - 4, h - 4)):
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                d = math.hypot(dx, dy)
+                if d <= 3.3:
+                    p.set(x + dx, y + dy, INK if d > 2.5 else tone(BRASS, 2.8 - (dx + dy) * 0.55))
+    for dy in range(-3, 6):
+        for dx in range(-9, 10):
+            d = math.hypot(dx / 9.0, dy / 4.6)
+            if d <= 1 and 0 <= 3 + dy:
+                p.set(41 + dx, 3 + dy, INK if d > 0.84 else tone(BRASS, 2.9 - dx * 0.12 - dy * 0.4))
+    for (dx, dy, c) in ((0, -1, P.LANTERN[4]), (0, 0, P.WHITE), (-1, 0, P.LANTERN[4]), (1, 0, P.LANTERN[3]), (0, 1, P.LANTERN[4]), (-1, 1, P.LANTERN[3]), (1, 1, P.LANTERN[2]),
+                        (0, 2, P.LANTERN[2])):
+        p.set(41 + dx, 3 + dy, c)
     return p
 
 
@@ -1146,10 +1289,39 @@ def card(dim=False):
     return p
 
 
+def note(pair):
+    """A note on its way out of the horn, white so that the game can dye it."""
+    p = Pix(12, 12)
+    if pair:
+        p.rect(3, 1, 7, 2, W)
+        p.vline(3, 1, 8, W)
+        p.vline(9, 1, 7, W)
+        p.rect(1, 8, 3, 2, W)
+        p.rect(7, 7, 3, 2, W)
+    else:
+        p.vline(5, 1, 9, W)
+        p.set(6, 2, W)
+        p.set(7, 3, W)
+        p.set(8, 4, W)
+        p.set(8, 5, W)
+        p.rect(3, 8, 3, 2, W)
+        p.set(2, 9, W)
+    return done(p)
+
+
 def build_ui(sprites):
+    chests.build_ui(sprites)
+    for i in range(2):
+        sprites["fx.note.%d" % i] = (note(i).img, 6, 6)
     sprites["ui.card"] = (card().img, 0, 0)
     sprites["ui.card_dim"] = (card(True).img, 0, 0)
     sprites["ui.niche"] = (niche().img, 0, 0)
+    sprites["ui.niche.hero"] = (niche(60, 88, 25, False).img, 0, 0)
+    sprites["ui.mirror"] = (mirror().img, 0, 0)
+    sprites["ui.song_corner"] = (song_corner().img, 130, 0)
+    big = gramophone(84, 84, 1.0, 40, 58)
+    big.outline(INK)
+    sprites["ui.gramophone"] = (big.img, 42, 79)
     for name in TABS:
         sprites["ui.tab." + name] = (tab(name).img, 0, 0)
     for t in range(4):
@@ -1160,6 +1332,7 @@ def build_ui(sprites):
     sprites["ui.postcard"] = (postcard().img, 0, 0)
     for k in TROPHIES:
         sprites["trophy." + k] = (trophy(k).img, 6, 13)
+        sprites["trophy.%s.big" % k] = (trophies.big(k).img, trophies.W // 2, trophies.H)
     for i in range(3):
         img = zed(i).img
         sprites["fx.zed.%d" % i] = (img, img.size[0] // 2, img.size[1] // 2)

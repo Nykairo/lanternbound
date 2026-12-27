@@ -11,6 +11,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
@@ -186,7 +187,7 @@ public final class HatScene extends Scene {
 		f.draw(g, text, right - f.width(text), y, color);
 	}
 
-	/** The hero turning round in front of a tall mirror, wearing whatever is picked. */
+	/** The hero in a tall mirror, wearing whatever is picked. */
 	private void mirror(Canvas g, int[] r) {
 		Font f = game.font();
 		int x = r[0] + LIST_W + 18;
@@ -194,24 +195,20 @@ public final class HatScene extends Scene {
 		int y = r[1] + 26;
 		int cx = x + w / 2;
 		int h = 96;
-		g.rect(cx - 41, y, 82, h, 0xFF6B4612);
-		g.rect(cx - 40, y + 1, 80, h - 2, 0xFFD19B2C);
-		g.rect(cx - 38, y + 3, 76, h - 6, 0xFF8C5A10);
-		g.rect(cx - 37, y + 4, 74, h - 8, 0xFF3C4668);
-		for (int i = 0; i < 5; i++) {
-			// two pale streaks, the way a mirror catches the light
-			g.rect(cx - 33 + i * 3, y + 60 - i * 12, 3, 12, 0x18FFFFFF);
-			g.rect(cx + 8 + i * 3, y + 78 - i * 12, 5, 12, 0x12FFFFFF);
-		}
-		g.rect(cx - 37, y + h - 18, 74, 14, 0xFF4E3A3A);
-		g.rect(cx - 26, y + h - 14, 52, 7, 0xFF8E3A44);
-		g.rect(cx - 24, y + h - 13, 48, 5, 0xFFB04A50);
+		g.sprite(game.atlas().get("ui.mirror"), cx - 41, y, 1, Canvas.WHITE);
 		SaveGame.Look shown = new SaveGame.Look();
 		shown.copy(look());
 		Hats.Hat pick = picked();
 		shown.hat = pick == null ? "" : pick.id();
-		String turn = "drul".substring((int) (age / 1.6f) % 4, (int) (age / 1.6f) % 4 + 1);
-		Hero.paint(g, game, shown, "idle" + turn + (int) (age / 0.55f) % 2, cx, y + h - 10, 3, 255, 0);
+		Hero.paintTall(g, game, shown, cx, y + h - 9, false, false);
+		// and beside it the same hero the size they walk the isles, turning round to show the back
+		if (w >= 130) {
+			String turn = "drul".substring((int) (age / 1.6f) % 4, (int) (age / 1.6f) % 4 + 1);
+			Sprite dark = game.atlas().get("fx.shadow");
+			int sx = cx + 41 + (w - 82) / 4;
+			g.sprite(dark, sx - dark.w() / 2f, y + h - 3 - dark.h() / 2f, 1, 0x60000000);
+			Hero.paint(g, game, shown, "idle" + turn + (int) (age / 0.55f) % 2, sx, y + h - 3, 1, 255, 0);
+		}
 		y += h + 6;
 		if (pick == null) {
 			f.shadow(g, "No hat", x, y, Colors.GOLD_LIGHT);

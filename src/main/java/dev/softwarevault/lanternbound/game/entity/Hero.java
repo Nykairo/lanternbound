@@ -751,6 +751,42 @@ public class Hero extends Actor {
 		paintHat(g, game, look, fr, sx, sy, scale, a | 0x4A3E5E);
 	}
 
+	/** In the tall pictures: between the boots, and the flame of the lantern. */
+	private static final int TALL_X = 22;
+	private static final int TALL_Y = 67;
+	private static final int FLAME_X = 34;
+	private static final int FLAME_Y = 55;
+
+	/**
+	 * The hero from head to toe at the size of the talking portraits, breathing and blinking or
+	 * waving a hand. (x, feet) is the spot between the boots. As a shadow it is dark all over.
+	 */
+	public static void paintTall(Canvas g, Game game, SaveGame.Look look, float x, float feet, boolean wave, boolean shadow) {
+		float t = game.time();
+		float blink = t % 5.4f;
+		String pose = wave ? t * 4 % 2 < 1 ? "dollv" : "dollw" : blink > 0.3f && blink < 0.44f ? "dollb" : t % 1.8f < 0.9f ? "doll0" : "doll1";
+		Frame fr = frame(game, pose);
+		int[] mine = game.skinTones();
+		float left = x - TALL_X;
+		float top = feet - TALL_Y;
+		if (!shadow) {
+			Sprite glow = game.atlas().get("fx.glow_s");
+			int light = 58 + Math.round(10 * (float) Math.sin(t * 5.3f) + 6 * (float) Math.sin(t * 11.9f));
+			g.sprite(glow, left + FLAME_X - glow.w() / 2f, top + FLAME_Y + fr.headY - glow.h() / 2f, 1, light << 24 | 0xFFC860);
+		}
+		int a = (shadow ? 215 : 255) << 24;
+		for (int part : HeroLook.DRAW_ORDER) {
+			int tint = HeroLook.tone(look, part, mine);
+			if (tint >>> 24 != 0) {
+				g.sprite(fr.layers[part], left, top, 1, a | (shadow ? Mth.lerpColor(tint, 0xFF140E20, 0.78f) : tint) & 0xFFFFFF);
+			}
+		}
+		g.sprite(fr.layers[BODY], left, top, 1, a | (shadow ? 0x3A3048 : 0xFFFFFF));
+		if (Hats.exists(look.hat)) {
+			g.sprite(game.atlas().get("hat." + look.hat + ".big"), left, top + fr.headY, 1, a | (shadow ? 0x4A3E5E : 0xFFFFFF));
+		}
+	}
+
 	/** The white (or red) flash over a hurt figure, at any size. */
 	public static void paintFlash(Canvas g, Game game, String frame, float sx, float sy, int scale, int argb) {
 		Sprite f = frame(game, frame).layers[FLASH];
@@ -780,7 +816,7 @@ public class Hero extends Actor {
 				layers[i] = atlas.get("hero." + HeroLook.LAYER[i] + "." + name);
 			}
 			layers[BODY] = atlas.get("hero.body." + name);
-			layers[FLASH] = atlas.get("hero.flash." + name);
+			layers[FLASH] = atlas.find("hero.flash." + name);
 			f = headOf(name, layers);
 			FRAMES.put(name, f);
 		}
@@ -794,6 +830,10 @@ public class Hero extends Actor {
 		}
 		if (name.equals("sleep")) {
 			return new Frame(layers, (char) 0, 0, 0);
+		}
+		if (name.startsWith("doll")) {
+			// the tall one, which breathes a pixel down and up
+			return new Frame(layers, (char) 0, 0, name.endsWith("1") ? 1 : 0);
 		}
 		char view = name.charAt(name.length() - 2);
 		int n = name.charAt(name.length() - 1) - '0';

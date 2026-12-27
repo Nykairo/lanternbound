@@ -33,9 +33,9 @@ public final class SettingsScene extends Scene {
 				new String[] {"Screen shake", s.calm ? "Off (calm)" : s.screenShake ? "On" : "Off"},
 				new String[] {"Calm screen", s.calm ? "On" : "Off"},
 				new String[] {"SkyBlock pet follows you", s.petFollows ? "On" : "Off"},
-				new String[] {"Quest tracker in Minecraft", s.hud ? "On" : "Off"},
+				new String[] {"Tracker in Minecraft", !s.hud ? "Off" : s.hudGoal ? "Name and goal" : "Name only"},
 				new String[] {"Tracker corner", s.hudCorner.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')},
-				new String[] {"Tracker size", s.hudScale + "x"},
+				new String[] {"Tracker size", new String[] {"Normal", "Large", "Huge"}[s.hudScale - 1]},
 				new String[] {"Echo pop-ups", s.toasts ? "On" : "Off"},
 				new String[] {"Chat messages", s.chatNotices ? "On" : "Off"},
 				new String[] {"Mayor news from Hypixel", s.mayorNews ? "On" : "Off"}));
@@ -105,7 +105,12 @@ public final class SettingsScene extends Scene {
 			case "Screen shake" -> s.screenShake = !s.screenShake;
 			case "Calm screen" -> s.calm = !s.calm;
 			case "SkyBlock pet follows you" -> s.petFollows = !s.petFollows;
-			case "Quest tracker in Minecraft" -> s.hud = !s.hud;
+			case "Tracker in Minecraft" -> {
+				// off, name only, name and goal
+				int now = Math.floorMod((!s.hud ? 0 : s.hudGoal ? 2 : 1) + dir, 3);
+				s.hud = now > 0;
+				s.hudGoal = now != 1;
+			}
 			case "Tracker corner" -> {
 				Settings.Corner[] all = Settings.Corner.values();
 				s.hudCorner = all[Math.floorMod(s.hudCorner.ordinal() + dir, all.length)];

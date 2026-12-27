@@ -84,7 +84,7 @@ public final class Gossip {
 			lines.add("Is it true you argued with a Golden Goblin " + when + "? Did you win?");
 		}
 		if (!d.drop.isEmpty() && d.dropTier >= 2) {
-			lines.add("Everyone's talking about your " + d.drop + "!");
+			lines.add(Character.isUpperCase(d.drop.charAt(0)) ? "Everyone's talking about your " + d.drop + "!" : "Everyone's talking about what you found up there!");
 		}
 		if (d.get("dragon") > 0) {
 			lines.add("A dragon! You! Up in the sky! I need a sit down.");

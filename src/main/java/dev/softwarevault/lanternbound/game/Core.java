@@ -22,6 +22,7 @@ import dev.softwarevault.lanternbound.game.content.Pets;
 import dev.softwarevault.lanternbound.game.content.QuestTable;
 import dev.softwarevault.lanternbound.game.content.Statue;
 import dev.softwarevault.lanternbound.game.content.Trophies;
+import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
@@ -47,7 +48,8 @@ public final class Core {
 	private static final long ELECTION_RETRY = 15 * 60_000L;
 	private static final int GOLD = 0xFFFFE07A;
 
-	public record Notice(String title, String detail, int color, String sound) {
+	/** A bit of news for the card over Minecraft; {@code icon} is a sprite and {@code sound} may be empty. */
+	public record Notice(String title, String detail, int color, String sound, String icon) {
 	}
 
 	public final Platform platform;
@@ -62,6 +64,7 @@ public final class Core {
 	private long lastAccountSave;
 	private final Deque<Notice> notices = new ArrayDeque<>();
 	private Game game;
+	private Atlas atlas;
 	private final AccountData accountData = new AccountData();
 	/** A freshly read skin, handed over by the platform's loader thread. */
 	private volatile ReadSkin readSkin;
@@ -351,7 +354,7 @@ public final class Core {
 		SaveGame.Trophy trophy = Trophies.earned(save, e, now);
 		if (trophy != null) {
 			save.trophies.add(trophy);
-			notice(new Notice("One for the shelf!", Lucky.shorten(trophy.title()), GOLD, "trophy"));
+			notice(new Notice("One for the shelf!", Lucky.shorten(trophy.title()), GOLD, "trophy", "trophy.cup_gold"));
 		}
 		markDirty();
 	}
@@ -363,7 +366,7 @@ public final class Core {
 		} else {
 			save.world.marks.put("pet", name);
 			if (save.world.flags.add("pet.first")) {
-				notice(new Notice("Somebody followed you down", "It's " + Pets.of(name).what() + "!", GOLD, "quest_done"));
+				notice(new Notice("Somebody followed you down", "It's " + Pets.of(name).what() + "!", GOLD, "quest_done", "ui.tab.beasts"));
 			}
 		}
 		markDirty();
@@ -375,7 +378,7 @@ public final class Core {
 		if (tier > Statue.standing(save)) {
 			save.world.marks.put("statue", Integer.toString(tier));
 			save.world.marks.remove("statue.seen");
-			notice(new Notice("News from Lanternvale", Statue.news(tier), GOLD, "quest_done_big"));
+			notice(new Notice("News from Lanternvale", Statue.news(tier), GOLD, "quest_done_big", "ui.icon.glimmer"));
 			markDirty();
 		}
 	}
@@ -383,7 +386,7 @@ public final class Core {
 	private void fell(SaveGame save, SbEvent.Death death, long now) {
 		Graves.dig(save, death.cause(), death.island() == Island.UNKNOWN ? "" : death.island().label, now);
 		if (save.world.visited.contains("ossuary") && save.world.flags.add("grave.first")) {
-			notice(new Notice("A small stone was laid", "The Ossuary keeps count of your falls now", 0xFFB9B4D0, "quest_done"));
+			notice(new Notice("A small stone was laid", "The Ossuary keeps count of your falls now", 0xFFB9B4D0, "quest_done", "p.little_stone_a"));
 		}
 	}
 
@@ -463,7 +466,7 @@ public final class Core {
 		r.rank = Math.min(4, tier);
 		r.exp = Mayors.echoExp(perk(), Lucky.exp(tier, save.hero.level));
 		save.pending.add(r);
-		notice(new Notice("Lucky echo!", Lucky.NAMES[tier] + ": " + r.title, GOLD, tier >= 3 ? "lucky_big" : "lucky"));
+		notice(new Notice("Lucky echo!", Lucky.NAMES[tier] + ": " + r.title, GOLD, tier >= 3 ? "lucky_big" : "lucky", "p.lucky_chest"));
 	}
 
 	/**
@@ -506,7 +509,8 @@ public final class Core {
 			r.items.putAll(def.items);
 			save.pending.add(r);
 			String head = def.deedsOnly() ? "Quest done!" : "Echo gathered!";
-			notice(new Notice(head, def.title, def.rank.color, def.rank.ordinal() >= 3 ? "quest_done_big" : "quest_done"));
+			notice(new Notice(head, def.title, def.rank.color, def.rank.ordinal() >= 3 ? "quest_done_big" : "quest_done",
+					def.deedsOnly() ? "ui.icon.rank" + def.rank.ordinal() : "fx.echo_orb"));
 		}
 	}
 
@@ -561,6 +565,14 @@ public final class Core {
 			return live;
 		}
 		return accountData.recall(tracker.profile(), skill);
+	}
+
+	/** The game's pictures, read once for the game itself and the overlay on Minecraft's screen. */
+	public Atlas atlas() {
+		if (atlas == null) {
+			atlas = Atlas.load();
+		}
+		return atlas;
 	}
 
 	public Game game() {

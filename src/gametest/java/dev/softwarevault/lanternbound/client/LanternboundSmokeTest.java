@@ -350,6 +350,43 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		go(ctx, "hearthstead");
 	}
 
+	/** The card, the tracker and the chat line over a real world, as they look while SkyBlock is played. */
+	private static void overlay(ClientGameTestContext ctx) {
+		try (var world = ctx.worldBuilder().create()) {
+			ctx.waitTicks(100);
+			ctx.runOnClient(mc -> {
+				var core = LanternboundClient.core();
+				long now = System.currentTimeMillis();
+				core.tracker.onScoreboard("SKYBLOCK", java.util.List.of(" \u23E3 Village", "Purse: 1,234"), now);
+				core.tracker.onTabList(java.util.List.of("Area: Hub", " Profile: Mango"));
+				core.settings.chatNotices = true;
+				var quests = core.active().quests;
+				quests.active.clear();
+				quests.accept(core.quests.get("lv_market"), skill -> 20, now);
+				core.inject(new SbEvent.RareDrop(Island.HUB, 2, "VERY RARE DROP! Griffin Feather (+30% Magic Find)"));
+			});
+			ctx.waitTicks(15);
+			// one goal moves while the player looks on
+			ctx.runOnClient(mc -> LanternboundClient.core().active().quests.active.get(0).progress[1] += 130);
+			ctx.waitTicks(25);
+			shot(ctx, "lanternbound-30-overlay");
+			ctx.getInput().resizeWindow(1920, 1080);
+			ctx.runOnClient(mc -> LanternboundClient.core().settings.hudCorner = dev.softwarevault.lanternbound.game.Settings.Corner.MIDDLE_LEFT);
+			ctx.waitTicks(10);
+			shot(ctx, "lanternbound-30b-overlay-1080p");
+			ctx.runOnClient(mc -> LanternboundClient.core().settings.hudScale = 2);
+			ctx.waitTicks(10);
+			shot(ctx, "lanternbound-30c-overlay-large");
+			ctx.getInput().resizeWindow(854, 480);
+			ctx.runOnClient(mc -> {
+				var core = LanternboundClient.core();
+				core.settings.hudScale = 1;
+				core.settings.hudCorner = dev.softwarevault.lanternbound.game.Settings.Corner.TOP_RIGHT;
+				core.settings.chatNotices = false;
+			});
+		}
+	}
+
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		ctx.waitForScreen(TitleScreen.class);
@@ -497,6 +534,7 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		if (ourMusicPlaying(ctx)) {
 			throw new AssertionError("Lanternbound music kept playing after going back to Minecraft");
 		}
+		overlay(ctx);
 		System.out.println("[lanternbound-smoke] all stops reached");
 	}
 }

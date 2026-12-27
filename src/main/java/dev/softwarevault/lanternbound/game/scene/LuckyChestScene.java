@@ -92,17 +92,22 @@ public final class LuckyChestScene extends Scene {
 		float cx = g.width() / 2f;
 		float cy = Math.min(g.height() * 0.4f, g.height() / 2f - 20);
 		if (opened) {
-			rays(g, cx, cy - 6);
+			Sprite glow = game.atlas().get("fx.glow_l");
+			float up = Math.min(1, (clock - LID) * 4);
+			g.sprite(glow, cx - glow.w() / 2f, cy - 14 - glow.h() / 2f, 1, Mth.withAlpha(0xFFFFD060, 0.55f * up));
+			rays(g, cx, cy - 10);
 		}
 		String head = Lucky.NAMES[tier] + "!";
 		int scale = f.bigWidth(head, 2) <= g.width() - 20 ? 2 : 1;
 		f.big(g, head, cx - f.bigWidth(head, scale) / 2f, 12, scale, Colors.GOLD_LIGHT, 0xFF2A1A08);
-		Sprite chest = game.atlas().get(opened ? "p.lucky_chest_open" : "p.lucky_chest." + ((int) (age * 6) % 4));
+		Sprite chest = game.atlas().get("ui.lucky." + tier + (opened ? ".open" : ""));
 		float bob = opened || game.settings().calm ? 0 : (float) Math.sin(age * 30) * Math.min(2, age * 3);
-		g.sprite(chest, Math.round(cx - chest.w() * 1.5f + bob), Math.round(cy - chest.h() * 1.5f), 3, Canvas.WHITE);
+		// it jumps a little when the lid flies up
+		float hop = opened && !game.settings().calm ? (float) Math.sin(Math.min(1, (clock - LID) / 0.25f) * Math.PI) * 5 : 0;
+		g.draw(chest, g.snap(cx + bob), g.snap(cy + 26 - hop));
 
 		// the prizes: each hops out of the chest and lands in the list underneath
-		int rowH = 12;
+		int rowH = 14;
 		int listTop = Math.round(cy + 30);
 		int listW = 200;
 		int lx = Math.round(cx - listW / 2f);
@@ -113,12 +118,12 @@ public final class LuckyChestScene extends Scene {
 		for (int i = 0; i < shown; i++) {
 			Loot.Prize p = prizes.get(i);
 			float since = clock - (LID + 0.3f + i * EACH);
-			float hop = Math.min(1, since / 0.35f);
-			float ix = Mth.lerp(cx - 8, lx, Mth.ease(hop));
-			float iy = Mth.lerp(cy - 20, listTop + i * rowH - 2, Mth.ease(hop)) - (float) Math.sin(hop * Math.PI) * 18;
+			float way = Math.min(1, since / 0.35f);
+			float ix = Mth.lerp(cx, lx + 8, Mth.ease(way));
+			float iy = Mth.lerp(cy - 14, listTop + i * rowH + 6, Mth.ease(way)) - (float) Math.sin(way * Math.PI) * 18;
 			String icon = p.item().equals("glimmers") ? "ui.icon.glimmer" : "i." + p.item();
-			g.sprite(game.atlas().get(icon), Math.round(ix), Math.round(iy), 1, Canvas.WHITE);
-			if (hop >= 1) {
+			game.ui().centered(g, icon, ix, iy, Canvas.WHITE);
+			if (way >= 1) {
 				boolean charm = Lucky.CHARMS.contains(p.item());
 				String name = p.item().equals("glimmers") ? p.count() + " glimmers" : (p.count() > 1 ? p.count() + "x " : "") + label(p.item());
 				f.shadow(g, Hud.clip(f, "+" + name, listW - 22), lx + 20, listTop + i * rowH + 2, charm ? Colors.GOLD_LIGHT : Colors.TEXT);

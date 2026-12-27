@@ -6,6 +6,7 @@ import java.util.List;
 import dev.softwarevault.lanternbound.game.save.Diary;
 import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.util.Rng;
+import dev.softwarevault.lanternbound.game.util.Words;
 
 /**
  * Turns a day of SkyBlock into the shadow's own diary: short, dry, a little proud of itself.
@@ -28,9 +29,9 @@ public final class ShadowDiary {
 
 		long fish = d.get("hits.fishing");
 		if (fish > 0) {
-			facts.add(new Fact(fish >= 100 ? 90 : 40, pick(rng, n(fish) + " fish caught. Named about four of them.",
+			facts.add(new Fact(fish >= 100 ? 90 : 40, pick(rng, n(fish) + " fish caught. Named " + (fish > 8 ? "about four of them." : fish == 1 ? "it." : "all of them."),
 					"Caught " + n(fish) + " fish. The sea has stopped returning my calls.",
-					"Fished " + n(fish) + " times. I could do it in my sleep, and I think I did.")));
+					"Fished " + Words.times(fish) + ". I could do it in my sleep, and I think I did.")));
 		}
 		long sea = d.get("sea");
 		if (sea > 0) {
@@ -47,24 +48,24 @@ public final class ShadowDiary {
 		}
 		long mined = d.get("hits.mining");
 		if (mined > 0) {
-			facts.add(new Fact(mined >= 1000 ? 80 : 35, pick(rng, "Mined " + n(mined) + " blocks. My arms have opinions now.",
-					n(mined) + " blocks of stone. The stone started it.", "Mined " + n(mined) + " blocks. I hum while I do it. The cave hums back.")));
+			facts.add(new Fact(mined >= 1000 ? 80 : 35, pick(rng, "Mined " + Words.count(mined, "block") + ". My arms have opinions now.",
+					Words.count(mined, "block") + " of stone. The stone started it.", "Mined " + Words.count(mined, "block") + ". I hum while I do it. The cave hums back.")));
 		}
 		long crops = d.get("hits.farming");
 		if (crops > 0) {
-			facts.add(new Fact(crops >= 1000 ? 75 : 35, pick(rng, "Harvested " + n(crops) + " crops. The crops did not get a vote.",
-					n(crops) + " crops in. I said thank you to every one. Out loud. People stared.",
-					"Farmed " + n(crops) + " times. Smell of hay in my coat for a week now.")));
+			facts.add(new Fact(crops >= 1000 ? 75 : 35, pick(rng, "Harvested " + Words.count(crops, "crop") + ". " + (crops == 1 ? "It" : "They") + " did not get a vote.",
+					Words.count(crops, "crop") + " in. I said thank you" + (crops == 1 ? "" : " to every one") + ". Out loud. People stared.",
+					"Farmed " + Words.times(crops) + ". Smell of hay in my coat for a week now.")));
 		}
 		long logs = d.get("hits.foraging");
 		if (logs > 0) {
-			facts.add(new Fact(logs >= 500 ? 70 : 30, pick(rng, "Chopped " + n(logs) + " logs. Apologised to the last one.",
-					n(logs) + " trees came down. I planted none. I will think about that.")));
+			facts.add(new Fact(logs >= 500 ? 70 : 30, pick(rng, "Chopped " + Words.count(logs, "log") + ". Apologised to the last one.",
+					Words.count(logs, "log") + " came down. I planted none. I will think about that.")));
 		}
 		long fights = d.get("hits.combat");
 		if (fights > 0) {
-			facts.add(new Fact(fights >= 300 ? 75 : 35, pick(rng, "Hit " + n(fights) + " things that had it coming. Mostly.",
-					"Won " + n(fights) + " fights. Lost zero. Do not check that.", n(fights) + " monsters said hello. I said goodbye.")));
+			facts.add(new Fact(fights >= 300 ? 75 : 35, pick(rng, "Hit " + Words.count(fights, "thing") + " that had it coming. Mostly.",
+					"Won " + Words.count(fights, "fight") + ". Lost zero. Do not check that.", Words.count(fights, "monster") + " said hello. I said goodbye.")));
 		}
 		long slayers = d.get("slayer");
 		if (slayers > 0) {
@@ -74,14 +75,15 @@ public final class ShadowDiary {
 		long runs = d.get("dungeon");
 		if (runs > 0) {
 			facts.add(new Fact(82, runs == 1 ? "Went into the Catacombs. Came back out. Proud of that part."
-					: "Went into the Catacombs " + n(runs) + " times. Came back out " + n(runs) + " times. Proud of that part."));
+					: "Went into the Catacombs " + Words.times(runs) + ". Came back out " + Words.times(runs) + ". Proud of that part."));
 		}
 		if (d.get("dungeon.s") > 0) {
 			facts.add(new Fact(70, "Got an S. Not telling you which subject."));
 		}
 		if (!d.drop.isEmpty()) {
-			facts.add(new Fact(100, d.dropTier >= 3 ? "Found a " + d.drop + ". Screamed a little. Telling only you."
-					: pick(rng, "Found a " + d.drop + ". Told nobody. Telling you.", "A " + d.drop + " fell out of something. Lucky. Don't make a thing of it.")));
+			facts.add(new Fact(100, d.dropTier >= 3 ? "Found " + Words.a(d.drop) + ". Screamed a little. Telling only you."
+					: pick(rng, "Found " + Words.a(d.drop) + ". Told nobody. Telling you.",
+							Words.capital(Words.a(d.drop)) + " fell out of something. Lucky. Don't make a thing of it.")));
 		}
 		long drops = d.get("drops");
 		if (drops >= 3) {
@@ -90,24 +92,24 @@ public final class ShadowDiary {
 		long falls = d.get("deaths");
 		if (falls > 0) {
 			facts.add(new Fact(falls >= 5 ? 93 : 72, falls == 1 ? "Fell over once. Got up once. The books balance."
-					: pick(rng, "Fell over " + n(falls) + " times. Got up " + n(falls) + " times. The books balance.",
-							"Died " + n(falls) + " times. It's fine. I'm a shadow, I'm mostly lying down anyway.")));
+					: pick(rng, "Fell over " + Words.times(falls) + ". Got up " + Words.times(falls) + ". The books balance.",
+							"Died " + Words.times(falls) + ". It's fine. I'm a shadow, I'm mostly lying down anyway.")));
 		}
 		long comms = d.get("commission");
 		if (comms > 0) {
-			facts.add(new Fact(60, "Did " + n(comms) + (comms == 1 ? " commission" : " commissions") + " for the dwarves. They paid in nods."));
+			facts.add(new Fact(60, "Did " + Words.count(comms, "commission") + " for the dwarves. They paid in nods."));
 		}
 		long visitors = d.get("visitor");
 		if (visitors > 0) {
-			facts.add(new Fact(55, "Let " + n(visitors) + (visitors == 1 ? " visitor" : " visitors") + " into the garden. One of them took a carrot. I saw."));
+			facts.add(new Fact(55, "Let " + Words.count(visitors, "visitor") + " into the garden. " + (visitors == 1 ? "They" : "One of them") + " took a carrot. I saw."));
 		}
 		long pests = d.get("pest");
 		if (pests > 0) {
-			facts.add(new Fact(50, "Squashed " + n(pests) + (pests == 1 ? " pest" : " pests") + ". The garden is grateful, quietly."));
+			facts.add(new Fact(50, "Squashed " + Words.count(pests, "pest") + ". The garden is grateful, quietly."));
 		}
 		long holes = d.get("burrow");
 		if (holes > 0) {
-			facts.add(new Fact(65, "Dug " + n(holes) + (holes == 1 ? " hole" : " holes") + " on a griffin's say-so. Some of them had things in."));
+			facts.add(new Fact(65, "Dug " + Words.count(holes, "hole") + " on a griffin's say-so. " + (holes == 1 ? "It had things in." : "Some of them had things in.")));
 		}
 		if (d.get("dragon") > 0) {
 			facts.add(new Fact(90, "Helped fight a dragon. I mostly ran in circles. It counts."));
@@ -136,7 +138,7 @@ public final class ShadowDiary {
 		}
 		long beaten = d.get("lb.kills");
 		if (beaten > 0) {
-			facts.add(new Fact(40, "You beat " + n(beaten) + (beaten == 1 ? " thing" : " things") + " down in the isles. I felt every one. Nice."));
+			facts.add(new Fact(40, "You beat " + Words.count(beaten, "thing") + " down in the isles. I felt " + (beaten == 1 ? "it" : "every one") + ". Nice."));
 		}
 		long echoes = d.get("lb.echoes");
 		if (echoes > 0) {

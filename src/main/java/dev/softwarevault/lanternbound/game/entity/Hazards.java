@@ -1069,7 +1069,8 @@ final class Hazards {
 				g.rect(0, g.height() - (k + 1) * 3, g.width(), 3, a << 24 | 0x1A1628);
 			}
 			String left = "( silence )";
-			f.outline(g, left, Math.round(g.width() / 2f - f.width(left) / 2f), 16, alpha(0xF4F0FF, fade), alpha(0x2A2438, fade));
+			// below the clock and the best time of a rematch
+			f.outline(g, left, Math.round(g.width() / 2f - f.width(left) / 2f), 37, alpha(0xF4F0FF, fade), alpha(0x2A2438, fade));
 		}
 	}
 

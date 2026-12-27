@@ -16,8 +16,12 @@ public final class Settings {
 	}
 
 	public boolean hud = true;
+	/** The tracker says what the quest asks for, not just its name. */
+	public boolean hudGoal = true;
 	public Corner hudCorner = Corner.TOP_RIGHT;
+	/** 1, 2 or 3: as large as Minecraft's own letters, half as large again, or twice. */
 	public int hudScale = 1;
+	/** A card for every echo and other news, and the same words as a line in the chat. */
 	public boolean toasts = true;
 	public boolean chatNotices = false;
 	public boolean screenShake = true;
@@ -44,6 +48,7 @@ public final class Settings {
 			try {
 				Map<String, Object> m = Json.parseObject(Files.readString(s.file, StandardCharsets.UTF_8));
 				s.hud = Json.bool(m, "hud", true);
+				s.hudGoal = Json.bool(m, "hudGoal", true);
 				try {
 					s.hudCorner = Corner.valueOf(Json.str(m, "hudCorner", "TOP_RIGHT"));
 				} catch (IllegalArgumentException e) {
@@ -71,6 +76,7 @@ public final class Settings {
 	public void save() {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("hud", hud);
+		m.put("hudGoal", hudGoal);
 		m.put("hudCorner", hudCorner.name());
 		m.put("hudScale", hudScale);
 		m.put("toasts", toasts);
@@ -90,6 +96,11 @@ public final class Settings {
 		} catch (IOException e) {
 			// not worth crashing over
 		}
+	}
+
+	/** How many real pixels one pixel of the tracker covers, next to a Minecraft GUI drawn at {@code guiScale}. */
+	public int hudPixel(int guiScale) {
+		return Math.max(1, Math.round(guiScale * (0.5f + 0.5f * hudScale)));
 	}
 
 	/** Characters revealed per second by the dialog typewriter. */

@@ -57,7 +57,7 @@ public final class LanternboundClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> core.tracker.forgetConnection());
 		ClientLifecycleEvents.CLIENT_STOPPING.register(client -> core.shutdown());
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath("lanternbound", "notices"),
-				new NoticeHud(core, audio));
+				new NoticeHud(core, audio, LanternboundClient::openKeyName));
 	}
 
 	/** A fresh game window, also used by the in-game smoke test. */
@@ -67,6 +67,15 @@ public final class LanternboundClient implements ClientModInitializer {
 
 	static Core core() {
 		return core;
+	}
+
+	/** The key that opens the game as it is written on the keyboard, or nothing for one with a long name. */
+	private static String openKeyName() {
+		if (openKey.isUnbound()) {
+			return "";
+		}
+		String name = openKey.getTranslatedKeyMessage().getString();
+		return name.length() <= 3 ? name.toUpperCase(java.util.Locale.ROOT) : "";
 	}
 
 	/** Runs something on the next client tick, when no frame is being put together. Call on the client thread. */

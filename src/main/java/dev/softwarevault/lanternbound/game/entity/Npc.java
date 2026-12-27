@@ -19,8 +19,10 @@ public final class Npc extends Entity {
 	public boolean hidden;
 	/** "!" when they have story for you, "?" for an open quest, empty for nothing. */
 	public String marker = "";
-	public String emote = "";
-	public float emoteTime;
+	private String emote = "";
+	private float emoteTime;
+	/** How long the bubble has been up; it hops into view. */
+	private float emoteAge;
 	private float clock;
 	private float wanderClock;
 	private float targetX;
@@ -100,6 +102,7 @@ public final class Npc extends Entity {
 		clock += dt;
 		if (emoteTime > 0) {
 			emoteTime -= dt;
+			emoteAge += dt;
 		}
 		if (saidTime > 0) {
 			saidTime -= dt;
@@ -208,6 +211,13 @@ public final class Npc extends Entity {
 		return s == null ? atlas.get(base + "d" + frame) : s;
 	}
 
+	/** Puts a little speech bubble with a feeling over the head for a while. */
+	public void emote(String feeling, float seconds) {
+		emote = feeling;
+		emoteTime = seconds;
+		emoteAge = 0;
+	}
+
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
 		if (hidden) {
@@ -223,7 +233,9 @@ public final class Npc extends Entity {
 		float top = g.snap(iy + bob) - s.oy() - 4;
 		if (emoteTime > 0 && !emote.isEmpty()) {
 			Sprite e = level.sprite("ui.emote." + emote);
-			g.sprite(e, g.snap(ix - e.w() / 2f), top - e.h() - 2, 1, Canvas.WHITE);
+			float hop = emoteAge < 0.22f ? (float) Math.sin(emoteAge / 0.22 * Math.PI) * 4 : 0;
+			int alpha = Math.round(255 * Mth.clamp(Math.min(emoteAge / 0.06f, emoteTime / 0.15f), 0, 1));
+			g.sprite(e, g.snap(ix - e.w() / 2f), g.snap(top - e.h() + 2 - hop), 1, alpha << 24 | 0xFFFFFF);
 		} else if (!marker.isEmpty()) {
 			Sprite m = level.sprite(marker.equals("!") ? "ui.marker_story" : "ui.marker_quest");
 			float hover = (float) Math.sin(clock * 3.2) * 1.5f;

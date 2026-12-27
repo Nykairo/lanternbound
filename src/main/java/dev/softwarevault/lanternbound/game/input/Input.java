@@ -132,12 +132,6 @@ public final class Input {
 		return repeated[b.ordinal()];
 	}
 
-	/** Consumes a press so another listener in the same tick doesn't also act on it. */
-	public void consume(Button b) {
-		pressed[b.ordinal()] = false;
-		repeated[b.ordinal()] = false;
-	}
-
 	public void consumeAll() {
 		for (int i = 0; i < N; i++) {
 			pressed[i] = false;

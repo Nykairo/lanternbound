@@ -5,6 +5,8 @@ from PIL import Image
 
 from px import Pix, rgba, darker, hash2
 import palette as P
+import signs
+import sparks
 
 INK = P.INK
 W = rgba("ffffff")
@@ -295,21 +297,10 @@ def corners(sprites):
 
 def interface(sprites):
     corners(sprites)
-    p = Pix(8, 9)
-    p.rect(2, 2, 4, 6, P.LANTERN[1])
-    p.rect(3, 3, 2, 4, P.LANTERN[5])
-    p.hline(1, 6, 1, INK)
-    p.set(3, 0, INK)
-    sprites["ui.cursor"] = (done(p).img, 0, 0)
     p = Pix(7, 5)
     for y in range(4):
         p.hline(y, 6 - y, y, P.GOLD[4] if y < 2 else P.GOLD[3])
     sprites["ui.next"] = (done(p).img, 0, 0)
-    p = Pix(6, 7)
-    p.ellipse(3, 2.5, 2.5, 2.5, P.RED[3])
-    p.vline(3, 4, 6, P.STONE[3])
-    p.set(2, 1, P.RED[5])
-    sprites["ui.pin"] = (done(p).img, 0, 0)
     for name, glyph, col in (("ui.marker_story", "!", P.GOLD), ("ui.marker_quest", "?", P.CRYSTAL), ("ui.mark", "!", P.GOLD)):
         p = Pix(9, 13)
         blob(p, 4.5, 5, 4, 5, col)
@@ -330,146 +321,15 @@ def interface(sprites):
     p.rect(4, 4, 4, 4, INK)
     sprites["ui.missing"] = (p.img, 0, 0)
     icons = {}
-    p = Pix(9, 8)
-    blob(p, 2.5, 2.5, 2.2, 2.2, P.RED)
-    blob(p, 6.5, 2.5, 2.2, 2.2, P.RED)
-    for y in range(3, 8):
-        p.hline(y - 3 + 1, 8 - (y - 3) - 1, y, P.RED[3])
-    icons["heart"] = done(p)
-    p = Pix(8, 8)
-    p.line(4, 0, 2, 4, P.TEAL[4])
-    p.line(2, 4, 5, 4, P.TEAL[4])
-    p.line(5, 4, 3, 7, P.TEAL[4])
-    icons["spark"] = done(p)
-    p = Pix(8, 9)
-    p.rect(1, 4, 6, 5, P.GOLD[2])
-    for a in range(10):
-        ang = math.pi + a * math.pi / 9
-        p.set(int(4 + math.cos(ang) * 2.5), int(4 + math.sin(ang) * 3), P.STONE[3])
-    icons["lock"] = done(p)
     p = Pix(12, 12)
     p.rect(2, 2, 8, 8, rgba("ffffff", 30))
     icons["empty"] = p
-    p = Pix(8, 8)
-    blob(p, 4, 4, 3.5, 3.5, P.GOLD)
-    p.set(3, 3, W)
-    icons["glimmer"] = done(p)
-    p = Pix(9, 9)
-    blob(p, 4.5, 4.5, 4, 4, P.GRASS[2:])
-    p.line(2, 4, 4, 6, W)
-    p.line(4, 6, 7, 2, W)
-    icons["mended"] = done(p)
-    rank_cols = [rgba("7cb54f"), rgba("62b6df"), rgba("f2cb52"), rgba("ef7f62"), rgba("c77dff")]
-    for i, c in enumerate(rank_cols):
-        p = Pix(12, 12)
-        pts = [(6 + math.cos(-math.pi / 2 + k * math.pi / 5) * (5 if k % 2 == 0 else 2.2),
-                6 + math.sin(-math.pi / 2 + k * math.pi / 5) * (5 if k % 2 == 0 else 2.2)) for k in range(10)]
-        for y in range(12):
-            for x in range(12):
-                inside = False
-                j = len(pts) - 1
-                for k in range(len(pts)):
-                    xi, yi = pts[k]
-                    xj, yj = pts[j]
-                    if (yi > y + 0.5) != (yj > y + 0.5) and x + 0.5 < (xj - xi) * (y + 0.5 - yi) / (yj - yi) + xi:
-                        inside = not inside
-                    j = k
-                if inside:
-                    p.set(x, y, c)
-        icons["rank%d" % i] = done(p)
     import isles
     isles.ui_icons(icons)
     for name, pix in icons.items():
         sprites["ui.icon." + name] = (pix.img, 0, 0)
-    emotes(sprites)
-    skills(sprites)
+    signs.build(sprites)
 
-
-def emotes(sprites):
-    def bubble():
-        p = Pix(11, 12)
-        p.rect(1, 1, 9, 8, W)
-        p.set(4, 9, W)
-        p.set(4, 10, W)
-        p.set(5, 9, W)
-        return p
-    defs = {}
-    p = bubble()
-    p.vline(5, 2, 5, P.RED[3])
-    p.set(5, 7, P.RED[3])
-    defs["excl"] = p
-    p = bubble()
-    p.hline(4, 6, 2, P.CRYSTAL[2])
-    p.set(6, 3, P.CRYSTAL[2])
-    p.set(5, 4, P.CRYSTAL[2])
-    p.set(5, 5, P.CRYSTAL[2])
-    p.set(5, 7, P.CRYSTAL[2])
-    defs["question"] = p
-    p = bubble()
-    p.set(3, 3, P.RED[3])
-    p.set(4, 3, P.RED[3])
-    p.set(6, 3, P.RED[3])
-    p.set(7, 3, P.RED[3])
-    p.hline(3, 7, 4, P.RED[3])
-    p.hline(4, 6, 5, P.RED[3])
-    p.set(5, 6, P.RED[3])
-    defs["heart"] = p
-    p = bubble()
-    p.vline(6, 2, 6, INK)
-    p.rect(4, 6, 2, 2, INK)
-    p.set(7, 2, INK)
-    p.set(8, 3, INK)
-    defs["music"] = p
-    p = bubble()
-    p.vline(7, 2, 4, P.CRYSTAL[3])
-    p.set(6, 5, P.CRYSTAL[3])
-    p.set(7, 5, P.CRYSTAL[3])
-    defs["sweat"] = p
-    p = bubble()
-    for x in (3, 5, 7):
-        p.set(x, 5, INK)
-    defs["dots"] = p
-    p = bubble()
-    for (x, y) in ((3, 3), (4, 4), (7, 3), (6, 4), (3, 7), (4, 6), (7, 7), (6, 6)):
-        p.set(x, y, P.RED[3])
-    defs["anger"] = p
-    p = bubble()
-    p.vline(5, 2, 7, P.LANTERN[3])
-    p.hline(3, 7, 4, P.LANTERN[3])
-    p.set(5, 4, P.LANTERN[5])
-    defs["spark"] = p
-    for name, pix in defs.items():
-        pix.outline(INK)
-        sprites["ui.emote." + name] = (pix.img, 5, 11)
-
-
-def skills(sprites):
-    for i in range(4):
-        p = Pix(16, 16)
-        if i == 0:
-            for a in range(8):
-                ang = a * math.pi / 4
-                p.line(8, 8, int(8 + math.cos(ang) * 7), int(8 + math.sin(ang) * 7), P.LANTERN[4])
-            blob(p, 8, 8, 3.5, 3.5, [P.LANTERN[4], P.LANTERN[5], W])
-        elif i == 1:
-            for k in range(6):
-                p.line(2 + k, 12 - k // 2, 9 + k, 6 - k // 2, P.EMBER[2 + k % 3])
-            blob(p, 11, 5, 3, 3, [P.EMBER[4], P.LANTERN[5], W])
-        elif i == 2:
-            blob(p, 6, 7, 3, 3, P.RED)
-            blob(p, 10, 7, 3, 3, P.RED)
-            for y in range(7, 13):
-                p.hline(3 + (y - 7), 13 - (y - 7), y, P.RED[3])
-            for a in range(12):
-                ang = a * math.pi / 6
-                p.set(int(8 + math.cos(ang) * 7), int(8 + math.sin(ang) * 7), P.GRASS[5])
-        else:
-            for r, c in ((7.5, P.LANTERN[2]), (6, P.LANTERN[4]), (4, P.LANTERN[5]), (2, W)):
-                p.ellipse(8, 8, r, r, c)
-        sprites["skill.%d" % i] = (done(p).img, 0, 0)
-
-
-# --- effects ------------------------------------------------------------------------------
 
 def radial(size, inner_alpha, outer_alpha, power=1.6):
     p = Pix(size, size)
@@ -524,44 +384,8 @@ def effects(sprites, bullets):
     p.set(0, 3, (0, 0, 0, 0))
     p.set(3, 0, (0, 0, 0, 0))
     sprites["fx.warn_dot"] = (p.img, 2, 2)
-    for r in (16, 32, 48):
-        p = Pix(r, r * 3 // 4)
-        for a in range(r * 4):
-            ang = a * 2 * math.pi / (r * 4)
-            p.set(int(r / 2 + math.cos(ang) * (r / 2 - 1)), int(r * 3 / 8 + math.sin(ang) * (r * 3 / 8 - 1)), W)
-        sprites["fx.warn_%d" % r] = (p.img, r // 2, r * 3 // 8)
-    for f in range(4):
-        p = Pix(12, 12)
-        r = 2 + f * 1.4
-        p.ellipse(6, 6, r, r * 0.9, rgba("ffffff", 230 - f * 50))
-        sprites["fx.puff.%d" % f] = (p.img, 6, 6)
-    for f in range(3):
-        p = Pix(14, 14)
-        r = 3 + f * 2.5
-        for a in range(48):
-            ang = a * math.pi / 24
-            p.set(int(7 + math.cos(ang) * r), int(7 + math.sin(ang) * r), rgba("ffe07a", 230 - f * 60))
-        sprites["fx.echo.%d" % f] = (p.img, 7, 7)
-    # sword swooshes, three frames per direction and swing
-    for d in "dulr":
-        for kind in "abh":
-            for f in range(3):
-                p = Pix(24, 24)
-                span = 1.6 if kind == "h" else 1.2
-                start = {"a": -0.9, "b": 0.9, "h": -1.2}[kind]
-                base = {"d": math.pi / 2, "u": -math.pi / 2, "l": math.pi, "r": 0}[d]
-                for k in range(14):
-                    t = k / 13
-                    if t > (f + 1) / 3 + 0.1:
-                        break
-                    ang = base + start * (1 - 2 * t) * (1 if kind != "b" else -1) * span / 1.2
-                    for rr in range(7, 11):
-                        p.set(int(12 + math.cos(ang) * rr), int(12 + math.sin(ang) * rr), W if rr in (9, 10) else rgba("ffffff", 160))
-                sprites["fx.swoosh.%s%s.%d" % (d, kind, f)] = (p.img, 12, 12)
+    sparks.build(sprites)
     # ambient particles
-    p = Pix(3, 2)
-    p.rect(0, 0, 3, 2, W)
-    sprites["fx.petal"] = (p.img, 1, 1)
     p = Pix(2, 2)
     p.rect(0, 0, 2, 2, W)
     sprites["fx.snow"] = (p.img, 1, 1)
@@ -607,38 +431,7 @@ def projectiles(sprites, bullets):
             raise KeyError("no look for bullet " + name)
         ramp, shape = PROJ[name]
         for f in range(2):
-            p = Pix(10, 10)
-            if shape == "orb":
-                for r, c in ((4.5, ramp[1]), (3.2, ramp[3] if len(ramp) > 3 else ramp[2]), (1.6 + f * 0.6, ramp[-1])):
-                    p.ellipse(5, 5, r, r, c)
-            elif shape == "ring":
-                for a in range(24):
-                    ang = a * math.pi / 12
-                    rr = 3.5 + f * 0.5
-                    p.set(int(5 + math.cos(ang) * rr), int(5 + math.sin(ang) * rr), ramp[-1])
-                p.ellipse(5, 5, 1.5, 1.5, ramp[2])
-            elif shape == "shard":
-                for y in range(1, 9):
-                    hw = min(y - 1, 9 - y) // 2
-                    p.hline(5 - hw, 5 + hw, y, ramp[2] if y > 4 + f else ramp[-1])
-            elif shape == "arrow":
-                p.hline(1, 8, 5, ramp[2])
-                p.set(9, 5, P.STONE[4])
-                p.set(8, 4, P.STONE[4])
-                p.set(8, 6, P.STONE[4])
-                p.set(1, 4, P.RED[3])
-                p.set(1, 6, P.RED[3])
-            elif shape == "web":
-                for a in range(6):
-                    ang = a * math.pi / 3 + f * 0.3
-                    p.line(5, 5, int(5 + math.cos(ang) * 4), int(5 + math.sin(ang) * 4), ramp[-1])
-            elif shape == "star":
-                p.line(5, 1, 5, 9, ramp[-1])
-                p.line(1, 5, 9, 5, ramp[-1])
-                p.ellipse(5, 5, 2, 2, ramp[3] if f else ramp[4])
-            if shape not in ("ring", "web", "arrow"):
-                p.outline(darker(ramp[0], 0.3))
-            sprites["fx.%s.%d" % (name, f)] = (p.img, 5, 5)
+            sprites["fx.%s.%d" % (name, f)] = (sparks.SHOTS[shape](ramp, f).img, 6, 6)
 
 
 def build(sprites, item_table, bullets):

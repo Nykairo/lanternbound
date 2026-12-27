@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import dev.softwarevault.lanternbound.game.combat.Damage;
+import dev.softwarevault.lanternbound.game.data.Blades;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.BossDef.Move;
 import dev.softwarevault.lanternbound.game.data.BossDef.Stage;
@@ -12,6 +13,7 @@ import dev.softwarevault.lanternbound.game.data.EnemyDef;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /**
@@ -168,10 +170,6 @@ public final class Boss extends Enemy {
 	private static EnemyDef defFor(BossDef bd) {
 		return new EnemyDef("boss_" + bd.id(), bd.name(), EnemyDef.Ai.TANK, bd.hpMul(), bd.atkMul(), bd.defMul(),
 				bd.speed(), bd.radius(), false, "", 0, "", 0, true, 0);
-	}
-
-	public int stageIndex() {
-		return stage;
 	}
 
 	public boolean awake() {
@@ -1983,14 +1981,28 @@ public final class Boss extends Enemy {
 		float jitter = level.calm() ? 0 : state == State.DYING ? (float) Math.sin(stateTime * 97) * 1.4f : state == State.WINDUP ? (float) Math.sin(stateTime * 50) * 0.8f : 0;
 		float sx = g.snap(ix + jitter);
 		float sy = g.snap(iy - z);
+		// your own sword, in a hand that isn't yours: up while it makes up its mind, and round when it has
+		float go = state == State.WINDUP || state == State.SHOUT ? 0 : state == State.ACT && stateTime < 0.45f ? Math.min(1, stateTime / 0.18f) : -1;
+		double turn = Math.atan2(Actor.dirY(face), Actor.dirX(face)) + (face == LEFT ? -1 : 1) * (2.7 * Math.max(0, go) - 1.45);
+		int steel = alpha << 24 | Mth.lerpColor(0xFF000000 | Blades.color(level.game.save().hero.weapon), 0xFF1E1430, 0.6f) & 0xFFFFFF;
+		boolean back = Math.sin(turn) < -0.3;
+		if (go >= 0 && back) {
+			Hero.paintBlade(g, level.game, turn, sx + Actor.dirX(face) * 6, sy - 16 + Actor.dirY(face) * 4, 2, steel, alpha << 24 | 0x4C4260);
+		}
 		Hero.paintShadow(g, level.game, level.game.save().hero.look, frame, sx, sy, 2, alpha);
+		if (go >= 0 && !back) {
+			Hero.paintBlade(g, level.game, turn, sx + Actor.dirX(face) * 6, sy - 16 + Actor.dirY(face) * 4, 2, steel, alpha << 24 | 0x4C4260);
+		}
 		if (face != UP) {
-			// two red eyes, a little apart, where the face would be
-			int ex = face == LEFT ? -5 : face == RIGHT ? 1 : -4;
-			int ew = face == DOWN ? 6 : 4;
-			int eye = (Math.min(alpha, 255) << 24) | 0xFF4A3A;
-			g.rect(sx + ex, sy - 36, 2, 2, eye);
-			g.rect(sx + ex + ew, sy - 36, 2, 2, eye);
+			// two red eyes where the hero's own would be, or one from the side; they glow through the dark
+			float ey = sy - 25 + Hero.headY(level.game, frame) * 2;
+			int eye = Math.min(alpha, 255) << 24;
+			Sprite glow = level.sprite("fx.glow_s");
+			for (int ex : face == DOWN ? new int[] {-5, 3} : new int[] {face == LEFT ? -9 : 7}) {
+				g.sprite(glow, sx + ex + 1 - glow.w() / 2, ey + 1 - glow.h() / 2, 1, eye >>> 2 & 0xFF000000 | 0xFF3A2A);
+				g.rect(sx + ex, ey, 3, 3, eye | 0xE83A2C);
+				g.rect(sx + ex + 1, ey, 1, 2, eye | 0xFFC09A);
+			}
 		}
 		boolean blink = state == State.DYING && !level.calm() && (int) (stateTime * 16) % 2 == 0;
 		boolean tell = state == State.WINDUP && level.blink(stateTime, 14);

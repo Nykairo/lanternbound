@@ -581,8 +581,4 @@ public final class Core {
 		}
 		return game;
 	}
-
-	public boolean gameStarted() {
-		return game != null;
-	}
 }

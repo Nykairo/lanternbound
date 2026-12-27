@@ -64,15 +64,6 @@ public final class QuestLog {
 		return completed.getOrDefault(id, 0) > 0;
 	}
 
-	public QuestState byUid(long uid) {
-		for (QuestState q : active) {
-			if (q.uid == uid) {
-				return q;
-			}
-		}
-		return null;
-	}
-
 	public QuestState byId(String id) {
 		for (QuestState q : active) {
 			if (q.id.equals(id)) {

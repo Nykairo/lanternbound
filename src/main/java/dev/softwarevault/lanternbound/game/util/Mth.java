@@ -34,21 +34,10 @@ public final class Mth {
 		return (float) Math.sqrt(dx * dx + dy * dy);
 	}
 
-	public static float dist2(float x1, float y1, float x2, float y2) {
-		float dx = x2 - x1;
-		float dy = y2 - y1;
-		return dx * dx + dy * dy;
-	}
-
 	/** Smoothstep easing, 0..1 in and out. */
 	public static float ease(float t) {
 		t = clamp(t, 0, 1);
 		return t * t * (3 - 2 * t);
-	}
-
-	public static float easeOutBack(float t) {
-		t = clamp(t, 0, 1) - 1;
-		return 1 + t * t * (2.70158f * t + 1.70158f);
 	}
 
 	public static float easeOutCubic(float t) {

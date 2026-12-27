@@ -25,7 +25,7 @@ ysolde: It's stirring. I saw it lift its head. Go to the north glade, carefully.
 
 === lw_glade
 ?level 15 -> lw_glade_fight
-~: The great stag turns its head toward you. Its eyes are grey and empty. You decide, very quickly, that you're not ready.
+~: The great stag turns its head towards you. Its eyes are grey and empty. You decide, very quickly, that you're not ready.
 ~: (Reach {gold}level 15{/} before you face the Moonhart.)
 ! unflag trig.lw_glade
 

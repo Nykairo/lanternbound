@@ -352,6 +352,8 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 
 	/** The card, the tracker and the chat line over a real world, as they look while SkyBlock is played. */
 	private static void overlay(ClientGameTestContext ctx) {
+		// before the first card comes up, so that its words are in the chat as well
+		ctx.runOnClient(mc -> LanternboundClient.core().settings.chatNotices = true);
 		try (var world = ctx.worldBuilder().create()) {
 			ctx.waitTicks(100);
 			ctx.runOnClient(mc -> {
@@ -359,7 +361,6 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 				long now = System.currentTimeMillis();
 				core.tracker.onScoreboard("SKYBLOCK", java.util.List.of(" \u23E3 Village", "Purse: 1,234"), now);
 				core.tracker.onTabList(java.util.List.of("Area: Hub", " Profile: Mango"));
-				core.settings.chatNotices = true;
 				var quests = core.active().quests;
 				quests.active.clear();
 				quests.accept(core.quests.get("lv_market"), skill -> 20, now);

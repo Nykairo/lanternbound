@@ -95,7 +95,7 @@ public final class Items {
 		weapon("songblade", "Songblade", 77, 222, 14, Effect.COOLDOWN, 0.25f, 28700, "Every swing is a note and every fight is a chorus.");
 		weapon("first_light", "First Light", 80, 240, 18, Effect.BURN, 0.45f, 0, "The first ray of the first morning in a thousand years.");
 
-		armor("traveler_coat", "Traveler's Coat", 1, 1, 0, 0, "Patched in four places. Five, now.");
+		armor("traveler_coat", "Traveller's Coat", 1, 1, 0, 0, "Patched in four places. Five, now.");
 		armor("padded_vest", "Padded Vest", 4, 4, 12, 80, "Stuffed with Haybarrow straw. Smells like summer.");
 		armor("glimmerweave", "Glimmerweave", 8, 8, 26, 0, "Mayor Bramble's thank-you. A little too fancy.");
 		armor("bark_mail", "Bark Mail", 12, 12, 40, 480, "Living bark, pressed thin. Water it occasionally.");
@@ -281,6 +281,7 @@ public final class Items {
 		recipe("star_compass", 1500, "star_wick", 3, "owl_down", 2);
 		recipe("lull_shell", 1800, "dream_pearl", 4, "silver_spoon", 2);
 		recipe("hourglass_charm", 2100, "gulp_scale", 3, "mill_gear", 3);
+		recipe("dawn_feather", 600, "dawn_dust", 5, "lark_quill", 2);
 	}
 
 	private Items() {

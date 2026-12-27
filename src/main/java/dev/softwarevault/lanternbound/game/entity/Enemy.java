@@ -348,20 +348,24 @@ public class Enemy extends Actor {
 				}
 			}
 			case WINDUP -> {
-				if (phaseTime > 0.3f) {
+				if (phaseTime > HOP_WAIT) {
 					setPhase(Phase.ACT);
 					level.game.audio().play("hop", 0.35f, level.rng.range(0.9f, 1.2f));
 				}
 			}
 			case ACT -> {
-				float air = 0.55f;
-				float k = Math.min(1, phaseTime / air);
+				float k = Math.min(1, phaseTime / HOP_AIR);
 				z = (float) Math.sin(k * Math.PI) * 18;
-				steer(level, actX, actY, def.speed() * 1.5f, dt, false);
+				// straight for the mark, so that it is there when the hop is over; or down where something is in the way
+				float part = Math.min(1, dt / Math.max(dt, HOP_AIR - phaseTime + dt));
+				if (!level.move(this, (actX - x) * part, (actY - y) * part, false)) {
+					actX = x;
+					actY = y;
+				}
 				if (k >= 1) {
 					z = 0;
 					level.fx.splash(x, y, def.glow() != 0 ? 0xFFF5862A : 0xFFB4D86B);
-					if (distTo(t) < 20 + t.radius) {
+					if (Hazard.floorDist(t.x - x, t.y - y) < LANDING + t.radius * 0.5f) {
 						hit(level, t, 1.1f, 140);
 					}
 					setPhase(Phase.RECOVER);
@@ -448,7 +452,7 @@ public class Enemy extends Actor {
 				}
 			}
 			case ACT -> {
-				boolean free = level.move(this, actX * def.speed() * 3.4f * dt, actY * def.speed() * 3.4f * dt, false);
+				boolean free = level.move(this, actX * def.speed() * DASH * dt, actY * def.speed() * DASH * dt, false);
 				if (phaseTime % 0.08f < dt) {
 					level.fx.dust(x, y);
 				}
@@ -458,7 +462,7 @@ public class Enemy extends Actor {
 					level.game.audio().play("thud", 0.5f, 0.8f);
 					setPhase(Phase.RECOVER);
 					cooldown = 0.6f;
-				} else if (phaseTime > 0.75f) {
+				} else if (phaseTime > DASH_TIME) {
 					setPhase(Phase.RECOVER);
 				}
 			}
@@ -483,12 +487,12 @@ public class Enemy extends Actor {
 				}
 			}
 			case WINDUP -> {
-				if (phaseTime > 0.9f) {
+				if (phaseTime > SLAM_WAIT) {
 					level.camera.shake(3.5f);
 					level.game.audio().play("slam", 0.7f, level.rng.range(0.85f, 1f));
 					level.fx.ring(x, y, slamRadius(), 0xFFFFB070);
 					for (Entity e : level.entities) {
-						if (e instanceof Hero h && !h.down() && h.distTo(x, y) < slamRadius() + h.radius) {
+						if (e instanceof Hero h && !h.down() && Hazard.floorDist(h.x - x, h.y - y) < slamRadius() + h.radius * 0.5f) {
 							hit(level, h, 1.6f, 200);
 						}
 					}
@@ -503,6 +507,14 @@ public class Enemy extends Actor {
 			}
 		}
 	}
+
+	/** How far round the spot a hopper comes down on it hurts. */
+	private static final float LANDING = 20;
+	private static final float HOP_WAIT = 0.3f;
+	private static final float HOP_AIR = 0.55f;
+	private static final float SLAM_WAIT = 0.9f;
+	private static final float DASH = 3.4f;
+	private static final float DASH_TIME = 0.75f;
 
 	private float slamRadius() {
 		return def.elite() ? 38 : 30;
@@ -646,15 +658,20 @@ public class Enemy extends Actor {
 		}
 		Sprite shadow = level.sprite(radius > 8 ? "fx.shadow_l" : "fx.shadow");
 		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x55000000);
+		if (phase == Phase.ACT && def.ai() == Ai.HOPPER) {
+			warn(g, actX - (x - ix), actY - (y - iy), LANDING, (HOP_WAIT + phaseTime) / (HOP_WAIT + HOP_AIR));
+		}
 		if (phase == Phase.WINDUP) {
 			float pulse = level.calm() ? 0.6f : 0.5f + 0.5f * (float) Math.sin(phaseTime * 22);
 			int a = (int) (90 + 120 * pulse);
 			switch (def.ai()) {
-				case TANK -> warn(g, level, actX - (x - ix), actY - (y - iy), slamRadius(), a);
-				case HOPPER -> warn(g, level, actX - (x - ix), actY - (y - iy), 14, a);
+				case TANK -> warn(g, actX - (x - ix), actY - (y - iy), slamRadius(), phaseTime / SLAM_WAIT);
+				case HOPPER -> warn(g, actX - (x - ix), actY - (y - iy), LANDING, phaseTime / (HOP_WAIT + HOP_AIR));
 				case CHARGER -> {
+					// as many dots as the dash is long
 					Sprite dot = level.sprite("fx.warn_dot");
-					for (int i = 1; i <= 6; i++) {
+					int dots = Math.round(def.speed() * DASH * DASH_TIME / 14);
+					for (int i = 1; i <= dots; i++) {
 						g.sprite(dot, g.snap(ix + actX * i * 14) - 2, g.snap(iy + actY * i * 14) - 2, 1, (a << 24) | 0xFF7060);
 					}
 				}
@@ -664,10 +681,12 @@ public class Enemy extends Actor {
 		}
 	}
 
-	private static void warn(Canvas g, Level level, float cx, float cy, float r, int alpha) {
-		String name = r <= 16 ? "fx.warn_16" : r <= 32 ? "fx.warn_32" : "fx.warn_48";
-		Sprite s = level.sprite(name);
-		g.sprite(s, g.snap(cx - s.w() / 2f), g.snap(cy - s.h() / 2f), 1, (alpha << 24) | 0xFF6050);
+	/** Where a blow is about to land, exactly as wide as it hurts; it fills up until it does. */
+	private static void warn(Canvas g, float cx, float cy, float r, float progress) {
+		float p = Math.min(1, progress);
+		Boss.disc(g, cx, cy, r, ((int) (30 + 50 * p) << 24) | 0xFF4030);
+		Boss.disc(g, cx, cy, r * p, 0x50FF8060);
+		Boss.ellipse(g, cx, cy, r, 0xC0FF7050);
 	}
 
 	@Override

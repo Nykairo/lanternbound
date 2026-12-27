@@ -31,16 +31,6 @@ public final class Regions {
 		return new ArrayList<>(ALL.values());
 	}
 
-	/** The region whose board covers this SkyBlock island, if any. */
-	public static RegionDef forIsland(Island island) {
-		for (RegionDef r : ALL.values()) {
-			if (r.islands().contains(island)) {
-				return r;
-			}
-		}
-		return null;
-	}
-
 	private static void add(String id, String name, String tagline, EnumSet<Island> islands, int level,
 			List<String> foes, String elite, String music, String ambience, int mx, int my,
 			char floor, char wall, List<String> obstacles, String set, boolean side) {

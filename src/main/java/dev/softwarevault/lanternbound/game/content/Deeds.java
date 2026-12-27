@@ -70,10 +70,6 @@ final class Deeds {
 		return Goal.deed("kill:" + foe, n, "Defeat " + n + " " + plural(Enemies.get(foe).name(), n));
 	}
 
-	static Goal huntIn(String region, int n) {
-		return Goal.deed("kill@" + region, n, "Defeat " + n + " foes on patrol " + where(region));
-	}
-
 	static Goal elites(String region, int n) {
 		return Goal.deed("elite@" + region, n, "Defeat " + n + " elite foe" + (n == 1 ? "" : "s") + " " + where(region));
 	}

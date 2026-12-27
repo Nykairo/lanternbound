@@ -134,7 +134,7 @@ public final class Ui {
 	public void cursor(Canvas g, float x, float y, float time) {
 		Sprite s = atlas.get("ui.cursor");
 		float bob = (float) Math.sin(time * 6) * 1.2f;
-		g.sprite(s, Math.round(x + bob), y, 1, Canvas.WHITE);
+		g.sprite(s, Math.round(x + bob), y - s.oy(), 1, Canvas.WHITE);
 	}
 
 	public void fade(Canvas g, float alpha) {

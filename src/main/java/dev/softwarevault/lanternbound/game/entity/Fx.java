@@ -174,14 +174,14 @@ public final class Fx {
 		p.vy = -14;
 	}
 
-	public void swoosh(Hero hero, int facing, int step) {
-		P p = make(Kind.SWOOSH, hero.x, hero.y, 0.16f);
-		String dir = Actor.DIR[facing];
-		p.frames = frames("fx.swoosh." + dir + (step == 2 ? "h" : (step % 2 == 0 ? "a" : "b")), 3);
+	/** The arc of a blade round whoever swings it, dyed by what the blade does. */
+	public void swoosh(Hero hero, int facing, int step, int color) {
+		P p = make(Kind.SWOOSH, hero.x, hero.y, step == 2 ? 0.2f : 0.16f);
+		p.frames = frames("fx.swoosh." + Actor.DIR[facing] + (step == 2 ? "h" : step % 2 == 0 ? "a" : "b"), 4);
 		p.follow = hero;
-		p.ox = Actor.dirX(facing) * 11;
-		p.oy = -7 + Actor.dirY(facing) * 9;
-		p.color = 0xF0FFFFFF;
+		p.ox = Actor.dirX(facing) * 2;
+		p.oy = -7 + Actor.dirY(facing) * 3;
+		p.color = 0xFF000000 | color;
 	}
 
 	/** A small heart that drifts up, for a pat well given. */
@@ -300,7 +300,7 @@ public final class Fx {
 				float fx = p.follow != null ? p.follow.lerpX(alpha) : p.x;
 				float fy = p.follow != null ? p.follow.lerpY(alpha) : p.y;
 				Sprite s = p.frames[Math.min(p.frames.length - 1, (int) (t * p.frames.length))];
-				g.sprite(s, g.snap(fx - camX + p.ox - s.w() / 2f), g.snap(fy - camY + p.oy - s.h() / 2f), 1, p.color);
+				g.sprite(s, g.snap(fx - camX + p.ox) - s.ox(), g.snap(fy - camY + p.oy) - s.oy(), 1, p.color);
 			}
 		}
 	}

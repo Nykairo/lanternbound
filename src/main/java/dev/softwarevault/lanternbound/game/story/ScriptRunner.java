@@ -72,11 +72,6 @@ public final class ScriptRunner {
 		waiting = false;
 	}
 
-	public void resumeAt(String target) {
-		waiting = false;
-		goTo(target);
-	}
-
 	public void stop() {
 		finished = true;
 		current = null;

@@ -8,7 +8,7 @@ colour of its own is a grey layer of its own, like the small figure in hero.py:
 """
 import numpy as np
 
-from px import Pix, mix
+from px import Pix, mix, trim
 import palette as P
 from clay import rough
 import faces
@@ -196,4 +196,4 @@ def layers(pose):
 def build(sprites):
     for pose in POSES:
         for name, p in layers(pose).items():
-            sprites["hero.%s.doll%s" % (name, pose)] = (p.img, ANCHOR[0], ANCHOR[1])
+            sprites["hero.%s.doll%s" % (name, pose)] = trim(p.img, ANCHOR[0], ANCHOR[1])

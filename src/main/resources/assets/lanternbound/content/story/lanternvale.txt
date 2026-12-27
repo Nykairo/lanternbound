@@ -245,7 +245,7 @@ quill: Try "A Lamplighter's Almanac", or "One Hundred Uses for a Spark". Avoid "
 
 === quill_after
 ?flag ch1.quill -> quill_after_idle
-quill(worried): I've been reading. Every lantern that went out, went out facing the same direction. Up. Toward the very top of the sky.
+quill(worried): I've been reading. Every lantern that went out, went out facing the same direction. Up. Towards the very top of the sky.
 quill: The oldest maps mark a place up there. The {still}Still Court{/}. Every one of them says the same thing about it.
 quill: "Here it is always evening." That's all. No other notes. Just that.
 quill: I don't know what it means. But I think whatever is putting out the lanterns, it starts there.
@@ -337,7 +337,7 @@ sexton(angry): And now the bell won't stop! It's inside me. It rings in my teeth
 ~: The grey drains out of the chapel like water out of a bath. Somewhere below, a bell rings once, softly, and stops.
 sexton(sad): I... I'm sorry. I held on so hard that I forgot what I was holding on for.
 sexton: Take the light back to the lantern. Let the dead rest. I think they've been waiting for someone to tell them they could.
-~: You lift your lantern toward the great lamp in the square. Pip leaps out, a streak of gold across the dusk.
+~: You lift your lantern towards the great lamp in the square. Pip leaps out, a streak of gold across the dusk.
 ! sound relight
 ! shake 3
 ~: Lanternvale's great lantern blazes back to life. The humming stops. Somewhere in town, a baby laughs.

@@ -10,8 +10,6 @@ public final class Colors {
 	public static final int INK = 0xFF1B1426;
 	public static final int SHADOW = 0xFF120D1C;
 	public static final int NIGHT = 0xFF221C3A;
-	public static final int PANEL = 0xFF2C2140;
-	public static final int PANEL_LIGHT = 0xFF3D2F57;
 	public static final int TEXT = 0xFFF4EEDC;
 	public static final int TEXT_DIM = 0xFFA7A0B8;
 	public static final int TEXT_FAINT = 0xFF6E6884;
@@ -23,7 +21,6 @@ public final class Colors {
 	public static final int GREEN = 0xFF7CB54F;
 	public static final int GREEN_LIGHT = 0xFFB4D86B;
 	public static final int BLUE = 0xFF62B6DF;
-	public static final int BLUE_DARK = 0xFF23649A;
 	public static final int VIOLET = 0xFFA87FD0;
 	public static final int TEAL = 0xFF71D5C2;
 	public static final int STILL = 0xFFA7A5B3;

@@ -10,6 +10,7 @@ import dev.softwarevault.lanternbound.game.combat.Damage;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.content.Bestiary;
 import dev.softwarevault.lanternbound.game.content.Hats;
+import dev.softwarevault.lanternbound.game.data.Blades;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
@@ -348,7 +349,40 @@ public class Hero extends Actor {
 		}
 		noise++;
 		level.game.audio().play(step == 2 ? "swing_heavy" : "swing", 0.6f, 0.95f + step * 0.06f + level.rng.range(-0.04f, 0.04f));
-		level.fx.swoosh(this, facing, step);
+		level.fx.swoosh(this, facing, step, Mth.lerpColor(0xFF000000 | Blades.color(data.weapon), 0xFFFFFFFF, 0.45f));
+	}
+
+	/** Half the angle of a plain and of a heavy swing, and the time the blade takes for it; matches tools/art/sparks.py. */
+	private static final float[] SWEEP = {1.28f, 1.75f};
+	private static final float[] SWEEP_TIME = {0.16f, 0.2f};
+	private static final int TURNS = 24;
+
+	/** The blade in the hand, turning just ahead of the arc it leaves. Up there it is behind the hero, else in front. */
+	private void blade(Canvas g, Level level, float ix, float iy, int alpha, boolean behind) {
+		if (state != State.ATTACK || stateTime > swingTime() * 0.85f) {
+			return;
+		}
+		int heavy = combo == 2 ? 1 : 0;
+		float go = Mth.clamp(stateTime / SWEEP_TIME[heavy] * 1.12f, 0, 1);
+		float way = combo == 1 ? -1 : 1;
+		if (facing == LEFT) {
+			way = -way;
+		}
+		double a = Math.atan2(dirY(facing), dirX(facing)) + way * SWEEP[heavy] * (2 * go - 1);
+		if (Math.sin(a) < -0.3 != behind) {
+			return;
+		}
+		paintBlade(g, level.game, a, ix + dirX(facing) * 3, iy - 8 + dirY(facing) * 2, 1,
+				alpha << 24 | Blades.color(data.weapon), alpha << 24 | 0xFFFFFF);
+	}
+
+	/** A sword held at (hx, hy), pointing along the angle {@code a}, with a colour for its steel and one for its hilt. */
+	public static void paintBlade(Canvas g, Game game, double a, float hx, float hy, int scale, int steel, int hilt) {
+		int k = Math.floorMod((int) Math.round(a / (Math.PI * 2) * TURNS), TURNS);
+		Sprite grip = game.atlas().get("fx.hilt." + k);
+		g.sprite(grip, hx - grip.ox() * scale, hy - grip.oy() * scale, scale, hilt);
+		Sprite blade = game.atlas().get("fx.steel." + k);
+		g.sprite(blade, hx - blade.ox() * scale, hy - blade.oy() * scale, scale, steel);
 	}
 
 	private float swingTime() {
@@ -562,14 +596,17 @@ public class Hero extends Actor {
 			case ATK_UP -> {
 				atkBuff = item.power();
 				atkBuffTime = item.seconds();
+				drank(level, 0, item, "Attack");
 			}
 			case DEF_UP -> {
 				defBuff = item.power();
 				defBuffTime = item.seconds();
+				drank(level, 1, item, "Defense");
 			}
 			case SPEED_UP -> {
 				speedBuff = item.power();
 				speedBuffTime = item.seconds();
+				drank(level, 2, item, "Speed");
 			}
 			default -> {
 				return false;
@@ -581,12 +618,24 @@ public class Hero extends Actor {
 		return true;
 	}
 
-	public float buffTime(int which) {
-		return switch (which) {
-			case 0 -> Math.max(0, atkBuffTime);
-			case 1 -> Math.max(0, defBuffTime);
-			default -> Math.max(0, speedBuffTime);
-		};
+	/** What the running attack, defense and speed boost were drunk as. */
+	private final ItemDef[] drunk = new ItemDef[3];
+
+	private void drank(Level level, int which, ItemDef item, String what) {
+		drunk[which] = item;
+		if (level != null) {
+			level.fx.text(x, y - 26, what + " +" + Math.round(item.power() * 100) + "%", 0xFFFFE07A, 1.2f);
+		}
+	}
+
+	/** The drink behind the attack (0), defense (1) or speed (2) boost, or null when none is running. */
+	public ItemDef boost(int which) {
+		return boostLeft(which) > 0 ? drunk[which] : null;
+	}
+
+	/** Seconds until a boost wears off. */
+	public float boostLeft(int which) {
+		return Math.max(0, which == 0 ? atkBuffTime : which == 1 ? defBuffTime : speedBuffTime);
 	}
 
 	// --- getting hurt -------------------------------------------------------------
@@ -610,16 +659,28 @@ public class Hero extends Actor {
 		return hit;
 	}
 
+	private ItemDef feather() {
+		ItemDef best = null;
+		for (ItemDef d : Items.all()) {
+			if (d.effect() == ItemDef.Effect.REVIVE && data.count(d.id()) > 0 && (best == null || d.power() < best.power())) {
+				best = d;
+			}
+		}
+		return best;
+	}
+
 	private void enterDown(Level level) {
 		if (state == State.DOWN) {
 			return;
 		}
-		// a phoenix feather catches you once
-		if (this.getClass() == Hero.class && data.count("phoenix_feather") > 0) {
-			data.give("phoenix_feather", -1);
-			hp = Math.round(maxHp * 0.5f);
+		// a feather from the bag catches you once, the plainest one first
+		ItemDef feather = this.getClass() == Hero.class ? feather() : null;
+		if (feather != null) {
+			data.give(feather.id(), -1);
+			hp = Math.max(1, Math.round(maxHp * feather.power()));
 			invulnerable = 2f;
 			level.fx.ring(x, y - 8, 40, 0xFFFFA060);
+			level.fx.text(x, y - 28, feather.name() + "!", 0xFFFFC080, 1.6f);
 			level.game.audio().play("revive", 0.8f, 1f);
 			return;
 		}
@@ -669,7 +730,9 @@ public class Hero extends Actor {
 		}
 		// see-through instead of blinking on a calm screen
 		int alpha = state == State.DOWN ? 170 : shaken && level.calm() ? 150 : 255;
+		blade(g, level, g.snap(ix), g.snap(iy - z), alpha, true);
 		draw(g, level.game, frameName(), g.snap(ix + poseX), g.snap(iy - z), alpha, flash > 0);
+		blade(g, level, g.snap(ix), g.snap(iy - z), alpha, false);
 		if (rooted > 0 && state != State.DOWN) {
 			drawHeld(g, g.snap(ix), g.snap(iy), rooted);
 		}
@@ -778,10 +841,10 @@ public class Hero extends Actor {
 		for (int part : HeroLook.DRAW_ORDER) {
 			int tint = HeroLook.tone(look, part, mine);
 			if (tint >>> 24 != 0) {
-				g.sprite(fr.layers[part], left, top, 1, a | (shadow ? Mth.lerpColor(tint, 0xFF140E20, 0.78f) : tint) & 0xFFFFFF);
+				g.draw(fr.layers[part], x, feet, a | (shadow ? Mth.lerpColor(tint, 0xFF140E20, 0.78f) : tint) & 0xFFFFFF);
 			}
 		}
-		g.sprite(fr.layers[BODY], left, top, 1, a | (shadow ? 0x3A3048 : 0xFFFFFF));
+		g.draw(fr.layers[BODY], x, feet, a | (shadow ? 0x3A3048 : 0xFFFFFF));
 		if (Hats.exists(look.hat)) {
 			g.sprite(game.atlas().get("hat." + look.hat + ".big"), left, top + fr.headY, 1, a | (shadow ? 0x4A3E5E : 0xFFFFFF));
 		}
@@ -800,6 +863,11 @@ public class Hero extends Actor {
 	private static Atlas framesFrom;
 
 	/** One frame: its layers, which way it looks (0 when a hat would not sit on it) and where its head went. */
+	/** How many pixels lower the head is in a pose than when the hero stands still. */
+	static int headY(Game game, String frame) {
+		return frame(game, frame).headY;
+	}
+
 	private record Frame(Sprite[] layers, char view, int headX, int headY) {
 	}
 

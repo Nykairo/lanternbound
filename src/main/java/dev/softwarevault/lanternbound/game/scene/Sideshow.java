@@ -398,8 +398,7 @@ final class Sideshow {
 			level.fx.sparks(cake.x() + level.rng.range(-26f, 26f), cake.y() - level.rng.range(14f, 44f), 5, paper[i % paper.length]);
 		}
 		for (Npc n : guests) {
-			n.emote = "heart";
-			n.emoteTime = 2f;
+			n.emote("heart", 2f);
 		}
 		world.banner("Happy story-day!", years + " of " + save().hero.name + ". There was a present in the cake: " + gift);
 	}

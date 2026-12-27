@@ -309,12 +309,21 @@ public final class RetireScene extends Scene {
 				}
 			}
 		}
-		String frame = rise < 1 ? "atkr" + ((int) (lt * 5) % 3) : "idler" + ((int) (lt * 2) % 2);
+		int knock = (int) (lt * 7) % 4;
+		String frame = rise < 1 ? "atkr" + (knock == 0 ? 0 : 1) : "idler" + ((int) (lt * 2) % 2);
 		s.shadow(HOUSE_X - 8, FEET, 0.3f);
 		hero(s, frame, HOUSE_X - 8, FEET, 0, 255);
+		if (rise < 1) {
+			hammer(s, Math.min(knock, 2));
+		}
 		if (rise >= 1) {
 			smoke(s, lt);
 		}
+	}
+
+	private void hammer(Stage s, int pose) {
+		Sprite h = game.atlas().get("fx.hammer." + pose);
+		s.sprite(h, HOUSE_X - (pose == 0 ? 2 : 5) - h.ox(), FEET - (pose == 0 ? 11 : 7) - h.oy(), 0xFFFFFFFF);
 	}
 
 	private void smoke(Stage s, float lt) {

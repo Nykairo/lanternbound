@@ -98,8 +98,8 @@ def check(sprites):
     need += ["ui.cursor", "ui.next", "ui.pin", "ui.mark", "ui.missing", "ui.marker_story", "ui.marker_quest",
              "ui.corner", "ui.corner.tr", "ui.corner.bl", "ui.corner.br", "ui.corner_light"]
     need += ["fx.shadow", "fx.shadow_s", "fx.shadow_l", "fx.dark_hole", "fx.glow_s", "fx.glow_m", "fx.glow_l", "fx.echo_orb",
-             "fx.warn_dot", "fx.warn_16", "fx.warn_32", "fx.warn_48", "fx.star", "fx.plus", "fx.petal", "fx.snow", "fx.ash",
-             "fx.mote", "sky.cloud0", "sky.dark0", "sky.isle0", "fx.p_bolt.0", "fx.glimmer.0", "fx.puff.0", "fx.echo.0", "fx.swoosh.da.0"]
+             "fx.warn_dot", "fx.star", "fx.plus", "fx.petal", "fx.snow", "fx.ash",
+             "fx.mote", "sky.cloud0", "sky.dark0", "sky.isle0", "fx.p_bolt.0", "fx.glimmer.0", "fx.puff.0", "fx.echo.0", "fx.swoosh.da.3", "fx.steel.23", "fx.hilt.23", "fx.hammer.2"]
     need += ["map.world", "map.fog", "map.node", "map.node_lit", "title.logo", "title.lantern", "title.lantern_big", "title.bank0", "title.bank1"]
     need += ["title.isle%d" % i for i in range(5)]
     need += ["retire." + n for n in ("house", "house_snow", "glow", "glow_snow", "planks", "bench", "bed", "quilt", "lantern", "stone",

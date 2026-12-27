@@ -55,6 +55,7 @@ public final class Hud {
 		if (world.inArena()) {
 			combatMode(g, 4, partner != null ? 68 : 46);
 		}
+		boosts(g, hero, 4, partner != null ? world.inArena() ? 86 : 68 : world.inArena() ? 64 : 46);
 		if (!onTop) {
 			return; // a dialog box or a popup owns the middle and the bottom of the screen
 		}
@@ -108,6 +109,25 @@ public final class Hud {
 			color = Mth.withAlpha(Colors.GOLD_LIGHT, glow);
 		}
 		f.shadow(g, label, x + 5 + kw + 4, y + 4, color);
+	}
+
+	private static final int[] BOOST = {Colors.RED, 0xFF7FA8E0, Colors.GREEN};
+
+	/** What the hero drank, each with a line that shrinks as it wears off. */
+	private void boosts(Canvas g, Hero hero, int x, int y) {
+		for (int i = 0; i < BOOST.length; i++) {
+			ItemDef drink = hero.boost(i);
+			if (drink == null) {
+				continue;
+			}
+			float left = hero.boostLeft(i);
+			boolean going = left < 5 && !game.settings().calm && left * 3 % 1 < 0.4f;
+			g.rect(x, y, 18, 21, 0xE6120D1C);
+			g.rect(x + 1, y + 1, 16, 16, 0xFF2E2347);
+			game.ui().centered(g, drink.icon(), x + 9, y + 9, going ? 0x70FFFFFF : Canvas.WHITE);
+			g.rect(x + 1, y + 18, Math.max(1, 16 * left / drink.seconds()), 2, BOOST[i]);
+			x += 20;
+		}
 	}
 
 	private void autoNote(Canvas g) {
@@ -270,7 +290,7 @@ public final class Hud {
 			} else if (hero.spark >= Hero.SKILL_COST[i]) {
 				g.rect(sx + 1, y + 1, 18, 1, 0x66FFE07A);
 			}
-			ui.keycap(g, sx + 11, y - 4, game.input().key(keys[i]));
+			ui.keycap(g, sx + 12, y - 6, game.input().key(keys[i]));
 		}
 		// quick item
 		int qx = x + 4 * 22 + 6;
@@ -284,7 +304,7 @@ public final class Hud {
 			String c = "" + n;
 			f.outline(g, c, qx + 19 - f.width(c), y + 12, Colors.TEXT, 0xFF120D1C);
 		}
-		ui.keycap(g, qx + 11, y - 4, game.input().key(Button.ITEM));
+		ui.keycap(g, qx + 12, y - 6, game.input().key(Button.ITEM));
 	}
 
 	private void hints(Canvas g) {

@@ -1,6 +1,7 @@
 package dev.softwarevault.lanternbound.client;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -48,7 +49,19 @@ final class GameScreen extends Screen {
 	public void added() {
 		super.added();
 		lastFrame = System.nanoTime();
+		nameKeys();
 		game.open();
+	}
+
+	/** Keys are told apart by where they are, so hints show the letter this keyboard has there (Z for W in France). */
+	private void nameKeys() {
+		Object[][] letters = {{Button.UP, "w"}, {Button.DOWN, "s"}, {Button.LEFT, "a"}, {Button.RIGHT, "d"}, {Button.ATTACK, "j"},
+				{Button.INTERACT, "e"}, {Button.ITEM, "q"}, {Button.MAP, "m"}, {Button.QUESTS, "l"}, {Button.AUTO, "f"},
+				{Button.PHOTO, "p"}};
+		for (Object[] l : letters) {
+			String name = InputConstants.getKey("key.keyboard." + l[1]).getDisplayName().getString().toUpperCase(Locale.ROOT);
+			game.input().setKey((Button) l[0], name.matches("[A-Z]") ? name : ((String) l[1]).toUpperCase(Locale.ROOT));
+		}
 	}
 
 	@Override

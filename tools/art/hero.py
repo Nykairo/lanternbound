@@ -319,25 +319,6 @@ def seated(head, body, drop):
     return out
 
 
-# small arm/sword overlays for the attack poses
-SWORD_DOWN = [
-    "..x.",
-    ".xX.",
-    ".xX.",
-    "ojjo",
-]
-SWORD_SIDE = [
-    "xxxxxjo",
-    "XXXXXjo",
-]
-SWORD_UP = [
-    "ojjo",
-    ".Xx.",
-    ".Xx.",
-    "..x.",
-]
-
-
 def frames():
     """Returns {name: (layers dict, ox, oy)} for every hero frame."""
     out = {}
@@ -353,20 +334,10 @@ def frames():
         for i, phase in enumerate(WALK_CYCLE):
             bob = 1 if phase == "stand" else 0
             out["walk%s%d" % (d, i)] = compose(head, body, legs[phase], bob=bob, beard=beard)
-        # attack: wind-up, strike, follow-through
-        if d == "d":
-            extra = [([(SWORD_DOWN)], 0, 0)]
-            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
-            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_DOWN, 11, 17)], beard=beard)
-            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_DOWN, 10, 18)], beard=beard)
-        elif d == "u":
-            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
-            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_UP, 2, 9)], beard=beard)
-            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_UP, 3, 10)], beard=beard)
-        else:
-            out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
-            out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, extra=[(SWORD_SIDE, -3, 16)], beard=beard)
-            out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, extra=[(SWORD_SIDE, -2, 17)], beard=beard)
+        # attack: wind-up, strike, follow-through; the blade is a picture of its own (sparks.py)
+        out["atk%s0" % d] = compose(head, body, legs["stand"], bob=1, beard=beard)
+        out["atk%s1" % d] = compose(head, body, legs["stepA"], bob=0, beard=beard)
+        out["atk%s2" % d] = compose(head, body, legs["stand"], bob=0, beard=beard)
         # hurt: knocked back a pixel with squinted eyes handled by the flash
         out["hurt%s0" % d] = compose(head, body, legs["stand"], bob=1, head_dx=1 if d != "l" else -1, beard=beard)
         # roll: squashed, legs tucked

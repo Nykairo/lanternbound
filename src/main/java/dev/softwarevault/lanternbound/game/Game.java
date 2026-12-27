@@ -54,7 +54,6 @@ public final class Game {
 	private final List<Scene> toAdd = new ArrayList<>();
 	private double accumulator;
 	private float time;
-	private boolean open;
 	private WorldScene world;
 	private int[] lastView = {320, 180};
 
@@ -199,16 +198,15 @@ public final class Game {
 
 	// --- the window opening and closing ---------------------------------------------
 
-	/** The game window was opened. */
 	/** True while the top scene wants typed text rather than key presses (name entry). */
 	public boolean wantsText() {
 		Scene top = top();
 		return top != null && top.wantsText();
 	}
 
+	/** The game window was opened. */
 	public void open() {
 		core.ensureAccount();
-		open = true;
 		input.releaseAll();
 		if (scenes.isEmpty() && toAdd.isEmpty()) {
 			push(new TitleScene(this));
@@ -222,15 +220,10 @@ public final class Game {
 
 	/** The game window was closed (the session stays around for next time). */
 	public void closed() {
-		open = false;
 		input.releaseAll();
 		storePosition();
 		core.saveActive(false);
 		audio.music(null);
-	}
-
-	public boolean isOpen() {
-		return open;
 	}
 
 	/** Asks the platform to close the window. */

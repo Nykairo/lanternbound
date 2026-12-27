@@ -442,8 +442,7 @@ public final class StoryHost implements ScriptRunner.Host {
 			case "emote" -> {
 				Npc npc = level.npc(a[0]);
 				if (npc != null) {
-					npc.emote = a[1];
-					npc.emoteTime = 1.6f;
+					npc.emote(a[1], 1.6f);
 					game.audio().play("emote", 0.5f, 1f);
 				}
 			}

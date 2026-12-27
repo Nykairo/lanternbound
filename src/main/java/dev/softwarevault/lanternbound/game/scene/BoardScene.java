@@ -187,7 +187,7 @@ public final class BoardScene extends Scene {
 		if (region.equals(QuestLog.COOP_BOARD) && s.coop != null && offers.size() < 4) {
 			// the empty fourth spot explains how partner notices work
 			String tip = s.coop.code.equals("card") ? "Swap partner cards now and then. Whatever either of you does adds up."
-					: "Best with a friend. Once you use their partner card, both of you count toward these.";
+					: "Best with a friend. Once you use their partner card, both of you count towards these.";
 			int[] c = card(3);
 			List<String> lines = f.wrap(tip, c[2] - 14);
 			int ty = c[1] + c[3] / 2 - lines.size() * 5;

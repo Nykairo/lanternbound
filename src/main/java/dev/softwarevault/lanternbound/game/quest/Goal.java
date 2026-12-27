@@ -190,11 +190,6 @@ public final class Goal {
 		return new Goal(Kind.SKILL_HITS, skill, Set.of(), zones(zones), null, 0, count, 0);
 	}
 
-	/** Skill XP earned in particular zones, scaled like {@link #xp}. */
-	public static Goal xpIn(Skill skill, double scale, double floor, String... zones) {
-		return new Goal(Kind.SKILL_XP, skill, Set.of(), zones(zones), null, 0, floor, scale);
-	}
-
 	/** The same goal, with its places described in a few words, like "in the mithril veins". */
 	public Goal called(String place) {
 		return new Goal(kind, skill, islands, areas, place, filter, min, amount, scale);

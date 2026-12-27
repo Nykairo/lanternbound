@@ -27,7 +27,9 @@ import dev.softwarevault.lanternbound.game.util.Mth;
 public final class Overlay {
 	/** How long a card stays, and how long it takes to slide in and out. */
 	static final long SHOW_MS = 4600;
-	private static final long SLIDE_MS = 280;
+	private static final long SLIDE_MS = 380;
+	/** The part of the slide in which the quest below makes room, before the card itself moves. */
+	private static final float STEP_ASIDE = 0.35f;
 	/** A quest that has just moved keeps the tracker for this long; after that the one closest to done has it. */
 	static final long FRESH_MS = 90_000;
 	private static final int LOOK_MS = 500;
@@ -204,9 +206,11 @@ public final class Overlay {
 		int w = 32 + Math.max(font.width(title), font.width(detail)) + 8;
 		int h = 28;
 		boolean calm = core.settings.calm;
-		float in = calm ? 1 : Mth.easeOutCubic(Math.min(1, age / (float) SLIDE_MS));
-		float out = calm ? 1 : Math.min(1, Math.max(0, SHOW_MS - age) / (float) SLIDE_MS);
-		float gone = (1 - in * out * out) * (w + 6);
+		// what stands below steps aside first, then the card slides in; on the way out it is the other way round
+		float there = calm ? 1 : Math.min(1, Math.max(0, Math.min(age, SHOW_MS - age)) / (float) SLIDE_MS);
+		float room = Math.min(1, there / STEP_ASIDE);
+		float in = Mth.easeOutCubic(Math.max(0, there - STEP_ASIDE) / (1 - STEP_ASIDE));
+		float gone = (1 - in) * (w + 6);
 		float x = g.snap(right ? g.width() - w - 4 + gone : 4 - gone);
 		ui.panel(g, x, y, w, h, Ui.Style.DARK);
 		int colour = card.color() | 0xFF000000;
@@ -217,8 +221,7 @@ public final class Overlay {
 		ui.centered(g, card.icon(), x + 14, y + 14, Canvas.WHITE);
 		font.shadow(g, title, x + 28, y + 5, Colors.GOLD_LIGHT);
 		font.shadow(g, detail, x + 28, y + 15, Colors.TEXT);
-		// the room closes up again while the card leaves
-		return Math.round((h + 4) * Math.min(in, out));
+		return Math.round((h + 4) * room);
 	}
 
 	private int tracker(Canvas g, long now, int y, boolean right) {

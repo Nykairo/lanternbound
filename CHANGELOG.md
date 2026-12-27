@@ -43,6 +43,8 @@ knows your levels, and every quest is cut to your measure before you get it.
 - Long quest names no longer run into the number of slots, and quests with four choices fit
   their page.
 - Your hero's name stands in quest texts where it said {hero}.
+- A card that slides in over Minecraft waits until the quest below has made room, instead of
+  sliding across its words.
 
 ## 1.4.0: A Fresh Coat of Paint
 

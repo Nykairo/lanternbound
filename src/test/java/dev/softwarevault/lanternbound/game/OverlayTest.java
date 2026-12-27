@@ -139,6 +139,41 @@ class OverlayTest {
 	}
 
 	@Test
+	void aCardNeverTouchesTheQuestBelowWhileItComesAndGoes() throws Exception {
+		GameBot bot = story();
+		onSkyblock(bot);
+		take(bot, "sb_longbook");
+		List<String> problems = new ArrayList<>();
+		LayoutAudit audit = new LayoutAudit();
+		for (Settings.Corner corner : Settings.Corner.values()) {
+			bot.core.settings.hudCorner = corner;
+			Overlay o = new Overlay(bot.core);
+			look(o, bot, 1000);
+			bot.core.notice(new Core.Notice("One for the shelf!", "First Superior Dragon", 0xFFFFE07A, "lucky", "trophy.cup_gold"));
+			look(o, bot, 1000);
+			assertNotNull(o.card());
+			for (int at = 0; at < 4700; at += 15) {
+				look(o, bot, 15);
+				ImageCanvas c = new ImageCanvas(bot.game.atlas(), 427, 240);
+				audit.begin();
+				LayoutProbe.listener = audit;
+				try {
+					o.render(c, bot.platform.clock, "J");
+				} finally {
+					LayoutProbe.listener = null;
+				}
+				for (String p : audit.problems(427, 240)) {
+					// sliding in from the edge is what a card does
+					if (!p.contains("runs off the screen")) {
+						problems.add(corner + " after " + at + " ms: " + p);
+					}
+				}
+			}
+		}
+		assertTrue(problems.isEmpty(), problems.size() + " times\n" + String.join("\n", problems.subList(0, Math.min(12, problems.size()))));
+	}
+
+	@Test
 	void nothingRunsIntoAnythingInAnyCornerAtAnySize() throws Exception {
 		GameBot bot = story();
 		onSkyblock(bot);

@@ -204,6 +204,15 @@ public final class Game {
 		return top != null && top.wantsText();
 	}
 
+	/** The right mouse button in a menu: one step back. */
+	public void rightClick() {
+		Scene top = top();
+		if (top != null && top.rightClickLeaves()) {
+			input.press(Input.Button.BACK);
+			input.setHeld(Input.Button.BACK, false);
+		}
+	}
+
 	/** The game window was opened. */
 	public void open() {
 		core.ensureAccount();

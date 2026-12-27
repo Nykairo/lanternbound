@@ -5,7 +5,7 @@ import dev.softwarevault.lanternbound.game.gfx.Picture;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 
 /** Draws nothing, but complains about the things a real renderer would choke on. */
-final class NullCanvas implements Canvas {
+class NullCanvas implements Canvas {
 	private final int w;
 	private final int h;
 	long sprites;

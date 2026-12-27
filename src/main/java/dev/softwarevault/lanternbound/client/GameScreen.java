@@ -241,9 +241,13 @@ final class GameScreen extends Screen {
 			}
 			return true;
 		}
-		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && inWorld) {
-			down.add(-1 - InputConstants.MOUSE_BUTTON_RIGHT);
-			in.press(Button.DODGE);
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			if (inWorld) {
+				down.add(-1 - InputConstants.MOUSE_BUTTON_RIGHT);
+				in.press(Button.DODGE);
+			} else {
+				game.rightClick();
+			}
 			return true;
 		}
 		return false;

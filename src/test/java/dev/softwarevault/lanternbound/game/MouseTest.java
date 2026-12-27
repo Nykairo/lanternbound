@@ -29,6 +29,7 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.ChoiceScene;
 import dev.softwarevault.lanternbound.game.scene.ConfirmScene;
 import dev.softwarevault.lanternbound.game.scene.CreateScene;
+import dev.softwarevault.lanternbound.game.scene.DefeatScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.HatScene;
 import dev.softwarevault.lanternbound.game.scene.MenuScene;
@@ -273,6 +274,38 @@ class MouseTest {
 		bot.game.input().click();
 		bot.ticks(3);
 		assertTrue(bot.top() instanceof TitleScene, "a click on the sky opens nothing");
+	}
+
+	/** One step back in every menu, but nobody dodges themselves out of the title or a lost fight. */
+	@Test
+	void theRightButtonStepsBack() throws Exception {
+		GameBot bot = rich();
+		List<Scene> menus = List.of(new ShopScene(bot.game, "marigold"), new SmithScene(bot.game), new HatScene(bot.game, true),
+				new PauseScene(bot.game, bot.world()), new SettingsScene(bot.game), new RematchScene(bot.game, bot.world(), ""),
+				new MenuScene(bot.game, bot.world(), MenuScene.Tab.BAG), new TrophyScene(bot.game, 0));
+		for (Scene menu : menus) {
+			bot.game.push(menu);
+			bot.ticks(20);
+			assertTrue(bot.game.showing(menu), menu.getClass().getSimpleName() + " is open");
+			bot.game.rightClick();
+			bot.ticks(20);
+			assertFalse(bot.game.showing(menu), "the right button closes " + menu.getClass().getSimpleName());
+		}
+		boolean[] went = {false};
+		DefeatScene lost = new DefeatScene(bot.game, "a mirror", () -> went[0] = true, () -> went[0] = true);
+		bot.game.push(lost);
+		bot.ticks(60);
+		bot.game.rightClick();
+		bot.ticks(20);
+		assertTrue(bot.game.showing(lost), "a dodge that comes too late is no answer");
+		assertFalse(went[0]);
+		lost.close();
+		bot.game.toTitle();
+		bot.ticks(5);
+		bot.game.rightClick();
+		bot.ticks(5);
+		assertTrue(bot.top() instanceof TitleScene);
+		assertEquals(0, ((TestPlatform) bot.core.platform).closeRequests, "and the title stays open too");
 	}
 
 	/** Picks a new hero with nothing but clicks (and the name that is suggested). */

@@ -45,6 +45,11 @@ public abstract class Scene {
 		return false;
 	}
 
+	/** Whether the right mouse button steps back from here, the way Esc does. Not where leaving is a decision. */
+	public boolean rightClickLeaves() {
+		return true;
+	}
+
 	public void close() {
 		game.pop(this);
 	}

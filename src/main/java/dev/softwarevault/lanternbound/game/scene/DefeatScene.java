@@ -54,6 +54,12 @@ public final class DefeatScene extends Scene {
 		}
 	}
 
+	/** The right button is the dodge, and nobody means to leave with the last one of a fight. */
+	@Override
+	public boolean rightClickLeaves() {
+		return false;
+	}
+
 	@Override
 	public void render(Canvas g, float alpha) {
 		Font f = game.font();

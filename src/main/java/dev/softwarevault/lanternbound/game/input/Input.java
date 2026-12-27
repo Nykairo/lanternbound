@@ -81,6 +81,8 @@ public final class Input {
 			queued[i] = false;
 			heldTime[i] = 0;
 		}
+		clickQueued = false;
+		scrollQueued = 0;
 	}
 
 	// --- called once per game tick -----------------------------------------------

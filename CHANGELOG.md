@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.4.0: A Fresh Coat of Paint
+
+The same game in the same style, looked at pixel by pixel. Everything on the isles has been
+drawn again, the fights tell you the truth, and a long list of small faults is gone.
+
+**How it looks**
+
+- **The ground is painted.** Every map and arena is one picture now, with soft edges between
+  grass, paths, sand and rock, instead of a grid of tiles. New skies, water, lava and light.
+- **Everyone in it.** All 26 bosses and most foes are sculpted anew, breathe when they stand
+  and walk when they walk. All the people have new faces in all six moods.
+- **You.** Your wanderer stands in full on the hero page, in the mirror at the hat stand, in
+  the diary and at the start of a story, and swings a real blade in the metal of the weapon
+  you carry.
+- **The big moments.** The title, the character creator, both world maps, all thirteen
+  memories, the whole retirement and the memorial are repainted.
+- **The small things.** The lucky chest has a lid that opens, the songbook a gramophone that
+  plays, the trophies a niche to stand in. Icons, speech bubbles, hearts and puffs are redrawn.
+- **It glides.** Walking and scrolling move by real pixels instead of jumping.
+
+**On Minecraft's screen**
+
+- The tracker follows the quest that moved last, says what it still asks for, and counts the
+  echoes that wait for you.
+- *Tracker size* and *Chat messages* in Settings never did anything. Now they do.
+
+**Menus**
+
+- Everything works with the mouse: point, click, scroll with the wheel, right click to go back.
+- Notices on the board unfold and show every goal and reward before you take them.
+- Hints name the letters your own keyboard has.
+
+**Fights**
+
+- Red circles are exactly as wide as the blow that follows, and fill up until it lands. Before,
+  many were drawn at about half their size. Hopping foes come down on their mark.
+- Running potions show in the corner with the time they have left.
+- The Wolf at Three carries your sword, and its eyes glow where eyes belong.
+- Arenas leave no pocket you can be knocked into.
+
+**Fixed**
+
+- The Dawn Feather did nothing when you fell. It brings you back with all of your health now.
+- Dawn Dust had no use at all. It goes into Dawn Feathers.
+- Quests whose goals changed between two versions are mended instead of getting stuck.
+- An older copy of a story can no longer be saved over a newer one.
+- A saved place that has something standing on it since the last version no longer traps you.
+- Lists keep still under the mouse and sell the thing you clicked.
+- Quest titles no longer run under their stars, long goals wrap, big numbers fit on the results.
+- Fading titles leave no dark smear, the lantern's light has no hard edge.
+- The silence in the fight against the Hush was hidden behind the stopwatch in a rematch.
+- The diary counts and uses its articles like a person would, and gossip makes sense in every case.
+
 ## 1.3.0: Keepsakes
 
 Thirteen small things that make the isles feel like yours.

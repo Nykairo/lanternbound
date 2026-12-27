@@ -31,6 +31,7 @@ drawn again, the fights tell you the truth, and a long list of small faults is g
 - **Gear explains itself.** The shop, the forge, the bag and the list you choose from show what
   a thing gives, how much more or less that is than what you wear, and its power in plain
   words ("Reaches 19% further"). A green arrow marks everything that would be an upgrade.
+  The forge says where a missing material drops, and the patrol board what the foes there drop.
 - **Skills too.** Go down past the quick item on the hero page to read what each of the four
   does, what it costs and how long it takes to come back.
 - Everything works with the mouse: point, click, scroll with the wheel, right click to go back.
@@ -45,6 +46,7 @@ drawn again, the fights tell you the truth, and a long list of small faults is g
   drinking it again too early, or a weak one on top of a strong one.
 - The automatic fighter eats food when it is hurt, whatever is on the quick key, and saves
   your drinks for bosses. Before, it emptied a whole stock of tonics in a few seconds.
+- After a hit you flicker, but you no longer vanish in between.
 - The Wolf at Three carries your sword, and its eyes glow where eyes belong.
 - Arenas leave no pocket you can be knocked into.
 

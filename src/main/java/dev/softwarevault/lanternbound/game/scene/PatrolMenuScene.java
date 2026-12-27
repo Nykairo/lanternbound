@@ -1,6 +1,8 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
@@ -8,6 +10,8 @@ import dev.softwarevault.lanternbound.game.arena.PatrolArena;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.Enemies;
+import dev.softwarevault.lanternbound.game.data.ItemDef;
+import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
@@ -95,6 +99,15 @@ public final class PatrolMenuScene extends Scene {
 			foes.append(i > 0 ? ", " : "Foes: ").append(Enemies.get(region.foes().get(i)).name());
 		}
 		List<String> foeLines = foes.isEmpty() ? List.of() : f.wrap(foes.toString(), inner);
+		// what the forge is waiting for, by its name
+		Set<String> drops = new LinkedHashSet<>();
+		for (String foe : region.foes()) {
+			ItemDef d = Items.get(Enemies.get(foe).drop());
+			if (d != null) {
+				drops.add(d.name());
+			}
+		}
+		List<String> dropLines = drops.isEmpty() ? List.of() : f.wrap("They drop: " + String.join(", ", drops), inner);
 		long day = game.day();
 		int done = s.world.patrolDay == day ? s.world.patrolsToday : 0;
 		int full = Math.max(0, PatrolArena.FULL_PATROLS - done);
@@ -103,7 +116,7 @@ public final class PatrolMenuScene extends Scene {
 		List<String> todayLines = f.wrap(today, inner);
 		List<String> worth = f.wrap("A patrol gives about " + PatrolArena.baseExp(s.hero.level, menu.index)
 				+ " exp. Quests give far more.", inner);
-		int h = 24 + menu.height() + 4 + blurb.size() * 10 + (foeLines.isEmpty() ? 0 : 2 + foeLines.size() * 10)
+		int h = 24 + menu.height() + 4 + blurb.size() * 10 + (foeLines.isEmpty() ? 0 : 2 + (foeLines.size() + dropLines.size()) * 10)
 				+ 8 + (todayLines.size() + worth.size()) * 11 + 6;
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - h) / 2;
@@ -122,6 +135,10 @@ public final class PatrolMenuScene extends Scene {
 			ty += 2;
 			for (String l : foeLines) {
 				f.draw(g, l, x + 10, ty, Colors.TEXT_FAINT);
+				ty += 10;
+			}
+			for (String l : dropLines) {
+				f.draw(g, l, x + 10, ty, Colors.TEAL);
 				ty += 10;
 			}
 		}

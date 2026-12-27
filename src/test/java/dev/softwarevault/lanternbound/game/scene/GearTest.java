@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -113,5 +114,19 @@ class GearTest {
 		assertEquals("Reaches 19% further", Gear.power(Items.get("tidecutter")));
 		assertEquals("Mends 1.5% HP a second", Gear.power(Items.get("moss_amulet")));
 		assertEquals("Pulls loot from 3x as far", Gear.power(Items.get("magnet_ring")));
+	}
+
+	@Test
+	void everyMaterialComesFromSomewhere() {
+		SaveGame save = new SaveGame();
+		for (ItemDef d : Items.all()) {
+			if (d.type() == ItemDef.Type.MATERIAL) {
+				save.world.unlocked.clear();
+				assertEquals("from further down the road", Gear.source(save, d.id()), d.name());
+				Regions.all().forEach(r -> save.world.unlocked.add(r.id()));
+				assertTrue(Gear.source(save, d.id()).startsWith("patrol "), d.name());
+			}
+		}
+		assertEquals("patrol the Choir Cliffs", Gear.source(save, "lark_quill"));
 	}
 }

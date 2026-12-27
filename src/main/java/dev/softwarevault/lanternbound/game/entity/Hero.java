@@ -805,12 +805,10 @@ public class Hero extends Actor {
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
+		// after a hit the figure flickers, but never goes away: nobody should have to look for themselves in a fight
 		boolean shaken = invulnerable > 0 && state != State.ROLL && sinceHurt < 1;
-		if (shaken && !level.blink(invulnerable, 20)) {
-			return;
-		}
-		// see-through instead of blinking on a calm screen
-		int alpha = state == State.DOWN ? 170 : shaken && level.calm() ? 150 : 255;
+		boolean faint = shaken && (level.calm() || !level.blink(invulnerable, 20));
+		int alpha = state == State.DOWN ? 170 : !faint ? 255 : level.calm() ? 150 : 95;
 		blade(g, level, g.snap(ix), g.snap(iy - z), alpha, true);
 		draw(g, level.game, frameName(), g.snap(ix + poseX), g.snap(iy - z), alpha, flash > 0);
 		blade(g, level, g.snap(ix), g.snap(iy - z), alpha, false);
@@ -943,12 +941,12 @@ public class Hero extends Actor {
 	private static final Map<String, Frame> FRAMES = new HashMap<>();
 	private static Atlas framesFrom;
 
-	/** One frame: its layers, which way it looks (0 when a hat would not sit on it) and where its head went. */
 	/** How many pixels lower the head is in a pose than when the hero stands still. */
 	static int headY(Game game, String frame) {
 		return frame(game, frame).headY;
 	}
 
+	/** One frame: its layers, which way it looks (0 when a hat would not sit on it) and where its head went. */
 	private record Frame(Sprite[] layers, char view, int headX, int headY) {
 	}
 

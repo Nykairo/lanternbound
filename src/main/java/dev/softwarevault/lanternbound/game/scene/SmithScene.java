@@ -118,7 +118,7 @@ public final class SmithScene extends Scene {
 			g.sprite(game.atlas().get(d.icon()), r[0] + 10, y - 2, 1, Canvas.WHITE);
 			boolean ok = canMake(rec);
 			f.shadow(g, Hud.clip(f, d.name(), 108), r[0] + 28, y + 2, sel ? Colors.GOLD_LIGHT : ok ? Colors.TEXT : Colors.TEXT_FAINT);
-			String lv = "Lv " + d.level();
+			String lv = d.level() > 1 ? "Lv " + d.level() : "";
 			f.draw(g, lv, r[0] + 176 - f.width(lv), y + 2, d.level() > h.level ? Colors.ORANGE : Colors.TEXT_DIM);
 			Gear.mark(g, h, d, r[0] + 176 - f.width(lv), y + 2);
 		}
@@ -151,7 +151,16 @@ public final class SmithScene extends Scene {
 			f.draw(g, l, dx, ly, Colors.TEXT_DIM);
 			ly += 10;
 		}
-		f.draw(g, "Patrols drop the materials.", r[0] + 10, r[1] + r[3] - 13, Colors.TEXT_FAINT);
+		String note = "Patrols drop the materials.";
+		int shade = Colors.TEXT_FAINT;
+		for (Map.Entry<String, Integer> e : rec.materials().entrySet()) {
+			if (h.count(e.getKey()) < e.getValue()) {
+				note = Items.get(e.getKey()).name() + ": " + Gear.source(game.save(), e.getKey());
+				shade = Colors.TEXT_DIM;
+				break;
+			}
+		}
+		f.draw(g, note, r[0] + 10, r[1] + r[3] - 13, shade);
 		if (messageTime > 0) {
 			f.centered(g, message, g.width() / 2f, r[1] + r[3] + 4, Mth.withAlpha(Colors.GOLD_LIGHT, Math.min(1, messageTime)));
 		}

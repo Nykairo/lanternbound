@@ -576,8 +576,14 @@ class UiTourTest {
 				bot.ticks(30);
 				snap("40-" + r.id());
 				wholeMap(r.id());
-				if (r.id().equals("lanternvale")) {
-					show(new PatrolMenuScene(g, bot.world()), "15-patrol-menu", 10);
+				if (!r.foes().isEmpty()) {
+					PatrolMenuScene patrols = new PatrolMenuScene(g, bot.world());
+					g.push(patrols);
+					bot.ticks(10);
+					snap("15-patrol-menu-" + r.id());
+					scroll("15-patrol-menu-" + r.id() + "-hard", 2);
+					g.pop(patrols);
+					bot.ticks(2);
 				}
 			}
 			show(new MapScene(g, bot.world()), "41-map-all", 30);

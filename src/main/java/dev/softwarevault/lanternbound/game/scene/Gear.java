@@ -1,5 +1,7 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import dev.softwarevault.lanternbound.game.content.Bestiary;
+import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.entity.Hero;
@@ -39,6 +41,20 @@ final class Gear {
 	/** 3 rather than 3.0, but 1.5 as it is. */
 	static String plain(float n) {
 		return n == Math.round(n) ? Integer.toString(Math.round(n)) : Float.toString(Math.round(n * 10) / 10f);
+	}
+
+	/** Where to find a material: the first place on the road whose foes drop it, once the hero knows the way there. */
+	static String source(SaveGame save, String material) {
+		for (Bestiary.Page p : Bestiary.pages()) {
+			for (String foe : p.foes()) {
+				if (Enemies.get(foe).drop().equals(material)) {
+					String name = p.region().name();
+					return !save.world.unlocked.contains(p.region().id()) ? "from further down the road"
+							: "patrol " + (name.startsWith("The ") ? "the " + name.substring(4) : name);
+				}
+			}
+		}
+		return "";
 	}
 
 	/** What is worn where this would go. Nothing for charms, which have two places, and for things nobody wears. */

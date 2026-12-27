@@ -105,7 +105,7 @@ public final class Hud {
 		int color = Colors.TEXT_DIM;
 		if (auto) {
 			// a slow breathing glow, so it is plain the wanderer is acting alone
-			float glow = 0.6f + 0.4f * (float) Math.sin(game.time() * 3.2f);
+			float glow = 0.82f + 0.18f * (float) Math.sin(game.time() * 3.2f);
 			color = Mth.withAlpha(Colors.GOLD_LIGHT, glow);
 		}
 		f.shadow(g, label, x + 5 + kw + 4, y + 4, color);

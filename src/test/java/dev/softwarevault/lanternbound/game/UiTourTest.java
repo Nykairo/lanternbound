@@ -27,6 +27,7 @@ import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.data.Shops;
 import dev.softwarevault.lanternbound.game.entity.Actor;
 import dev.softwarevault.lanternbound.game.entity.Boss;
 import dev.softwarevault.lanternbound.game.entity.Entity;
@@ -281,6 +282,58 @@ class UiTourTest {
 		}
 
 		/** Hearth House and its shelf, the hats, the bell, the two books, the party, and large letters. */
+		/** Every thing there is, everywhere the game explains one: hero page, lists to choose from, bag, shops, forge. */
+		void gear(Game g, SaveGame save) {
+			Map<String, Integer> bag = new LinkedHashMap<>(save.hero.bag);
+			for (ItemDef d : Items.all()) {
+				save.hero.give(d.id(), 1);
+			}
+			int level = save.hero.level;
+			save.hero.level = 40;
+			bot.world().level().hero.refresh();
+			MenuScene hero = new MenuScene(g, bot.world(), MenuScene.Tab.HERO);
+			g.push(hero);
+			bot.ticks(12);
+			scroll("80-hero-skill", 8);
+			bot.press(Button.DOWN);
+			// the panels only shrink when the window does, so the big windows need no more than a look
+			boolean all = w <= 480;
+			ItemDef.Type[] slots = {ItemDef.Type.WEAPON, ItemDef.Type.ARMOR, ItemDef.Type.CHARM, ItemDef.Type.CHARM, ItemDef.Type.CONSUMABLE};
+			for (int slot = 0; slot < slots.length; slot++) {
+				ItemDef.Type type = slots[slot];
+				bot.press(Button.CONFIRM);
+				bot.ticks(6);
+				scroll("81-choose-" + slot, all && slot != 3 ? (int) Items.all().stream().filter(d -> d.type() == type).count() : 2);
+				bot.press(Button.BACK);
+				bot.ticks(4);
+				bot.press(Button.DOWN);
+			}
+			g.pop(hero);
+			bot.ticks(2);
+			MenuScene bags = new MenuScene(g, bot.world(), MenuScene.Tab.BAG);
+			g.push(bags);
+			bot.ticks(12);
+			scroll("82-bag-all", all ? Items.all().size() : 3);
+			g.pop(bags);
+			for (Shops.Shop shop : Shops.all()) {
+				ShopScene s = new ShopScene(g, shop.id());
+				g.push(s);
+				bot.ticks(8);
+				scroll("83-shop-" + shop.id(), all ? shop.stock().size() : 1);
+				g.pop(s);
+			}
+			SmithScene smith = new SmithScene(g);
+			g.push(smith);
+			bot.ticks(8);
+			scroll("84-smith", all ? (int) java.util.stream.StreamSupport.stream(Items.recipes().spliterator(), false).count() : 2);
+			g.pop(smith);
+			save.hero.level = level;
+			save.hero.bag.clear();
+			save.hero.bag.putAll(bag);
+			bot.world().level().hero.refresh();
+			bot.ticks(2);
+		}
+
 		void keepsakes(Game g, SaveGame save) {
 			TestPlatform p = (TestPlatform) g.core.platform;
 			long day = 86_400_000L;
@@ -530,6 +583,7 @@ class UiTourTest {
 			show(new MapScene(g, bot.world()), "41-map-all", 30);
 			isles(g, save);
 			keepsakes(g, save);
+			gear(g, save);
 
 			// notices with several parts, choices and material rewards, then the quest log
 			pin("lanternvale", "lv_market", "lv_wizard", "lv_longnight", "lv_graveshift");

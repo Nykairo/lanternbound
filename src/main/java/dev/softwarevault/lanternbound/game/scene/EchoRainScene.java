@@ -182,7 +182,7 @@ public final class EchoRainScene extends Scene {
 			levelText = "Level " + levelAfter[i] + "!";
 			for (int k = 0; k < 4; k++) {
 				if (!HeroStats.hasSkill(before, k) && HeroStats.hasSkill(levelAfter[i], k)) {
-					levelText += "  New skill: " + Hero.SKILL_NAMES[k];
+					levelText += "  New skill on " + game.input().key(MenuScene.SKILL_KEYS[k]) + ": " + Hero.SKILL_NAMES[k];
 				}
 			}
 			levelTime = 2.6f;

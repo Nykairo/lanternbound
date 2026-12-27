@@ -242,7 +242,7 @@ public final class Hud {
 				f.draw(g, "Waiting for SkyBlock", x + 6, qy + 10, Colors.TEXT_FAINT);
 			} else {
 				game.ui().bar(g, x + 7, qy + 12, w - 44, 3, frac, def.rank.color, 0xFF1A1426);
-				String pct = Math.round(frac * 100) + "%";
+				String pct = q.percent(def) + "%";
 				f.draw(g, pct, x + w - 6 - f.width(pct), qy + 9, Colors.TEXT_DIM);
 			}
 		}

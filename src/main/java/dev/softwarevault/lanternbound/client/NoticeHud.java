@@ -62,7 +62,8 @@ final class NoticeHud implements net.fabricmc.fabric.api.client.rendering.v1.hud
 		}
 		if (core.settings.chatNotices) {
 			Minecraft.getInstance().gui.hud.getChat().addClientSystemMessage(Component.literal("[Lanternbound] ").withStyle(ChatFormatting.GOLD)
-					.append(Component.literal(n.title() + " ").withStyle(ChatFormatting.YELLOW))
+					.append(Component.literal(n.title() + (Character.isLetterOrDigit(n.title().charAt(n.title().length() - 1)) ? ": " : " "))
+							.withStyle(ChatFormatting.YELLOW))
 					.append(Component.literal(n.detail()).withStyle(ChatFormatting.WHITE)));
 		}
 	}

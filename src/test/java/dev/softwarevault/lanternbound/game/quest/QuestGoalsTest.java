@@ -42,6 +42,33 @@ class QuestGoalsTest {
 	}
 
 	@Test
+	void everyGoalCountsTowardsThePercentage() {
+		Goal[] goals = {Goal.hitsIn(Skill.FARMING, 800, "Farm"), Goal.hitsIn(Skill.MINING, 400, "Coal Mine"), Goal.hitsIn(Skill.FORAGING, 300, "Forest")};
+		QuestDef def = one("t_market", goals);
+		QuestState q = take(new QuestLog(), def);
+		assertEquals(0, q.percent(def));
+		q.progress[1] = 1;
+		assertEquals(1, q.percent(def), "the first step shows");
+		q.progress[1] = 130;
+		assertEquals(10, q.percent(def), "a third of the way there on one goal of three");
+		q.progress[0] = 5000;
+		q.progress[1] = 400;
+		q.progress[2] = 299;
+		assertEquals(99, q.percent(def), "not done before it is done, however much there is of the rest");
+		q.progress[2] = 300;
+		assertEquals(100, q.percent(def));
+		QuestDef.Builder b = QuestDef.board("t_either", "lanternvale", Rank.EASY, "Either").either();
+		for (Goal g : goals) {
+			b.goal(g);
+		}
+		QuestDef either = b.build();
+		QuestState e = take(new QuestLog(), either);
+		e.progress[0] = 80;
+		e.progress[1] = 200;
+		assertEquals(50, e.percent(either), "one of them is enough, so the best one counts");
+	}
+
+	@Test
 	void zoneJobsOnlyCountInTheirZone() {
 		QuestDef def = one("t_grave", Goal.hitsIn(Skill.COMBAT, 3, "Graveyard", "Tavern"));
 		Quests quests = with(def);

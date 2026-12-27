@@ -26,6 +26,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
@@ -65,6 +66,9 @@ public final class MenuScene extends Scene {
 	private static final int TAB_H = 15;
 	private static final int CARD_H = 42;
 	private static final int PICKER_ROWS = 10;
+	/** Room under the choices for what the chosen one does. */
+	private static final int PICKER_NOTES = 38;
+	static final Button[] SKILL_KEYS = {Button.SKILL1, Button.SKILL2, Button.SKILL3, Button.SKILL4};
 	private static final String[] SLOT_NAMES = {"Weapon", "Armor", "Charm", "Charm", "Quick item"};
 
 	private final WorldScene world;
@@ -176,7 +180,7 @@ public final class MenuScene extends Scene {
 			return;
 		}
 		int count = rows();
-		boolean hit = cursor.tick(game, count, visibleRows(), r[0] + 10, listTop(), listWidth(), rowHeight());
+		boolean hit = tab == Tab.HERO ? tickHero(in) : cursor.tick(game, count, visibleRows(), r[0] + 10, listTop(), listWidth(), 13);
 		if (count > 0 && (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || hit)) {
 			activate();
 		}
@@ -205,15 +209,37 @@ public final class MenuScene extends Scene {
 		return 150;
 	}
 
-	/** The hero's slots have their name over them, everything else is a plain row. */
-	private int rowHeight() {
-		return tab == Tab.HERO ? 26 : 13;
+	/** Five places for gear on the left, four skills on the right; one cursor goes through all nine. */
+	private boolean tickHero(Input in) {
+		int n = rows();
+		int before = cursor.index;
+		if (in.repeat(Button.UP)) {
+			cursor.index = (cursor.index + n - 1) % n;
+		} else if (in.repeat(Button.DOWN)) {
+			cursor.index = (cursor.index + 1) % n;
+		}
+		boolean hit = false;
+		for (int i = 0; i < n; i++) {
+			int[] b = heroRow(i);
+			if (in.hover(b[0], b[1], b[2], b[3])) {
+				cursor.index = i;
+				hit = in.clicked();
+			}
+		}
+		if (cursor.index != before) {
+			game.audio().play("tick", 0.3f, 1.1f);
+		}
+		return hit;
+	}
+
+	/** Where a row of the hero page is: the gear has its name over it, the skills are plain lines. */
+	private int[] heroRow(int i) {
+		int[] r = rect();
+		return i < SLOT_NAMES.length ? new int[] {r[0] + 10, listTop() + i * 26, listWidth(), 26}
+				: new int[] {r[0] + r[2] - 124, listTop() + 90 + (i - SLOT_NAMES.length) * 11, 116, 11};
 	}
 
 	private int visibleRows() {
-		if (tab == Tab.HERO) {
-			return SLOT_NAMES.length;
-		}
 		int spare = switch (tab) {
 			case SECRETS, SONGS -> 60;
 			case BEASTS -> 62 + Bestiary.MILESTONES.length * 10 + 11;
@@ -229,7 +255,7 @@ public final class MenuScene extends Scene {
 
 	private int rows() {
 		return switch (tab) {
-			case HERO -> SLOT_NAMES.length;
+			case HERO -> SLOT_NAMES.length + Hero.SKILL_NAMES.length;
 			case BAG -> bagItems().size();
 			case QUESTS -> save().quests.active.size();
 			case SECRETS -> Secrets.total();
@@ -241,7 +267,16 @@ public final class MenuScene extends Scene {
 
 	private void activate() {
 		switch (tab) {
-			case HERO -> openPicker(cursor.index);
+			case HERO -> {
+				int skill = cursor.index - SLOT_NAMES.length;
+				if (skill < 0) {
+					openPicker(cursor.index);
+				} else if (HeroStats.hasSkill(save().hero.level, skill)) {
+					say("Press " + game.input().key(SKILL_KEYS[skill]) + " in a fight.");
+				} else {
+					say("You'll learn it at level " + HeroStats.skillLevel(skill) + ".");
+				}
+			}
 			case BAG -> useBagItem(bagItems().get(cursor.index));
 			case SONGS -> playSong(Songs.all().get(cursor.index).track());
 			case QUESTS -> {
@@ -296,11 +331,13 @@ public final class MenuScene extends Scene {
 		}
 		for (Map.Entry<String, Integer> e : save().hero.bag.entrySet()) {
 			ItemDef d = Items.get(e.getKey());
-			if (d != null && e.getValue() > 0 && d.type() == slotType(slot)) {
+			// a feather works by itself when you fall, there is nothing to press a key for
+			if (d != null && e.getValue() > 0 && d.type() == slotType(slot) && d.effect() != ItemDef.Effect.REVIVE) {
 				options.add(d.id());
 			}
 		}
-		options.sort(Comparator.comparingInt((String id) -> id.isEmpty() ? -1 : Items.get(id).level()).thenComparing(id -> id));
+		options.sort(Comparator.comparingInt((String id) -> id.isEmpty() ? -1 : Items.get(id).level())
+				.thenComparing(id -> id.isEmpty() ? "" : Items.get(id).name()));
 		if (options.isEmpty() || options.size() == 1 && options.get(0).isEmpty() && slotItem(slot).isEmpty()) {
 			say("Nothing in your bag fits there yet.");
 			game.audio().play("deny", 0.4f, 1f);
@@ -445,7 +482,10 @@ public final class MenuScene extends Scene {
 			}
 		}
 		if (picker != null) {
+			// it lies on top of the page like a scene of its own
+			LayoutProbe.layer++;
 			renderPicker(g);
+			LayoutProbe.layer--;
 		}
 	}
 
@@ -547,62 +587,46 @@ public final class MenuScene extends Scene {
 			f.draw(g, stats[i][0], sx, sy + i * 12, Colors.TEXT_DIM);
 			f.draw(g, stats[i][1], sx + col - f.width(stats[i][1]), sy + i * 12, Colors.TEXT);
 		}
-		int ky = sy + stats.length * 12 + 8;
-		f.draw(g, "Skills", sx, ky, Colors.GOLD);
-		Button[] keys = {Button.SKILL1, Button.SKILL2, Button.SKILL3, Button.SKILL4};
-		for (int i = 0; i < 4; i++) {
+		f.draw(g, "Skills", sx, sy + stats.length * 12 + 8, Colors.GOLD);
+		for (int i = 0; i < Hero.SKILL_NAMES.length; i++) {
 			boolean known = HeroStats.hasSkill(s.hero.level, i);
-			int ry = ky + 11 + i * 11;
-			f.draw(g, game.input().key(keys[i]), sx, ry, Colors.TEXT_FAINT);
-			f.draw(g, Hero.SKILL_NAMES[i], sx + 12, ry, known ? Colors.TEXT : Colors.TEXT_FAINT);
+			int[] b = heroRow(SLOT_NAMES.length + i);
+			boolean sel = cursor.index == SLOT_NAMES.length + i;
+			int ry = b[1] + 2;
+			if (sel) {
+				g.rect(b[0], b[1], b[2], b[3], 0x40F6B93B);
+			}
+			f.draw(g, game.input().key(SKILL_KEYS[i]), sx, ry, Colors.TEXT_FAINT);
+			f.draw(g, Hero.SKILL_NAMES[i], sx + 12, ry, sel ? Colors.GOLD_LIGHT : known ? Colors.TEXT : Colors.TEXT_FAINT);
 			if (!known) {
 				String opens = "Lv " + HeroStats.skillLevel(i);
 				f.draw(g, opens, sx + col - f.width(opens), ry, Colors.GOLD_DARK);
 			}
 		}
-		String id = slotItem(cursor.index);
-		if (!id.isEmpty() && Items.exists(id)) {
-			describe(g, Items.get(id), r[0] + 10, r[1] + r[3] - 38, 260);
+		int skill = cursor.index - SLOT_NAMES.length;
+		String id = skill >= 0 ? "" : slotItem(cursor.index);
+		int ty = r[1] + r[3] - 47;
+		if (skill >= 0) {
+			boolean known = HeroStats.hasSkill(s.hero.level, skill);
+			String cost = Hero.SKILL_COST[skill] + " Spark, ready again after " + Gear.plain(Hero.SKILL_COOLDOWN[skill] * (1 - st.cooldown)) + " s";
+			f.draw(g, known ? cost : "Opens at level " + HeroStats.skillLevel(skill), r[0] + 10, ty, known ? Colors.TEAL : Colors.ORANGE);
+			text(g, Hero.SKILL_TEXTS[skill], r[0] + 10, ty + 13, 270, 2);
+		} else if (!id.isEmpty() && Items.exists(id)) {
+			describe(g, Items.get(id), r[0] + 10, ty, 270);
 		}
 	}
 
 	private void describe(Canvas g, ItemDef d, int x, int y, int w) {
-		Font f = game.font();
-		List<String> lines = f.wrap(d.desc(), w);
-		String stats = statLine(d);
-		if (!stats.isEmpty()) {
-			f.draw(g, stats, x, y, Colors.GREEN_LIGHT);
-			y += 10;
-		}
-		for (int i = 0; i < Math.min(2, lines.size()); i++) {
-			f.draw(g, lines.get(i), x, y + i * 10, Colors.TEXT_DIM);
-		}
+		text(g, d.desc(), x, y + Gear.draw(g, game.font(), save().hero, d, x, y, w), w, 2);
 	}
 
-	private static String statLine(ItemDef d) {
-		StringBuilder sb = new StringBuilder();
-		if (d.atk() != 0) {
-			sb.append("ATK +").append(d.atk()).append("  ");
+	/** A few lines of small print. */
+	private void text(Canvas g, String what, int x, int y, int w, int most) {
+		Font f = game.font();
+		List<String> lines = f.wrap(what, w);
+		for (int i = 0; i < Math.min(most, lines.size()); i++) {
+			f.draw(g, lines.get(i), x, y + i * 10, Colors.TEXT_DIM);
 		}
-		if (d.def() != 0) {
-			sb.append("DEF +").append(d.def()).append("  ");
-		}
-		if (d.hp() != 0) {
-			sb.append("HP +").append(d.hp()).append("  ");
-		}
-		if (d.crit() != 0) {
-			sb.append("CRIT +").append(d.crit()).append("%  ");
-		}
-		if (d.speed() != 0) {
-			sb.append("SPD +").append(d.speed()).append("%  ");
-		}
-		if (d.spark() != 0) {
-			sb.append("SPARK +").append(d.spark()).append("  ");
-		}
-		if (d.equippable() && d.level() > 1) {
-			sb.append("Lv ").append(d.level());
-		}
-		return sb.toString().trim();
 	}
 
 	private void renderBag(Canvas g, int[] r) {
@@ -616,7 +640,9 @@ public final class MenuScene extends Scene {
 		for (int i = 0; i < visibleRows() && cursor.scroll + i < items.size(); i++) {
 			String id = items.get(cursor.scroll + i);
 			ItemDef d = Items.get(id);
-			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, d.icon(), d.name(), "x" + save().hero.count(id), Colors.TEXT);
+			String many = "x" + save().hero.count(id);
+			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, d.icon(), d.name(), many, Colors.TEXT);
+			Gear.mark(g, save().hero, d, lx + listWidth() - 3 - f.width(many), top + i * 13 + 2);
 		}
 		f.draw(g, save().hero.glimmers + " glimmers", r[0] + r[2] - 10 - f.width(save().hero.glimmers + " glimmers"), r[1] + 30, Colors.GOLD);
 		if (!items.isEmpty()) {
@@ -663,7 +689,7 @@ public final class MenuScene extends Scene {
 			if (def == null) {
 				continue;
 			}
-			String right = q.done ? "done" : Math.round(q.fraction(def) * 100) + "%";
+			String right = q.done ? "done" : q.percent(def) + "%";
 			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, "ui.icon.rank" + def.rank.ordinal(), def.title, right,
 					def.type == QuestDef.Type.STORY ? Colors.GOLD : def.type == QuestDef.Type.TALE ? Colors.TEAL : Colors.TEXT);
 		}
@@ -1145,8 +1171,8 @@ public final class MenuScene extends Scene {
 	}
 
 	private int[] pickerRect() {
-		int w = 180;
-		int h = 24 + Math.min(PICKER_ROWS, picker.size()) * 13;
+		int w = 200;
+		int h = 24 + Math.min(PICKER_ROWS, picker.size()) * 13 + PICKER_NOTES;
 		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
 	}
 
@@ -1163,7 +1189,24 @@ public final class MenuScene extends Scene {
 			String name = d == null ? "(nothing)" : d.name();
 			String right = d == null ? "" : pickerSlot == 4 ? "x" + save().hero.count(id) : d.level() > save().hero.level ? "Lv " + d.level() : statShort(d);
 			int color = d != null && d.equippable() && d.level() > save().hero.level ? Colors.TEXT_FAINT : Colors.TEXT;
-			row(g, r[0] + 4, r[1] + 18 + i * 13, r[2] - 8, start + i == pickerCursor.index, d == null ? "ui.icon.empty" : d.icon(), name, right, color);
+			int y = r[1] + 18 + i * 13;
+			row(g, r[0] + 4, y, r[2] - 8, start + i == pickerCursor.index, d == null ? "ui.icon.empty" : d.icon(), name, right, color);
+			int better = d == null || right.isEmpty() || color == Colors.TEXT_FAINT ? 0 : Gear.better(save().hero, d);
+			if (better != 0) {
+				Gear.arrow(g, r[0] + r[2] - 16 - f.width(right), y + 4, better > 0);
+			}
+		}
+		int line = r[1] + r[3] - PICKER_NOTES - 1;
+		g.rect(r[0] + 8, line, r[2] - 16, 1, 0x40F6B93B);
+		String id = picker.get(pickerCursor.index);
+		if (id.isEmpty()) {
+			text(g, pickerSlot == 4 ? "Nothing on the quick key." : "Nothing in this place.", r[0] + 8, line + 5, r[2] - 16, 1);
+		} else {
+			ItemDef d = Items.get(id);
+			int used = Gear.draw(g, f, save().hero, d, r[0] + 8, line + 5, r[2] - 16);
+			if (used == 0) {
+				text(g, d.desc(), r[0] + 8, line + 5, r[2] - 16, 3);
+			}
 		}
 	}
 

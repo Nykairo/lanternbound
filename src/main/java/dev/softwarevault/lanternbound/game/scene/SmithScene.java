@@ -117,9 +117,10 @@ public final class SmithScene extends Scene {
 			}
 			g.sprite(game.atlas().get(d.icon()), r[0] + 10, y - 2, 1, Canvas.WHITE);
 			boolean ok = canMake(rec);
-			f.shadow(g, Hud.clip(f, d.name(), 120), r[0] + 28, y + 2, sel ? Colors.GOLD_LIGHT : ok ? Colors.TEXT : Colors.TEXT_FAINT);
+			f.shadow(g, Hud.clip(f, d.name(), 108), r[0] + 28, y + 2, sel ? Colors.GOLD_LIGHT : ok ? Colors.TEXT : Colors.TEXT_FAINT);
 			String lv = "Lv " + d.level();
 			f.draw(g, lv, r[0] + 176 - f.width(lv), y + 2, d.level() > h.level ? Colors.ORANGE : Colors.TEXT_DIM);
+			Gear.mark(g, h, d, r[0] + 176 - f.width(lv), y + 2);
 		}
 		Items.Recipe rec = recipes.get(cursor.index);
 		ItemDef d = Items.get(rec.result());
@@ -130,7 +131,8 @@ public final class SmithScene extends Scene {
 		g.sprite(game.atlas().get(d.icon()), dx + shake, dy, 2, Canvas.WHITE);
 		f.shadow(g, Hud.clip(f, d.name(), dw - 38), dx + 38, dy + 2, Colors.GOLD_LIGHT);
 		f.draw(g, "You have " + h.count(d.id()), dx + 38, dy + 13, Colors.TEXT_FAINT);
-		int ly = dy + 40;
+		int ly = dy + 38;
+		ly += Gear.draw(g, f, h, d, dx, ly, dw);
 		f.draw(g, "Needs:", dx, ly, Colors.GOLD);
 		ly += 11;
 		f.draw(g, rec.glimmers() + " glimmers", dx + 6, ly, h.glimmers >= rec.glimmers() ? Colors.TEXT : Colors.RED_LIGHT);
@@ -141,7 +143,7 @@ public final class SmithScene extends Scene {
 			f.draw(g, t, dx + 6, ly, have >= e.getValue() ? Colors.TEXT : Colors.RED_LIGHT);
 			ly += 10;
 		}
-		ly += 4;
+		ly += 3;
 		for (String l : f.wrap(d.desc(), dw)) {
 			if (ly > r[1] + r[3] - 24) {
 				break;

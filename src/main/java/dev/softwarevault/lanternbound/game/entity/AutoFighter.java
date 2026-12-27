@@ -50,6 +50,7 @@ final class AutoFighter {
 		h.wantAttack = false;
 		h.wantRoll = false;
 		h.wantItem = false;
+		h.wantFood = "";
 		h.wantSkill = -1;
 		if (h.down()) {
 			return;
@@ -174,7 +175,10 @@ final class AutoFighter {
 		} else if (soonest < 14 && rng.chance(DODGING)) {
 			mx = sideX;
 			my = sideY;
-		} else if (h.hp < h.maxHp * 0.4f && item <= 0 && h.data.count(h.data.quickItem) > 0) {
+		} else if (h.hp < h.maxHp * 0.4f && item <= 0 && !(h.wantFood = h.food()).isEmpty()) {
+			act = Act.ITEM;
+		} else if (boss != null && foeD < 130 && item <= 0 && h.thirsty()) {
+			// a drink on the quick key is meant for the big fights
 			act = Act.ITEM;
 		} else if (h.hp < h.maxHp * 0.35f && cast <= 0 && h.skillReady(2)) {
 			act = Act.SKILL3;

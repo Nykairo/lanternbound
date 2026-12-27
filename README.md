@@ -51,9 +51,12 @@ Client side only, so it is fine on any server.
 - **Fight by hand or let it fight.** Fights are real time: attack, dodge, four skills, a
   quick item, bosses that telegraph what they are about to do. Or switch on auto combat
   and your wanderer fights alone: it walks up, swings, rolls out of red floor, side-steps
-  shots, eats when low, casts what is ready and picks up the loot. Press F in any fight to
+  shots, eats when low, drinks for the big fights, casts what is ready and picks up the loot. Press F in any fight to
   switch, or set it in Settings (Fights: Manual or Auto). You can still eat and cast by
   hand while it fights.
+- **Gear that explains itself.** 24 weapons, 24 coats and suits of armour and a drawer full of
+  charms. Shops, the forge and your bag show what each one gives, how that compares with
+  what you wear and what it can do besides, and mark the upgrades with an arrow.
 - **Your wanderer wears your skin.** The little hero keeps its own pixel-art shape but takes
   its colours from your Minecraft skin: skin tone, hair, eyes, shirt, trousers, shoes, a
   beard if your skin has one and, if your outfit has one, an accent colour for the scarf. The mod reads the skin the same

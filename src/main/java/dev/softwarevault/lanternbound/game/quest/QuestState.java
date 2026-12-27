@@ -40,14 +40,22 @@ public final class QuestState {
 		return progress[goal] + (partner != null && goal < partner.length ? partner[goal] : 0);
 	}
 
-	/** 0..1 for the HUD bar; for either-or quests the best goal counts. */
+	/** 0..1 for the bars: every goal is an equal share of the way, and for either-or quests only the best one counts. */
 	public float fraction(QuestDef def) {
-		float best = def.anyOf ? 0 : 1;
+		float sum = 0;
+		float best = 0;
 		for (int i = 0; i < target.length; i++) {
 			float f = target[i] <= 0 ? 0 : (float) Math.min(1, total(i) / target[i]);
-			best = def.anyOf ? Math.max(best, f) : Math.min(best, f);
+			sum += f;
+			best = Math.max(best, f);
 		}
-		return best;
+		return def.anyOf ? best : sum / Math.max(1, target.length);
+	}
+
+	/** The same in whole percent. The first step shows, and nothing says 100 before it is done. */
+	public int percent(QuestDef def) {
+		float f = fraction(def);
+		return f <= 0 ? 0 : f >= 0.99999f ? 100 : Math.max(1, Math.min(99, (int) (f * 100 + 0.001f)));
 	}
 
 	public boolean calibrating() {

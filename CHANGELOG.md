@@ -28,6 +28,11 @@ drawn again, the fights tell you the truth, and a long list of small faults is g
 
 **Menus**
 
+- **Gear explains itself.** The shop, the forge, the bag and the list you choose from show what
+  a thing gives, how much more or less that is than what you wear, and its power in plain
+  words ("Reaches 19% further"). A green arrow marks everything that would be an upgrade.
+- **Skills too.** Go down past the quick item on the hero page to read what each of the four
+  does, what it costs and how long it takes to come back.
 - Everything works with the mouse: point, click, scroll with the wheel, right click to go back.
 - Notices on the board unfold and show every goal and reward before you take them.
 - Hints name the letters your own keyboard has.
@@ -36,7 +41,10 @@ drawn again, the fights tell you the truth, and a long list of small faults is g
 
 - Red circles are exactly as wide as the blow that follows, and fill up until it lands. Before,
   many were drawn at about half their size. Hopping foes come down on their mark.
-- Running potions show in the corner with the time they have left.
+- Running potions show in the corner with the time they have left. You can't waste one by
+  drinking it again too early, or a weak one on top of a strong one.
+- The automatic fighter eats food when it is hurt, whatever is on the quick key, and saves
+  your drinks for bosses. Before, it emptied a whole stock of tonics in a few seconds.
 - The Wolf at Three carries your sword, and its eyes glow where eyes belong.
 - Arenas leave no pocket you can be knocked into.
 
@@ -44,6 +52,8 @@ drawn again, the fights tell you the truth, and a long list of small faults is g
 
 - The Dawn Feather did nothing when you fell. It brings you back with all of your health now.
 - Dawn Dust had no use at all. It goes into Dawn Feathers.
+- Quests with several goals stood at 0% until every goal had been started. Each goal counts
+  for its share now, and nothing says 100% before it is done.
 - Quests whose goals changed between two versions are mended instead of getting stuck.
 - An older copy of a story can no longer be saved over a newer one.
 - A saved place that has something standing on it since the last version no longer traps you.

@@ -217,7 +217,7 @@ public final class BossArena extends Arena {
 	public void renderHud(WorldScene world, Canvas g, float alpha) {
 		Font f = level.game.font();
 		int w = Math.min(220, g.width() - 140);
-		int x = Math.max((g.width() - w) / 2, 124); // keep clear of the skill and item slots
+		int x = Math.max((g.width() - w) / 2, 131); // keep clear of the skill and item slots
 		w = Math.min(w, g.width() - x - 8);
 		int y = g.height() - 22;
 		if (boss.awake() && !boss.dying()) {

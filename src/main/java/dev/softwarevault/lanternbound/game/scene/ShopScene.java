@@ -168,6 +168,9 @@ public final class ShopScene extends Scene {
 			f.shadow(g, Hud.clip(f, d.name(), 110), r[0] + 28, y + 2, sel ? Colors.GOLD_LIGHT : afford ? Colors.TEXT : Colors.TEXT_FAINT);
 			String p = "" + price;
 			f.draw(g, p, r[0] + 176 - f.width(p), y + 2, afford ? Colors.GOLD : Colors.RED_LIGHT);
+			if (!selling) {
+				Gear.mark(g, h, d, r[0] + 176 - f.width(p), y + 2);
+			}
 		}
 		if (!items.isEmpty()) {
 			ItemDef d = Items.get(items.get(at));
@@ -177,13 +180,11 @@ public final class ShopScene extends Scene {
 			g.sprite(game.atlas().get(d.icon()), dx, dy, 2, Canvas.WHITE);
 			f.shadow(g, Hud.clip(f, d.name(), dw - 38), dx + 38, dy + 2, Colors.GOLD_LIGHT);
 			f.draw(g, "You have " + h.count(d.id()), dx + 38, dy + 13, Colors.TEXT_FAINT);
-			int ly = dy + 40;
+			int ly = dy + 38;
+			ly += Gear.draw(g, f, h, d, dx, ly, dw);
 			for (String l : f.wrap(d.desc(), dw)) {
 				f.draw(g, l, dx, ly, Colors.TEXT_DIM);
 				ly += 10;
-			}
-			if (d.equippable() && d.level() > h.level) {
-				f.draw(g, "Needs level " + d.level(), dx, ly + 4, Colors.ORANGE);
 			}
 			int have = h.count(d.id());
 			if (selling && have > 1) {

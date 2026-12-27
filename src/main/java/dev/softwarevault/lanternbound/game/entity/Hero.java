@@ -97,6 +97,8 @@ public class Hero extends Actor {
 	protected boolean wantRoll;
 	protected int wantSkill = -1;
 	protected boolean wantItem;
+	/** What the automatic fighter reaches for when it isn't the thing on the quick key. */
+	String wantFood = "";
 
 	public Hero(SaveGame.Hero data, float x, float y) {
 		super(x, y);
@@ -175,6 +177,7 @@ public class Hero extends Actor {
 			// eating and casting by hand still work on top of it
 			if (in.pressed(Button.ITEM)) {
 				wantItem = true;
+				wantFood = "";
 			}
 			int skill = in.pressed(Button.SKILL1) ? 0 : in.pressed(Button.SKILL2) ? 1 : in.pressed(Button.SKILL3) ? 2 : in.pressed(Button.SKILL4) ? 3 : -1;
 			if (skill >= 0) {
@@ -182,6 +185,7 @@ public class Hero extends Actor {
 			}
 			return;
 		}
+		wantFood = "";
 		moveX = in.axisX();
 		moveY = in.axisY();
 		wantAttack = in.pressed(Button.ATTACK);
@@ -327,7 +331,7 @@ public class Hero extends Actor {
 		} else if (wantSkill >= 0) {
 			useSkill(level, wantSkill);
 		} else if (wantItem) {
-			useQuickItem(level);
+			useQuickItem(level, wantFood.isEmpty() ? data.quickItem : wantFood);
 		}
 	}
 
@@ -412,7 +416,7 @@ public class Hero extends Actor {
 	}
 
 	private void hitArc(Level level) {
-		float reach = 21 + stats.reach + (combo == 2 ? 4 : 0);
+		float reach = REACH + stats.reach + (combo == 2 ? 4 : 0);
 		float cx = x + dirX(facing) * 6;
 		float cy = y - 6 + dirY(facing) * 5;
 		for (Enemy e : level.enemies()) {
@@ -459,7 +463,7 @@ public class Hero extends Actor {
 				hp = Math.min(maxHp, hp + Math.max(1, Math.round(hit.amount() * stats.lifesteal)));
 			}
 			if (stats.burn > 0) {
-				e.ignite(Math.max(1, Math.round(stats.atk * stats.burn * 0.4f)), 2.5f);
+				e.ignite(Math.max(1, Math.round(stats.atk * stats.burn * BURN_SHARE)), BURN_TICKS * 0.5f);
 			}
 		}
 	}
@@ -495,7 +499,19 @@ public class Hero extends Actor {
 
 	// --- skills -------------------------------------------------------------------
 
+	/** How far a plain swing reaches without anything that makes it longer. */
+	public static final float REACH = 21;
+	/** A burning weapon sets foes alight for five ticks, half a second apart, each of this share of what it adds. */
+	public static final int BURN_TICKS = 5;
+	public static final float BURN_SHARE = 0.4f;
+
 	public static final String[] SKILL_NAMES = {"Lantern Flare", "Ember Bolt", "Second Wind", "Dawn Burst"};
+	/** What each of them does, for the hero page. */
+	public static final String[] SKILL_TEXTS = {
+			"A ring of light around you that hurts everything close by and throws it back.",
+			"Throws an ember straight ahead. Cheap, quick, and it flies a long way.",
+			"Take a breath and get back 30% of your health.",
+			"All your Spark at once: morning breaks around you, hits very hard and mends you a little."};
 	public static final int[] SKILL_COST = {30, 14, 40, 100};
 	public static final float[] SKILL_COOLDOWN = {4f, 0.7f, 18f, 30f};
 
@@ -557,18 +573,72 @@ public class Hero extends Actor {
 		}
 	}
 
-	void useQuickItem(Level level) {
-		String id = data.quickItem;
+	private void useQuickItem(Level level, String id) {
+		boolean mine = this.getClass() == Hero.class;
 		if (itemCooldown > 0 || id.isEmpty() || data.count(id) <= 0) {
-			if (this.getClass() == Hero.class) {
+			if (mine) {
 				level.game.audio().play("deny", 0.5f, 1f);
 			}
 			return;
 		}
-		if (useItem(level, Items.get(id))) {
+		ItemDef item = Items.get(id);
+		if (useItem(level, item)) {
 			data.give(id, -1);
 			itemCooldown = 1f;
+		} else if (mine && item != null) {
+			// say why nothing happens
+			level.game.audio().play("deny", 0.5f, 1f);
+			level.fx.text(x, y - 26, item.effect() == ItemDef.Effect.HEAL ? "Not hungry" : item.effect() == ItemDef.Effect.SPARK ? "Full of Spark" : "Still working",
+					0xFFE9E1F4, 0.9f);
+			itemCooldown = 0.5f;
 		}
+	}
+
+	private static boolean heals(ItemDef d) {
+		return d != null && d.type() == ItemDef.Type.CONSUMABLE && d.effect() == ItemDef.Effect.HEAL;
+	}
+
+	/**
+	 * What to eat when nobody is at the keys: the quick item if it is food, else the plainest food in the bag.
+	 * Presents, which no shop sells, are left for the player.
+	 */
+	String food() {
+		if (heals(Items.get(data.quickItem)) && data.count(data.quickItem) > 0) {
+			return data.quickItem;
+		}
+		ItemDef best = null;
+		for (Map.Entry<String, Integer> e : data.bag.entrySet()) {
+			ItemDef d = Items.get(e.getKey());
+			if (e.getValue() > 0 && heals(d) && d.price() > 0 && (best == null || d.price() < best.price())) {
+				best = d;
+			}
+		}
+		return best == null ? "" : best.id();
+	}
+
+	/** Whether the quick item is a drink that would do some good right now. */
+	boolean thirsty() {
+		ItemDef d = Items.get(data.quickItem);
+		if (d == null || data.count(d.id()) <= 0) {
+			return false;
+		}
+		return switch (d.effect()) {
+			case SPARK -> spark < stats.maxSpark * 0.2f;
+			case ATK_UP, DEF_UP, SPEED_UP -> boost(boostOf(d)) == null;
+			default -> false;
+		};
+	}
+
+	/** Which of the three boosts a drink gives: attack, defense or speed. */
+	private static int boostOf(ItemDef d) {
+		return d.effect() == ItemDef.Effect.ATK_UP ? 0 : d.effect() == ItemDef.Effect.DEF_UP ? 1 : 2;
+	}
+
+	/** A drink is wasted while a stronger one still works, or the same one has more than half of its time left. */
+	private boolean wasted(ItemDef d) {
+		int which = boostOf(d);
+		ItemDef now = boost(which);
+		return now != null && (now.power() > d.power() || now.power() == d.power() && boostLeft(which) > d.seconds() / 2);
 	}
 
 	/** Uses a consumable on this hero; returns true if it did anything. */
@@ -593,6 +663,24 @@ public class Hero extends Actor {
 				}
 				spark = Math.min(stats.maxSpark, spark + item.power());
 			}
+			case ATK_UP, DEF_UP, SPEED_UP -> {
+				if (wasted(item)) {
+					return false;
+				}
+				drink(level, item);
+			}
+			default -> {
+				return false;
+			}
+		}
+		if (level != null) {
+			level.game.audio().play("drink", 0.6f, 1f);
+		}
+		return true;
+	}
+
+	private void drink(Level level, ItemDef item) {
+		switch (item.effect()) {
 			case ATK_UP -> {
 				atkBuff = item.power();
 				atkBuffTime = item.seconds();
@@ -603,19 +691,12 @@ public class Hero extends Actor {
 				defBuffTime = item.seconds();
 				drank(level, 1, item, "Defense");
 			}
-			case SPEED_UP -> {
+			default -> {
 				speedBuff = item.power();
 				speedBuffTime = item.seconds();
 				drank(level, 2, item, "Speed");
 			}
-			default -> {
-				return false;
-			}
 		}
-		if (level != null) {
-			level.game.audio().play("drink", 0.6f, 1f);
-		}
-		return true;
 	}
 
 	/** What the running attack, defense and speed boost were drunk as. */

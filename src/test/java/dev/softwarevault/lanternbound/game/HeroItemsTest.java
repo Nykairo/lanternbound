@@ -13,10 +13,13 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.entity.Hero;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 
 /** Whatever an item says it does, it does. */
@@ -107,6 +110,66 @@ class HeroItemsTest {
 		for (int i = 0; i < 3; i++) {
 			assertNull(hero.boost(i), "drinks wear off");
 		}
+	}
+
+	@Test
+	void noDrinkIsPouredAway() throws Exception {
+		GameBot bot = story();
+		Hero hero = bot.level().hero;
+		ItemDef ember = Items.get("ember_tonic");
+		ItemDef night = Items.get("night_draught");
+		assertTrue(hero.useItem(bot.level(), ember));
+		assertFalse(hero.useItem(bot.level(), ember), "it has only just started to work");
+		assertTrue(hero.useItem(bot.level(), night), "a stronger one is worth it");
+		assertFalse(hero.useItem(bot.level(), ember), "a weaker one is not");
+		assertEquals(night, hero.boost(0));
+		for (int i = 0; i < 40 * 60; i++) {
+			hero.tick(bot.level(), 1 / 60f);
+		}
+		assertTrue(hero.useItem(bot.level(), night), "with most of it gone, another one makes sense");
+		assertEquals(night.seconds(), hero.boostLeft(0), 0.01f);
+		// on the quick key it stays in the bag when it would do nothing
+		SaveGame.Hero data = bot.save().hero;
+		data.give("honey_bread", 5 - data.count("honey_bread"));
+		data.quickItem = "honey_bread";
+		hero.hp = hero.maxHp;
+		bot.press(Button.ITEM);
+		assertEquals(5, data.count("honey_bread"), "nobody eats when they are not hungry");
+		hero.hp = 1;
+		bot.ticks(60);
+		bot.press(Button.ITEM);
+		assertEquals(4, data.count("honey_bread"));
+	}
+
+	@Test
+	void theAutomaticFighterEatsFoodAndSavesDrinksForBosses() throws Exception {
+		GameBot bot = story();
+		SaveGame.Hero data = bot.save().hero;
+		data.bag.clear();
+		data.give("ember_tonic", 6);
+		data.give("hearty_stew", 4);
+		data.give("honey_bread", 4);
+		data.give("ladle_pie", 1);
+		data.quickItem = "ember_tonic";
+		bot.save().world.flags.add("boss.sexton");
+		bot.game.settings().autoCombat = true;
+		bot.world().startArena(BossArena.rematch(Bosses.all().iterator().next().id()));
+		for (int i = 0; i < 600 && !bot.world().inArena(); i++) {
+			bot.tick();
+		}
+		assertTrue(bot.world().inArena());
+		Hero hero = bot.level().hero;
+		int start = data.count("honey_bread");
+		for (int i = 0; i < 12 * 60 && bot.world().inArena(); i++) {
+			// the boss never goes down, and the hero is always a little hurt
+			bot.level().enemies().forEach(e -> e.hp = e.maxHp);
+			hero.hp = Math.max(1, Math.min(hero.hp, Math.round(hero.maxHp * 0.3f)));
+			bot.tick();
+		}
+		assertTrue(data.count("honey_bread") < start, "it eats what fills it");
+		assertEquals(4, data.count("hearty_stew"), "the plain bread first");
+		assertEquals(1, data.count("ladle_pie"), "presents are for the player to eat");
+		assertEquals(5, data.count("ember_tonic"), "one drink for the fight, not the whole bag");
 	}
 
 	private static String numbers(HeroStats s) {

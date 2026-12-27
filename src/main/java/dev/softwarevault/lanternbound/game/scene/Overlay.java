@@ -224,7 +224,7 @@ public final class Overlay {
 	private int tracker(Canvas g, long now, int y, boolean right) {
 		boolean full = core.settings.hudGoal;
 		float frac = tracked.fraction(def);
-		String percent = Math.round(frac * 100) + "%";
+		String percent = tracked.percent(def) + "%";
 		int most = Math.min(g.width() - 8, MAX_W);
 		int side = 17;
 		int need = side + font.width(def.title) + 8 + font.width(percent) + 5;

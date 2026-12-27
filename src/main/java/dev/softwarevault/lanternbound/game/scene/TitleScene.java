@@ -216,13 +216,14 @@ public final class TitleScene extends Scene {
 		ui.button(g, entryRect(3)[0], entryRect(3)[1], entryRect(3)[2], 15, "Settings", index == 3, true);
 		ui.button(g, entryRect(4)[0], entryRect(4)[1], entryRect(4)[2], 15, "Back to Minecraft", index == 4, true);
 
-		f.draw(g, "Signed in as " + game.core.platform.accountName(), 6, g.height() - 12, Colors.TEXT_FAINT);
+		// with an edge around the letters, because lanterns drift past behind them
+		f.outline(g, "Signed in as " + game.core.platform.accountName(), 6, g.height() - 12, Colors.TEXT_FAINT, 0xB0120D1C);
 		String status = game.core.platform.skyblockStatus();
 		if (!status.isEmpty()) {
-			f.draw(g, status, 6, g.height() - 22, Colors.TEAL);
+			f.outline(g, status, 6, g.height() - 22, Colors.TEAL, 0xB0120D1C);
 		}
 		String version = "v" + VERSION;
-		f.draw(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT);
+		f.outline(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT, 0xB0120D1C);
 	}
 
 	private void drawSlot(Canvas g, int i, int[] r, boolean sel) {

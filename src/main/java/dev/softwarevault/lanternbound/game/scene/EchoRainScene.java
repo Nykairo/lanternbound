@@ -291,7 +291,8 @@ public final class EchoRainScene extends Scene {
 				lines.add("+" + totalGlimmers + " glimmers");
 			}
 			if (luckyCount > 0) {
-				lines.add("+" + luckyCount + (luckyCount == 1 ? " lucky chest beside you" : " lucky chests beside you"));
+				boolean fighting = game.world() != null && game.world().inArena();
+				lines.add("+" + luckyCount + (luckyCount == 1 ? " lucky chest " : " lucky chests ") + (fighting ? "after the fight" : "beside you"));
 			}
 			int pw = 170;
 			int shownItems = Math.min(4, items.size());

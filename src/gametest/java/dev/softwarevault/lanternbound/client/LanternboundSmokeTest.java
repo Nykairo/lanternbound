@@ -30,6 +30,7 @@ import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.look.HeroLook;
 import dev.softwarevault.lanternbound.game.look.SkinImage;
 import dev.softwarevault.lanternbound.game.look.SkinTones;
+import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
 import dev.softwarevault.lanternbound.game.scene.HatScene;
 import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.RematchScene;
@@ -425,7 +426,6 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 			player.openMenu(new SimpleMenuProvider((id, bag, p) -> ChestMenu.sixRows(id, bag, chest), Component.literal("Your Skills")));
 		});
 		ctx.waitTicks(20);
-		shot(ctx, "lanternbound-31-skills-menu");
 		String level = "";
 		for (int i = 0; i < 20 && !level.equals("60 max"); i++) {
 			ctx.runOnClient(mc -> {
@@ -457,24 +457,34 @@ public final class LanternboundSmokeTest implements FabricClientGameTest {
 		if (jobs.contains("Enchanting level")) {
 			throw new AssertionError("a quest still asks for an Enchanting level: " + jobs);
 		}
+		shot(ctx, "lanternbound-31-skills-menu");
 		ctx.runOnClient(mc -> mc.player.closeContainer());
 		ctx.waitTicks(10);
+		shot(ctx, "lanternbound-31b-skills-known");
 		ctx.setScreen(LanternboundClient::newScreen);
 		ctx.waitTicks(40);
-		ctx.runOnClient(mc -> {
-			Game g = LanternboundClient.core().game();
-			g.push(new MenuScene(g, g.world(), MenuScene.Tab.SKYBLOCK));
-		});
-		ctx.waitTicks(15);
-		expect(ctx, "MenuScene");
+		// the echo that came in meanwhile first, then the two pages about the player and the quests
+		for (int i = 0; i < 6 && ctx.computeOnClient(mc -> LanternboundClient.core().game().top() instanceof EchoRainScene); i++) {
+			press(ctx, InputConstants.KEY_RETURN, 20);
+		}
+		openTab(ctx, MenuScene.Tab.SKYBLOCK);
 		shotFullHd(ctx, "lanternbound-32-skyblock-you");
 		press(ctx, InputConstants.KEY_DOWN, 10);
 		shotFullHd(ctx, "lanternbound-32b-skyblock-sky");
 		press(ctx, InputConstants.KEY_ESCAPE, 10);
-		press(ctx, InputConstants.KEY_L, 15);
+		openTab(ctx, MenuScene.Tab.QUESTS);
 		shotFullHd(ctx, "lanternbound-33-fitted-quests");
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.waitTicks(10);
+	}
+
+	private static void openTab(ClientGameTestContext ctx, MenuScene.Tab tab) {
+		ctx.runOnClient(mc -> {
+			Game g = LanternboundClient.core().game();
+			g.push(new MenuScene(g, g.world(), tab));
+		});
+		ctx.waitTicks(15);
+		expect(ctx, "MenuScene");
 	}
 
 	@Override

@@ -81,7 +81,8 @@ final class SkyApi {
 		boolean[] same = {false};
 		part("the profile", () -> {
 			String name = ProfileAPI.INSTANCE.getProfileName();
-			same[0] = ProfileAPI.INSTANCE.isLoaded() && name != null && name.equalsIgnoreCase(core.tracker.profile());
+			// the sign behind the name of an Ironman or Bingo profile doesn't matter
+			same[0] = ProfileAPI.INSTANCE.isLoaded() && name != null && name.replaceAll("[^A-Za-z]", "").equalsIgnoreCase(core.tracker.profile());
 		});
 		return same[0];
 	}

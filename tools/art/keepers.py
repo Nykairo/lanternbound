@@ -8,11 +8,19 @@ import random
 import numpy as np
 
 from px import rgba, mix, hash2
-from clay import Clay, joint, fur, rough, scales, plates, both, noise, hashes
+import clay
+from clay import joint, fur, rough, scales, plates, both, noise, hashes
 import palette as P
 
 INK = P.INK
 W = P.WHITE
+
+
+class Clay(clay.Clay):
+    """Wings, tails and hammers go further than one thinks when the canvas is cut to size."""
+    ROOM = 10
+
+
 STRIDE = ("walk0", "walk1", "walk2", "walk3")
 
 
@@ -88,6 +96,57 @@ def spike(p, x, y, dx, dy, wide, ramp_, z=4.0, mid=3.4, part=None):
     p.slab([(x - ox, y - oy), (x + ox, y + oy), (x + dx, y + dy)], ramp_, z=z, mid=mid, across=0.8, part=part)
 
 
+def wolf_head(c, hx, hy, coat, jaw, back=0.0, seed=9, slim=1.0):
+    """A wolf's head from the side: a broad skull with a brow, a ruff on the cheek, and a muzzle that gets narrow only at the end.
+    jaw is how far it stands open, back how far the ears are laid down."""
+    hair = fur(0.45, 0.7, seed)
+    # the ruff, tufts that point back and down
+    for k in range(5):
+        a = 2.25 + k * 0.32
+        x, y = hx - 1.6 + math.cos(a) * 4.4, hy + 1.8 + math.sin(a) * 4.0
+        spike(c, x, y, math.cos(a) * 5.6 - 1.2, math.sin(a) * 4.8 + 1.0, 2.3, coat, z=6.5 + (k % 2) * 0.6, mid=2.9 - (k % 2) * 0.8)
+    c.ball(hx, hy, 6.4, 5.5, coat, z=9, mid=3.0, look=hair, part=200)
+    c.ball(hx - 1.4, hy + 2.6, 5.0, 4.0, coat, z=9.4, mid=2.9, look=hair, part=200)
+    # the lower jaw first, it hangs behind the upper lip
+    c.limb([(hx + 1.0, hy + 4.4, 2.5), (hx + 6.0, hy + 5.2 + jaw * 0.6, 1.9 * slim), (hx + 11.4, hy + 5.0 + jaw, 1.1)], coat, z=6.5, mid=2.0, part=202)
+    c.limb([(hx + 2.4, hy + 0.9, 4.1), (hx + 8, hy + 2.2, 3.0 * slim), (hx + 13.0, hy + 3.0, 2.1 * slim)], coat, z=9.8, mid=3.2, part=201)
+    # the bridge of the nose catches the light, the brow throws its shadow on the eye
+    c.limb([(hx + 4.4, hy - 1.8, 1.0), (hx + 11.6, hy + 1.2, 0.8)], coat, z=14.2, mid=3.7, part=201)
+    c.limb([(hx - 2.6, hy - 3.2, 1.6), (hx + 1.4, hy - 2.8, 1.7), (hx + 4.6, hy - 1.4, 1.0)], coat, z=13.4, mid=3.6, part=203)
+    c.ball(hx + 14.4, hy + 1.9, 1.7, 1.4, NOSE, z=16, mid=2.4, shine=1.4)
+    for (dx, z) in ((-4.8, 12.6), (-0.2, 7.5)):
+        tip = (-3.0 - back * 3.4, -9.2 + back * 4.2)
+        spike(c, hx + dx, hy - 3.0, tip[0], tip[1], 2.8, coat, z=z, mid=3.1 if z > 9 else 2.0)
+        if z > 9:
+            spike(c, hx + dx + 0.7, hy - 3.0, tip[0] * 0.8, tip[1] * 0.74, 1.4, coat, z=z + 0.6, mid=0.9)
+
+
+NOSE = ramp("07060f", "17142a", "3a365c", "8f8ccc")
+
+
+def wolf_face(p, hx, hy, jaw, gum, eye, glint):
+    """Teeth and an eye, by hand."""
+    if jaw > 1.6:
+        for k in range(9):
+            top, low = int(hy + 4.6 + k * 0.12), int(hy + 4.2 + jaw * (0.34 + k * 0.075))
+            for yy in range(top, low):
+                p.set(int(hx + 3 + k), yy, gum if yy > top else mix(gum, INK, 0.5))
+        for k in (0, 2, 4, 6):
+            p.set(int(hx + 5 + k), int(hy + 5.2), W)
+            p.set(int(hx + 4 + k), int(hy + 3.4 + jaw * (0.42 + k * 0.075)), W)
+        for q in (0, 1):
+            p.set(int(hx + 12), int(hy + 5.4 + q), W)
+            p.set(int(hx + 10), int(hy + 3.6 + jaw - q), W)
+    else:
+        for k in range(3, 13):
+            p.set(int(hx + k), int(hy + 4.9 + (0.4 if k > 9 else 0)), mix(p.get(int(hx + k), int(hy + 4.9)), INK, 0.7))
+        for (k, q) in ((5, 0), (8, 0), (11, 0), (11, 1)):
+            p.set(int(hx + k), int(hy + 5.4 + q), W)
+    ex, ey = int(hx + 2), int(hy - 0.6)
+    for (dx, dy, col) in ((-1, 0, INK), (0, 0, eye), (1, 0, eye), (2, 0, glint), (3, 1, INK), (0, 1, mix(eye, INK, 0.45)), (1, 1, mix(eye, INK, 0.3)), (2, 1, INK), (-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK)):
+        p.set(ex + dx, ey + dy, col)
+
+
 ICE = ramp("2c4a70", "4a7199", "7ca3c4", "aacbe2", "d6eaf6", "ffffff")
 FROST = ramp("5a90bc", "8cc0e0", "c4e6f6", "f0fbff", "ffffff")
 
@@ -118,26 +177,12 @@ def winterjaw(pose):
         ln = 7 + 5 * math.sin(t * math.pi * 0.85 + 0.35) + (k % 2) * 2 + (2 if wind else 0)
         spike(c, x, y + 2.5, -3.6 - (1.5 if act else 0), -ln, 2.7, FROST, z=8 + (k % 2) * 0.5, mid=3.3 - (k % 2) * 0.7)
     jaw = 6.0 if act else 2.2 if wind else 0.4 + b * 0.4
-    c.ball(hx, hy, 6.8, 5.8, ICE, z=9, mid=3.2, look=fur(0.5, 0.6, 9), part=200)
-    c.limb([(hx + 2, hy + 3.4, 3.0), (hx + 9.5, hy + 3.6 + jaw, 1.7)], ICE, z=7, mid=2.3, part=202)
-    c.limb([(hx + 3, hy + 0.4, 4.2), (hx + 12.5, hy + 1.6, 2.5)], ICE, z=9.5, mid=3.5, part=201)
-    for (dx, z) in ((-4.6, 9), (-0.6, 5)):
-        spike(c, hx + dx, hy - 3, -2.6, -8.5 + (2.4 if act or wind else 0), 2.5, ICE, z=z + 4, mid=3.0 if z > 6 else 2.0)
-    p = c.done(rgba("16233c"))
-    if jaw > 2:
-        for k in range(6):
-            for yy in range(int(hy + 3.4), int(hy + 3.6 + jaw * (0.3 + k * 0.14))):
-                p.set(int(hx + 4 + k), yy, rgba("4a1c3c") if yy > hy + 4 else rgba("2a1030"))
-    for k in range(4):
-        p.set(int(hx + 5 + k * 2), int(hy + 4), W)
-        if jaw > 2:
-            p.set(int(hx + 5 + k * 2), int(hy + 5), W)
-            p.set(int(hx + 4 + k * 2), int(hy + 2.2 + jaw * (0.45 + k * 0.14)), W)
-    p.rect(int(hx + 13), int(hy), 2, 2, INK)
-    ex, ey = int(hx + 2), int(hy - 1)
-    p.hline(ex - 1, ex + 2, ey - 1, ICE[0])
-    p.hline(ex, ex + 1, ey, rgba("58d8ff"))
-    p.set(ex + 1, ey, W)
+    wolf_head(c, hx, hy, ICE, jaw, 0.6 if act or wind else 0.0, 9)
+    # frost on its chin
+    for k in range(3):
+        spike(c, hx + 5 + k * 2.2, hy + 6 + jaw * (0.4 + k * 0.2), -0.6, 3.4 + (k % 2) * 1.4, 1.0, FROST, z=12, mid=3.4)
+    p = c.done(rgba("16233c"), ink=ICE[0])
+    wolf_face(p, hx, hy, jaw, rgba("5c2348"), rgba("58d8ff"), W)
     # the collar and the bell it never got off
     bx, by = int(nx + 7), int(ny + 6 + (1 if pose in (1, 2) else 0))
     for k in range(9):
@@ -172,10 +217,10 @@ HOOD = ramp("5c1022", "96202e", "c4303a", "e8606a")
 
 def ink_wolf(pose):
     """Every wolf in every story, still wet. It got away with a scrap of the red hood."""
-    c = Clay(94, 60)
+    c = Clay(98, 60)
     g = 55
     act, wind = pose == "act", pose == "wind"
-    (nx, ny), (tx, ty) = beast(c, INKY, pose, 38 - (2 if wind else 0), g, 0.98, legs=21, reach=4 if act else 0, crouch=6 if wind else 0,
+    (nx, ny), (tx, ty) = beast(c, INKY, pose, 42 - (2 if wind else 0), g, 0.98, legs=21, reach=4 if act else 0, crouch=6 if wind else 0,
                                look=fur(0.15, 0.6, 14, long=9), slim=0.86, belly=0.8)
     b = breath(pose)
     # the tail is one stroke of a wide brush
@@ -191,30 +236,18 @@ def ink_wolf(pose):
         t = k / 5.0
         spike(c, nx - 9 + 14 * t, ny - 7 - 3 * t + (hy - ny + 6) * t * 0.4, -4, -5 - (k % 2) * 2 - (2 if wind else 0), 2.2, INKY, z=7, mid=3.4 - (k % 2) * 0.7)
     jaw = 6.5 if act else 2.5 if wind else 0.4
-    c.ball(hx, hy, 6.4, 5.2, INKY, z=9, look=fur(0.4, 0.5, 17), part=200)
-    c.limb([(hx + 2, hy + 3.2, 2.7), (hx + 10.5, hy + 3.2 + jaw, 1.3)], INKY, z=7, mid=2.2, part=202)
-    c.limb([(hx + 3, hy + 0.4, 3.7), (hx + 14, hy + 1.8, 1.8)], INKY, z=9.5, mid=3.0, part=201)
-    for (dx, z) in ((-4.4, 9), (0, 5)):
-        spike(c, hx + dx, hy - 2.6, -3.4, -9 + (3 if act or wind else 0), 2.4, INKY, z=z + 4, mid=3.2 if z > 6 else 2.0)
+    wolf_head(c, hx, hy, INKY, jaw, 0.7 if act or wind else 0.0, 17, 0.9)
     # the hood, knotted under the jaw
-    c.limb([(nx + 1, ny - 8, 1.6), (nx + 6, ny - 2, 2.0), (nx + 7, ny + 3, 1.6)], HOOD, z=12, part=210)
+    weave = lambda x, y: np.where(np.floor(x + y) % 4 == 0, -0.5, 0.15)
+    c.limb([(nx - 1, ny - 9, 1.8), (nx + 5, ny - 4, 2.6), (nx + 8, ny + 2, 2.2)], HOOD, z=12, mid=1.7, look=weave, part=210)
     flap = {0: 0, 1: 1, 2: 2, 3: 1}.get(pose, 0)
-    c.limb([(nx + 5, ny + 1, 1.8), (nx + (0 if not act else -5), ny + 8 - (5 if act else 0), 2.0), (nx - 4 - (6 if act else flap), ny + 11 - (9 if act else 0), 0.8)],
-           HOOD, z=12.5, part=211)
+    c.ball(nx + 6.4, ny + 0.6, 2.4, 2.2, HOOD, z=15, mid=1.9, part=212)
+    c.limb([(nx + 5, ny + 2, 1.8), (nx + (0 if not act else -5), ny + 8 - (5 if act else 0), 2.4), (nx - 4 - (6 if act else flap), ny + 12 - (10 if act else 0), 1.0)],
+           HOOD, z=12.5, mid=1.6, look=weave, part=211)
+    c.limb([(nx + 7, ny + 2, 1.5), (nx + (6 if not act else 1), ny + 8 - (5 if act else 0), 1.8), (nx + (4 - flap * 0.6 if not act else -4), ny + 11 - (8 if act else 0), 0.7)],
+           HOOD, z=11.5, mid=1.2, look=weave, part=213)
     p = c.done(rgba("7672b4"))
-    if jaw > 2:
-        for k in range(8):
-            for yy in range(int(hy + 3.2), int(hy + 3.2 + jaw * (0.2 + k * 0.1))):
-                p.set(int(hx + 4 + k), yy, rgba("3a1238"))
-    for k in range(5):
-        p.set(int(hx + 5 + k * 2), int(hy + 3.6), W)
-        if jaw > 2:
-            p.set(int(hx + 5 + k * 2), int(hy + 4.6), W)
-            p.set(int(hx + 4 + k * 2), int(hy + 1.6 + jaw * (0.4 + k * 0.12)), W)
-    ex, ey = int(hx + 2), int(hy - 1)
-    p.hline(ex - 1, ex + 2, ey - 1, INKY[0])
-    p.hline(ex - 1, ex + 1, ey, rgba("f4ead0"))
-    p.set(ex + 2, ey, rgba("ffd98a"))
+    wolf_face(p, hx, hy, jaw, rgba("4a163e"), rgba("f8dc8c"), rgba("fffbe8"))
     # words that still show on its flank
     for row in range(3):
         for k in range(3 + row % 2):
@@ -228,7 +261,7 @@ def ink_wolf(pose):
         if p.get(int(x), int(y) - 2)[3] or k == 2:
             p.vline(int(x), int(y), int(y) + 1 + (fall + k) % 3, INKY[3])
             p.set(int(x), int(y) + 3 + (fall + k) % 4, INKY[4])
-    return p, 40, g
+    return p, 44, g
 
 
 DREAM = ramp("06050e", "0d0b1a", "17142c", "242044", "3a3468", "5e5896")
@@ -289,8 +322,8 @@ def night_mare(pose):
         for i in range(len(r) - 1):
             for q in range(3):
                 sky.add(mix(r[i], r[i + 1], q / 2.0))
-    starry(p, 0, 0, c.w, c.h, 60, 11, rgba("8c86d0"), sky)
-    starry(p, 0, 0, c.w, c.h, 40, 31, rgba("c8c4f0"), sky)
+    starry(p, 0, 0, *c.inner, 60, 11, rgba("8c86d0"), sky)
+    starry(p, 0, 0, *c.inner, 40, 31, rgba("c8c4f0"), sky)
     # dreams that come loose and drift off
     up = {0: 0, 1: 1, 2: 2, 3: 3}.get(pose, 2)
     for (bx, by, r) in ((nx - 20, ny - 21 - up, 3.0), (nx - 32, ny - 27 - up * 0.6, 2.2), (nx - 11, ny - 31 - up * 0.8, 1.7)):
@@ -307,8 +340,8 @@ HORN = ramp("5a86c0", "8cc0ec", "c4e8ff", "ffffff")
 
 def moonhart(pose):
     """A white stag with a coat that keeps the moonlight, and two new moons for antlers."""
-    c = Clay(92, 94)
-    g = 89
+    c = Clay(92, 102)
+    g = 97
     act, wind = pose == "act", pose == "wind"
     (nx, ny), (tx, ty) = beast(c, MOON, pose, 36 - (2 if wind else 0), g, 1.02, legs=29, reach=3 if act else 0, crouch=3 if wind else 0,
                                slim=0.72, hoof=ramp("3c4668", "5c6a92", "8494bc"), swing=6.0, back=-0.5, belly=0.85, look=rough(0.35, 5, 23))
@@ -346,12 +379,16 @@ def moonhart(pose):
         for (x, y, t) in tines:
             dx, dy = -side * 5 * math.cos(tilt) + 3.4 * math.sin(tilt), -3.6 * math.cos(tilt) - side * 4 * math.sin(tilt)
             c.limb([(x, y, 1.0), (x + dx, y + dy, 0.55)], HORN, z=13 if near else 7, mid=2.6 if near else 1.7, part=240 + side)
-    p = c.done(rgba("3a4870"))
-    ex, ey = int(hx + 2), int(hy - 1)
-    p.set(ex, ey, rgba("3a78d8"))
-    p.set(ex + 1, ey, rgba("8cd0ff"))
-    p.hline(ex - 1, ex + 1, ey - 1, MOON[0])
+    p = c.done(rgba("3a4870"), line=0.62, gap=1.5, ink=rgba("7486b4"))
+    # a dark, wet eye with the moon in it, and a nostril
+    ex, ey = int(hx + 1), int(hy - 1)
+    for (dx, dy, col) in ((0, 0, "1c2c5c"), (1, 0, "1c2c5c"), (2, 0, "3a78d8"), (0, 1, "1c2c5c"), (1, 1, "3a78d8"), (2, 1, "8cd0ff"), (-1, -1, "8c9cc4"), (0, -1, "5c6c94"), (1, -1, "5c6c94"), (2, -1, "5c6c94"),
+                          (3, 0, "8c9cc4"), (-1, 0, "5c6c94")):
+        p.set(ex + dx, ey + dy, rgba(col))
+    p.set(ex, ey, W)
     p.rect(int(hx + 10), int(hy + 3 + (1 if wind else 0)), 2, 2, rgba("3a4870"))
+    p.set(int(hx + 8), int(hy + 4 + (1 if wind else 0)), MOON[0])
+    p.set(int(hx + 7), int(hy + 5 + (1 if wind else 0)), MOON[1])
     # the star on its brow
     sx, sy = int(hx), int(hy - 3)
     p.set(sx, sy, rgba("ffe07a"))
@@ -967,7 +1004,7 @@ def warden(pose):
     p.set(mx - 1, my - 1, P.LANTERN[3])
     for (dx, dy) in ((-3, -1), (3, -1), (-2, -4), (2, -4), (0, -6)):
         if p.get(mx + dx, my + dy)[3] == 255:
-            p.p[mx + dx, my + dy] = mix(p.get(mx + dx, my + dy), P.LANTERN[3], 0.35)
+            p.put(mx + dx, my + dy, mix(p.get(mx + dx, my + dy), P.LANTERN[3], 0.35))
     if act:
         for k in range(9):
             a2 = a - 0.5 - k * 0.13
@@ -1114,7 +1151,7 @@ def prism_heart(pose):
             x, y = int(cx + math.cos(a) * k), int(cy + math.sin(a) * k * 0.92)
             if (k // 2 + (pose if isinstance(pose, int) else 0)) % 3:
                 q = p.get(x, y)
-                p.p[x, y] = r[2] if q[3] == 0 else mix(q, r[2], 0.75)
+                p.put(x, y, r[2] if q[3] == 0 else mix(q, r[2], 0.75))
     # the heart in the heart
     size = 7 if act else 4 if wind else 5 + round(b)
     for yy in range(-size, size + 1):
@@ -1122,7 +1159,7 @@ def prism_heart(pose):
             d = abs(xx) * 0.9 + abs(yy) * 0.8
             if d <= size:
                 x, y = int(cx) + xx, int(cy) + yy
-                p.p[x, y] = W if d < size * 0.45 else mix(p.get(x, y), W, 0.75 if d < size * 0.75 else 0.4)
+                p.put(x, y, W if d < size * 0.45 else mix(p.get(x, y), W, 0.75 if d < size * 0.75 else 0.4))
     for (dx, dy) in ((-9, -14), (6, -20), (11, 5), (-6, 15)):
         x, y = int(cx + dx), int(cy + dy)
         p.set(x, y, W)
@@ -2307,11 +2344,20 @@ def nocturne(pose):
     return p, cx, g
 
 
-BOSSES = {f.__name__: f for f in (sexton, thresher, vey, cold_forge, drowned_bell, qorrath, warden, seraph, vigil, moonhart, prism_heart,
-                                  winterjaw, ink_wolf, night_mare, hoarwing, the_hush, wolf_at_three, hollowbark, unwound, old_hinge, gobbler,
-                                  lady_talon, lot_thirteen, gulp, dawnmaker, nocturne)}
+def placed(paint):
+    """The painters count from the corner they were given; the picture has room outside of that."""
+    def picture(pose, *more):
+        p, ox, oy = paint(pose, *more)
+        room = getattr(p, "room", 0)
+        return p, ox + room, oy + room
+    return picture
+
+
+BOSSES = {f.__name__: placed(f) for f in (sexton, thresher, vey, cold_forge, drowned_bell, qorrath, warden, seraph, vigil, moonhart, prism_heart,
+                                          winterjaw, ink_wolf, night_mare, hoarwing, the_hush, wolf_at_three, hollowbark, unwound, old_hinge, gobbler,
+                                          lady_talon, lot_thirteen, gulp, dawnmaker, nocturne)}
 import sagafoes  # noqa: E402
-BOSSES["last_grey"] = sagafoes.last_grey
+BOSSES["last_grey"] = placed(sagafoes.last_grey)
 # who has a stride of their own, and who is only ever seen from the side
 WALKERS = {"winterjaw", "ink_wolf", "night_mare", "moonhart", "thresher", "vey", "warden", "gobbler"}
 SIDEWAYS = {"winterjaw", "ink_wolf", "night_mare", "moonhart"}

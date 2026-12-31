@@ -229,6 +229,11 @@ public final class TitleScene extends Scene {
 		return new int[] {x + (i - slots.length) * (bw + 6), y, bw, 15};
 	}
 
+	private void lamplight(Canvas g, String what, float x, float y, int scale, float strength) {
+		Sprite s = game.atlas().get(what);
+		g.sprite(s, x - s.w() * scale / 2f, y - s.h() * scale / 2f, scale, Mth.withAlpha(0xFFFFC060, strength));
+	}
+
 	@Override
 	public boolean opaque() {
 		return true;
@@ -248,10 +253,15 @@ public final class TitleScene extends Scene {
 		Font f = game.font();
 		Ui ui = game.ui();
 		Sprite logo = game.atlas().get("title.logo");
-		// as large as the space above the stories allows, with some sky left on both sides
-		float scale = g.fit(Math.min(2, Math.min((g.width() - 110f) / logo.w(), (entryRect(0)[1] - 34f) / logo.h())));
-		float bob = (float) Math.sin(game.time() * 1.3f) * 2;
-		g.sprite(logo, (g.width() - logo.w() * scale) / 2f, 10 + bob, scale, Canvas.WHITE);
+		// twice as large where there is room for it, and never anything in between: its pixels are as big as all the others
+		int scale = g.width() >= logo.w() * 2 + 60 && entryRect(0)[1] >= logo.h() * 2 + 34 ? 2 : 1;
+		float left = (g.width() - logo.w() * scale) / 2f;
+		float top = 10 + (float) Math.sin(game.time() * 1.3f) * 2;
+		// the O is a lantern, and it is lit
+		float flame = 0.86f + 0.08f * (float) Math.sin(game.time() * 6.1f) + 0.06f * (float) Math.sin(game.time() * 9.7f + 1);
+		lamplight(g, "fx.glow_l", left + logo.ox() * scale, top + logo.oy() * scale, scale, 0.42f * flame);
+		g.sprite(logo, left, top, scale, Canvas.WHITE);
+		lamplight(g, "fx.glow_s", left + logo.ox() * scale, top + logo.oy() * scale, scale, 0.34f * flame);
 		String under = "a story told in echoes";
 		f.outline(g, under, (g.width() - f.width(under)) / 2f, Math.round(14 + logo.h() * scale), Colors.TEXT_DIM, 0xB0120D1C);
 

@@ -107,7 +107,7 @@ public final class RematchScene extends Scene {
 			int y = r[1] + 26 + i * ROW;
 			boolean sel = cursor.scroll + i == cursor.index;
 			if (sel) {
-				g.rect(r[0] + 8, y, LIST_W, ROW - 1, 0x40F6B93B);
+				game.ui().chosen(g, r[0] + 8, y, LIST_W, ROW - 1);
 			}
 			long best = Rematch.best(save, b.id());
 			g.sprite(game.atlas().get("ui.medal." + Rematch.medal(b, best)), r[0] + 11, y, 1, Canvas.WHITE);

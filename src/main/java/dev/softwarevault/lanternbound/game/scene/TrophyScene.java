@@ -92,7 +92,7 @@ public final class TrophyScene extends Scene {
 			int y = r[1] + 26 + i * 13;
 			boolean sel = scroll + i == index;
 			if (sel) {
-				g.rect(r[0] + 10, y, 178, 12, 0x50D19B2C);
+				game.ui().chosen(g, r[0] + 10, y, 178, 12);
 			}
 			Sprite s = game.atlas().get("trophy." + t.icon());
 			g.draw(s, r[0] + 19, y + 12);

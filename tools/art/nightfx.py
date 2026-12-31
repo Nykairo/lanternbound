@@ -7,7 +7,8 @@ import math
 
 import sagafoes
 
-from px import Pix, rgba, darker
+from clay import Clay, joint
+from px import Pix, rgba, darker, mix
 import palette as P
 
 INK = P.INK
@@ -310,29 +311,46 @@ def floor_key(f):
 
 
 def dream_horse(f):
-    """One of the Night-Mare's herd: a pale horse of mist with a starry mane, mid-gallop."""
-    p = Pix(26, 18)
-    body = [_c("8a7ab8", 200), _c("b8a8e0", 210), _c("e0d8ff", 220)]
-    for y in range(5, 11):
-        for x in range(6, 19):
-            if ((x - 12.5) / 6.8) ** 2 + ((y - 8) / 3.4) ** 2 <= 1:
-                p.set(x, y, body[1] if y > 7 else body[2])
-    # neck and head
-    for i in range(5):
-        p.rect(17 + i, 6 - i, 3, 3, body[1])
-    p.rect(21, 1, 4, 3, body[2])
-    p.set(23, 2, _c("2a1a4a"))
-    # mane of little stars
-    for (x, y) in ((17, 4), (18, 2), (20, 1), (16, 6)):
-        p.set(x, y, _c("ffe07a"))
-    # legs: stretched out, then gathered in
-    legs = ((7, 11, 4, 16), (10, 11, 8, 17), (16, 11, 19, 16), (18, 11, 22, 15)) if f == 0 else \
-        ((7, 11, 8, 17), (10, 11, 11, 17), (16, 11, 15, 17), (18, 11, 17, 17))
-    for (x1, y1, x2, y2) in legs:
-        p.line(x1, y1, x2, y2, body[0])
-    # tail streaming behind
-    p.line(6, 7, 1, 5 + f, body[0])
-    p.line(6, 8, 2, 8 - f, body[1])
+    """One of the Night-Mare's herd: a pale horse of mist in full gallop, stars in its mane and nothing solid under the knees."""
+    c = Clay(41, 28, steps=3)
+    c.x -= 5  # room for the tail
+    pale = [_c(h) for h in ("3a2c62", "65539c", "9684cc", "c6b8f0", "efe8ff")]
+    far = [mix(q, _c("2a1e4c"), 0.45) for q in pale]
+    up = (-1.2, 0.2, 0.6, -0.6)[f]
+    # where the hooves are: far fore, near fore, far hind, near hind
+    hooves = (((32, 18.6), (29, 21), (2.4, 19), (5, 21.4)), ((27, 23.4), (23.6, 22), (6, 20.4), (9.4, 18.4)),
+              ((19.4, 18.6), (22, 17), (15, 20.6), (12.4, 23)), ((28.6, 17), (26, 19.6), (7, 24), (10.4, 24)))[f]
+    for k, (x, y) in enumerate(hooves):
+        fore = k < 2
+        hx, hy = (23.4, 14.6 + up) if fore else (9.6, 14.6 + up)
+        kx, ky = joint(hx, hy, x, y, 5.2, 5.6, 1 if fore else -1)
+        r = far if k % 2 == 0 else pale
+        c.limb([(hx, hy, 2.0), (kx, ky, 1.2), (x, y, 0.8)], r, z=-4 if k % 2 == 0 else 3, mid=2.6)
+    c.ball(16, 12 + up, 9.0, 4.4, pale, z=0, mid=2.8)
+    c.ball(9.8, 12 + up, 4.6, 4.9, pale, z=0.6, mid=2.9)
+    c.ball(23, 12 + up, 4.4, 4.7, pale, z=0.8, mid=2.9)
+    c.limb([(23.6, 10.4 + up, 3.4), (27.2, 5.4 + up, 2.2)], pale, z=1.4, mid=3.0)
+    c.limb([(27.2, 4.4 + up, 2.3), (32.4, 7.2 + up, 1.4)], pale, z=3, mid=3.2)
+    c.limb([(26.6, 3.2 + up, 1.0), (26.0, 0.8 + up, 0.5)], pale, z=4, mid=3.4)
+    wave = (0, 1.2, 0.4, -0.8)[f]
+    c.limb([(6, 10 + up, 1.6), (2.6, 9.4 + wave, 1.7), (-1, 11.6 - wave, 0.6)], pale, z=-1, mid=2.4)
+    for i in range(4):
+        x, y = 26.4 - i * 1.7, 4.0 + i * 1.9 + up
+        c.limb([(x, y, 1.4), (x - 2.6, y - 0.4 + wave * 0.4, 1.0), (x - 5, y + 0.6 - wave * 0.4, 0.4)], pale, z=5 - i * 0.2, mid=3.5)
+    p = c.done(outline=_c("22163e"), line=0.45)
+    ey = int(round(4.6 + up))
+    p.set(34, ey, _c("22163e"))
+    p.set(33, ey, _c("ffe9a0"))
+    # stars caught in the mane and the tail
+    for i, (x, y) in enumerate(((29, 5), (26, 7), (24, 9), (27, 3), (7, 10), (4, 10), (22, 7))):
+        if (i + f) % 3:
+            p.set(x, int(round(y + up)), _c("ffe07a") if (i + f) % 2 else W)
+    # below the knees it is only mist
+    for y in range(16, p.h):
+        for x in range(p.w):
+            q = p.p[x, y]
+            if q[3]:
+                p.p[x, y] = q[:3] + (int(max(40, 255 - (y - 15) * 26)),)
     return p
 
 
@@ -358,13 +376,14 @@ def cog(f):
 
 
 def effects(sprites):
+    for f in range(4):
+        img = dream_horse(f)
+        sprites["fx.dream_horse.%d" % f] = (img.img, 0, 0)
+        sprites["fx.dream_horse_l.%d" % f] = (img.flipped().img, 0, 0)
     for f in (0, 1):
         img = ice_crystal(f)
         sprites["fx.ice_crystal.%d" % f] = (img.img, 0, 0)
         img = floor_key(f)
         sprites["fx.floor_key.%d" % f] = (img.img, 0, 0)
-        img = dream_horse(f)
-        sprites["fx.dream_horse.%d" % f] = (img.img, 0, 0)
-        sprites["fx.dream_horse_l.%d" % f] = (img.flipped().img, 0, 0)
         img = cog(f)
         sprites["fx.cog.%d" % f] = (img.img, 0, 0)

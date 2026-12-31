@@ -136,7 +136,7 @@ def check(sprites):
     need += ["fx.bat.0", "fx.bat.1", "fx.confetti", "fx.leaf", "fx.lucky_orb"]
     need += ["ui.emote." + n for n in ("excl", "question", "heart", "music", "sweat", "dots", "anger", "spark")]
     need += ["ui.cursor", "ui.next", "ui.pin", "ui.mark", "ui.mark_tale", "ui.marker_post", "map.forgotten", "map.forgotten.grey", "ui.missing", "ui.marker_story", "ui.marker_quest",
-             "ui.corner", "ui.corner.tr", "ui.corner.bl", "ui.corner.br", "ui.corner_light"]
+             "ui.cloth", "ui.paper", "ui.slot.off", "ui.slot.on", "ui.slot.ready", "ui.slot.bag", "ui.flourish", "ui.bookmark", "ui.bow"] + ["ui.sheet." + n for n in ("paper", "page", "board", "cover", "burlap", "stone")] + ["ui.corner%s%s" % (a, b) for a in ("", "_big", "_light", "_light_big") for b in ("", ".tr", ".bl", ".br")]
     need += ["fx.shadow", "fx.shadow_s", "fx.shadow_l", "fx.dark_hole", "fx.glow_s", "fx.glow_m", "fx.glow_l", "fx.echo_orb",
              "fx.warn_dot", "fx.star", "fx.plus", "fx.petal", "fx.snow", "fx.ash",
              "fx.mote", "sky.cloud0", "sky.dark0", "sky.isle0", "fx.p_bolt.0", "fx.glimmer.0", "fx.puff.0", "fx.echo.0", "fx.swoosh.da.3", "fx.steel.23", "fx.hilt.23", "fx.hammer.2"]

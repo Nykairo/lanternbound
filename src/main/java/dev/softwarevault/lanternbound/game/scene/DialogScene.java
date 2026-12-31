@@ -522,7 +522,7 @@ public final class DialogScene extends Scene {
 		for (int i = 0; i < c.text.size(); i++) {
 			boolean sel = i == choice;
 			if (sel) {
-				g.rect(c.x + 3, oy - 1, c.w - 6, c.rowH(i) - 1, 0x40F6B93B);
+				game.ui().chosen(g, c.x + 3, oy - 1, c.w - 6, c.rowH(i) - 1);
 				ui.cursor(g, c.x + 5, oy + (c.scale - 1) * 4, game.time());
 			}
 			int ly = oy;

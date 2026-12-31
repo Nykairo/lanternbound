@@ -62,6 +62,9 @@ public final class BookScene extends Scene {
 		return line.isEmpty() ? Font.LINE * scale / 2 : Font.LINE * scale;
 	}
 
+	/** How much of the cover shows round the pages. */
+	private static final int IN = 7;
+
 	private int[] rect() {
 		int w = Math.min(404, game.viewWidth() - 12);
 		int h = Math.min(228, game.viewHeight() - 16);
@@ -149,19 +152,19 @@ public final class BookScene extends Scene {
 		g.rect(0, 0, g.width(), g.height(), 0x99080612);
 		// the cover, the stack of pages, and the two that lie open
 		g.rect(x + 3, y + 4, w, h, 0x60000000);
-		g.rect(x, y, w, h, 0xFF4A2436);
-		g.frame(x, y, w, h, 0xFF24101C);
-		g.rect(x + 1, y + 1, w - 2, 1, 0xFF7A4058);
+		// the end of a ribbon hangs out at the bottom
+		g.sprite(game.atlas().get("ui.bookmark"), mid + 26, y + h - 14, 1, Canvas.WHITE);
+		game.ui().sheet(g, "cover", x, y, w, h, Canvas.WHITE);
 		for (int i = 3; i > 0; i--) {
-			g.rect(x + 5 - i, y + 5, w - 10 + i * 2, h - 9 + i, i % 2 == 0 ? 0xFFC8B48E : 0xFFDDCBA6);
+			g.rect(x + IN - i, y + IN, w - IN * 2 + i * 2, h - IN * 2 + i, i % 2 == 0 ? 0xFFB8A27C : 0xFFDDCBA6);
 		}
-		g.rect(x + 5, y + 5, w - 10, h - 10, 0xFFF0E2C4);
-		g.rect(x + 5, y + 5, w - 10, 1, 0xFFFFF6DE);
+		game.ui().sheet(g, "page", x + IN, y + IN, w / 2 - IN, h - IN * 2, 0xFFF4E7CA);
+		game.ui().sheet(g, "page", mid, y + IN, x + w - IN - mid, h - IN * 2, 0xFFF4E7CA);
 		// it dips into the spine
 		for (int i = 0; i < 9; i++) {
 			int a = 70 - i * 8;
-			g.rect(mid - 1 - i, y + 5, 1, h - 10, a << 24 | 0x6A4A30);
-			g.rect(mid + i, y + 5, 1, h - 10, (a + 10) << 24 | 0x6A4A30);
+			g.rect(mid - 1 - i, y + IN, 1, h - IN * 2, a << 24 | 0x6A4A30);
+			g.rect(mid + i, y + IN, 1, h - IN * 2, (a + 10) << 24 | 0x6A4A30);
 		}
 		leaf(g, spread * 2, x + 18, y + 14, w / 2 - 30, true);
 		leaf(g, spread * 2 + 1, mid + 13, y + 14, w / 2 - 30, false);
@@ -173,11 +176,18 @@ public final class BookScene extends Scene {
 			// the leaf that is just going over
 			float t = 1 - turning;
 			float open = (float) Math.cos(t * Math.PI) * turnWay;
-			int lw = Math.round(Math.abs(open) * (w / 2f - 6));
+			int lw = Math.round(Math.abs(open) * (w / 2f - IN - 1));
 			int lx = open > 0 ? mid : mid - lw;
 			int shade = Math.round(40 + 70 * (1 - Math.abs(open)));
-			g.rect(lx, y + 5, lw, h - 10, 0xFFE8D8B6);
-			g.rect(lx, y + 5, lw, h - 10, shade << 24 | 0x6A4A30);
+			if (lw > 1) {
+				game.ui().sheet(g, "page", lx, y + IN, lw, h - IN * 2, 0xFFE8D8B6);
+				// it bends: darker towards the edge that is in the air
+				for (int i = 0; i < 6; i++) {
+					int from = lx + lw * i / 6;
+					int a = Math.round(shade * (0.55f + 0.13f * (open > 0 ? i : 5 - i)));
+					g.rect(from, y + IN, lx + lw * (i + 1) / 6 - from, h - IN * 2, a << 24 | 0x6A4A30);
+				}
+			}
 		}
 	}
 
@@ -192,8 +202,7 @@ public final class BookScene extends Scene {
 				f.draw(g, l, x, y, 0xFF8C5A10);
 				y += Font.LINE;
 			}
-			g.rect(x, y + 1, Math.min(w, 70), 1, 0xFFC89A50);
-			g.rect(x + 2, y + 3, Math.min(w - 4, 46), 1, 0x80C89A50);
+			g.sprite(game.atlas().get("ui.flourish"), x, y, 1, Canvas.WHITE);
 			y += 10;
 		}
 		int ink = leaf.now() ? 0xFF6A3A18 : 0xFF3A2618;

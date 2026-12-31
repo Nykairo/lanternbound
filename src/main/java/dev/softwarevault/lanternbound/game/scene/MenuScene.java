@@ -579,7 +579,7 @@ public final class MenuScene extends Scene {
 	private void row(Canvas g, int x, int y, int w, boolean sel, String icon, String text, String right, int color) {
 		Font f = game.font();
 		if (sel) {
-			g.rect(x, y, w, 12, 0x40F6B93B);
+			game.ui().chosen(g, x, y, w, 12);
 		}
 		if (icon != null) {
 			g.sprite(game.atlas().get(icon), x + 2, y - 2, 1, Canvas.WHITE);
@@ -594,7 +594,7 @@ public final class MenuScene extends Scene {
 	private void plainRow(Canvas g, int x, int y, int w, boolean sel, String text, String right, int color) {
 		Font f = game.font();
 		if (sel) {
-			g.rect(x, y, w, 12, 0x40F6B93B);
+			game.ui().chosen(g, x, y, w, 12);
 		}
 		int rw = right.isBlank() ? right.length() * 3 : f.width(right) + 6;
 		f.shadow(g, Hud.clip(f, text, w - 6 - rw), x + 4, y + 2, sel ? Colors.GOLD_LIGHT : color);
@@ -655,7 +655,7 @@ public final class MenuScene extends Scene {
 			boolean sel = cursor.index == SLOT_NAMES.length + i;
 			int ry = b[1] + 2;
 			if (sel) {
-				g.rect(b[0], b[1], b[2], b[3], 0x40F6B93B);
+				game.ui().chosen(g, b[0], b[1], b[2], b[3]);
 			}
 			f.draw(g, game.input().key(SKILL_KEYS[i]), sx, ry, Colors.TEXT_FAINT);
 			f.draw(g, Hero.SKILL_NAMES[i], sx + 12, ry, sel ? Colors.GOLD_LIGHT : known ? Colors.TEXT : Colors.TEXT_FAINT);
@@ -908,9 +908,7 @@ public final class MenuScene extends Scene {
 		int ph = r[3] - 34;
 		// a page torn from a little notebook
 		g.rect(px + 2, py + 2, pw, ph, 0x55000000);
-		g.rect(px, py, pw, ph, 0xFFF0E2C4);
-		g.rect(px, py, pw, 1, 0xFFFFF6DE);
-		g.frame(px, py, pw, ph, 0xFF8A6A50);
+		game.ui().sheet(g, "paper", px, py, pw, ph, 0xFFF4E7CA);
 		for (int ly = py + 22 + RULE; ly < py + ph - 14; ly += RULE) {
 			g.rect(px + 8, ly - 3, pw - 96, 1, 0x38A08060);
 		}

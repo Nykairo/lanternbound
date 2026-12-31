@@ -21,7 +21,15 @@ import dev.softwarevault.lanternbound.game.util.Mth;
  */
 public final class LetterScene extends Scene {
 	/** @param ribbon colour of the ribbon it was tied with, or 0 for none */
-	private record Paper(int sheet, int edge, int ink, int ribbon, String seal) {
+	private record Paper(int sheet, int edge, int ink, int ribbon, String seal, String kind) {
+		Paper(int sheet, int edge, int ink, int ribbon, String seal) {
+			this(sheet, edge, ink, ribbon, seal, "paper");
+		}
+
+		/** Dark paper has a line of something bright drawn round it. */
+		boolean gilded() {
+			return (sheet >> 8 & 0xFF) < (edge >> 8 & 0xFF);
+		}
 	}
 
 	private static final Paper AMA = new Paper(0xFFEFE6D2, 0xFF9A8468, 0xFF2C3A66, 0xFF4A8AD0, "");
@@ -30,8 +38,8 @@ public final class LetterScene extends Scene {
 	private static final Paper POST = new Paper(0xFFF6EFE0, 0xFF9A8468, 0xFF3A2618, 0, "goose");
 	/** What some people write on, for want of paper or because they have better. */
 	private static final Map<String, Paper> OWN = Map.ofEntries(
-			Map.entry("post_burlap", new Paper(0xFFCDB07A, 0xFF8A6A3C, 0xFF4A2E18, 0, "goose")),
-			Map.entry("post_grandmother", new Paper(0xFFAEC484, 0xFF5A7A3C, 0xFF24401C, 0, "")),
+			Map.entry("post_burlap", new Paper(0xFFDCBE84, 0xFF8A6A3C, 0xFF4A2E18, 0, "goose", "burlap")),
+			Map.entry("post_grandmother", new Paper(0xFFAEC484, 0xFF5A7A3C, 0xFF24401C, 0, "", "leaf")),
 			Map.entry("post_nix", new Paper(0xFFF2F0F8, 0xFFA8A0C0, 0xFF4A3A68, 0, "goose")),
 			Map.entry("post_vey", new Paper(0xFFF2F0F8, 0xFFA8A0C0, 0xFF4A3A68, 0, "goose")),
 			Map.entry("post_orrin", new Paper(0xFFEADFC4, 0xFFB08A40, 0xFF5A2A14, 0xFFB03A34, "goose")),
@@ -44,7 +52,7 @@ public final class LetterScene extends Scene {
 			Map.entry("post_sun", new Paper(0xFFFFEAA6, 0xFFE8A030, 0xFF8C4A10, 0, "goose")),
 			Map.entry("post_posy", new Paper(0xFFFAF4E4, 0xFFB89868, 0xFF2F6B8C, 0, "goose")));
 	/** Not paper at all: cut into the wall above a forge. */
-	private static final Paper STONE = new Paper(0xFF8C8898, 0xFF3C384C, 0xFF241F30, 0, "");
+	private static final Paper STONE = new Paper(0xFFA6A2B4, 0xFF3C384C, 0xFF241F30, 0, "", "stone");
 
 	private final Paper paper;
 	private final List<String> says = new ArrayList<>();
@@ -209,17 +217,25 @@ public final class LetterScene extends Scene {
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - shown) / 2 - 4;
 		g.rect(x + 3, y + 3, w, shown, 0x60000000);
-		g.rect(x, y, w, shown, paper.edge());
-		g.rect(x + 1, y + 1, w - 2, shown - 2, paper.sheet());
-		g.rect(x + 1, y + 1, w - 2, 1, 0xFFFFFFFF);
+		boolean leaf = paper.kind().equals("leaf");
+		game.ui().sheet(g, leaf ? "paper" : paper.kind(), x, y, w, shown, paper.sheet());
+		if (leaf) {
+			veins(g, x, y, w, shown);
+		}
+		if (paper.gilded() && shown > 20) {
+			g.frame(x + 4, y + 4, w - 8, shown - 8, paper.edge());
+			for (int k = 0; k < 4; k++) {
+				g.rect(k % 2 == 0 ? x + 3 : x + w - 6, k < 2 ? y + 3 : y + shown - 6, 3, 3, paper.edge());
+			}
+		}
 		// the creases of a sheet that was folded in three, and a little wear along them
-		for (int k = 1; k < 3; k++) {
+		for (int k = paper.kind().equals("paper") ? 1 : 3; k < 3; k++) {
 			int cy = y + shown * k / 3;
 			g.rect(x + 1, cy, w - 2, 1, 0x26000000);
-			g.rect(x + 1, cy + 1, w - 2, 1, 0x50FFFFFF);
+			g.rect(x + 1, cy + 1, w - 2, 1, paper.gilded() ? 0x14FFFFFF : 0x50FFFFFF);
 		}
 		if (paper.ribbon() != 0) {
-			ribbon(g, x + w - 26, y, shown);
+			ribbon(g, x + w - 18, y, shown);
 		}
 		if (fold < 1) {
 			return;
@@ -239,7 +255,23 @@ public final class LetterScene extends Scene {
 		}
 		if (reveal >= length) {
 			int bob = Math.round((float) Math.sin(game.time() * 5));
-			g.sprite(game.atlas().get("ui.next"), x + w / 2f - 3, y + shown - 9 + bob, 1, 0xFF6A5040);
+			g.sprite(game.atlas().get("ui.next"), x + w / 2f - 3, y + shown - (paper.gilded() ? 14 : 9) + bob, 1, paper.gilded() ? 0xFFFFFFFF : 0xFF6A5040);
+		}
+	}
+
+	/** A leaf has one long vein and many short ones that leave it on both sides. */
+	private static void veins(Canvas g, int x, int y, int w, int h) {
+		int mid = y + h / 2;
+		g.rect(x + 2, mid, w - 4, 2, 0x5C6E9448);
+		g.rect(x + 2, mid + 2, w - 4, 1, 0x50DCEBB4);
+		for (int from = x - h / 4; from < x + w; from += 26) {
+			for (int d = 3; d < h / 2 - 2; d += 2) {
+				int vx = from + d / 2 + d / 4;
+				if (vx > x + 2 && vx < x + w - 4) {
+					g.rect(vx, mid - d, 2, 2, 0x406E9448);
+					g.rect(vx, mid + 1 + d, 2, 2, 0x406E9448);
+				}
+			}
 		}
 	}
 
@@ -250,9 +282,13 @@ public final class LetterScene extends Scene {
 		int tall = Math.min(26, h);
 		for (int i = -3; i < tall; i++) {
 			int sway = Math.round((float) Math.sin(i * 0.22 + game.time() * 1.4) * i / 14f);
+			g.rect(x + sway - 1, y + i, 6, 1, dark);
 			g.rect(x + sway, y + i, 4, 1, i % 7 == 0 ? dark : c);
+			g.rect(x + 8 - sway, y + i, 5, 1, dark);
 			g.rect(x + 9 - sway, y + i, 3, 1, i % 6 == 0 ? dark : Mth.lerpColor(c, 0xFFFFFFFF, 0.15f));
 		}
+		// and the bow it was tied with sits on the edge
+		g.draw(game.atlas().get("ui.bow"), x + 6, y, Mth.lerpColor(c, 0xFFFFFFFF, 0.2f));
 	}
 
 	@Override

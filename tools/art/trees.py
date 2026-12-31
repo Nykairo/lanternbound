@@ -327,8 +327,8 @@ def beards(p, c, r, often, long, seed, light=3):
 
 def willow(shape=0):
     """A curtain: long strands in bundles, darker between them, and the trunk behind."""
-    p = Pix(48, 54)
-    ax, foot = 24, 52
+    p = Pix(54, 54)
+    ax, foot = 26, 52
     bole(p, ax, 22, foot, 5, OLD_BARK, flare=2.4, bend=(-0.7, 0.8)[shape], seed=27)
     under(p, 22, 44, 0.6)
     back = ramp("16302f", "1d4236", "28563c", "356a42")
@@ -475,8 +475,8 @@ def cluster(p, x, y, long, seed, r, lean=0.0, count=5):
 
 def crystal(shape=0):
     """It grew like any other tree. But where the leaves should be there is something that rings in the wind."""
-    p = Pix(46, 56)
-    ax, foot = 23, 54
+    p = Pix(56, 56)
+    ax, foot = 28, 54
     side = -1 if shape else 1
 
     def go(pts, w0, w1):

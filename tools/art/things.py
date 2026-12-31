@@ -1066,21 +1066,38 @@ def sarcophagus():
 
 
 def anvil():
-    p = Pix(24, 22)
-    for y in range(12, 20):
-        for x in range(5, 18):
-            d = (x - 11) / 7.0
-            p.set(x, y, tone(P.WOOD, 2.6 - d - (0.8 if x % 4 == 0 else 0)))
-    p.hline(5, 17, 12, P.WOOD[4])
-    p.hline(5, 17, 15, IRON[3])
-    for (y, x0, x1, k) in ((3, 2, 19, 5), (4, 1, 19, 4), (5, 3, 19, 3), (6, 6, 18, 2), (7, 8, 15, 2.6), (8, 8, 15, 2.6), (9, 7, 16, 3), (10, 6, 17, 3.6), (11, 6, 17, 2)):
+    """On a stump with an iron hoop round it: horn to the left, a face worn bright, and a hammer that somebody will want back."""
+    p = Pix(30, 29)
+    # the stump
+    for y in range(17, 27):
+        for x in range(7, 22):
+            d = (x - 14) / 8.0
+            k = 2.7 - d * 1.1 - (1.0 if (x + (1 if y > 21 else 0)) % 4 == 0 else 0) - (0.7 if y > 24 else 0)
+            p.set(x, y, tone(P.WOOD, k))
+    p.hline(8, 20, 17, P.WOOD[5] if len(P.WOOD) > 5 else P.WOOD[4])
+    p.hline(7, 21, 18, tone(P.WOOD, 3.4))
+    for x in range(7, 22):
+        p.set(x, 21, tone(IRON, 4.0 - (x - 7) * 0.13))
+        p.set(x, 22, tone(IRON, 2.4 - (x - 7) * 0.1))
+    p.set(11, 21, IRON[5])
+    p.set(18, 21, IRON[5])
+    # the iron: foot, waist, body, and the face with its horn
+    for (y, x0, x1, k) in ((16, 7, 21, 2.2), (15, 8, 20, 3.8), (14, 9, 19, 2.6), (13, 10, 17, 2.4), (12, 10, 17, 2.8), (11, 8, 19, 2.0), (10, 5, 21, 2.6), (9, 2, 22, 3.4),
+                           (8, 0, 22, 4.4), (7, 4, 22, 5.0)):
         for x in range(x0, x1 + 1):
-            p.set(x, y, tone(IRON, k - (x - 10) / 16.0))
-    p.set(0, 4, IRON[3])
-    p.line(14, 2, 18, 0, P.WOOD[3])
-    p.rect(12, 0, 3, 3, IRON[3])
-    p.set(12, 0, IRON[5])
-    return finish(p), 11, 20
+            p.set(x + 2, y, tone(IRON, k - (x - 11) / 14.0))
+    p.hline(8, 22, 7, rgba("f0f2fa"))
+    p.set(22, 8, IRON[1])
+    p.set(23, 8, IRON[1])
+    # the hammer across it
+    for (x, y, k) in ((13, 3, 5), (14, 3, 4), (15, 3, 4), (16, 3, 3), (13, 4, 4), (14, 4, 3), (15, 4, 3), (16, 4, 2), (13, 5, 3.4), (14, 5, 2.6), (15, 5, 2.6), (16, 5, 1.6),
+                      (13, 6, 2.6), (14, 6, 2), (15, 6, 2), (16, 6, 1.2)):
+        p.set(x, y, tone(IRON, k))
+    for i in range(9):
+        y = 5 - i // 4
+        p.set(17 + i, y, P.WOOD[4])
+        p.set(17 + i, y + 1, P.WOOD[2])
+    return finish(p), 14, 27
 
 
 def mine_cart():

@@ -76,7 +76,7 @@ final class MenuList {
 			int ry = y + i * rowH;
 			boolean sel = i == index;
 			if (sel) {
-				g.rect(x, ry, w, rowH - 2, 0x40F6B93B);
+				game.ui().chosen(g, x, ry, w, rowH - 2);
 				game.ui().cursor(g, x + 3, ry + 2, game.time());
 			}
 			int color = !e.enabled() ? Colors.TEXT_FAINT : sel ? Colors.GOLD_LIGHT : Colors.TEXT;

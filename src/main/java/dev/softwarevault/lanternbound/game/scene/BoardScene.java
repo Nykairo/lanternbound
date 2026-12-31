@@ -178,19 +178,13 @@ public final class BoardScene extends Scene {
 		int bh = 2 * CARD_H + 8 + 44;
 		int bx = (g.width() - bw) / 2;
 		int by = card(0)[1] - 26;
-		// cork board in a wooden frame
-		g.rect(bx - 3, by - 3, bw + 6, bh + 6, 0xFF3A2416);
-		g.rect(bx - 1, by - 1, bw + 2, bh + 2, 0xFF6B4527);
-		g.rect(bx, by, bw, bh, 0xFF9A6B45);
-		for (int i = 0; i < 70; i++) {
-			int sx = bx + (int) (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % bw);
-			int sy = by + (int) (Math.abs(Math.sin(i * 78.233) * 12543.123) % bh);
-			g.rect(sx, sy, 1, 1, 0xFF8A5C3A);
-		}
+		// cork in a wooden frame; what is written about the board itself is written on the wood
+		g.rect(bx - 3, by + 2, bw + 12, bh + 6, 0x60000000);
+		ui.sheet(g, "board", bx - 6, by - 2, bw + 12, bh + 4, Canvas.WHITE);
 		String title = region.equals(QuestLog.COOP_BOARD) ? "Notices for two" : Regions.get(region).name() + " notice board";
-		f.outline(g, title, bx + 8, by + 6, Colors.GOLD_LIGHT, 0xFF3A2416);
+		f.outline(g, title, bx + 10, by + 2, Colors.GOLD_LIGHT, WOOD);
 		String reset = "New notices in " + untilTomorrow();
-		f.draw(g, reset, bx + bw - 8 - f.width(reset), by + 7, 0xFFF0E2C4);
+		f.outline(g, reset, bx + bw - 10 - f.width(reset), by + 2, 0xFFF0E2C4, WOOD);
 
 		if (offers.isEmpty()) {
 			f.centered(g, "Nothing left today. Come back tomorrow!", g.width() / 2f, by + bh / 2f, 0xFFF0E2C4);
@@ -226,25 +220,26 @@ public final class BoardScene extends Scene {
 			float a = Math.min(1, messageTime);
 			String m = Hud.clip(f, message, bw - 16);
 			int mw = f.width(m) + 12;
-			g.rect(bx + bw / 2f - mw / 2f, by + bh - 16, mw, 13, Mth.withAlpha(0xFF2A1A10, a * 0.95f));
-			f.centered(g, m, bx + bw / 2f, by + bh - 13, Mth.withAlpha(Colors.GOLD_LIGHT, a));
+			g.rect(bx + bw / 2f - mw / 2f, by + bh - 12, mw, 13, Mth.withAlpha(0xFF2A1A10, a * 0.95f));
+			f.centered(g, m, bx + bw / 2f, by + bh - 9, Mth.withAlpha(Colors.GOLD_LIGHT, a));
 		} else {
 			String slots = "Quest log " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
-			f.outline(g, slots, bx + 8, by + bh - 13, 0xFFF0E2C4, 0xFF3A2416);
+			f.outline(g, slots, bx + 10, by + bh - 9, 0xFFF0E2C4, WOOD);
 			String key = game.input().key(Button.CONFIRM);
 			int take = ui.hintWidth(key, "Take request");
 			SkyProfile.Standing standing = sky.me().standing();
 			if (standing != null && !region.equals(QuestLog.COOP_BOARD)) {
 				// between the two: whom these were picked for
 				String who = "for a " + standing.label;
-				float from = bx + 8 + f.width(slots);
-				float to = bx + bw - 8 - take;
-				f.draw(g, who, Math.round((from + to - f.width(who)) / 2), by + bh - 13, 0xFFD8BE94);
+				float from = bx + 10 + f.width(slots);
+				float to = bx + bw - 10 - take;
+				f.outline(g, who, Math.round((from + to - f.width(who)) / 2), by + bh - 9, 0xFFD8BE94, WOOD);
 			}
-			ui.hint(g, bx + bw - take - 8, by + bh - 14, key, "Take request");
+			ui.hint(g, bx + bw - take - 10, by + bh - 10, key, "Take request");
 		}
 	}
 
+	private static final int WOOD = 0xFF3A2416;
 	private static final int CARD_H = 84;
 	private static final int LINE = 9;
 
@@ -314,13 +309,16 @@ public final class BoardScene extends Scene {
 		int lift = selected ? 2 : 0;
 		int x = c[0];
 		int y = c[1] - lift;
-		g.rect(x + 2, y + 2 + lift, c[2], c[3], 0x55000000);
-		g.rect(x, y, c[2], c[3], selected ? 0xFFFFF6DE : 0xFFF0E2C4);
-		g.rect(x, y, c[2], 2, def.rank.color);
-		g.sprite(game.atlas().get("ui.pin"), x + c[2] / 2f - 3, y - 3, 1, Canvas.WHITE);
+		g.rect(x + 2, y + 3 + lift * 2, c[2], c[3] - 1, 0x55201008);
 		if (selected) {
-			g.frame(x - 1, y - 1, c[2] + 2, c[3] + 2, Colors.GOLD);
+			g.rect(x, y - 1, c[2], c[3] + 2, Colors.GOLD);
+			g.rect(x - 1, y, c[2] + 2, c[3], Colors.GOLD);
 		}
+		game.ui().sheet(g, "paper", x, y, c[2], c[3], selected ? 0xFFFFF6DE : 0xFFF0E2C4);
+		// a stripe of ink along the top says how hard it is
+		g.rect(x + 2, y + 1, c[2] - 4, 2, def.rank.color);
+		g.rect(x + 2, y + 1, c[2] - 4, 1, Mth.lerpColor(def.rank.color, 0xFFFFFFFF, 0.35f));
+		g.sprite(game.atlas().get("ui.pin"), x + c[2] / 2f - 3, y - 3, 1, Canvas.WHITE);
 		// rows: stars and rank, title, giver, up to four lines of goals (three with a material
 		// reward under them), then exp and glimmers along the bottom
 		java.util.function.IntPredicate free = ry -> ry + 9 <= hideFrom || ry >= hideTo;
@@ -345,11 +343,11 @@ public final class BoardScene extends Scene {
 		}
 		int foot = y + c[3];
 		String spoils = spoils(def);
-		if (!spoils.isEmpty() && free.test(foot - 21)) {
-			f.draw(g, Hud.clip(f, spoils, c[2] - 10), x + 5, foot - 21, 0xFF2E7A5A);
+		if (!spoils.isEmpty() && free.test(foot - 22)) {
+			f.draw(g, Hud.clip(f, spoils, c[2] - 10), x + 5, foot - 22, 0xFF2E7A5A);
 		}
-		if (free.test(foot - 10)) {
-			f.draw(g, "+" + def.exp + " exp  +" + def.glimmers + " glimmers", x + 5, foot - 10, 0xFF8C5A10);
+		if (free.test(foot - 11)) {
+			f.draw(g, "+" + def.exp + " exp  +" + def.glimmers + " glimmers", x + 5, foot - 11, 0xFF8C5A10);
 		}
 	}
 

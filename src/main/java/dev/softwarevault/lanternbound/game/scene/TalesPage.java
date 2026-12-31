@@ -137,7 +137,7 @@ final class TalesPage {
 			boolean sel = cursor.scroll + i == cursor.index;
 			int y = top + i * 13;
 			if (sel) {
-				g.rect(lx, y, w, 12, 0x40F6B93B);
+				game.ui().chosen(g, lx, y, w, 12);
 			}
 			String right = right(s, row);
 			String name = row.saga == null ? "The story so far" : row.state == State.HIDDEN ? "A story yet to come" : row.saga.title;

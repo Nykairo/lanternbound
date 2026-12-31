@@ -299,7 +299,7 @@ public final class CreateScene extends Scene {
 				for (int i = 0; i < 2; i++) {
 					int oy = y + 36 + i * 34;
 					if (kind == i) {
-						g.rect(x + 8, oy - 2, w - 16, 30, 0x40F6B93B);
+						game.ui().chosen(g, x + 8, oy - 2, w - 16, 30);
 						ui.cursor(g, x + 12, oy + 1, game.time());
 					}
 					f.shadow(g, options[i], x + 26, oy + 1, kind == i ? Colors.GOLD_LIGHT : Colors.TEXT);
@@ -350,7 +350,7 @@ public final class CreateScene extends Scene {
 			int ry = y + 32 + (i - first) * 19;
 			boolean sel = row == i - first;
 			if (sel) {
-				g.rect(x + 8, ry - 3, 140, 16, 0x40F6B93B);
+				game.ui().chosen(g, x + 8, ry - 3, 140, 16);
 				game.ui().cursor(g, x + 11, ry, game.time());
 			}
 			f.shadow(g, labels[i], x + 24, ry, sel ? Colors.GOLD_LIGHT : Colors.TEXT);

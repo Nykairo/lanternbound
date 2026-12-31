@@ -24,6 +24,7 @@ import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Picture;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.ChoiceScene;
@@ -80,8 +81,9 @@ class MouseTest {
 
 		@Override
 		public void rect(float x, float y, float rw, float rh, int argb) {
-			if (argb == 0x40F6B93B || argb == 0x50D19B2C) {
-				bars.add(new int[] {Math.round(x), Math.round(y), Math.round(rw), Math.round(rh)});
+			if (argb == Ui.CHOSEN) {
+				// the ribbon fades out in strips, and this is the first of them
+				bars.add(new int[] {Math.round(x), Math.round(y), Math.round(rw * Ui.STRIPS), Math.round(rh)});
 			}
 		}
 	}

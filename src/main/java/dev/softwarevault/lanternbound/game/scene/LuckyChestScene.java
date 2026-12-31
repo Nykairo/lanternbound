@@ -14,6 +14,7 @@ import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
@@ -112,8 +113,7 @@ public final class LuckyChestScene extends Scene {
 		int listW = 200;
 		int lx = Math.round(cx - listW / 2f);
 		if (shown > 0) {
-			g.rect(lx - 6, listTop - 4, listW + 12, prizes.size() * rowH + 8, 0xC0120D1C);
-			g.frame(lx - 6, listTop - 4, listW + 12, prizes.size() * rowH + 8, Mth.withAlpha(Colors.GOLD, 0.8f));
+			game.ui().panel(g, lx - 7, listTop - 5, listW + 14, prizes.size() * rowH + 10, Ui.Style.GOLD);
 		}
 		for (int i = 0; i < shown; i++) {
 			Loot.Prize p = prizes.get(i);

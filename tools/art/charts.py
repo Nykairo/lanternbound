@@ -5,8 +5,10 @@ import math
 
 import numpy as np
 
-from px import Pix, rgba, mix, smooth_noise
+from px import Pix, rgba, mix, hash2, smooth_noise
+import aloft
 import palette as P
+from aloft import step
 from houses import ramp, tone
 from painter import Easel, halo, soft
 
@@ -80,32 +82,41 @@ def stamp(p, name, x, base):
         p.set(x0 + xx, y0 + yy, LETTERS[rows[yy][xx]])
 
 
-def chunk(p, cx, cy, w, top, rock, seed, lit=None):
-    """A piece of land in the sky, seen a little from above. lit warms the underside when there is a fire below."""
+def chunk(p, cx, cy, w, top, rock, seed, lit=None, court=None):
+    """A piece of land in the sky, seen a little from above: blocks of rock, turf that hangs over the edge, and a worn
+    round place in the middle where the great lantern stands. lit warms the underside when there is a fire below."""
     rx, ry = w / 2.0, w * 0.2
-    for x in range(int(cx - rx), int(cx + rx) + 1):
-        t = (x + 0.5 - cx) / rx
-        if abs(t) >= 1:
-            continue
-        side = math.sqrt(1 - t * t)
-        ragged = (smooth_noise(x, 3, 3, seed) - 0.5) * 1.6
-        back, front = cy - ry * side + ragged * 0.4, cy + ry * side + ragged * 0.5
-        long = side ** 1.15 * w * 0.66 * (0.3 + 0.7 * smooth_noise(x, 0, max(2.5, w / 6.0), seed + 1)) + 2 * smooth_noise(x, 7, 2, seed)
-        for y in range(int(front), int(front + long) + 1):
-            d = (y - front) / max(1.0, long)
-            vein = smooth_noise(x + y * 0.4, y * 0.35, 3.2, seed + 2)
-            k = 3.3 - d * 1.9 + (vein - 0.5) * 2.4 - t * 0.9
-            c = tone(rock, k)
-            if lit is not None and d > 0.6:
-                c = mix(c, lit, (d - 0.6) * 0.9)
-            p.set(x, y, c)
-        for y in range(int(back), int(front) + 1):
-            k = 2.5 - t * 0.45 - (y - cy) / ry * 0.35 + (smooth_noise(x, y * 1.8, 2.6, seed + 3) - 0.5) * 1.5
-            if y >= int(front):
-                k -= 1.2
-            elif y == int(back):
-                k += 0.7
-            p.set(x, y, tone(top, k))
+    q = Pix(p.w, p.h)
+
+    def edge(x):
+        t = min(0.999, max(-0.999, (x + 0.5 - cx) / rx))
+        return ry * math.sqrt(1 - t * t)
+
+    def front(x):
+        return int(round(cy + edge(x) + (smooth_noise(x, 3, 3, seed) - 0.5) * 1.4))
+
+    x0, x1 = int(round(cx - rx)) + 1, int(round(cx + rx)) - 2
+    aloft.ribs(q, x0, x1, front, w * 0.62, rock, seed, max(4.6, w / 6.4), lit, 0.62, 2.0)
+    court = court or mix(step(top, len(top) - 1.6), P.SAND[4], 0.35)
+    for x in range(x0 - 1, x1 + 2):
+        back, fore = int(round(cy - edge(x) + (smooth_noise(x, 8, 3, seed) - 0.5) * 0.8)), front(x)
+        for y in range(back, fore + 1):
+            t = (x + 0.5 - cx) / rx
+            k = 2.5 - t * 0.35 - (y - cy) / ry * 0.25
+            n = smooth_noise(x, y * 2.0, 3.0, seed + 3)
+            k += 0.5 if n > 0.64 else -0.5 if n < 0.3 else 0
+            if hash2(x, y, seed + 9) > 0.93:
+                k += 1
+            if y == back:
+                k += 1
+            c = step(top, k)
+            d = ((x + 0.5 - cx) / (w * 0.2)) ** 2 + ((y + 0.5 - cy - 1) / (w * 0.085)) ** 2
+            if d <= 1:
+                c = court if d < 0.72 else mix(c, court, 0.5)
+            q.set(x, y, c)
+    aloft.drape(q, x0 - 1, x1 + 1, front, top, seed + 5, 3.4, rock[0])
+    q.outline(mix(INK, rock[0], 0.4))
+    p.paste(q, 0, 0)
 
 
 def thread(p, ax, ay, bx, by, bow=6.0, colour=None):
@@ -308,23 +319,9 @@ def night_map(hours):
 
 def fog():
     """What lies over a place nobody has told you about yet."""
-    p = Pix(46, 34)
-    colours = ramp("1a1434", "2a2150", "3c3068", "52447e", "6e5e98")
-    puffs = [(13, 17, 9), (24, 13, 10), (34, 18, 8), (19, 22, 9), (30, 23, 8), (8, 21, 6), (39, 22, 5), (24, 27, 6)]
-    for y in range(34):
-        for x in range(46):
-            best = None
-            for (cx, cy, r) in puffs:
-                dx, dy = (x + 0.5 - cx) / (r * 1.2), (y + 0.5 - cy) / r
-                if dx * dx + dy * dy <= 1 and (best is None or cy > best[0]):
-                    best = (cy, dx, dy)
-            if best is None:
-                continue
-            _, dx, dy = best
-            k = 2.0 - dy * 1.5 - dx * 0.5
-            k = math.floor(k * 2 + (((x * 2 + y * 3) % 4) + 0.5) / 4) / 2
-            p.set(x, y, tone(colours, k))
-    return p
+    return aloft.cumulus(46, 34, [
+        [(14, 13, 7), (24, 10, 8.5), (34, 14, 6.5)], [(9, 20, 6), (20, 19, 8), (32, 21, 7.5), (39, 23, 4.5)], [(15, 27, 5.5), (26, 27, 6.5), (35, 28, 4.5)]],
+        ramp("1e1738", "2c2350", "3e3268", "544682", "7262a0"), 5)
 
 
 def node(on):

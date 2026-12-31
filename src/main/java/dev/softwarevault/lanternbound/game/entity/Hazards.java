@@ -677,7 +677,7 @@ final class Hazards {
 					float hx = front - dir * (k * 20 + (lane * 7) % 11) - cx;
 					float hy = lane * LANE + LANE - 6 - cy - (k == 1 ? 6 : 0);
 					String name = dir > 0 ? "fx.dream_horse." : "fx.dream_horse_l.";
-					Sprite s = level.sprite(name + ((int) (t * 10 + k + lane) & 1));
+					Sprite s = level.sprite(name + ((int) (t * 11 + k * 1.7f + lane) & 3));
 					g.sprite(s, g.snap(hx - s.w() / 2f), g.snap(hy - s.h()), 1, alpha(0xFFFFFF, 0.85f));
 				}
 			}

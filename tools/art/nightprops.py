@@ -383,17 +383,14 @@ def gulf_fang():
     for (x, y) in ((12, 38), (12, 39), (13, 40), (13, 41), (13, 42), (14, 43), (8, 52), (8, 53), (9, 54), (17, 22), (17, 23), (16, 24)):
         if p.get(x, y)[3]:
             p.set(x, y, bone[1])
-    # the lower end goes back into the dark
-    dither = (0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
+    # the lower end goes back into the dark, in a few ragged steps like mist
     for y in range(p.h):
-        t = (y - 34) / 36
         for x in range(p.w):
             px = p.p[x, y]
+            t = (y - 32 + (hash2(x // 3, 7, 5) - 0.5) * 5) / 30
             if px[3] and t > 0:
-                if t * 17 > dither[(y % 4) * 4 + x % 4] + 1.5:
-                    p.p[x, y] = (0, 0, 0, 0)
-                else:
-                    p.p[x, y] = mix(px, rgba("0c0a1c"), min(0.75, t * 0.9))
+                step = min(6, int(t * 7))
+                p.p[x, y] = mix(px, rgba("0c0a1c"), min(0.8, step * 0.15))[:3] + (max(0, 255 - step * 44) if step < 6 else 0,)
     return p, 13, 60
 
 

@@ -5,6 +5,7 @@ from PIL import Image
 
 from px import Pix, rgba, darker, hash2
 import palette as P
+import sheets
 import signs
 import sparks
 
@@ -294,10 +295,95 @@ def corners(sprites):
         sprites[base + ".tr"] = (p.img.transpose(Image.FLIP_LEFT_RIGHT), 0, 0)
         sprites[base + ".bl"] = (p.img.transpose(Image.FLIP_TOP_BOTTOM), 0, 0)
         sprites[base + ".br"] = (p.img.transpose(Image.ROTATE_180), 0, 0)
+        # a bracket with a curl and a stud for the big frames; every corner is lit from the same side
+        rows = ("..ooooooooo..",
+                ".oGGGGGGGGho.",
+                "oGHHHHHHHhgo.",
+                "oGHgggggggo..",
+                "oGHgooooo....",
+                "oGHgooHgo....",
+                "oGHgoHGho....",
+                "oGHgoghgo....",
+                "oGHgo.oo.....",
+                "oGHgo........",
+                "ohhgo........",
+                ".ogo.........",
+                "..o..........")
+        r = P.WOOD if light else P.GOLD
+        for (end, turn) in (("", None), (".tr", Image.FLIP_LEFT_RIGHT), (".bl", Image.FLIP_TOP_BOTTOM), (".br", Image.ROTATE_180)):
+            # the light doesn't turn with the bracket
+            look = {"o": rgba("2a1a14") if light else INK, "G": r[4], "H": r[3], "h": r[2], "g": r[1]}
+            if end in (".tr", ".br"):
+                look.update(G=r[3], H=r[3], h=r[2])
+            if end == ".br":
+                look.update(G=r[2], H=r[2], h=r[1], g=r[1])
+            big = Pix(13, 13)
+            big.grid(rows, look)
+            sprites[base + "_big" + end] = (big.img if turn is None else big.img.transpose(turn), 0, 0)
+
+
+SLOTS = {
+    # frame: dark, middle, light; then what the inside goes through from top to bottom
+    "off": (("1a1430", "2c2444", "3c3258"), ("16111f", "191323", "1c1628")),
+    "on": (("2e2350", "5a4a86", "9482c0"), ("241a3c", "2e2347", "3a2c5a")),
+    "ready": (("8c4a1a", "e09a30", "ffe07a"), ("2a1d40", "382a50", "4c3a66")),
+    "bag": (("4a2c1c", "8a5a34", "c08a54"), ("231a2c", "2c2136", "382a42")),
+}
+
+
+def slots(sprites):
+    """The little trays that skills and food lie in: a frame lit from the upper left, a groove, and a floor that gets lighter
+    towards the bottom, as if something shone up from under it."""
+    for name, (frame, floor) in SLOTS.items():
+        dark, mid, light = (rgba(c) for c in frame)
+        p = Pix(20, 20)
+        p.rect(1, 0, 18, 20, INK)
+        p.rect(0, 1, 20, 18, INK)
+        p.rect(1, 1, 18, 18, mid)
+        p.hline(2, 17, 1, light)
+        p.vline(1, 2, 17, light)
+        p.hline(2, 17, 18, dark)
+        p.vline(18, 2, 17, dark)
+        for (x, y, c) in ((1, 1, light), (18, 1, mid), (1, 18, mid), (18, 18, dark)):
+            p.set(x, y, c)
+        p.rect(2, 2, 16, 16, rgba("120d1c"))
+        for y in range(3, 18):
+            for x in range(3, 18):
+                k = (y - 3) / 14.0 * 2.2 - (0.4 if x < 5 else 0)
+                p.set(x, y, rgba(floor[max(0, min(2, int(k + 0.35)))]))
+        # rivets in the corners of the better ones
+        if name != "off":
+            for (x, y) in ((2, 2), (17, 2), (2, 17), (17, 17)):
+                p.set(x, y, light if x == 2 and y == 2 else mid)
+        sprites["ui.slot." + name] = (p.img, 0, 0)
+
+
+def cloths(sprites):
+    """What frames are lined with: cloth with small stars worked into it, and paper with its fibres."""
+    p = Pix(32, 32)
+    for (x, y, a) in ((8, 8, 20), (24, 24, 20)):
+        p.set(x, y, rgba("b8a4e4", a + 8))
+        for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p.set(x + dx, y + dy, rgba("b8a4e4", a - 6))
+    for (x, y) in ((24, 8), (8, 24)):
+        p.set(x, y, rgba("b8a4e4", 13))
+    for i in range(32):
+        for (x, y) in ((i, i), (i, 31 - i)):
+            if i % 4 == 2:
+                p.set(x, y, rgba("b8a4e4", 9))
+    sprites["ui.cloth"] = (p.img, 0, 0)
+    p = Pix(32, 32)
+    for i in range(26):
+        x, y = int(hash2(i, 1, 61) * 32), int(hash2(i, 2, 61) * 32)
+        for k in range(1 + int(hash2(i, 3, 61) * 3)):
+            p.set((x + k) % 32, y, rgba("8a6a40", 22) if i % 3 else rgba("ffffff", 40))
+    sprites["ui.paper"] = (p.img, 0, 0)
 
 
 def interface(sprites):
+    slots(sprites)
     corners(sprites)
+    cloths(sprites)
     p = Pix(7, 5)
     for y in range(4):
         p.hline(y, 6 - y, y, P.GOLD[4] if y < 2 else P.GOLD[3])
@@ -354,6 +440,7 @@ def interface(sprites):
     for name, pix in icons.items():
         sprites["ui.icon." + name] = (pix.img, 0, 0)
     signs.build(sprites)
+    sheets.build(sprites)
 
 
 def radial(size, inner_alpha, outer_alpha, power=1.6):

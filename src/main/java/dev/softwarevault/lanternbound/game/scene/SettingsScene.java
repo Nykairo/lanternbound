@@ -158,7 +158,7 @@ public final class SettingsScene extends Scene {
 			int y = r[1] + 24 + i * rowH();
 			boolean sel = i == index;
 			if (sel) {
-				g.rect(r[0] + 6, y, r[2] - 12, 12, 0x40F6B93B);
+				game.ui().chosen(g, r[0] + 6, y, r[2] - 12, 12);
 				ui.cursor(g, r[0] + 9, y + 2, game.time());
 			}
 			f.shadow(g, rows[i][0], r[0] + 21, y + 2, sel ? Colors.GOLD_LIGHT : Colors.TEXT);

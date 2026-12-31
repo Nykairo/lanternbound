@@ -151,7 +151,7 @@ public final class HatScene extends Scene {
 			int y = r[1] + 26 + i * ROW;
 			boolean sel = at == cursor.index;
 			if (sel) {
-				g.rect(r[0] + 8, y, LIST_W, ROW - 1, 0x40F6B93B);
+				game.ui().chosen(g, r[0] + 8, y, LIST_W, ROW - 1);
 			}
 			if (at == 0) {
 				f.shadow(g, "No hat", r[0] + 32, y + 4, sel ? Colors.GOLD_LIGHT : Colors.TEXT_DIM);

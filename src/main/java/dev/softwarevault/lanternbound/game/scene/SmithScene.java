@@ -113,7 +113,7 @@ public final class SmithScene extends Scene {
 			int y = r[1] + 26 + i * 13;
 			boolean sel = first + i == cursor.index;
 			if (sel) {
-				g.rect(r[0] + 8, y, 172, 12, 0x40F6B93B);
+				game.ui().chosen(g, r[0] + 8, y, 172, 12);
 			}
 			g.sprite(game.atlas().get(d.icon()), r[0] + 10, y - 2, 1, Canvas.WHITE);
 			boolean ok = canMake(rec);

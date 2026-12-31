@@ -70,10 +70,36 @@ def both(*looks):
     return lambda x, y: sum(f(x, y) for f in looks)
 
 
+class Roomy(Pix):
+    """A picture with some space on every side: (0, 0) lies that far inside it."""
+
+    def __init__(self, w, h, room):
+        super().__init__(w, h)
+        self.room = room
+
+    def set(self, x, y, c):
+        super().set(x + self.room, y + self.room, c)
+
+    def get(self, x, y):
+        return super().get(x + self.room, y + self.room)
+
+    def put(self, x, y, c):
+        """Straight onto the paper, without asking how clear the colour is."""
+        x, y = x + self.room, y + self.room
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.p[x, y] = c
+
+
 class Clay:
+    # how much more there is on every side than was asked for, for whoever spreads their wings
+    ROOM = 0
+
     def __init__(self, w, h, steps=2):
+        room = self.ROOM
+        self.inner = w, h
+        w, h = w + room * 2, h + room * 2
         self.w, self.h, self.steps = w, h, steps
-        self.y, self.x = (a + 0.5 for a in np.mgrid[0:h, 0:w].astype(float))
+        self.y, self.x = (a + 0.5 - room for a in np.mgrid[0:h, 0:w].astype(float))
         self.z = np.full((h, w), -1e6)
         self.k = np.zeros((h, w))
         self.mat = np.full((h, w), -1, dtype=int)
@@ -188,9 +214,10 @@ class Clay:
         on = (self.x > x0) & (self.x < x1) & (self.y > y0) & (self.y < y1)
         self.k[on] -= much
 
-    def done(self, outline=INK, line=0.55, gap=0.9):
-        """The line is dark on the side away from the light and only a hint on the lit side."""
-        p = Pix(self.w, self.h)
+    def done(self, outline=INK, line=0.55, gap=0.9, ink=INK):
+        """The line is dark on the side away from the light and only a hint on the lit side. ink is what it is dark with:
+        something pale looks scribbled on if that is black."""
+        p = Roomy(self.w, self.h, self.ROOM) if self.ROOM else Pix(self.w, self.h)
         edge = np.zeros((self.h, self.w))
         there = self.mat >= 0
         for (dy, dx, much) in ((0, -1, line * 0.35), (-1, 0, line * 0.35), (0, 1, line), (1, 0, line)):
@@ -206,7 +233,7 @@ class Clay:
                 k = max(0.0, min(len(r) - 1.0, round(float(self.k[y, x]) * self.steps) / self.steps))
                 i = int(k)
                 c = r[i] if i >= len(r) - 1 else mix(r[i], r[i + 1], k - i)
-                p.p[x, y] = mix(c, INK, float(edge[y, x])) if edge[y, x] else c
+                p.p[x, y] = mix(c, ink, float(edge[y, x])) if edge[y, x] else c
         if outline is not None:
             p.outline(outline)
         return p

@@ -95,8 +95,7 @@ public final class Hud {
 		int w = f.width(world.cardNote) + 46;
 		int x = g.width() - Math.round((w + 4) * in);
 		int y = g.height() - 48;
-		g.rect(x, y, w, 26, 0xE0120D1C);
-		g.frame(x, y, w, 26, 0xFFF6B93B);
+		game.ui().panel(g, x, y, w, 26, Ui.Style.GOLD);
 		g.sprite(game.atlas().get("ui.postcard"), x + 4, y + 2, 1, Canvas.WHITE);
 		f.shadow(g, world.cardNote, x + 38, y + 9, Colors.TEXT);
 	}
@@ -135,11 +134,11 @@ public final class Hud {
 			}
 			float left = hero.boostLeft(i);
 			boolean going = left < 5 && !game.settings().calm && left * 3 % 1 < 0.4f;
-			g.rect(x, y, 18, 21, 0xE6120D1C);
-			g.rect(x + 1, y + 1, 16, 16, 0xFF2E2347);
-			game.ui().centered(g, drink.icon(), x + 9, y + 9, going ? 0x70FFFFFF : Canvas.WHITE);
-			g.rect(x + 1, y + 18, Math.max(1, 16 * left / drink.seconds()), 2, BOOST[i]);
-			x += 20;
+			g.rect(x + 1, y + 19, 18, 4, 0xFF120D1C);
+			g.sprite(game.atlas().get("ui.slot.on"), x, y, 1, Canvas.WHITE);
+			game.ui().centered(g, drink.icon(), x + 10, y + 10, going ? 0x70FFFFFF : Canvas.WHITE);
+			g.rect(x + 2, y + 20, Math.max(1, 16 * left / drink.seconds()), 2, BOOST[i]);
+			x += 22;
 		}
 	}
 
@@ -329,8 +328,8 @@ public final class Hud {
 		for (int i = 0; i < 4; i++) {
 			int sx = x + i * 22;
 			boolean known = HeroStats.hasSkill(save.hero.level, i);
-			g.rect(sx, y, 20, 20, 0xFF120D1C);
-			g.rect(sx + 1, y + 1, 18, 18, known ? 0xFF2E2347 : 0xFF1A1426);
+			boolean ready = known && !hero.blank() && hero.skillCooldown[i] <= 0 && hero.spark >= Hero.SKILL_COST[i];
+			g.sprite(game.atlas().get("ui.slot." + (ready ? "ready" : known ? "on" : "off")), sx, y, 1, Canvas.WHITE);
 			if (!known) {
 				// the lock, and under it the level that opens it
 				ui.icon(g, "lock", sx + 6, y + 2);
@@ -348,17 +347,14 @@ public final class Hud {
 			float cd = hero.skillCooldown[i];
 			if (cd > 0) {
 				float frac = Math.min(1, cd / Hero.SKILL_COOLDOWN[i]);
-				int hgt = Math.round(18 * frac);
-				g.rect(sx + 1, y + 1 + (18 - hgt), 18, hgt, 0xAA07050F);
-			} else if (hero.spark >= Hero.SKILL_COST[i]) {
-				g.rect(sx + 1, y + 1, 18, 1, 0x66FFE07A);
+				int hgt = Math.round(16 * frac);
+				g.rect(sx + 2, y + 2 + (16 - hgt), 16, hgt, 0xAA07050F);
 			}
 			ui.keycap(g, sx + 12, y - 6, game.input().key(keys[i]));
 		}
 		// quick item
 		int qx = x + 4 * 22 + 6;
-		g.rect(qx, y, 20, 20, 0xFF120D1C);
-		g.rect(qx + 1, y + 1, 18, 18, 0xFF2A2238);
+		g.sprite(game.atlas().get("ui.slot.bag"), qx, y, 1, Canvas.WHITE);
 		String id = save.hero.quickItem;
 		int n = id == null ? 0 : save.hero.count(id);
 		if (n > 0) {

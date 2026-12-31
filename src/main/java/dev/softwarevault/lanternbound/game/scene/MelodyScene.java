@@ -137,10 +137,10 @@ public final class MelodyScene extends Scene {
 		g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF0B0814, 0.62f * in));
 		int pw = Math.min(330, g.width() - 16);
 		int px = (g.width() - pw) / 2;
-		int py = g.height() / 2 - 62;
-		game.ui().panel(g, px, py, pw, 116, Ui.Style.DARK);
+		int py = g.height() / 2 - 75;
+		game.ui().panel(g, px, py, pw, 131, Ui.Style.DARK);
 		f.centered(g, "The Last Verse", g.width() / 2f, py + 9, Colors.GOLD_LIGHT);
-		f.centered(g, said, g.width() / 2f, py + 22, phase == Phase.WRONG ? Colors.ORANGE : Colors.TEXT_DIM);
+		f.centered(g, said, g.width() / 2f, py + 21, phase == Phase.WRONG ? Colors.ORANGE : Colors.TEXT_DIM);
 		Sprite s = game.atlas().get("p.anvil");
 		for (int i = 0; i < 4; i++) {
 			int[] b = anvil(i);
@@ -169,7 +169,7 @@ public final class MelodyScene extends Scene {
 		int dots = ROUNDS[Math.min(round, ROUNDS.length - 1)];
 		for (int i = 0; i < dots; i++) {
 			boolean on = phase == Phase.RIGHT || phase == Phase.DONE || (phase == Phase.PLAY || phase == Phase.LISTEN) && i < note;
-			g.rect(g.width() / 2 - dots * 4 + i * 8, py + 104, 5, 3, on ? phase == Phase.LISTEN ? Colors.TEAL : Colors.GOLD : 0xFF3A2E56);
+			g.rect(g.width() / 2 - dots * 4 + i * 8, py + 118, 5, 3, on ? phase == Phase.LISTEN ? Colors.TEAL : Colors.GOLD : 0xFF3A2E56);
 		}
 	}
 

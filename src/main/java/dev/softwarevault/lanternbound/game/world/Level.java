@@ -150,6 +150,9 @@ public final class Level {
 			}
 			hush(inst);
 		}
+		if (def.sway() || GREENS.contains(def.name())) {
+			inst.tint = leaves(map.set);
+		}
 		if (def.flat()) {
 			decals.add(inst);
 		} else {
@@ -172,6 +175,22 @@ public final class Level {
 			}
 		}
 		return inst;
+	}
+
+	private static final Set<String> GREENS = Set.of("lily", "fern", "mushroom_s", "stump", "log");
+
+	/** Green is a different green under a different sky: what grows takes on a little of the colour of the place. */
+	private static int leaves(String set) {
+		return switch (set) {
+			case "lune" -> 0xFFA4C4E4;
+			case "owl" -> 0xFFA8BCC4;
+			case "table", "stair" -> 0xFFBCC4DC;
+			case "dream" -> 0xFFC4A8F4;
+			case "rift" -> 0xFFC0B8F0;
+			case "swamp" -> 0xFFE4E6CC;
+			case "worry" -> 0xFFC8C4D4;
+			default -> Canvas.WHITE;
+		};
 	}
 
 	/** What there is about the feet of a thing: grass grows up round it, snow lies on it, and on stone it stands bare. */

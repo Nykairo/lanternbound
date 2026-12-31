@@ -1378,7 +1378,7 @@ def finishing(sprites):
     import keepers
     from px import trim
     for pose in (0, 1, 2, 3, "wind", "act"):
-        pic, ox, oy = keepers.gulp(pose, False)
+        pic, ox, oy = keepers.BOSSES["gulp"](pose, False)
         sprites["boss.gulp.hungry%s" % pose] = trim(pic.img, ox, oy)
     for f in range(4):
         sprites["p.dawnmaker_on.%d" % f] = sprites["boss.dawnmaker.idle%d" % f]

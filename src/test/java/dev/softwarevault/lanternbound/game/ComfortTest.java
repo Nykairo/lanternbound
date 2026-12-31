@@ -11,11 +11,14 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import dev.softwarevault.lanternbound.game.content.News;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.scene.BookScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.LetterScene;
 import dev.softwarevault.lanternbound.game.scene.SettingsScene;
+import dev.softwarevault.lanternbound.game.scene.TitleScene;
 import dev.softwarevault.lanternbound.game.scene.VisionScene;
 
 /** The small things that make it nice to play: how loud it is, and how fast it talks. */
@@ -165,6 +168,32 @@ class ComfortTest {
 			for (String level : new String[] {"", ".1", ".2"}) {
 				assertTrue(list.contains("\"music." + song.track() + level + "\""), song.track() + level + " is missing in sounds.json");
 			}
+		}
+	}
+
+	/** The news wait on the title until somebody with a story has read them. Whoever is new here has no old times to compare. */
+	@Test
+	void theNewsAreReadOnce() throws Exception {
+		GameBot bot = bot();
+		bot.core.saveActive(true);
+		bot.restart();
+		bot.ticks(20);
+		assertTrue(bot.top() instanceof TitleScene, "on the title: " + bot.top());
+		assertEquals("", bot.game.settings().newsRead);
+		bot.press(Button.QUESTS);
+		bot.ticks(20);
+		assertTrue(bot.top() instanceof BookScene, "the news are a book");
+		assertEquals(TitleScene.VERSION, Settings.load(bot.platform.dataDir()).newsRead);
+		for (int i = 0; i < 12; i++) {
+			bot.press(Button.RIGHT);
+			bot.ticks(20);
+		}
+		bot.press(Button.BACK);
+		bot.ticks(20);
+		assertTrue(bot.top() instanceof TitleScene);
+		for (var item : News.ITEMS) {
+			assertFalse(item.text().contains("\u2014") || item.text().contains("\u2013"), item.heading());
+			assertTrue(item.face().isEmpty() || bot.game.atlas().find("portrait." + item.face() + ".happy") != null, "no face called " + item.face());
 		}
 	}
 }

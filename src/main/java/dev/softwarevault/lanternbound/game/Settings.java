@@ -42,6 +42,8 @@ public final class Settings {
 	/** Quests a little gentler (-1) or bolder (1) than the player's SkyBlock levels and equipment would suggest. */
 	public int challenge = 0;
 	public String coopServer = "";
+	/** The last version whose news have been read; empty for somebody who has only just come. */
+	public String newsRead = "";
 
 	private transient Path file;
 
@@ -73,6 +75,7 @@ public final class Settings {
 				s.bigText = Json.bool(m, "bigText", false);
 				s.challenge = (int) Math.max(-1, Math.min(1, Json.num(m, "challenge", 0)));
 				s.coopServer = Json.str(m, "coopServer", "");
+				s.newsRead = Json.str(m, "newsRead", "");
 			} catch (IOException | RuntimeException e) {
 				// a broken settings file just means defaults
 			}
@@ -103,6 +106,7 @@ public final class Settings {
 		m.put("bigText", bigText);
 		m.put("challenge", (long) challenge);
 		m.put("coopServer", coopServer);
+		m.put("newsRead", newsRead);
 		try {
 			Files.createDirectories(file.getParent());
 			Files.writeString(file, Json.writePretty(m), StandardCharsets.UTF_8);

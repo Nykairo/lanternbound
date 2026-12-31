@@ -5,6 +5,7 @@ import java.util.List;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.content.News;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
@@ -78,6 +79,11 @@ public final class TitleScene extends Scene {
 			}
 		}
 		Input in = game.input();
+		int[] news = newsRect();
+		if (in.pressed(Button.QUESTS) || in.clicked() && in.mouseIn(news[0], news[1], news[2], news[3])) {
+			openNews();
+			return;
+		}
 		codeFlash = Math.max(0, codeFlash - dt);
 		listenForCode(in);
 		int n = entries();
@@ -107,6 +113,38 @@ public final class TitleScene extends Scene {
 			game.audio().play("select", 0.5f, 1f);
 			activate(index);
 		}
+	}
+
+	/** Somebody with a story who hasn't seen yet what has changed since. */
+	private boolean freshNews() {
+		if (game.settings().newsRead.equals(VERSION)) {
+			return false;
+		}
+		for (SaveStore.Loaded l : slots) {
+			if (l != null && l.save() != null) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private String newsLabel() {
+		return "What's new in " + VERSION;
+	}
+
+	private int[] newsRect() {
+		int w = Math.max(game.font().width(newsLabel()) + 22, 60);
+		return new int[] {game.viewWidth() - 6 - w, game.viewHeight() - 26, w, 24};
+	}
+
+	private void openNews() {
+		game.settings().newsRead = VERSION;
+		game.settings().save();
+		List<BookScene.Page> pages = new ArrayList<>();
+		for (News.Item i : News.ITEMS) {
+			pages.add(new BookScene.Page(i.heading(), i.text(), false, i.face().isEmpty() ? "" : "portrait." + i.face() + ".happy"));
+		}
+		game.push(new BookScene(game, "What's new", pages).fromTheFront());
 	}
 
 	/** Up, up, down, down, left, right, left, right: the lanterns wink, and a secret waits in the game. */
@@ -228,6 +266,16 @@ public final class TitleScene extends Scene {
 		String status = game.core.platform.skyblockStatus();
 		if (!status.isEmpty()) {
 			f.outline(g, status, 6, g.height() - 22, Colors.TEAL, 0xB0120D1C);
+		}
+		int[] news = newsRect();
+		boolean fresh = freshNews();
+		if (fresh || game.input().mouseIn(news[0], news[1], news[2], news[3])) {
+			// it glows a little until somebody has had a look
+			float glow = fresh ? 0.75f + 0.25f * (float) Math.sin(game.time() * 2.4f) : 0.8f;
+			String key = game.input().key(Button.QUESTS);
+			int x = g.width() - 6 - f.width(newsLabel());
+			f.outline(g, newsLabel(), x, g.height() - 23, Mth.withAlpha(fresh ? Colors.GOLD_LIGHT : Colors.TEXT, glow), 0xB0120D1C);
+			ui.keycap(g, x - 3 - ui.keycapWidth(key), g.height() - 24, key);
 		}
 		String version = "v" + VERSION;
 		f.outline(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT, 0xB0120D1C);

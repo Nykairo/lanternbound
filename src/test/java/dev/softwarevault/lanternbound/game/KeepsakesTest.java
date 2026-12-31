@@ -936,7 +936,7 @@ class KeepsakesTest {
 		assertTrue(bot.world().partying(), "it starts while you stand there");
 		List<Npc> guests = new ArrayList<>();
 		for (Entity e : bot.level().entities) {
-			if (e instanceof Npc n && !List.of("odile", "pip", "hollis", "sun").contains(n.def.id())) {
+			if (e instanceof Npc n && !n.hidden && !List.of("odile", "pip", "hollis", "sun").contains(n.def.id())) {
 				guests.add(n);
 			}
 		}

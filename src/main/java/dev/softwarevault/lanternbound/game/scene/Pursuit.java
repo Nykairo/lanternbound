@@ -79,7 +79,7 @@ final class Pursuit {
 	/** Every door of the race that is still to do. */
 	List<float[]> open() {
 		List<float[]> out = new ArrayList<>();
-		for (int i = 0; i < doors.size(); i++) {
+		for (int i = 0; chase != null && i < doors.size(); i++) {
 			if (!done[i]) {
 				out.add(doors.get(i));
 			}

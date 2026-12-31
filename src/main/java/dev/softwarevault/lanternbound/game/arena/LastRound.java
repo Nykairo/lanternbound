@@ -34,10 +34,14 @@ final class LastRound {
 	/** Only Hattie brings somebody. */
 	private final Npc burlap;
 	private final float[][] posts = new float[POSTS][];
+	/** Where to stand to light each of them. */
+	private final float[][] stands = new float[POSTS][];
 	private final PropInstance[] lamps = new PropInstance[POSTS];
 	private int lit;
 	private int asked;
 	private float work;
+	/** How long they have been on their way to the next lamp. */
+	private float walked;
 	/** How long they still want to say what they are saying before anything else happens. */
 	private float hold;
 	private float trick = 2.5f;
@@ -82,6 +86,7 @@ final class LastRound {
 			double a = Math.toRadians(new int[] {200, 340, 270}[i]);
 			posts[i] = level.nearestFree(level.pw / 2f + (float) Math.cos(a) * level.pw * 0.27f, level.ph / 2f + (float) Math.sin(a) * level.ph * 0.27f, 9);
 			lamps[i] = level.addProp(level.game.atlas(), Props.get(ghost.cold()), posts[i][0], posts[i][1]);
+			stands[i] = level.nearestFree(posts[i][0], posts[i][1] + 9, who.radius);
 		}
 	}
 
@@ -112,6 +117,7 @@ final class LastRound {
 	void light() {
 		asked = Math.min(POSTS, asked + 1);
 		work = 0;
+		walked = 0;
 	}
 
 	/** Whether everybody should wait for a moment. */
@@ -155,9 +161,18 @@ final class LastRound {
 
 	private void lamp(float dt) {
 		float[] p = posts[lit];
-		if (Math.hypot(who.x - p[0], who.y - (p[1] + 7)) > 9 && work <= 0) {
-			go(who, p[0], p[1] + 7, 92);
-			return;
+		float[] to = stands[lit];
+		if (Math.hypot(who.x - to[0], who.y - to[1]) > 8 && work <= 0) {
+			walked += dt;
+			if (walked < 7) {
+				go(who, to[0], to[1], 92);
+				return;
+			}
+			// something is in the way, and two hundred years ago it wasn't: then straight through it
+			level.fx.sparks(who.x, who.y - 10, 10, who.glowColor);
+			who.x = who.prevX = to[0];
+			who.y = who.prevY = to[1];
+			level.fx.sparks(who.x, who.y - 10, 10, who.glowColor);
 		}
 		who.drive(0, 0);
 		who.facing = Hero.UP;

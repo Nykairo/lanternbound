@@ -189,7 +189,7 @@ public final class Bosses {
 						shards(7, "b_ice"), howl(30, "b_ice"), leap(30, 14, "b_ice"), spiral(4, 3, 2.2f, 94, "b_ice")));
 
 		// Wickby's: it grows with whoever comes for it, because that's all it has to go by
-		add("last_grey", "The Last of the Grey", "Nobody Ever Told It to Leave", "wickby", 0, 17f, 1f, 1.15f, 15, 30, Style.HOVER, '.', 'H', "last_grey",
+		add("last_grey", "The Last of the Grey", "Nobody Ever Told It to Leave", "wickby", 0, 17f, 1f, 1.4f, 15, 30, Style.HOVER, '.', 'H', "last_grey",
 				stage(1f, 1.25f, 1f, "",
 						forget(4, 9), fan(5, 46, 104, 3, "b_grey"), wave(24, 4, 72, "b_grey"), teleport()),
 				stage(0.62f, 1.1f, 1.1f, "Who are you?",

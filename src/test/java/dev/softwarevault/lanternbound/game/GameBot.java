@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import dev.softwarevault.lanternbound.game.content.Chases;
+import dev.softwarevault.lanternbound.game.content.Ghosts;
+import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.data.Bounties;
 import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -33,7 +36,9 @@ import dev.softwarevault.lanternbound.game.scene.DefeatScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
 import dev.softwarevault.lanternbound.game.scene.FadeScene;
+import dev.softwarevault.lanternbound.game.scene.LetterScene;
 import dev.softwarevault.lanternbound.game.scene.LuckyChestScene;
+import dev.softwarevault.lanternbound.game.scene.MelodyScene;
 import dev.softwarevault.lanternbound.game.scene.MemorialScene;
 import dev.softwarevault.lanternbound.game.scene.PatrolMenuScene;
 import dev.softwarevault.lanternbound.game.scene.ResultsScene;
@@ -208,9 +213,24 @@ final class GameBot {
 			sb.append("\n  chapter: ").append(s.world.chapter).append("  unlocked: ").append(new TreeSet<>(s.world.unlocked));
 			List<String> quests = new ArrayList<>();
 			for (QuestState q : s.quests.active) {
-				quests.add(q.id + (q.done ? "(done)" : ""));
+				StringBuilder how = new StringBuilder();
+				for (int i = 0; i < q.target.length; i++) {
+					how.append(i > 0 ? " " : "").append(q.total(i)).append('/').append(q.target[i]);
+				}
+				quests.add(q.id + (q.done ? "(done)" : " " + how));
 			}
 			sb.append("\n  quests: ").append(quests);
+			if (world().inArena()) {
+				List<String> foes = new ArrayList<>();
+				for (Entity e : level().entities) {
+					if (e instanceof dev.softwarevault.lanternbound.game.entity.Enemy n) {
+						foes.add(n.def.id() + " " + n.hp + "/" + n.maxHp + " at " + (int) n.x + "," + (int) n.y);
+					} else if (e instanceof dev.softwarevault.lanternbound.game.entity.Boss b) {
+						foes.add(b.def.id() + " " + b.hp + "/" + b.maxHp + " at " + (int) b.x + "," + (int) b.y);
+					}
+				}
+				sb.append("\n  foes: ").append(foes).append("  hero hp ").append(level().hero.hp).append('/').append(level().hero.maxHp);
+			}
 			sb.append("\n  flags: ").append(new TreeSet<>(s.world.flags));
 		}
 		sb.append("\n  ticks: ").append(ticks);
@@ -248,6 +268,13 @@ final class GameBot {
 					tick();
 					continue;
 				}
+				if (!w.raceDoors().isEmpty()) {
+					// a race: to the next door, whichever it is
+					float[] door = w.raceDoors().get(0);
+					place(door[0], door[1], Actor.UP);
+					tick();
+					continue;
+				}
 				tick();
 				if (top() == w && !w.scriptQueued() && save().pending.isEmpty()) {
 					return;
@@ -265,8 +292,15 @@ final class GameBot {
 		} else if (top instanceof FadeScene) {
 			tick();
 		} else if (top instanceof TitleCardScene || top instanceof VisionScene || top instanceof EchoRainScene
-				|| top instanceof ResultsScene || top instanceof SignScene || top instanceof LuckyChestScene) {
+				|| top instanceof ResultsScene || top instanceof SignScene || top instanceof LuckyChestScene || top instanceof LetterScene) {
 			press(Button.CONFIRM);
+		} else if (top instanceof MelodyScene m) {
+			int anvil = m.wanted();
+			if (anvil < 0) {
+				tick();
+			} else {
+				press(new Button[] {Button.LEFT, Button.UP, Button.DOWN, Button.RIGHT}[anvil]);
+			}
 		} else if (top instanceof DefeatScene) {
 			defeats++;
 			ticks(40);
@@ -406,7 +440,7 @@ final class GameBot {
 		SaveGame s = save();
 		String[] a = c.args();
 		return switch (c.name()) {
-			case "flag" -> !s.world.flags.contains(a[0]);
+			case "flag", "did" -> !s.world.flags.contains(a[0]);
 			case "quest" -> !s.quests.isActive(a[0]) && !s.world.flags.contains("done." + a[0]) && !s.quests.hasCompleted(a[0]);
 			case "unlock" -> !s.world.unlocked.contains(a[0]);
 			case "chapter" -> Integer.parseInt(a[0]) > s.world.chapter;
@@ -769,6 +803,81 @@ final class GameBot {
 		throw stuck("too many rounds");
 	}
 
+	/** Plays long stories to their end, one step after another, wherever the next one is. With several, all at the same time. */
+	void play(Sagas.Saga... sagas) {
+		int quiet = 0;
+		String was = "";
+		for (int round = 1; ; round++) {
+			StringBuilder open = new StringBuilder();
+			for (Sagas.Saga saga : sagas) {
+				if (!flag(saga.over)) {
+					open.append(open.isEmpty() ? "" : "; ").append(saga.id).append(" stops after ").append(Sagas.told(save(), saga)).append(" of ")
+							.append(saga.parts.size()).append(" parts, ").append(Sagas.state(save(), world().story(), saga)).append(": ")
+							.append(Sagas.next(save(), world().story(), saga));
+				}
+			}
+			if (open.isEmpty()) {
+				break;
+			}
+			if (quiet > 3) {
+				throw stuck(open.toString());
+			}
+			settle();
+			finishStoryQuests();
+			for (String r : openRegions()) {
+				if (regionHasLeads(r)) {
+					visit(r, true);
+				}
+			}
+			if (progressKey().equals(was) || sagas.length > 1 && round % 6 == 0) {
+				// nobody was waiting, so it's something to look at: everywhere
+				for (String r : openRegions()) {
+					visit(r, false);
+				}
+			}
+			String now = progressKey();
+			quiet = now.equals(was) ? quiet + 1 : 0;
+			was = now;
+		}
+		for (Sagas.Saga saga : sagas) {
+			timeline.add(saga.id + " told in " + saga.parts.size() + " parts");
+		}
+	}
+
+	/** Goes somewhere and does whatever there is to do for a story: runs after people, looks at things, talks. */
+	void visit(String r, boolean onlyMarked) {
+		lastAction = "walking into " + r;
+		goTo(r);
+		if (!region().equals(r)) {
+			return;
+		}
+		ticks(70); // some parts begin by themselves, a moment after arriving
+		settle();
+		if (region().equals(r)) {
+			runDown();
+		}
+		if (region().equals(r)) {
+			lightLamps(null);
+		}
+		if (region().equals(r)) {
+			useThings();
+		}
+		if (!region().equals(r)) {
+			return;
+		}
+		for (Npc n : people()) {
+			if (onlyMarked && !n.marker.equals("!") || n.hidden || !level().entities.contains(n)) {
+				continue;
+			}
+			lastAction = "talking to " + n.def.id() + " in " + r;
+			talkTo(n);
+			if (!region().equals(r)) {
+				return;
+			}
+		}
+		takeTheFerry();
+	}
+
 	String lastAction = "";
 
 	/** When set, the bot also chats with everybody and walks into every exit once per chapter. */
@@ -903,6 +1012,11 @@ final class GameBot {
 			if (!region().equals(r)) {
 				continue;
 			}
+			lastAction = "running after somebody in " + r;
+			any |= runDown();
+			if (!region().equals(r)) {
+				continue;
+			}
 			String beforeLamps = progressKey();
 			lastAction = "lighting lamps and using things in " + r;
 			lightLamps(null);
@@ -946,8 +1060,40 @@ final class GameBot {
 		return true;
 	}
 
+	/** Somebody is on the run here: after them, until they've had enough. */
+	private boolean runDown() {
+		if (world().runner() == null || !world().raceDoors().isEmpty()) {
+			return false;
+		}
+		String before = progressKey();
+		long start = ticks;
+		String map = region();
+		while (world().runner() != null && region().equals(map)) {
+			if (ticks - start > SECOND * 60 * 3) {
+				throw stuck("couldn't catch " + world().runner().def.id() + " in " + map);
+			}
+			Npc r = world().runner();
+			float[] p = level().nearestFree(r.x + 7, r.y + 5, level().hero.radius);
+			place(p[0], p[1], Actor.UP);
+			ticks(4);
+			if (top() != world()) {
+				break;
+			}
+		}
+		settle();
+		return !progressKey().equals(before);
+	}
+
 	/** Does a region have a marked person or a live trigger right now? Read from the map, no travel. */
 	private boolean regionHasLeads(String r) {
+		if (!Sagas.marks(save(), world().story(), r).isEmpty()) {
+			return true;
+		}
+		for (Chases.Chase c : Chases.all()) {
+			if (c.kind() != Chases.Kind.RACE && c.region().equals(r) && world().story().allFlags(c.when())) {
+				return true;
+			}
+		}
 		MapData data = WorldScene.map(r);
 		for (MapData.Thing t : data.things) {
 			if (t.type().equals("trigger") && !flag("trig." + t.id()) && (t.extra().isEmpty() || world().story().allFlags(t.extra()))) {
@@ -1066,6 +1212,9 @@ final class GameBot {
 		if (region == null || !unlocked(region)) {
 			return false;
 		}
+		if (key.startsWith("ghost:") && Ghosts.joins(world().story(), region) == null) {
+			return false; // nobody has lit that lantern yet
+		}
 		int tier = key.startsWith("patrol+2") ? 2 : key.startsWith("patrol+1") ? 1 : 0;
 		int guard = 0;
 		while (!q.done && q.total(i) < q.target[i] - 1e-6) {
@@ -1132,6 +1281,11 @@ final class GameBot {
 		}
 		if (key.startsWith("bounty:")) {
 			return Bounties.get(key.substring(7)).region();
+		}
+		for (Ghosts.Ghost g : Ghosts.all()) {
+			if (key.equals("ghost:" + g.id())) {
+				return g.region();
+			}
 		}
 		for (RegionDef r : Regions.all()) {
 			if (!unlocked(r.id()) || WorldScene.map(r.id()).things.stream().noneMatch(t -> t.type().equals("patrol"))) {
@@ -1230,13 +1384,29 @@ final class GameBot {
 				continue;
 			}
 			if (t.target().equals("home_door")) {
-				if (!beenHome) {
+				if (!beenHome || save().quests.isActive("t_ama_11")) {
 					visitHome(t);
 				}
 				continue;
 			}
+			if (t.id().endsWith("_ferry")) {
+				continue; // that one leads away from here: only once everybody has been talked to
+			}
 			useSpot(t, "use");
 			if (!region().equals(map)) {
+				return;
+			}
+		}
+	}
+
+	private final Set<String> ferries = new HashSet<>();
+
+	/** Every boat gets taken once, when there's nothing left to do on this side. */
+	private void takeTheFerry() {
+		for (MapData.Thing t : things("use")) {
+			String[] u = t.extra().split(" ", 2);
+			if (t.id().endsWith("_ferry") && (u.length < 2 || world().story().allFlags(u[1].substring(3))) && ferries.add(t.id())) {
+				useSpot(t, "use");
 				return;
 			}
 		}

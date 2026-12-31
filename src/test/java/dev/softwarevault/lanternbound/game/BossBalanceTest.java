@@ -42,6 +42,7 @@ class BossBalanceTest {
 		GATES.put("seraph", 36);
 		GATES.put("unwound", 40);
 		GATES.put("vigil", 42);
+		GATES.put("last_grey", 44);
 		GATES.put("winterjaw", 7);
 		// the Night Road
 		GATES.put("old_hinge", 45);

@@ -46,7 +46,9 @@ import dev.softwarevault.lanternbound.game.scene.DefeatScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
 import dev.softwarevault.lanternbound.game.scene.HatScene;
+import dev.softwarevault.lanternbound.game.scene.LetterScene;
 import dev.softwarevault.lanternbound.game.scene.MapScene;
+import dev.softwarevault.lanternbound.game.scene.MelodyScene;
 import dev.softwarevault.lanternbound.game.scene.MemorialScene;
 import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.PartnerScene;
@@ -78,7 +80,7 @@ import dev.softwarevault.lanternbound.game.world.Level;
  * box. Every stop is also saved as a picture in build/ui-tour for a look by eye.
  */
 class UiTourTest {
-	static final int[][] SIZES = {{426, 240}, {480, 253}, {480, 270}, {512, 288}, {640, 360}, {800, 600}};
+	static final int[][] SIZES = System.getenv("LB_ONE_SIZE") != null ? new int[][] {{Integer.parseInt(System.getenv("LB_ONE_SIZE").split("x")[0]), Integer.parseInt(System.getenv("LB_ONE_SIZE").split("x")[1])}} : new int[][] {{426, 240}, {480, 253}, {480, 270}, {512, 288}, {640, 360}, {800, 600}};
 	static final Path SHOTS = Path.of(System.getenv().getOrDefault("LB_UI_SHOTS", "build/ui-tour"));
 
 	@Test
@@ -523,6 +525,134 @@ class UiTourTest {
 			g.settings().calm = false;
 		}
 
+		/** The long side stories: their page and their books, the letters, the tune, a race, the last ghost and the sixteenth isle. */
+		void tales(Game g, SaveGame save) {
+			Set<String> flags = new TreeSet<>(save.world.flags);
+			List<QuestState> quests = new ArrayList<>(save.quests.active);
+			int chapter = save.world.chapter;
+			int level = save.hero.level;
+			save.quests.active.clear();
+			for (String f : List.of("ch2.done", "ch3.done", "ch5.done", "ch7.done", "ending", "done.t_goose_1", "done.t_goose_2", "goose.caught", "goose.burlap",
+					"done.t_ama_1", "done.t_wick_1", "done.t_wick_2", "done.t_wick_3")) {
+				save.world.flags.add(f);
+			}
+			save.world.chapter = 24;
+			save.quests.accept(g.core.quests.get("t_goose_3"), Skies.of(Skies.middle()), g.now());
+			go("lanternvale", 24, 20, Actor.UP);
+			MenuScene menu = new MenuScene(g, bot.world(), MenuScene.Tab.TALES);
+			g.push(menu);
+			bot.ticks(20);
+			snap("90-tales");
+			scroll("90-tales-end", 14);
+			for (int i = 0; i < 14; i++) {
+				bot.press(Button.UP);
+			}
+			bot.press(Button.CONFIRM);
+			bot.ticks(20);
+			snap("91-tales-book");
+			for (int i = 0; i < 6; i++) {
+				bot.press(Button.LEFT);
+				bot.ticks(20);
+				snap("91-tales-book-back");
+			}
+			bot.press(Button.BACK);
+			bot.ticks(2);
+			g.pop(menu);
+			show(new MapScene(g, bot.world()), "92-map-somebody-waits", 30);
+			for (String letter : List.of("ama1", "anvil", "tamsin", "vigil")) {
+				show(new LetterScene(g, letter), "93-letter-" + letter, 240);
+			}
+			MelodyScene tune = new MelodyScene(g, () -> {
+			});
+			g.push(tune);
+			bot.ticks(420);
+			snap("94-tune");
+			g.pop(tune);
+			bot.ticks(2);
+			bot.world().race("goose_race");
+			bot.ticks(40);
+			snap("95-race");
+			save.quests.active.clear();
+			save.world.flags.add("done.t_goose_3");
+			go("hearthstead", -1, -1, Actor.UP);
+
+			// somebody who can be seen through comes along on a patrol
+			save.quests.accept(g.core.quests.get("t_brass_2"), Skies.of(Skies.middle()), g.now());
+			save.world.flags.add("brass.marigold");
+			save.hero.level = 46;
+			go("mirefen", -1, -1, Actor.UP);
+			g.settings().autoCombat = true;
+			bot.world().startArena(new PatrolArena("mirefen", 0));
+			waitFor(() -> bot.world().inArena(), 600);
+			for (int i = 0; i < 500; i++) {
+				bot.level().hero.hp = bot.level().hero.maxHp;
+				bot.tick();
+			}
+			snap("96-last-round");
+			waitFor(() -> {
+				if (bot.world().inArena()) {
+					bot.level().hero.hp = bot.level().hero.maxHp;
+				}
+				return bot.top() instanceof ResultsScene;
+			}, 60 * 240);
+			bot.settle();
+			save.quests.active.clear();
+
+			// Wickby: asleep, half awake, and with its light on
+			save.world.flags.addAll(List.of("done.t_wick_7", "wick.named", "wick.arrived"));
+			go("wickby", 22, 21, Actor.UP);
+			snap("97-wickby-grey");
+			save.world.flags.addAll(List.of("wick.barnaby", "wick.hettie", "wick.ambrose"));
+			go("hearthstead", -1, -1, Actor.UP);
+			go("wickby", 22, 21, Actor.UP);
+			snap("97-wickby-waking");
+			save.world.flags.addAll(List.of("wick.lottie", "wick.thimble", "wick.dunstan", "done.t_wick_8", "done.t_wick_9"));
+			bot.world().startArena(new BossArena("last_grey", ""));
+			waitFor(() -> bot.world().inArena(), 600);
+			Set<String> seen = new TreeSet<>();
+			for (int i = 0; i < 60 * 45; i++) {
+				bot.level().hero.hp = bot.level().hero.maxHp;
+				bot.tick();
+				if (bot.level() != null && i % 90 == 0) {
+					snap("98-last-grey", i == 60 * 9);
+				}
+				for (Entity e : bot.level().entities) {
+					if (e instanceof Boss b && seen.add("stage " + b.hp * 3 / Math.max(1, b.maxHp))) {
+						snap("98-last-grey-" + seen.size());
+					}
+				}
+				if (i % 600 == 599) {
+					for (Entity e : bot.level().entities) {
+						if (e instanceof Boss b) {
+							b.hp = Math.max(1, b.hp - b.maxHp / 4);
+						}
+					}
+				}
+			}
+			g.settings().autoCombat = false;
+			for (Entity e : bot.level().entities) {
+				if (e instanceof Boss b) {
+					b.hp = Math.min(b.hp, 1);
+				}
+			}
+			g.settings().autoCombat = true;
+			bot.settle();
+			g.settings().autoCombat = false;
+			save.world.flags.addAll(List.of("done.t_wick_10", "wick.lit", "wick.home", "wick.over"));
+			go("hearthstead", -1, -1, Actor.UP);
+			go("wickby", 22, 21, Actor.UP);
+			snap("97-wickby-lit");
+			wholeMap("wickby-lit");
+
+			save.world.flags.clear();
+			save.world.flags.addAll(flags);
+			save.quests.active.clear();
+			save.quests.active.addAll(quests);
+			save.world.chapter = chapter;
+			save.hero.level = level;
+			go("hearthstead", -1, -1, Actor.UP);
+		}
+
 		List<String> run() {
 			Game g = bot.game;
 			bot.ticks(30);
@@ -610,6 +740,7 @@ class UiTourTest {
 			isles(g, save);
 			keepsakes(g, save);
 			gear(g, save);
+			tales(g, save);
 
 			// notices with several parts, choices and material rewards, then the quest log
 			pin("lanternvale", "lv_market", "lv_wizard", "lv_longnight", "lv_graveshift");

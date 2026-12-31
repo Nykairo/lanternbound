@@ -142,6 +142,95 @@ class PlaythroughTest {
 	}
 
 	/**
+	 * The five long stories, one after the other, for somebody who has done everything else: every part is
+	 * started by whoever should start it, everybody it sends you to is there, and it comes to its end.
+	 */
+	@Test
+	void theLongStoriesFromStartToEnd() throws Exception {
+		java.util.Set<String> played = java.util.concurrent.ConcurrentHashMap.newKeySet();
+		dev.softwarevault.lanternbound.game.story.ScriptRunner.watcher = played::add;
+		try {
+			for (dev.softwarevault.lanternbound.game.content.Sagas.Saga saga : dev.softwarevault.lanternbound.game.content.Sagas.big()) {
+				TestPlatform p = new TestPlatform(Files.createTempDirectory("lb-saga"), ME, "Skyfolk");
+				GameBot bot = new GameBot(p);
+				bot.newStory(0, "Wren", false, null);
+				bot.settle();
+				afterTheMorning(bot);
+				bot.save().quests.active.clear();
+				bot.play(saga);
+				report(bot);
+			}
+			// and all five at the same time, with a word for everybody on the way and once it's all over
+			GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-sagas"), ME, "Skyfolk"));
+			bot.newStory(0, "Wren", false, null);
+			bot.settle();
+			afterTheMorning(bot);
+			bot.save().quests.active.clear();
+			bot.play(dev.softwarevault.lanternbound.game.content.Sagas.big().toArray(new dev.softwarevault.lanternbound.game.content.Sagas.Saga[0]));
+			bot.chatWithEveryone();
+			for (String r : bot.openRegions()) {
+				bot.visit(r, false);
+			}
+			report(bot);
+			java.util.Set<String> never = new TreeSet<>();
+			var script = dev.softwarevault.lanternbound.game.story.Script.loadAll();
+			for (String label : script.all().keySet()) {
+				String file = script.origin(label);
+				if (!played.contains(label) && file.matches("(goosepost|amasround|wickby|brass|stillfolk):.*")) {
+					never.add(label);
+				}
+			}
+			System.out.println("    never played in the long stories: " + never);
+		} finally {
+			dev.softwarevault.lanternbound.game.story.ScriptRunner.watcher = null;
+		}
+	}
+
+	/** A story in which everything has happened that the long ones could be waiting for. */
+	static void afterTheMorning(GameBot bot) {
+		SaveGame s = bot.save();
+		s.hero.level = 78;
+		s.world.chapter = 25;
+		// everything the main story ever writes down, apart from what doesn't last and the other two dawns
+		java.util.Set<String> passing = java.util.Set.of("pip_gone", "away.odile", "sun.away", "dawn.pip", "dawn.ember", "pip.down");
+		var script = bot.game.script();
+		script.all().forEach((label, lines) -> {
+			if (script.origin(label).matches("(goosepost|amasround|wickby|brass|stillfolk):.*")) {
+				return;
+			}
+			for (var l : lines) {
+				if (l instanceof dev.softwarevault.lanternbound.game.story.Script.Cmd c) {
+					if (c.name().equals("flag") && !passing.contains(c.args()[0])) {
+						s.world.flags.add(c.args()[0]);
+					} else if (c.name().equals("quest")) {
+						s.world.flags.add("done." + c.args()[0]);
+					} else if (c.name().equals("unlock")) {
+						s.world.flags.add("unlock." + c.args()[0]);
+					}
+				}
+			}
+		});
+		for (var b : dev.softwarevault.lanternbound.game.data.Bosses.all()) {
+			if (!b.id().equals("last_grey")) {
+				s.world.flags.add("boss." + b.id());
+			}
+		}
+		for (var r : dev.softwarevault.lanternbound.game.data.Regions.all()) {
+			if (!r.id().equals("wickby")) {
+				s.world.unlocked.add(r.id());
+			}
+		}
+		for (var saga : dev.softwarevault.lanternbound.game.content.Sagas.small()) {
+			s.world.flags.add(saga.over);
+			saga.parts.forEach(p -> s.world.flags.add("done." + p.quest()));
+		}
+		s.world.choices.put("sun", "Sol");
+		s.world.choices.put("dawn", "sparks");
+		bot.world().travel("hearthstead", "start");
+		bot.settle();
+	}
+
+	/**
 	 * The three ways the night can end. Each starts at the rim with Nocturne beaten, as if the
 	 * whole Night Road had been walked, and lets the bot pick that ending when it's offered.
 	 */

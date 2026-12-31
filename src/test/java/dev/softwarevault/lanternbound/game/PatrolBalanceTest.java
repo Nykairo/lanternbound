@@ -71,7 +71,7 @@ class PatrolBalanceTest {
 		int totalWins = 0;
 		int totalRuns = 0;
 		for (RegionDef r : Regions.all()) {
-			if (r.id().equals("stillcourt") || r.id().equals("hearthstead")) {
+			if (r.id().equals("stillcourt") || r.foes().isEmpty()) {
 				continue;
 			}
 			int level = Math.max(4, r.level() <= 0 ? 12 : r.level());

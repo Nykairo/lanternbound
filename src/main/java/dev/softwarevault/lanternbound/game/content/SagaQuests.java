@@ -168,7 +168,7 @@ final class SagaQuests {
 		tale("t_ama_10", "longtable", MEDIUM, "Where It Landed", "",
 				"A ring went over the edge of the world, down past everything with the light on it. It has to have landed somewhere.",
 				"",
-				errand("ama:ring", "Find Ama's ring, somewhere under the world"), hits(FARMING, 1200));
+				errand("ama:ring", "Find Ama's ring, down under the world"), hits(FARMING, 1200));
 		tale("t_ama_11", "hearthstead", EASY, "It Isn't for You", "",
 				"\"There are only two more. One's at home. It isn't for you.\" There's a loose brick in Hearth House. There always has been.",
 				"",

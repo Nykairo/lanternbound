@@ -34,7 +34,7 @@ public final class Rematch {
 			Map.entry("prism_heart", 75), Map.entry("winterjaw", 40), Map.entry("old_hinge", 80), Map.entry("gobbler", 135),
 			Map.entry("ink_wolf", 65), Map.entry("night_mare", 105), Map.entry("lady_talon", 100), Map.entry("lot_thirteen", 80),
 			Map.entry("gulp", 120), Map.entry("dawnmaker", 140), Map.entry("wolf_at_three", 110), Map.entry("hoarwing", 105),
-			Map.entry("the_hush", 110), Map.entry("nocturne", 155));
+			Map.entry("the_hush", 110), Map.entry("nocturne", 155), Map.entry("last_grey", 75));
 
 	private Rematch() {
 	}

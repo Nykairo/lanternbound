@@ -659,6 +659,7 @@ halden(happy): He does the looming and I do the pointing. There hasn't been a cr
 
 === vision_minute
 ! image minute_2
-~: She'd come up there wrapped in a blanket, to see one more evening. And a hat fell out of the sky, right down over her nose. And she laughed. And that was the last thing she did.
+~: She'd come up there wrapped in a blanket, to see one more evening. And a hat fell out of the sky, right down over her nose.
+~: And she laughed. And that was the last thing she did.
 ~: He'd looked round, because somebody was laughing. He looked at her, and then he looked at the sun. And he thought: not one second after this one.
 ~: It was never the end that he was holding on to. It was the best bit.

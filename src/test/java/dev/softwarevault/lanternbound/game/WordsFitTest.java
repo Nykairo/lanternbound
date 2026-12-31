@@ -13,13 +13,17 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.scene.BookScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
+import dev.softwarevault.lanternbound.game.scene.LetterScene;
+import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.SignScene;
 import dev.softwarevault.lanternbound.game.scene.VisionScene;
 import dev.softwarevault.lanternbound.game.story.Script;
@@ -201,5 +205,101 @@ class WordsFitTest {
 			}
 		});
 		assertTrue(looked > 1000, "looked at " + looked + " pages");
+	}
+
+	private void wait(Scene s, int ticks) {
+		for (int i = 0; i < ticks; i++) {
+			bot.game.input().beginTick(0.25f);
+			s.tick(0.25f);
+		}
+	}
+
+	@Test
+	void everyLetterFitsItsPaper() throws Exception {
+		eachWindow(() -> {
+			for (String label : bot.game.script().all().keySet()) {
+				if (!label.startsWith("letter_") || label.equals("letter_office")) {
+					continue;
+				}
+				LetterScene l = new LetterScene(bot.game, label.substring(7));
+				l.enter();
+				int sheets = 0;
+				while (true) {
+					wait(l, 120);
+					check(label, l);
+					if (l.read()) {
+						break;
+					}
+					assertTrue(++sheets < 12, label + " never comes to an end");
+					confirm(l);
+				}
+			}
+		});
+		assertTrue(looked > 60, "looked at " + looked + " sheets");
+	}
+
+	/** The stories page at every stage of every long story, and every page of every book on it. */
+	@Test
+	void everyStoryFitsItsBook() throws Exception {
+		eachWindow(() -> {
+			SaveGame save = bot.save();
+			Set<String> flags = new TreeSet<>(save.world.flags);
+			boolean big = bot.game.settings().bigText;
+			PlaythroughTest.afterTheMorning(bot);
+			bot.game.settings().bigText = big;
+			save.quests.active.clear();
+			for (int told = 0; told <= 12; told++) {
+				for (boolean running : new boolean[] {false, true}) {
+					save.quests.active.clear();
+					for (Sagas.Saga saga : Sagas.big()) {
+						for (int i = 0; i < saga.parts.size(); i++) {
+							String quest = saga.parts.get(i).quest();
+							if (i < told) {
+								save.world.flags.add("done." + quest);
+							} else if (i == told && running) {
+								QuestState q = new QuestState();
+								q.id = quest;
+								int n = bot.core.quests.get(quest).goals.size();
+								q.target = new double[n];
+								q.progress = new double[n];
+								java.util.Arrays.fill(q.target, 1);
+								save.quests.active.add(q);
+							}
+						}
+						if (told > saga.parts.size()) {
+							save.world.flags.add(saga.over);
+						}
+					}
+					MenuScene menu = new MenuScene(bot.game, bot.world(), MenuScene.Tab.TALES);
+					bot.game.push(menu);
+					bot.ticks(4);
+					for (int row = 0; row < 6; row++) {
+						check("stories page, " + told + " parts told", menu);
+						// the books grow a page at a time, so the last one holds all the others
+						if (told == 12 && !running) {
+							bot.press(Button.CONFIRM);
+							bot.ticks(8);
+							Scene book = bot.top();
+							assertTrue(book instanceof BookScene, "no book behind row " + row);
+							for (int k = 0; k < 40; k++) {
+								check("book " + row, book);
+								bot.press(Button.LEFT);
+								bot.ticks(12);
+							}
+							bot.press(Button.BACK);
+							bot.ticks(2);
+						}
+						bot.press(Button.DOWN);
+						bot.ticks(2);
+					}
+					bot.game.pop(menu);
+					bot.ticks(2);
+				}
+			}
+			save.quests.active.clear();
+			save.world.flags.clear();
+			save.world.flags.addAll(flags);
+		});
+		assertTrue(looked > 1500, "looked at " + looked + " pages");
 	}
 }

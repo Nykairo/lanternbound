@@ -406,7 +406,7 @@ def dressed(look, d, pose, more=None):
     if look.get("small"):
         p = p.without_rows((14, 16, 18))
     if look.get("ghost"):
-        p = ghostify(p, pose)
+        p = ghostify(p, pose) if look.get("skin") == "ghost" else spirit(p)
     return p
 
 
@@ -418,6 +418,23 @@ def ghostify(p, frame):
             if c[3]:
                 a = 170 if y < 23 else max(0, 170 - (y - 23) * 40)
                 px[x, y] = (c[0], c[1], c[2], a)
+    return p
+
+
+def spirit(p):
+    """Somebody who is only here for the evening: you can see the door through them, and their edges shine a little."""
+    px = p.p
+    solid = {(x, y) for y in range(p.h) for x in range(p.w) if px[x, y][3]}
+    feet = max(y for (_, y) in solid)
+    for (x, y) in solid:
+        c = px[x, y]
+        fade = min(1.0, (feet - y) * 0.3 + 0.1)
+        rim = any((x + dx, y + dy) not in solid for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if rim and c[:3] == INK[:3]:
+            px[x, y] = (150, 200, 240, int(205 * fade))
+        else:
+            q = mix(c, (206, 230, 255, 255), 0.27)
+            px[x, y] = (q[0], q[1], q[2], int(222 * fade))
     return p
 
 

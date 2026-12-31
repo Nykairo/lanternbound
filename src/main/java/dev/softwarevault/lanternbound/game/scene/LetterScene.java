@@ -27,6 +27,8 @@ public final class LetterScene extends Scene {
 	private static final Paper VIGIL = new Paper(0xFFF2E6C8, 0xFFA88848, 0xFF4A3420, 0, "");
 	private static final Paper LINNET = new Paper(0xFFF6EFE0, 0xFF9A8468, 0xFF1F3B2C, 0, "bird");
 	private static final Paper POST = new Paper(0xFFF6EFE0, 0xFF9A8468, 0xFF3A2618, 0, "goose");
+	/** Not paper at all: cut into the wall above a forge. */
+	private static final Paper STONE = new Paper(0xFF8C8898, 0xFF3C384C, 0xFF241F30, 0, "");
 
 	private final Paper paper;
 	private final List<String> says = new ArrayList<>();
@@ -39,13 +41,16 @@ public final class LetterScene extends Scene {
 	private float fold;
 	private boolean leaving;
 	private final Runnable after;
+	/** Letters from people who mattered have a tune of their own. */
+	private boolean tune;
 
 	/** One line on the paper: its words, whether they stand on the right, and the gap above. */
 	private record Row(String text, boolean right, int gap) {
 	}
 
 	public LetterScene(Game game, String id) {
-		this(game, id.startsWith("ama") ? AMA : id.equals("vigil") ? VIGIL : id.equals("tamsin") ? LINNET : POST, words(game, id), null);
+		this(game, id.startsWith("ama") ? AMA : id.equals("vigil") ? VIGIL : id.equals("tamsin") ? LINNET : id.equals("anvil") ? STONE : POST, words(game, id), null);
+		tune = paper == AMA || paper == VIGIL || paper == LINNET;
 	}
 
 	/** A letter whose words are made up on the spot, like the ones that come with the daily post. */
@@ -73,7 +78,10 @@ public final class LetterScene extends Scene {
 
 	@Override
 	public void enter() {
-		game.audio().play("letter_open", 0.6f, 1f);
+		game.audio().play(paper == STONE ? "select" : "letter_open", 0.6f, 1f);
+		if (tune && game.world() != null && game.world().songbookSong() == null) {
+			game.music("letters");
+		}
 	}
 
 	private int wide() {
@@ -134,6 +142,9 @@ public final class LetterScene extends Scene {
 		if (leaving) {
 			if (fold <= 0) {
 				close();
+				if (tune && game.world() != null) {
+					game.world().startMusic();
+				}
 				if (after != null) {
 					after.run();
 				}

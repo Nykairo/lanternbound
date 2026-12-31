@@ -13,6 +13,7 @@ import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.story.StoryHost;
 import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
@@ -140,6 +141,9 @@ final class Pursuit {
 		float[] from = path.get(0);
 		runner.x = runner.prevX = from[0];
 		runner.y = runner.prevY = from[1];
+		if (c.kind() != Kind.LEAD && world.songbookSong() == null) {
+			game.music("goose");
+		}
 		if (c.kind() == Kind.RACE) {
 			pace = fair(c);
 			running = true;
@@ -215,6 +219,7 @@ final class Pursuit {
 		}
 		chase = null;
 		runner = null;
+		world.startMusic();
 	}
 
 	private void over(String label) {
@@ -421,7 +426,7 @@ final class Pursuit {
 		g.rect(x, y, w, 1, Colors.GOLD_DARK);
 		f.shadow(g, mine, x + 6, y + 4, Colors.GOLD_LIGHT);
 		game.ui().bar(g, x + 48, y + 7, w - 56, 3, n / (float) doors.size(), Colors.GOLD, 0xFF241A12);
-		String who = chase.who().equals("goose") ? "Goose" : runner.def.name();
+		String who = StoryHost.nameOf(game.save(), chase.who());
 		f.draw(g, who, x + 6, y + 14, Colors.TEXT_DIM);
 		float far = gone();
 		game.ui().bar(g, x + 48, y + 17, w - 56, 3, far, far > 0.75f ? Colors.RED : 0xFFE8E4F0, 0xFF241A2A);

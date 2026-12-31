@@ -14,6 +14,7 @@ import dev.softwarevault.lanternbound.game.content.Festivities;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Actor;
 import dev.softwarevault.lanternbound.game.entity.Hero;
@@ -280,6 +281,16 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 			}
 		}
 		return n;
+	}
+
+	/** What the hero knows somebody as, which can change as the story goes on. */
+	public static String nameOf(SaveGame s, String who) {
+		return switch (who) {
+			case "sun" -> sunName(s);
+			// nobody had called her anything for nine years
+			case "goose" -> s != null && s.world.flags.contains("goose.named") ? "Duchess" : "Goose";
+			default -> Npcs.exists(who) ? Npcs.get(who).name() : who.replace('_', ' ');
+		};
 	}
 
 	/** The name the hero gave the sun, once there was a sun to name. */

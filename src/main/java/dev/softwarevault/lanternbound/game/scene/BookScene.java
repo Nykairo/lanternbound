@@ -7,6 +7,7 @@ import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.input.Input;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 
@@ -15,12 +16,15 @@ import dev.softwarevault.lanternbound.game.input.Input.Button;
  * It opens at the latest page.
  */
 public final class BookScene extends Scene {
-	/** @param now true for the page that is still being written */
-	public record Page(String heading, String text, boolean now) {
+	/**
+	 * @param now     true for the page that is still being written
+	 * @param picture sprite that goes under the words if there is room, or ""
+	 */
+	public record Page(String heading, String text, boolean now, String picture) {
 	}
 
 	/** Half an open book: a heading (on the first half of a chapter only) and the lines that fit. */
-	private record Leaf(String heading, List<String> lines, boolean now, boolean first) {
+	private record Leaf(String heading, List<String> lines, boolean now, boolean first, String picture) {
 	}
 
 	private final String title;
@@ -42,6 +46,9 @@ public final class BookScene extends Scene {
 	public void enter() {
 		game.audio().play("page", 0.5f, 0.9f);
 	}
+
+	/** How tall a picture is with its frame. */
+	private static final int PICTURE = 46;
 
 	private int[] rect() {
 		int w = Math.min(404, game.viewWidth() - 12);
@@ -68,7 +75,8 @@ public final class BookScene extends Scene {
 			while (first || !lines.isEmpty()) {
 				int fits = Math.max(1, (r[3] - 44 - (first ? head : 0)) / (Font.LINE * scale));
 				int n = Math.min(fits, lines.size());
-				leaves.add(new Leaf(p.heading(), new ArrayList<>(lines.subList(0, n)), p.now(), first));
+				boolean room = (n + 1) * Font.LINE * scale + (first ? head : 0) + PICTURE + 8 < r[3] - 44;
+				leaves.add(new Leaf(p.heading(), new ArrayList<>(lines.subList(0, n)), p.now(), first, n == lines.size() && room ? p.picture() : ""));
 				lines = lines.subList(n, lines.size());
 				first = false;
 			}
@@ -176,6 +184,24 @@ public final class BookScene extends Scene {
 		for (String l : leaf.lines()) {
 			f.rich(g, l, x, y, scale, ink, Integer.MAX_VALUE, game.time(), false);
 			y += Font.LINE * scale;
+		}
+		Sprite p = leaf.picture().isEmpty() ? null : game.atlas().find(leaf.picture());
+		if (p != null) {
+			// glued in, a little crooked frame and the colours of old print
+			int[] r = rect();
+			int px = x + (w - p.w()) / 2;
+			int py = Math.max(y + 8, r[1] + r[3] - 26 - p.h() - (r[3] - 44 - PICTURE - (y - r[1])) / 3);
+			g.rect(px - 2, py - 1, p.w() + 6, p.h() + 6, 0x30402010);
+			g.rect(px - 3, py - 3, p.w() + 6, p.h() + 6, 0xFFFFF8E6);
+			g.frame(px - 3, py - 3, p.w() + 6, p.h() + 6, 0xFFB89868);
+			g.rect(px, py, p.w(), p.h(), 0xFFE2CFA8);
+			g.sprite(p, px, py, 1, 0xFFF6E4CC);
+			for (int k = 0; k < 4; k++) {
+				// corners of brown paper hold it down
+				int cx = k % 2 == 0 ? px - 4 : px + p.w();
+				int cy = k < 2 ? py - 4 : py + p.h();
+				g.rect(cx, cy, 4, 4, 0xFF8A6A50);
+			}
 		}
 	}
 

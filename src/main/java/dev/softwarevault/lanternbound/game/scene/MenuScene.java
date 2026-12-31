@@ -39,13 +39,13 @@ import dev.softwarevault.lanternbound.game.skyblock.SkyProfile;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /**
- * The big menu: hero and equipment, the bag, quests, the shadow's diary, the secrets found so
+ * The big menu: hero and equipment, the bag, quests, the stories, the shadow's diary, the secrets found so
  * far, the bestiary, the songbook, and what the mod sees of SkyBlock. The tabs are little
  * pictures, with a name on the one that is open.
  */
 public final class MenuScene extends Scene {
 	public enum Tab {
-		HERO("Hero"), BAG("Bag"), QUESTS("Quests"), DIARY("Diary"), SECRETS("Secrets"), BEASTS("Bestiary"), SONGS("Songbook"),
+		HERO("Hero"), BAG("Bag"), QUESTS("Quests"), TALES("Stories"), DIARY("Diary"), SECRETS("Secrets"), BEASTS("Bestiary"), SONGS("Songbook"),
 		SKYBLOCK("SkyBlock");
 
 		final String label;
@@ -73,6 +73,7 @@ public final class MenuScene extends Scene {
 	private int pickerSlot;
 	private String message = "";
 	private float messageTime;
+	private final TalesPage tales;
 	/** Which page of the diary or of the SkyBlock tab is open: 0 is the newest day, or the player. */
 	private int page;
 
@@ -80,6 +81,7 @@ public final class MenuScene extends Scene {
 		super(game);
 		this.world = world;
 		this.tab = tab;
+		this.tales = new TalesPage(game, world);
 	}
 
 	private SaveGame save() {
@@ -103,7 +105,9 @@ public final class MenuScene extends Scene {
 
 	/** Some tabs have something to do when they are turned to. */
 	private void opened() {
-		if (tab == Tab.BEASTS) {
+		if (tab == Tab.TALES) {
+			tales.open();
+		} else if (tab == Tab.BEASTS) {
 			// pages that were already full before there was a bestiary
 			int n = game.fillPages();
 			if (n > 0) {
@@ -253,6 +257,7 @@ public final class MenuScene extends Scene {
 			case HERO -> SLOT_NAMES.length + Hero.SKILL_NAMES.length;
 			case BAG -> bagItems().size();
 			case QUESTS -> save().quests.active.size();
+			case TALES -> tales.rows();
 			case SECRETS -> Secrets.total();
 			case BEASTS -> Bestiary.pages().size();
 			case SONGS -> Songs.all().size();
@@ -274,6 +279,11 @@ public final class MenuScene extends Scene {
 			}
 			case BAG -> useBagItem(bagItems().get(cursor.index));
 			case SONGS -> playSong(Songs.all().get(cursor.index).track());
+			case TALES -> {
+				if (!tales.read(cursor.index)) {
+					say("Nobody has written any of that one down yet.");
+				}
+			}
 			case QUESTS -> {
 				QuestState q = save().quests.active.get(cursor.index);
 				questChoices(q, game.core.quests.get(q.id));
@@ -499,6 +509,7 @@ public final class MenuScene extends Scene {
 			case HERO -> renderHero(g, r);
 			case BAG -> renderBag(g, r);
 			case QUESTS -> renderQuests(g, r);
+			case TALES -> tales.render(g, r, cursor, visibleRows(), listTop(), listWidth());
 			case DIARY -> renderDiary(g, r);
 			case SECRETS -> renderSecrets(g, r);
 			case BEASTS -> renderBeasts(g, r);

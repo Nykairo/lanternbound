@@ -325,6 +325,10 @@ public final class Props {
 		add(solid("wick_rack", -19, -4, 38, 4).animated(4, 0.4f));
 		add(solid("wax_vat", -11, -7, 22, 7).lit(46, EMBER).animated(4, 0.15f));
 		add(standing("washing_line").animated(4, 0.24f));
+		add(solid("lamp_cold", -2, -3, 4, 3));
+		add(standing("straw_friend"));
+		add(solid("candle_stall", -23, -12, 46, 12).lit(30, WARM).animated(4, 0.18f));
+		add(solid("flower_row", -23, -9, 46, 9));
 		add(solid("hive_row", -27, -6, 54, 6));
 		add(solid("ferry", -28, -10, 56, 10).lit(40, WARM).animated(4, 0.5f));
 		add(solid("lantern_cold", -13, -11, 26, 11));

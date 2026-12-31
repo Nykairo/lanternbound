@@ -61,6 +61,8 @@ STAMPS = {
     "organ": ["A.....A", "A.A.A.A", "A.A.A.A", "aAaAaAa", "ttttttt", "tnkntnk"],
     "sungate": ["...Y...", ".A.Y.A.", "A.YYY.A", "FYYYYYF", "FF.Y.FF", "FF...FF", "FF...FF"],
     "lamp": ["kkk", "yYy", "kkk", ".k.", ".k."],
+    "hive": ["..HH...", ".Hhhh..", "HHhhhh.", "Hhhhhhh", "HHeehhh", "HheEhhh"],
+    "hives": [".H..H.", "HhhHhh", "HkhHkh", "tttttt", "t....t"],
 }
 
 
@@ -154,7 +156,10 @@ SIGHTS = {
     "seam": (("portal", -9, 1), ("rocks", 10, 1)),
     "frostbell": (("snowpine", -7, 0), ("snowman", 7, 2), ("snowpine", 9, -1)),
     "stillcourt": (("court", -11, 3), ("court", 11, 3)),
+    "wickby": (("hive", -9, 0), ("tree", 9, -1), ("hives", 8, 2)),
 }
+# not painted with the others: the painting is older than anybody's memory of it
+FORGOTTEN = "wickby"
 
 
 def world_map(regions, routes):
@@ -174,6 +179,8 @@ def world_map(regions, routes):
         if a in regions and b in regions:
             thread(p, regions[a]["x"], regions[a]["y"] + 2, regions[b]["x"], regions[b]["y"] + 2)
     for rid, r in sorted(regions.items(), key=lambda q: q[1]["y"]):
+        if rid == FORGOTTEN:
+            continue
         w = 28 if r["side"] else 34
         if rid in ("lanternvale", "stillcourt"):
             w = 42
@@ -182,6 +189,19 @@ def world_map(regions, routes):
         for (what, dx, up) in SIGHTS.get(rid, ()):
             stamp(p, what, r["x"] + dx, r["y"] + 3 + up)
     compass(p, 299, 158)
+    return p
+
+
+def forgotten(regions, remembered):
+    """The sixteenth isle by itself, to be laid over the painting once somebody has found it. With its lantern lit,
+    it hangs on the same string of lights as all the others."""
+    p = Pix(320, 180)
+    r, near = regions[FORGOTTEN], regions["hearthstead"]
+    if remembered:
+        thread(p, r["x"] + 12, r["y"] + 4, near["x"] - 15, near["y"] + 2, 5)
+    chunk(p, r["x"], r["y"] + 3, 30, P.GRASS, ROCK, 61)
+    for (what, dx, up) in SIGHTS[FORGOTTEN]:
+        stamp(p, what, r["x"] + dx, r["y"] + 3 + up)
     return p
 
 
@@ -333,5 +353,12 @@ def build(sprites, regions, routes, hours):
     sprites["map.world"] = (world_map(regions, routes).img, 0, 0)
     sprites["map.night"] = (night_map(hours).img, 0, 0)
     sprites["map.fog"] = (fog().img, 0, 0)
+    from sagafolk import grey
+    x, y = regions[FORGOTTEN]["x"], regions[FORGOTTEN]["y"]
+    for remembered in (False, True):
+        isle = forgotten(regions, remembered).img
+        box = isle.getbbox()
+        cut = isle.crop(box)
+        sprites["map.forgotten" if remembered else "map.forgotten.grey"] = (cut if remembered else grey(cut), x - box[0], y - box[1])
     for on in (False, True):
         sprites["map.node_lit" if on else "map.node"] = (node(on).img, 0, 0)

@@ -94,6 +94,11 @@
    "lanternbound:sfx/bolt"
   ]
  },
+ "boo": {
+  "sounds": [
+   "lanternbound:sfx/boo"
+  ]
+ },
  "boss_die": {
   "sounds": [
    "lanternbound:sfx/boss_die"

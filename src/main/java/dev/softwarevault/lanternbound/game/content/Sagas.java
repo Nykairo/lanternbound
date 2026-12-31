@@ -225,6 +225,38 @@ public final class Sagas {
 		return save.quests.isActive(a.quest()) && !save.world.flags.contains(a.flag()) && flags.allFlags(a.needs());
 	}
 
+	/** Whose face goes with the parts of the long ones, in order. */
+	private static final java.util.Map<String, String[]> FACES = java.util.Map.of(
+			"goose", new String[] {"goose", "burlap", "goose", "garran", "crawley", "odile", "linnet", "tamsin"},
+			"ama", new String[] {"grandmother", "tuck", "ama", "vey", "delva", "coil", "brakka", "ashlo", "ama", "crumb", "odile", "vigil"},
+			"wick", new String[] {"quill", "odile", "quill", "coil", "odile", "grandmother", "odile", "barnaby", "hettie", "ambrose", "hester"},
+			"still", new String[] {"halden", "posy", "pottle", "ruth", "ines", "tamber", "corin"},
+			"brass", new String[] {"hollis", "reed", "maud", "dorrin", "skarn", "hattie", "wilf", "hollis"});
+
+	/** Whose face goes with a part, for the picture in the book. */
+	public static String face(Saga saga, Part part) {
+		String[] own = FACES.get(saga.id);
+		return own != null ? own[saga.parts.indexOf(part)] : part.who();
+	}
+
+	/** Who has the next word in a story, or "" for nobody. */
+	public static String nextWho(SaveGame save, Flags flags, Saga saga) {
+		int at = told(save, saga);
+		return switch (state(save, flags, saga)) {
+			case READY, TALK -> at == saga.parts.size() ? saga.endWho : saga.parts.get(at).who();
+			case RUNNING -> {
+				String quest = saga.parts.get(at).quest();
+				for (Ask a : saga.asks) {
+					if (a.quest().equals(quest) && open(save, flags, a)) {
+						yield a.who();
+					}
+				}
+				yield "";
+			}
+			default -> "";
+		};
+	}
+
 	// --- what people have to say ------------------------------------------------------------------
 
 	/** Everybody in a region one of the long stories is waiting for. */

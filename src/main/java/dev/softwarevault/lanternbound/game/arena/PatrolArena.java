@@ -5,6 +5,7 @@ import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.Ghosts;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.data.Bounties;
 import dev.softwarevault.lanternbound.game.data.Enemies;
@@ -43,6 +44,8 @@ public final class PatrolArena extends Arena {
 	private boolean waveLive;
 	private float endClock = -1;
 	private boolean won;
+	/** Somebody with a round to finish, or null on an ordinary patrol. */
+	private LastRound round;
 
 	public PatrolArena(String regionId, int tier) {
 		this.regionId = regionId;
@@ -73,6 +76,11 @@ public final class PatrolArena extends Arena {
 		SaveGame save = game.save();
 		region = Regions.get(regionId);
 		foeLevel = foeLevel(region, tier, save.hero.level);
+		Ghosts.Ghost ghost = Ghosts.joins(world.story(), regionId);
+		if (ghost != null) {
+			// an old round brings out more than the usual lot, however quiet the place has become
+			foeLevel = Math.max(foeLevel, Math.min(HeroStats.MAX_LEVEL, save.hero.level - 2 + tier));
+		}
 		waves = tier == 2 ? 4 : 3;
 		long seed = game.rng.nextLong();
 		var map = ArenaMap.build("patrol_" + regionId, region.name() + " patrol", region.set(), region.music(),
@@ -88,6 +96,9 @@ public final class PatrolArena extends Arena {
 		hero.spark = old.spark;
 		level.hero = hero;
 		level.add(hero);
+		if (ghost != null) {
+			round = new LastRound(ghost, level);
+		}
 		return level;
 	}
 
@@ -95,7 +106,11 @@ public final class PatrolArena extends Arena {
 	public void start(WorldScene world) {
 		wave = 0;
 		waveClock = 1.4f;
-		world.banner(title(), region.name() + "  Lv " + foeLevel);
+		world.banner(round == null ? title() : "The Last Round", region.name() + "  Lv " + foeLevel);
+		if (round != null) {
+			round.start();
+			waveClock = 3.2f;
+		}
 		level.game.audio().play("patrol_start", 0.7f, 1f);
 	}
 
@@ -115,6 +130,9 @@ public final class PatrolArena extends Arena {
 			endClock = 0;
 			level.game.audio().play("defeat", 0.8f, 1f);
 			return;
+		}
+		if (round != null) {
+			round.tick(dt);
 		}
 		// the second half of a wave comes in once the first is thinned out, or after a while
 		if (waveLive && backup > 0) {
@@ -136,7 +154,14 @@ public final class PatrolArena extends Arena {
 		}
 		if (waveLive && backup == 0 && level.livingEnemies() == 0) {
 			waveLive = false;
-			if (wave >= waves) {
+			if (round != null && round.lit() < Math.min(3, wave)) {
+				round.light();
+			}
+			finished = wave >= waves;
+			waveClock = 1.6f;
+		}
+		if (!waveLive && (round == null || !round.busy())) {
+			if (finished) {
 				won = true;
 				endClock = 0;
 				// whatever is still lying around comes to the winner instead of vanishing
@@ -148,9 +173,6 @@ public final class PatrolArena extends Arena {
 				level.game.audio().play("victory", 0.8f, 1f);
 				return;
 			}
-			waveClock = 1.6f;
-		}
-		if (!waveLive) {
 			waveClock -= dt;
 			if (waveClock <= 0) {
 				spawnWave(world);
@@ -158,6 +180,8 @@ public final class PatrolArena extends Arena {
 		}
 	}
 
+	/** The last wave is down; all that is left is whatever still has to be lit. */
+	private boolean finished;
 	private int backup;
 	private float backupClock;
 	private float waveTime;
@@ -200,6 +224,9 @@ public final class PatrolArena extends Arena {
 		}
 		if (wave == waves || beasts) {
 			wanted(world);
+		}
+		if (round != null) {
+			round.wave();
 		}
 		world.banner("Wave " + wave + " of " + waves, wave == waves ? "Something bigger is coming" : "");
 		level.game.audio().play("wave", 0.6f, 1f);
@@ -302,6 +329,10 @@ public final class PatrolArena extends Arena {
 			}
 			save.stats.add("patrols", 1);
 			save.stats.add("patrols." + regionId, 1);
+			if (round != null) {
+				world.story().setFlag(round.ghost.flag());
+				game.core.deed(1, "ghost:" + round.ghost.id());
+			}
 			game.core.deed(1, "patrol@" + regionId, tier >= 1 ? "patrol+1@" + regionId : "", tier >= 2 ? "patrol+2@" + regionId : "", "patrol");
 			if (tier > 0 && level.rng.chance(tier == 2 ? 0.6 : 0.3)) {
 				game.giveItem("echo_crate", 1);
@@ -309,8 +340,8 @@ public final class PatrolArena extends Arena {
 			}
 		}
 		Map<String, Integer> loot = new LinkedHashMap<>(world.loot());
-		String title = won ? title() + " cleared" : "Knocked out";
-		String sub = won ? region.name() : "You keep what you picked up.";
+		String title = !won ? "Knocked out" : round != null ? "The round is done" : title() + " cleared";
+		String sub = !won ? "You keep what you picked up." : round != null ? "Every lamp is lit" : region.name();
 		long gain = exp;
 		game.push(new ResultsScene(game, title, sub, gain, loot, won, () -> world.leaveArena()));
 	}
@@ -337,6 +368,9 @@ public final class PatrolArena extends Arena {
 		g.rect(x, 4, w, 26, 0x99120D1C);
 		f.shadow(g, text, x + 8, 7, Colors.GOLD_LIGHT);
 		f.draw(g, foes, x + 8, 17, Colors.TEXT_DIM);
+		if (round != null) {
+			round.render(g, alpha, g.width() - 4, 33);
+		}
 		if (endClock >= 0) {
 			float a = Math.min(1, endClock / 0.6f);
 			String big = won ? "Cleared!" : "Knocked out";

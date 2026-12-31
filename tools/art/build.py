@@ -103,7 +103,7 @@ def check(sprites):
                                       "secret", "secret_dim")]
     need += ["fx.bat.0", "fx.bat.1", "fx.confetti", "fx.leaf", "fx.lucky_orb"]
     need += ["ui.emote." + n for n in ("excl", "question", "heart", "music", "sweat", "dots", "anger", "spark")]
-    need += ["ui.cursor", "ui.next", "ui.pin", "ui.mark", "ui.missing", "ui.marker_story", "ui.marker_quest",
+    need += ["ui.cursor", "ui.next", "ui.pin", "ui.mark", "ui.mark_tale", "map.forgotten", "map.forgotten.grey", "ui.missing", "ui.marker_story", "ui.marker_quest",
              "ui.corner", "ui.corner.tr", "ui.corner.bl", "ui.corner.br", "ui.corner_light"]
     need += ["fx.shadow", "fx.shadow_s", "fx.shadow_l", "fx.dark_hole", "fx.glow_s", "fx.glow_m", "fx.glow_l", "fx.echo_orb",
              "fx.warn_dot", "fx.star", "fx.plus", "fx.petal", "fx.snow", "fx.ash",

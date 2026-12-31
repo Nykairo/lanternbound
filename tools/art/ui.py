@@ -316,6 +316,18 @@ def interface(sprites):
         p.set(4, 11, col[2])
         p.set(4, 12, col[1])
         sprites[name] = (done(p).img, 4, 12)
+    # somebody would like a word: a bubble with three dots in it
+    p = Pix(13, 12)
+    for y in range(1, 9):
+        a = 1 if y in (1, 8) else 0
+        p.hline(1 + a, 11 - a, y, P.PAPER[4] if hasattr(P, "PAPER") else rgba("fffaec"))
+    for y in (8, 9, 10):
+        p.hline(4, 12 - y + 2 - (y == 10), y, rgba("fffaec"))
+    p.hline(2, 10, 8, rgba("d8ccb0"))
+    for x in (3, 6, 9):
+        p.set(x, 4, INK)
+        p.set(x, 5, INK)
+    sprites["ui.mark_tale"] = (done(p).img, 5, 11)
     p = Pix(8, 8)
     p.rect(0, 0, 8, 8, rgba("ff00ff"))
     p.rect(0, 0, 4, 4, INK)

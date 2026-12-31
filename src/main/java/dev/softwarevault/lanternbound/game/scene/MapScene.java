@@ -1,10 +1,14 @@
 package dev.softwarevault.lanternbound.game.scene;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.content.Leads;
+import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.content.Secrets;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
@@ -21,6 +25,7 @@ import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
+import dev.softwarevault.lanternbound.game.story.StoryHost;
 import dev.softwarevault.lanternbound.game.util.Mth;
 
 /**
@@ -40,6 +45,9 @@ public final class MapScene extends Scene {
 	public MapScene(Game game, WorldScene world) {
 		super(game);
 		this.world = world;
+		for (Leads.Lead l : Leads.all(game.save(), world.story())) {
+			leads.add(l.region());
+		}
 		RegionDef here = world.region();
 		page = here.page() < 0 ? 1 : here.page();
 		if (!pageKnown(page)) {
@@ -215,7 +223,13 @@ public final class MapScene extends Scene {
 		return false;
 	}
 
+	/** Where somebody has a "!" over their head; looked up once, when the map is unrolled. */
+	private final Set<String> leads = new HashSet<>();
+
 	private boolean questHere(SaveGame s, RegionDef r) {
+		if (leads.contains(r.id())) {
+			return true;
+		}
 		for (QuestState q : s.quests.active) {
 			QuestDef d = game.core.quests.get(q.id);
 			if (d != null && d.type == QuestDef.Type.STORY && d.region.equals(r.id())) {
@@ -243,7 +257,9 @@ public final class MapScene extends Scene {
 		}
 		// fog over places you haven't found yet
 		for (RegionDef r : Regions.onPage(page)) {
-			if (!known.contains(r)) {
+			if (r.id().equals(FORGOTTEN)) {
+				forgotten(g, s, r, o, scale);
+			} else if (!known.contains(r)) {
 				Sprite fog = game.atlas().get("map.fog");
 				g.sprite(fog, o[0] + (r.mapX() - fog.w() / 2f) * scale, o[1] + (r.mapY() - fog.h() / 2f) * scale, scale, 0xF0FFFFFF);
 			}
@@ -269,6 +285,13 @@ public final class MapScene extends Scene {
 				float feet = Math.max(py + 2 * scale, o[1] + 25 * scale);
 				dev.softwarevault.lanternbound.game.entity.Hero.paint(g, game, s.hero.look, frame, px - 7 * scale, feet, scale, 255, 0);
 			}
+			if (!Sagas.marks(s, world.story(), r.id()).isEmpty()) {
+				// beside the lantern, or beside the little wanderer when that's where they stand
+				Sprite word = game.atlas().get("ui.mark_tale");
+				float bob = (float) Math.sin(game.time() * 3 + i) * scale * 0.6f;
+				float aside = r.id().equals(world.region().shownAs()) ? 13 : 2;
+				g.sprite(word, px - (word.w() + aside) * scale, Math.max(py - 13 * scale + bob, o[1] + scale), scale, Canvas.WHITE);
+			}
 		}
 		if (known.isEmpty()) {
 			return;
@@ -280,6 +303,34 @@ public final class MapScene extends Scene {
 		g.frame(sx - 9 * scale - pulse, sy - 9 * scale - pulse, 18 * scale + pulse * 2, 18 * scale + pulse * 2, Colors.GOLD_LIGHT);
 		tag(g, sel, sx, sy, o, scale);
 		card(g, s, sel, o[0] - 3, o[1] + mh + 6, mw + 6);
+	}
+
+	/** The isle that isn't on the painting. */
+	private static final String FORGOTTEN = "wickby";
+
+	/** Nothing at all, for as long as nobody knows; then a bit of fog with a shape in it, and at last an isle. */
+	private void forgotten(Canvas g, SaveGame s, RegionDef r, int[] o, int scale) {
+		if (known.contains(r)) {
+			Sprite isle = game.atlas().get(lit(s, r) ? "map.forgotten" : "map.forgotten.grey");
+			g.sprite(isle, o[0] + (r.mapX() - isle.ox()) * scale, o[1] + (r.mapY() - isle.oy()) * scale, scale, Canvas.WHITE);
+		} else if (Sagas.done(s, "t_wick_3")) {
+			Sprite fog = game.atlas().get("map.fog");
+			float breath = 0.55f + 0.2f * (float) Math.sin(game.time() * 0.8f);
+			g.sprite(fog, o[0] + (r.mapX() - fog.w() / 2f) * scale, o[1] + (r.mapY() - fog.h() / 2f) * scale, scale, Mth.withAlpha(0xFFD8D4E4, breath));
+		}
+	}
+
+	/** Who would like a word with the hero there, as "Tamsin and Quill", or "" for nobody. */
+	private String waiting(SaveGame s, RegionDef r) {
+		List<String> names = new ArrayList<>();
+		for (String who : Sagas.marks(s, world.story(), r.id())) {
+			names.add(StoryHost.nameOf(s, who));
+		}
+		if (names.isEmpty()) {
+			return "";
+		}
+		String last = names.remove(names.size() - 1);
+		return names.isEmpty() ? last : String.join(", ", names) + " and " + last;
 	}
 
 	/**
@@ -359,7 +410,9 @@ public final class MapScene extends Scene {
 			ui.hint(g, t[0], t[1], game.input().key(Button.MENU), PAGE_NAMES[1 - page]);
 			room -= t[2] + 10;
 		}
-		f.draw(g, Hud.clip(f, sel.tagline(), room), left, y + 18, Colors.TEXT_DIM);
+		String waits = waiting(s, sel);
+		f.draw(g, Hud.clip(f, waits.isEmpty() ? sel.tagline() : "Somebody would like a word: " + waits, room), left, y + 18,
+				waits.isEmpty() ? Colors.TEXT_DIM : 0xFFFFF1D0);
 
 		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
 		f.draw(g, lvl, right - f.width(lvl), y + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);

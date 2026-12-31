@@ -962,10 +962,152 @@ def name_wall(whole=False):
     return finish(p), 31, base + 2
 
 
+def candle_stall(f):
+    """Candles by the dozen, dipped, twisted and one shaped like a bee, under a honey-coloured awning."""
+    p = Pix(52, 48)
+    base = 46
+    for x in (4, 45):
+        post(p, x, 10, base, 3)
+    colours = (WAX, ramp("7a2a3a", "a84a4a", "d87a5a", "f0a880", "ffd8b0"), ramp("2a4a5a", "3f7480", "6aa8a8", "a8d8cc", "e0f8ec"), P.SILK)
+    # a step at the back for the tall ones
+    for y in range(24, 31):
+        p.hline(6, 45, y, P.WOOD[3 if y == 24 else 1])
+    for i in range(9):
+        x = 8 + i * 4
+        c = colours[(i * 3) % 4]
+        top = 17 + (i * 5) % 4
+        for y in range(top, 24):
+            p.set(x, y, c[3 if y < top + 2 else 2])
+            p.set(x + 1, y, c[1])
+        p.set(x, top - 1, INK)
+        if i in (2, 6):
+            T.flame(p, x, top - 1, 1, 3, (f + i) % 4)
+    for i in range(7):
+        x = 7 + i * 6
+        c = colours[(i * 5 + 1) % 4]
+        for y in range(26, 31):
+            for d in range(3):
+                p.set(x + d, y, c[(3, 2, 1)[d]])
+        p.hline(x, x + 2, 26, c[4])
+        p.set(x + 1, 25, INK)
+    for y in range(31, base):
+        for x in range(2, 50):
+            k = 2.6 - (1.2 if (x - 2) % 8 == 7 else 0) - (x - 26) / 60.0 - (0.5 if y > base - 3 else 0)
+            p.set(x, y, tone(P.WOOD, k))
+    p.hline(1, 50, 30, P.WOOD[4])
+    p.hline(1, 50, 31, P.WOOD[3])
+    p.hline(1, 50, 32, P.WOOD[0])
+    # the sign on the front: a bee, drawn by somebody who likes bees
+    for y in range(35, 43):
+        for x in range(19, 33):
+            p.set(x, y, P.WOOD[4 if y == 35 else 3])
+    p.ellipse(26, 39, 4, 2.6, WAX[3])
+    for x in (24, 27):
+        p.vline(x, 37, 41, INK)
+    p.set(29, 38, INK)
+    p.ellipse(25, 36.4, 1.8, 1.2, PAPER[4])
+    # awning
+    a, b = WAX, ramp("7a4a14", "b06a1e", "dc9430", "f4bc58", "ffe09a")
+    for y in range(2, 14):
+        inset = max(0, (6 - (y - 2)) // 3)
+        for x in range(inset, 52 - inset):
+            r = a if ((x + 1) // 5) % 2 else b
+            p.set(x, y, tone(r, (3.9 if r is a else 2.9) - (y - 2) * 0.09 - (x - 26) / 60.0))
+    for x in range(0, 52):
+        r = a if ((x + 1) // 5) % 2 else b
+        for k in range(1 + (0, 1, 2, 1, 0)[(x + 1) % 5] + 1):
+            p.set(x, 13 + k, tone(r, 3.0 if r is a else 2.2))
+    p.hline(2, 49, 1, P.WOOD[3])
+    return finish(p), 25, base + 1
+
+
+def lamp_cold():
+    """A street lamp nobody has got round to for forty years."""
+    img, ox, oy = T.lamp(0)
+    p = img if isinstance(img, Pix) else None
+    q = Pix(p.w, p.h) if p is not None else Pix(*img.size)
+    src = img.img if hasattr(img, "img") else img
+    glass = ramp("141a30", "1e2844", "2c3a5c", "46587c")
+    # the lantern box sits inside the outline; everything warm in it goes dark
+    for y in range(src.size[1]):
+        for x in range(src.size[0]):
+            c = src.getpixel((x, y))
+            if c[3] and c[0] > 150 and c[0] > c[2] + 40:
+                c = glass[3 if (x + y) % 7 == 0 else 2 if y % 5 == 0 else 1]
+            q.img.putpixel((x, y), tuple(c))
+    return q, ox, oy
+
+
+def straw_friend():
+    """Not much of a scarecrow: two sticks, a bundle of straw, and a face somebody was in a hurry about."""
+    p = Pix(24, 28)
+    cx = 11
+    post(p, cx, 12, 26, 2)
+    p.hline(3, 20, 15, P.WOOD[3])
+    p.hline(3, 20, 16, P.WOOD[1])
+    for y in range(12, 22):
+        half = 3.4 + (y - 12) * 0.22
+        for x in range(int(cx - half), int(cx + half) + 1):
+            p.set(x, y, tone(THATCH, 3.6 - (x - cx) / half * 1.1 - (0.9 if (x + y // 3) % 3 == 0 else 0)))
+    p.hline(cx - 4, cx + 4, 17, P.RED[2])
+    p.hline(cx - 4, cx + 3, 16, P.RED[3])
+    for s in (-1, 1):
+        for (dx, dy) in ((7, 13), (8, 14), (8, 16), (9, 15), (7, 17), (9, 17)):
+            p.set(cx + s * dx, dy, THATCH[4 if s < 0 else 3])
+    for x in range(cx - 5, cx + 6):
+        if hash2(x, 5, 3) > 0.3:
+            p.set(x, 22, THATCH[4 if x < cx else 3])
+            p.set(x, 23, THATCH[3]) if x % 2 else None
+    p.ellipse(cx + 0.5, 7.5, 4.4, 4.2, P.SAND[2])
+    p.ellipse(cx - 0.3, 6.7, 3.2, 3.0, P.SAND[3])
+    p.set(cx - 2, 7, INK)
+    p.set(cx + 2, 6, INK)
+    p.hline(cx - 1, cx + 2, 9, P.WOOD[1])
+    p.set(cx + 3, 8, P.WOOD[1])
+    for (x, y) in ((cx - 2, 2), (cx, 1), (cx + 2, 2), (cx + 1, 1), (cx - 1, 2), (cx - 3, 3), (cx + 3, 3)):
+        p.set(x, y, THATCH[4])
+        p.set(x, y + 1, THATCH[3])
+    return finish(p), cx, 26
+
+
+def flower_row():
+    """What bees dream about, in a row."""
+    p = Pix(52, 26)
+    for y in range(14, 23):
+        for x in range(3, 49):
+            p.set(x, y, tone(P.EARTH, 1.9 - (y - 14) * 0.1 + (0.7 if hash2(x, y, 5) > 0.8 else 0)))
+    for y in range(13, 25):
+        p.set(2, y, P.WOOD[3])
+        p.set(49, y, P.WOOD[1])
+    p.hline(2, 49, 13, P.WOOD[2])
+    p.hline(2, 49, 23, P.WOOD[4])
+    p.hline(2, 49, 24, P.WOOD[2])
+    lavender = ramp("4a2a7a", "7048a8", "9a74d0", "c8a8f0")
+    kinds = (lavender, ramp("a86a14", "dc9a24", "f8c84c", "fff0a0"), ramp("8a2a5a", "c04a80", "e880a8", "ffc4d8"), ramp("7a8ab0", "b0bcd8", "dce4f4", "ffffff"))
+    for i in range(11):
+        x = 6 + i * 4
+        c = kinds[(i * 3) % 4]
+        top = 3 + int(hash2(i, 3, 9) * 4)
+        for y in range(top + 3, 20):
+            p.set(x, y, P.GRASS[3 if y % 2 else 2])
+        for (dx, dy) in ((-1, 16), (1, 14), (-2, 15), (1, 18), (2, 17)):
+            p.set(x + dx, dy, P.GRASS[4 if dx < 0 else 3])
+        if c is lavender:
+            for y in range(top, top + 7):
+                p.set(x, y, c[3 if y < top + 2 else 2])
+                p.set(x + (y % 2) * 2 - 1, y, c[1 if y % 2 else 2])
+        else:
+            p.ellipse(x + 0.5, top + 2, 2.2, 1.9, c[1])
+            p.ellipse(x + 0.2, top + 1.6, 1.4, 1.2, c[2])
+            p.set(x, top + 1, c[3])
+    return finish(p), 25, 24
+
+
 # what a place looks like that nobody has thought of for a thousand years
 GREYED = ("lantern_cold", "hive_house_a", "hive_house_b", "hive_house_c", "wickery", "wick_rack", "wax_vat", "washing_line", "hive_row", "tree_fruit", "tree_birch", "tree_oak",
           "bush_berry", "bush", "fence_h", "fence_v", "fence_post", "lamp", "crate", "barrel", "well", "cart", "bench", "flowers_a", "flowers_b", "flowers_c", "pebbles", "notice_board",
-          "grass_tuft", "beehive", "garden_bed", "rock_s", "sign")
+          "grass_tuft", "beehive", "garden_bed", "rock_s", "sign", "candle_stall", "flower_row", "stump", "sack_pile", "haybale", "pot_plant", "mushroom_s",
+          "fern", "log")
 
 
 def made():
@@ -975,12 +1117,12 @@ def made():
             "lone_gate": lone_gate(), "white_sign": white_sign(), "mooring_post": mooring_post(), "friday_crate": friday_crate(),
             "memory_sapling": memory_sapling(), "tree_memory": tree_memory(), "picnic": picnic(), "easel": easel(False), "easel_done": easel(True),
             "oak_door": oak_door(), "wall_painting": wall_painting(), "second_throne": second_throne(), "name_wall": name_wall(),
-            "name_wall_whole": name_wall(True), "dwarf_chair": dwarf_chair(), "old_wall": old_wall()}
+            "name_wall_whole": name_wall(True), "dwarf_chair": dwarf_chair(), "old_wall": old_wall(), "flower_row": flower_row(), "lamp_cold": lamp_cold(), "straw_friend": straw_friend()}
 
 
 def animated():
     return {"loose_letter": loose_letter, "field_gate": field_gate, "court_cups": step_cups, "court_gifts": step_gifts, "wick_rack": wick_rack,
-            "wax_vat": wax_vat, "washing_line": washing_line, "ferry": ferry, "nine_lanterns": nine_lanterns}
+            "wax_vat": wax_vat, "candle_stall": candle_stall, "washing_line": washing_line, "ferry": ferry, "nine_lanterns": nine_lanterns}
 
 
 def greyed(sprites):

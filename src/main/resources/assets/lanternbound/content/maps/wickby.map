@@ -39,17 +39,18 @@ ground
   ...,,,.....___..................,,,,,.........  
   ..........___....................,,...........  
   ..........___................,...........,,,..  
-  ..........__.................,...........,,,..  
-  .sssssssssppssssss............................  
-ssssssssssssppssssssssss,.......................  
-  sss~~~~~~~pp~~~~~~sss,,,.......,,;............  
-  ~~~~~~~~~~~~~~~~~~~~~~....  ....,.......  ....  
-  ~~~~~~~~~~~~~~~~~~~~~                           
-   ~~~~~~~~~~~~~~~~~~~                            
+  .....sssss__ssssssssss.......,...........,,,..  
+ssssssssssssppsssssssssssss.....................  
+ssssssssssssppsssssssssssss.....................  
+~~~~~~~~~~~~pp~~~~~~~~~~sss......,,;............  
+~~~~~~~~~~~~pp~~~~~~~~~~~~s.  ....,.......  ....  
+~~~~~~~~~~~~~~~~~~~~~~~~~~s                       
+~~~~~~~~~~~~~~~~~~~~~~~~~~s                       
 things
 propif lantern_cold 25 17 !wick.lit
 propif great_lantern 25 17 wick.lit
 use wick_mug 34 16 wick_mug Look
+use wick_stall 20 18 wick_stall Look
 use wick_hives 10 20 wick_hives Read
 use wick_wall 29 22 wick_wall Look
 use wick_lunchbox 21 29 wick_lunchbox Look
@@ -67,7 +68,7 @@ npc dunstan 19 30 down still:!wick.dunstan
 npc odile 25 13 up if:quest.t_wick_11,!wick.home
 npc odile 23 11 right if:wick.home
 npc coil 14 31 left if:wick.arrived
-use wick_ferry 13 33 wick_ferry Get_in
+use wick_ferry 13 34 wick_ferry Get_in
 spawn start 13 30
 spawn from_mirefen 13 30
 sign 15 32 Wickby | Friday boat: Fridays. No bees on board.
@@ -84,6 +85,17 @@ prop washing_line 33 29
 prop hive_row 7 21
 prop hive_row 10 20
 prop hive_row 6 25
+prop flower_row 5 28
+prop flower_row 9 28
+prop flower_row 14 19
+prop tree_fruit 4 5
+prop tree_fruit 8 4
+prop tree_fruit 12 5
+prop tree_fruit 5 9
+prop tree_fruit 15 5
+prop barrel 7 7
+prop sack_pile 10 7
+prop candle_stall 20 18
 prop beehive 12 21
 prop fence_h 28 22
 prop fence_h 29 22
@@ -92,22 +104,29 @@ prop fence_h 32 22
 prop fence_h 33 22
 prop cart 20 29
 prop notice_board 43 16
+prop stump 41 19
+prop stump 43 19
+prop stump 45 19
+prop stump 42 21
+prop stump 44 21
 prop bench 21 14
 prop garden_bed 5 14
 prop garden_bed 44 27
+prop flower_row 44 31
+prop flower_row 40 5
+prop flower_row 44 5
+prop haybale 23 28
+prop sack_pile 30 11
+prop crate 21 11
+prop barrel 29 9
 prop well 31 18
 prop lamp 21 22
-prop lamp 31 20
 prop lamp 16 15
 prop lamp 34 19
 prop lamp 15 29
 prop lamp 35 27
-prop ferry 10 34
-prop tree_birch 3 31
-prop tree_birch 47 4
+prop ferry 10 35
 prop tree_oak 39 31
-prop tree_oak 45 30
-prop tree_fruit 17 27
 prop tree_birch 3 2
 prop tree_fruit 2 12
 prop tree_oak 46 24
@@ -115,66 +134,116 @@ prop tree_oak 35 5
 prop tree_birch 44 4
 prop tree_fruit 25 29
 prop tree_oak 32 2
-prop tree_oak 26 32
-prop tree_fruit 42 19
-prop tree_fruit 10 30
 prop tree_oak 12 8
 prop tree_birch 34 2
 prop tree_birch 38 5
-prop tree_oak 7 7
-prop tree_fruit 33 32
-prop bush 42 31
-prop bush 44 11
-prop rock_s 5 5
-prop bush 37 2
-prop rock_s 27 34
-prop bush_berry 15 2
-prop bush 40 6
-prop bush_berry 23 24
-prop bush 33 5
-prop flowers_c 15 7
-prop pebbles 8 28
-prop flowers_b 33 3
-prop flowers_b 36 16
-prop flowers_b 2 26
-prop flowers_a 2 23
-prop pebbles 2 29
-prop flowers_a 37 35
-prop flowers_c 43 20
-prop flowers_a 26 24
-prop flowers_a 24 3
-prop flowers_a 31 24
-prop pebbles 44 34
-prop flowers_b 45 18
-prop pebbles 43 14
-prop pebbles 7 6
-prop flowers_a 44 28
-prop flowers_b 6 8
-prop flowers_b 36 33
-prop pebbles 15 19
+prop tree_birch 29 33
+prop tree_fruit 3 16
+prop tree_birch 37 2
+prop tree_oak 27 34
+prop tree_fruit 15 2
+prop tree_fruit 23 24
+prop tree_birch 33 5
+prop tree_birch 45 13
+prop tree_birch 41 3
+prop rock_s 26 24
+prop rock_s 44 34
+prop bush_berry 36 33
+prop bush 36 20
+prop bush 17 27
+prop bush 34 34
+prop bush_berry 34 23
+prop rock_s 28 28
+prop bush_berry 2 8
 prop flowers_b 2 18
-prop pebbles 11 8
-prop flowers_c 38 29
-prop flowers_a 43 32
-prop flowers_c 45 21
-prop flowers_c 13 21
-prop flowers_b 42 20
-prop pebbles 34 25
-prop flowers_a 9 7
-prop flowers_c 2 20
-prop flowers_a 38 3
-prop flowers_c 40 3
-prop flowers_a 45 24
-prop flowers_a 9 9
-prop pebbles 34 34
-prop pebbles 30 34
-prop flowers_b 16 7
-prop pebbles 41 31
-prop flowers_c 37 6
-prop pebbles 16 17
-prop pebbles 38 20
-prop flowers_c 14 18
-prop flowers_b 34 22
-prop flowers_c 47 16
-prop pebbles 34 19
-prop pebbles 24 29
+prop flowers_c 13 26
+prop flowers_a 13 18
+prop flowers_b 13 22
+prop flowers_a 2 23
+prop flowers_b 15 29
+prop flowers_c 2 26
+prop flowers_a 15 20
+prop flowers_a 10 17
+prop flowers_a 12 17
+prop flowers_a 4 17
+prop flowers_b 7 17
+prop flowers_c 14 19
+prop flowers_b 15 18
+prop flowers_b 14 17
+prop flowers_b 2 29
+prop flowers_b 2 21
+prop flowers_a 2 22
+prop flowers_a 2 20
+prop flowers_b 15 19
+prop flowers_a 2 17
+prop flowers_c 6 17
+prop flowers_c 22 27
+prop flowers_b 32 22
+prop flowers_b 41 5
+prop flowers_a 34 7
+prop pebbles 16 2
+prop flowers_a 16 3
+prop flowers_a 44 14
+prop flowers_a 3 17
+prop grass_tuft 4 16
+prop flowers_a 16 15
+prop flowers_a 13 9
+prop fern 40 30
+prop flowers_c 21 13
+prop fern 40 35
+prop grass_tuft 36 32
+prop grass_tuft 5 15
+prop flowers_a 18 13
+prop flowers_c 33 13
+prop flowers_a 16 29
+prop grass_tuft 31 26
+prop flowers_a 4 14
+prop pebbles 15 8
+prop flowers_a 46 25
+prop flowers_a 47 27
+prop fern 39 20
+prop flowers_b 26 23
+prop flowers_c 40 6
+prop flowers_c 47 23
+prop grass_tuft 44 25
+prop flowers_b 36 5
+prop flowers_b 44 9
+prop fern 32 5
+prop fern 26 26
+prop grass_tuft 40 31
+prop flowers_b 28 31
+prop flowers_b 16 19
+prop fern 33 2
+prop flowers_b 27 26
+prop flowers_c 39 8
+prop flowers_b 33 32
+prop flowers_a 4 11
+prop flowers_b 27 27
+prop flowers_c 35 24
+prop fern 47 19
+prop fern 18 28
+prop grass_tuft 33 6
+prop fern 14 10
+prop grass_tuft 35 10
+prop fern 21 2
+prop grass_tuft 33 3
+prop fern 13 23
+prop grass_tuft 33 34
+prop flowers_b 3 3
+prop pebbles 38 21
+prop flowers_a 18 8
+prop flowers_a 23 3
+prop flowers_b 45 4
+prop pebbles 8 6
+prop fern 33 35
+prop flowers_b 19 14
+prop flowers_a 32 4
+prop fern 8 8
+prop flowers_b 31 31
+prop grass_tuft 34 19
+prop flowers_c 47 24
+prop pebbles 25 23
+prop pebbles 25 31
+prop grass_tuft 28 34
+prop fern 3 7
+prop pebbles 24 23

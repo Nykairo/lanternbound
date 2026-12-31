@@ -539,6 +539,11 @@ public class Hero extends Actor {
 		return nameless == null ? name : nameless;
 	}
 
+	/** Whether they can't think of a single thing they know how to do. */
+	public boolean blank() {
+		return nameless != null;
+	}
+
 	public boolean skillReady(int i) {
 		return nameless == null && HeroStats.hasSkill(level(), i) && skillCooldown[i] <= 0 && spark >= SKILL_COST[i];
 	}

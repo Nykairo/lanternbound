@@ -46,6 +46,13 @@ public class Enemy extends Actor {
 	public String title = "";
 	public int tint = 0xFFFFFF;
 
+	/** Can't do a thing for this long, because of a hammer, a hook or a fright. */
+	private float stunned;
+	/** Has found something that is more interesting than the hero, and where. */
+	private float distracted;
+	private float lureX;
+	private float lureY;
+
 	public Enemy(EnemyDef def, int level, float x, float y) {
 		super(x, y);
 		this.def = def;
@@ -95,6 +102,27 @@ public class Enemy extends Actor {
 		return def.elite() ? 0.5f : 1f;
 	}
 
+	/** Knocks it silly for a moment; whatever it was winding up for is forgotten. */
+	public void stun(float seconds) {
+		if (phase == Phase.SPAWN || phase == Phase.DYING) {
+			return;
+		}
+		stunned = Math.max(stunned, seconds);
+		if (phase == Phase.WINDUP || phase == Phase.ACT) {
+			setPhase(Phase.RECOVER);
+		}
+	}
+
+	/** Gives it something else to stare at. */
+	public void distract(float atX, float atY, float seconds) {
+		lureX = atX;
+		lureY = atY;
+		distracted = Math.max(distracted, seconds);
+		if (phase == Phase.WINDUP) {
+			setPhase(Phase.RECOVER);
+		}
+	}
+
 	private void setPhase(Phase p) {
 		phase = p;
 		phaseTime = 0;
@@ -140,8 +168,26 @@ public class Enemy extends Actor {
 			}
 			return;
 		}
-		Hero t = target(level);
 		boolean flying = def.flying();
+		if (stunned > 0) {
+			stunned -= dt;
+			z = flying ? z : Math.max(0, z - 70 * dt);
+			applyKnockback(level, dt, flying);
+			return;
+		}
+		if (distracted > 0 && phase != Phase.ACT) {
+			distracted -= dt;
+			float lx = lureX - x;
+			if (Math.abs(lx) > 2) {
+				facing = lx < 0 ? LEFT : RIGHT;
+			}
+			if (distTo(lureX, lureY) > 16 + radius) {
+				steer(level, lureX, lureY, def.speed(), dt, flying);
+			}
+			applyKnockback(level, dt, flying);
+			return;
+		}
+		Hero t = target(level);
 		if (t == null) {
 			roam(level, dt, flying);
 			applyKnockback(level, dt, flying);
@@ -709,6 +755,14 @@ public class Enemy extends Actor {
 		if (flash > 0 || tell) {
 			Sprite f = level.game.atlas().get(name + ".flash");
 			g.sprite(f, sx, sy, 1, level.soften(flash > 0 ? 0xE0FFFFFF : 0x90FF5040));
+		}
+		if (stunned > 0.05f && phase != Phase.DYING) {
+			// a few stars, going round
+			float top = g.snap(iy - z) - s.oy() - 3;
+			for (int i = 0; i < 3; i++) {
+				double a = animClock * 6 + i * Math.PI * 2 / 3;
+				g.rect(g.snap(ix + (float) Math.cos(a) * 8) - 1, top + Math.round(Math.sin(a) * 2.4), 2, 2, i == 0 ? 0xFFFFF6D0 : 0xFFFFD86A);
+			}
 		}
 		if (!title.isEmpty() && phase != Phase.DYING) {
 			// a wanted foe wears its name, so you know you found the right one

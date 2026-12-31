@@ -61,6 +61,11 @@ public final class Songs {
 		song("boss_night", "Fighting in the Dark", "Boss fights on the Night Road");
 		song("boss_dawn", "Before the Dawn", "The last fight of the night");
 		song("ending", "Walking Home", "The very end");
+		song("goose", "Honk", "Running after the post");
+		song("letters", "Eleven Letters", "Letters that took a long time");
+		song("wickby_grey", "Washing on the Line", "A place nobody remembers");
+		song("last_grey", "What Was It Called", "The last of the grey");
+		song("wickby", "The Sixteenth Lantern", "Wickby");
 	}
 
 	private Songs() {
@@ -78,7 +83,7 @@ public final class Songs {
 		Set<String> out = new HashSet<>(heard);
 		out.add("title");
 		for (String r : save.world.visited) {
-			if (Regions.exists(r)) {
+			if (Regions.exists(r) && (!r.equals("wickby") || save.world.flags.contains("wick.lit"))) {
 				out.add(Regions.get(r).music());
 			}
 		}

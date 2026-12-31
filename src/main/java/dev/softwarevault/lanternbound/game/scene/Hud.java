@@ -281,6 +281,12 @@ public final class Hud {
 				f.draw(g, need, sx + 10 - f.width(need) / 2f, y + 12, Colors.TEXT_FAINT);
 				continue;
 			}
+			if (hero.blank()) {
+				// it was on the tip of the tongue
+				g.sprite(game.atlas().get("skill." + i), sx + 2, y + 2, 1, 0x50A0A0B0);
+				f.outline(g, "?", sx + 8, y + 6 + (float) Math.sin(game.time() * 4 + i) * 1.4f, 0xFFECEBF2, 0xFF1A1426);
+				continue;
+			}
 			g.sprite(game.atlas().get("skill." + i), sx + 2, y + 2, 1, hero.spark >= Hero.SKILL_COST[i] ? Canvas.WHITE : 0xFF7A7090);
 			float cd = hero.skillCooldown[i];
 			if (cd > 0) {

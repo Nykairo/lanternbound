@@ -325,8 +325,7 @@ public final class DialogScene extends Scene {
 			case "hero" -> s.hero.name;
 			case "partner" -> s.coop != null ? s.coop.partner.name : "Friend";
 			case "shadow" -> "Your shadow";
-			case "sun" -> StoryHost.sunName(s);
-			default -> Npcs.exists(who) ? Npcs.get(who).name() : who.replace('_', ' ');
+			default -> StoryHost.nameOf(s, who);
 		};
 	}
 
@@ -452,6 +451,9 @@ public final class DialogScene extends Scene {
 			return;
 		}
 		String face = Npcs.get(who).portrait();
+		if (face.equals("goose") && game.save().world.flags.contains("goose.over")) {
+			face = "goose_hat";
+		}
 		Sprite p = game.atlas().find("portrait." + face + "." + mood);
 		if (p == null) {
 			p = game.atlas().get("portrait." + face + ".neutral");

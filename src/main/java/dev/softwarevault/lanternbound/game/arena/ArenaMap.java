@@ -22,6 +22,12 @@ final class ArenaMap {
 	 */
 	static MapData build(String id, String name, String set, String music, String sky, float dark,
 			int w, int h, char floor, char wall, List<String> props, char water, long seed) {
+		return build(id, name, set, music, sky, dark, w, h, floor, wall, props, water, List.of(), seed);
+	}
+
+	/** The same, with a few things that always stand where they are told to: "PROP X Y". */
+	static MapData build(String id, String name, String set, String music, String sky, float dark,
+			int w, int h, char floor, char wall, List<String> props, char water, List<String> pieces, long seed) {
 		Rng rng = new Rng(seed);
 		char[][] grid = new char[h][w];
 		float cx = (w - 1) / 2f;
@@ -92,6 +98,16 @@ final class ArenaMap {
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				open[y][x] = Terrain.of(grid[y][x]).walkable();
+			}
+		}
+		for (String piece : pieces) {
+			String[] p = piece.split(" ");
+			PropDef def = Props.get(p[0]);
+			int x = Integer.parseInt(p[1]);
+			int y = Integer.parseInt(p[2]);
+			if (fits(open, def, x, y, sx, sy)) {
+				lines.add("prop " + piece);
+				taken.add(new int[] {x, y, def.sw() > 22 ? 3 : 2});
 			}
 		}
 		for (int tries = 0; tries < 400 && placed < 14 && !props.isEmpty(); tries++) {

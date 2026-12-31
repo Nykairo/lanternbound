@@ -7,11 +7,13 @@ import java.util.Set;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.arena.PatrolArena;
+import dev.softwarevault.lanternbound.game.content.Ghosts;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.Enemies;
 import dev.softwarevault.lanternbound.game.data.ItemDef;
 import dev.softwarevault.lanternbound.game.data.Items;
+import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
@@ -108,6 +110,9 @@ public final class PatrolMenuScene extends Scene {
 			}
 		}
 		List<String> dropLines = drops.isEmpty() ? List.of() : f.wrap("They drop: " + String.join(", ", drops), inner);
+		Ghosts.Ghost ghost = Ghosts.joins(world.story(), region.id());
+		List<String> company = ghost == null ? List.of()
+				: f.wrap(Npcs.get(ghost.id()).name() + " is coming along, for the last bit of an old round.", inner);
 		long day = game.day();
 		int done = s.world.patrolDay == day ? s.world.patrolsToday : 0;
 		int full = Math.max(0, PatrolArena.FULL_PATROLS - done);
@@ -117,7 +122,7 @@ public final class PatrolMenuScene extends Scene {
 		List<String> worth = f.wrap("A patrol gives about " + PatrolArena.baseExp(s.hero.level, menu.index)
 				+ " exp. Quests give far more.", inner);
 		int h = 24 + menu.height() + 4 + blurb.size() * 10 + (foeLines.isEmpty() ? 0 : 2 + (foeLines.size() + dropLines.size()) * 10)
-				+ 8 + (todayLines.size() + worth.size()) * 11 + 6;
+				+ 8 + (todayLines.size() + worth.size() + company.size()) * 11 + 6;
 		int x = (g.width() - w) / 2;
 		int y = (g.height() - h) / 2;
 		ui.panel(g, x, y, w, h, Ui.Style.NORMAL);
@@ -143,6 +148,10 @@ public final class PatrolMenuScene extends Scene {
 			}
 		}
 		ty += 8;
+		for (String l : company) {
+			f.draw(g, l, x + 10, ty, 0xFFB4E4F0);
+			ty += 11;
+		}
 		for (String l : todayLines) {
 			f.draw(g, l, x + 10, ty, full > 0 ? Colors.GREEN_LIGHT : Colors.ORANGE);
 			ty += 11;

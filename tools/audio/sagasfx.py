@@ -196,3 +196,15 @@ def _snore():
     puff = whoosh(0.6, 900, 300, peak_at=0.2, q=0.9) * 0.45
     whistle = sine(glide(1400, 1150, 0.5), 0.5) * env(0.5, [(0, 0), (0.1, 0.25), (0.5, 0)])
     return reverb(layer(drag, at(puff, 0.9), at(whistle * 0.3, 0.95)), 0.8, 0.15)[: n_of(d + 0.6)]
+
+
+@sound("boo")
+def _boo():
+    """Boo. By a scarecrow, who means it: hollow, a bit too long, and with straw in it."""
+    d = 0.75
+    f = np.concatenate([glide(118, 172, 0.12), glide(172, 96, d - 0.12)])[: n_of(d)] * (1 + 0.02 * np.sin(2 * np.pi * 6 * np.arange(n_of(d)) / float(RATE)))
+    src = saw(f, d) * 0.7 + pulse(f, d, 0.3) * 0.4
+    vowel = bandpass(src, 230, 420) + 0.55 * bandpass(src, 620, 980) + 0.12 * bandpass(src, 2100, 2600)
+    voice = vowel * env(d, [(0, 0), (0.03, 1), (0.25, 0.9), (d, 0)])
+    straw = highpass(noise(0.5), 3200) * (0.3 + 0.7 * (lowpass(np.abs(rng().standard_normal(n_of(0.5))), 70) > 0.8)) * env(0.5, [(0, 0), (0.05, 1), (0.5, 0)])
+    return reverb(layer(voice, straw * 0.25, thump(120, 50, 0.3, 0.1) * 0.7), 1.2, 0.22)

@@ -1234,7 +1234,7 @@ final class Hazards {
 			if (t < 2.6f) {
 				String hint = "Pick up your name!";
 				float a = Math.min(1, (2.6f - t) * 2);
-				f.outline(g, hint, g.snap(hx - f.width(hint) / 2f), g.snap(hy + 14), alpha(0xFFE6B0, a), alpha(0x1B1426, a));
+				f.outline(g, hint, g.snap(hx - f.width(hint) / 2f), g.snap(hy - 58), alpha(0xFFE6B0, a), alpha(0x1B1426, a));
 			}
 		}
 	}

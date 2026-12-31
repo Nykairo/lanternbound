@@ -227,11 +227,14 @@ def wickby():
     m.noise(",", 0.14)
     m.noise(";", 0.05, on=".")
     m.border(" ", 2, 1)
-    # the harbour: sand, a pier, and water that goes over the edge
-    m.disc(12, 35, 11, 3.2, "~", 0.15)
-    m.disc(12, 33, 12, 1.6, "s", 0.2)
-    m.disc(12, 36, 10, 3.0, "~", 0.12)
-    m.rect(12, 31, 13, 34, "p")
+    # the harbour: a beach, a pier, and the sea of cloud-water that the Friday boat comes over
+    m.rect(0, 32, 26, 37, "s")
+    m.disc(14, 32, 11, 1.4, "s", 0.25)
+    m.rect(0, 34, 23, 37, "~")
+    m.disc(24, 36, 1.8, 1.6, "~", 0.1)
+    m.disc(6, 34, 4, 1.0, "~", 0.2)
+    m.disc(18, 34, 3, 0.9, "~", 0.2)
+    m.rect(12, 31, 13, 35, "p")
     # the green, with ways to every door
     m.disc(25, 18, 7, 4.6, "_", 0.12)
     m.path([(13, 31), (15, 27), (20, 22), (25, 18)], "_", 2)
@@ -262,10 +265,22 @@ def wickby():
     m.prop("washing_line", 33, 29)
     m.reserve_rect(14, 21, 20, 25)
     m.reserve_rect(30, 27, 36, 30)
-    # bees
+    # bees, and what they'd like for supper
     for (x, y) in ((6, 21), (9, 20), (5, 25)):
         m.prop("hive_row", x + 1, y)
-    m.reserve_rect(3, 18, 12, 26)
+    for (x, y) in ((5, 28), (9, 28), (14, 19)):
+        m.prop("flower_row", x, y)
+    m.reserve_rect(3, 18, 12, 30)
+    # an orchard behind the first house, for the wood and the blossom
+    for (x, y) in ((4, 5), (8, 4), (12, 5), (5, 9), (15, 5)):
+        m.prop("tree_fruit", x, y)
+        m.reserve(x, y, 1)
+    m.prop("barrel", 7, 7)
+    m.prop("sack_pile", 10, 7)
+    # candles to take home
+    m.prop("candle_stall", 20, 18)
+    m.reserve_rect(17, 15, 22, 19)
+    m.use("wick_stall", 20, 18, "wick_stall", "Look")
     m.prop("beehive", 12, 21)
     m.use("wick_hives", 10, 20, "wick_hives", "Read")
     # a wall to climb over, a cart to sleep on, a school with a bell
@@ -275,12 +290,23 @@ def wickby():
     m.use("wick_lunchbox", 21, 29, "wick_lunchbox", "Look")
     m.prop("notice_board", 43, 16)
     m.use("wick_blackboard", 43, 16, "wick_blackboard", "Read")
+    for (x, y) in ((41, 19), (43, 19), (45, 19), (42, 21), (44, 21)):
+        m.prop("stump", x, y)
+    m.reserve_rect(40, 16, 46, 22)
     m.board(29, 14, "wick.lit")
     m.prop("bench", 21, 14)
     m.prop("garden_bed", 5, 14)
     m.prop("garden_bed", 44, 27)
+    m.prop("flower_row", 44, 31)
+    m.reserve_rect(41, 29, 47, 32)
+    m.prop("flower_row", 40, 5)
+    m.prop("flower_row", 44, 5)
+    m.prop("haybale", 23, 28)
+    m.prop("sack_pile", 30, 11)
+    m.prop("crate", 21, 11)
+    m.prop("barrel", 29, 9)
     m.prop("well", 31, 18)
-    for (x, y) in ((22, 20), (28, 20), (16, 16), (34, 19), (14, 29), (35, 27)):
+    for (x, y) in ((22, 21), (16, 16), (34, 19), (14, 29), (35, 27)):
         m.prop("lamp", x, y)
     m.use("wick_doorpost", 26, 9, "wick_doorpost", "Look")
     m.use("wick_lantern", 25, 17, "wick_lantern", "Look")
@@ -295,12 +321,13 @@ def wickby():
     m.npc("odile", 25, 13, "up", "if:quest.t_wick_11,!wick.home")
     m.npc("odile", 23, 11, "right", "if:wick.home")
     m.npc("coil", 14, 31, "left", "if:wick.arrived")
-    m.prop("ferry", 10, 34)
-    m.use("wick_ferry", 13, 33, "wick_ferry", "Get in")
+    m.prop("ferry", 10, 35)
+    m.use("wick_ferry", 13, 34, "wick_ferry", "Get in")
     m.spawn("start", 13, 30)
     m.spawn("from_mirefen", 13, 30)
     m.sign(15, 32, "Wickby | Friday boat: Fridays. No bees on board.")
     m.scatter(["tree_fruit", "tree_birch", "tree_oak"], 20, on=".,;")
     m.scatter(["bush_berry", "bush", "rock_s"], 9, on=".,;")
-    m.scatter(["flowers_a", "flowers_b", "flowers_c", "pebbles"], 46, on=".,;", margin=0)
+    m.scatter(["flowers_a", "flowers_b", "flowers_c"], 22, area=(2, 17, 15, 29), on=".,;", margin=0)
+    m.scatter(["flowers_a", "flowers_b", "flowers_c", "pebbles", "grass_tuft", "fern"], 70, on=".,;", margin=0)
     return m

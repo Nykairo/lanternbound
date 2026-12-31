@@ -363,6 +363,29 @@ class ContentTest {
 		finish();
 	}
 
+	/** The book in the menu has a page for every chapter and a face for every page. */
+	@Test
+	void theBookIsComplete() {
+		var atlas = dev.softwarevault.lanternbound.game.gfx.Atlas.load();
+		check(Recaps.count() == dev.softwarevault.lanternbound.game.story.Chapters.count(), "the book has " + Recaps.count() + " pages for "
+				+ dev.softwarevault.lanternbound.game.story.Chapters.count() + " chapters");
+		for (int i = 0; i < Recaps.count(); i++) {
+			check(atlas.find("portrait." + Recaps.face(i) + ".neutral") != null, "no picture for chapter " + i);
+		}
+		for (Sagas.Saga saga : Sagas.big()) {
+			for (Sagas.Part p : saga.parts) {
+				check(atlas.find("portrait." + Sagas.face(saga, p) + ".happy") != null, saga.id + ": no picture for " + p.quest());
+			}
+		}
+		for (Ghosts.Ghost g : Ghosts.all()) {
+			check(g.lamps().size() == 3 && !g.quips().isEmpty(), g.id() + " has too little to say");
+			check(dev.softwarevault.lanternbound.game.world.Props.exists(g.cold()) && dev.softwarevault.lanternbound.game.world.Props.exists(g.lit()), g.id() + ": unknown lamps");
+			check(MapData.load(g.region()).things.stream().anyMatch(t -> t.type().equals("patrol")), g.id() + ": there are no patrols in " + g.region());
+			check(quests.get(g.quest()).goals.stream().anyMatch(x -> x.kind == Goal.Kind.DEED && x.filter.equals("ghost:" + g.id())), g.id() + ": the quest doesn't wait for it");
+		}
+		finish();
+	}
+
 	private void standsIn(String where, String region, String who) {
 		if (region.isEmpty() || who.isEmpty()) {
 			return;

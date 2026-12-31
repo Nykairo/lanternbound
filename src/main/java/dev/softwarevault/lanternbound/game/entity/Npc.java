@@ -214,7 +214,7 @@ public final class Npc extends Entity {
 			return;
 		}
 		Sprite shadow = level.sprite(def.id().equals("grandmother") ? "fx.shadow_l" : "fx.shadow");
-		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, 0x55000000);
+		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, def.ghost() ? 0x309FD8FF : 0x55000000);
 	}
 
 	/** The picture for this moment: two breaths while standing around, four steps on the way somewhere. */
@@ -248,7 +248,12 @@ public final class Npc extends Entity {
 		Sprite s = pose(level.game.atlas());
 		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
 				: def.id().equals("sun") ? (float) Math.sin(clock * 2.4f) * 2 - 4 : 0;
-		g.sprite(s, g.snap(ix) - s.ox(), g.snap(iy + bob) - s.oy(), 1, Canvas.WHITE);
+		int tint = Canvas.WHITE;
+		if (def.ghost()) {
+			// they come and go a little, like somebody breathing
+			tint = Math.round(228 + 26 * (float) Math.sin(clock * 1.7f)) << 24 | 0xFFFFFF;
+		}
+		g.sprite(s, g.snap(ix) - s.ox(), g.snap(iy + bob) - s.oy(), 1, tint);
 		if (level.posing) {
 			return;
 		}
@@ -294,7 +299,8 @@ public final class Npc extends Entity {
 			Hero h2 = level.hero;
 			float hx = h2 == null ? -999 : h2.lerpX(alpha) - camX;
 			float hy = h2 == null ? -999 : h2.lerpY(alpha) - camY;
-			saidBelow = hx + 9 > x && hx - 9 < x + w && hy > feet - 34 - h && hy - 26 < feet - 31 && feet + 10 + h < g.height() - 30;
+			boolean room = feet + 10 + h < g.height() - 30;
+			saidBelow = room && (feet - 34 - h < 3 || hx + 9 > x && hx - 9 < x + w && hy > feet - 34 - h && hy - 26 < feet - 31);
 		}
 		float slide = g.snap((1 - a) * 4);
 		float y = saidBelow ? feet + 9 - slide : feet - 34 - h + slide;

@@ -428,6 +428,13 @@ coil(happy): ...It's Friday tomorrow.
 === wick_lunchbox
 ~: There's a lunchbox next to the cart. There's a label on it. "IF FOUND, RETURN TO DUNSTAN. IF ASLEEP, DO NOT."
 
+=== wick_stall
+?flag wick.lit -> wick_stall_open
+~: A stall, full of candles. There's a price on every one of them, in a coin you've never heard of. There's one shaped like a bee.
+
+=== wick_stall_open
+~: Candles, by the dozen. Tall ones and twisted ones, and one shaped like a bee. A sign says: "TAKE ONE. LEAVE WHATEVER YOU LIKE." Somebody's left a button.
+
 === board_wickby
 ~: A notice board. There are eleven notices on it, and they've all gone the same grey as the board. You can make out the word "string".
 

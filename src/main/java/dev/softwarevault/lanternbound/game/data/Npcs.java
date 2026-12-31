@@ -15,8 +15,14 @@ public final class Npcs {
 		public String sprite() {
 			return "npc." + id;
 		}
+
+		/** Forty years gone, and only here for the last bit of a round. */
+		public boolean ghost() {
+			return GHOSTS.contains(id);
+		}
 	}
 
+	private static final java.util.Set<String> GHOSTS = java.util.Set.of("reed", "maud", "dorrin", "skarn", "hattie");
 	private static final Map<String, NpcDef> ALL = new LinkedHashMap<>();
 
 	public static NpcDef get(String id) {

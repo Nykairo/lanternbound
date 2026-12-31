@@ -1,6 +1,7 @@
 package dev.softwarevault.lanternbound.game.arena;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
@@ -86,7 +87,7 @@ public final class BossArena extends Arena {
 		MapData place = rematch ? WorldScene.map(def.region()) : world.level().map;
 		var map = ArenaMap.build("boss_" + bossId, def.name(), region.set(), def.music(),
 				def.id().equals("vigil") ? "dusk" : place.sky, Math.min(0.6f, place.dark),
-				28, 20, def.floor(), def.wall(), region.arenaProps(), water, seed);
+				28, 20, def.floor(), def.wall(), region.arenaProps(), water, pieces(def.id()), seed);
 		level = new Level(game, map, region, seed);
 		if (def.id().equals("last_grey")) {
 			// nothing here has a colour but the hero, and wherever somebody has called them by name
@@ -107,6 +108,14 @@ public final class BossArena extends Arena {
 		level.roomAbove(48);
 		watchBoss();
 		return level;
+	}
+
+	/** What always stands in this one's arena, whatever else grows there. */
+	private static List<String> pieces(String boss) {
+		return switch (boss) {
+			case "last_grey" -> List.of("lantern_cold 14 5", "hive_row 7 6", "hive_row 20 6");
+			default -> List.of();
+		};
 	}
 
 	/** The camera takes the boss in when it wakes and when it falls, and leans toward it in between. */

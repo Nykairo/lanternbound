@@ -3,17 +3,25 @@
 === prologue_start
 ! music none
 ! vision long_ago
+! hide pip
 ! title Prologue The Fallen Lantern
 ! music home
 ! wait 0.4
 odile: {hero}! Out of bed, out of bed. The kettle is singing and the sky is doing something odd.
 ! emote odile excl
-! shake 5
+! face odile up
+! cam 23 12 0.8
 ! sound lantern_fall
+! fly star sky 24 13 0.6
+! shake 5
+! fx dust 24 13
+! show pip
+! emote hero excl
 ~: Something bright tumbles out of the clouds and lands in the flowerbed with a soft, offended thump.
-! face odile down
+! face odile right
 ! emote pip spark
 pip(happy): ...pip!
+! cam
 odile(surprised): Well, would you look at that. That's no shooting star.
 odile: It's a spark. A little piece of a lantern, out on its own. Hello, little one. Hello there.
 odile(worried): If sparks are falling down here, the lanterns up there are going out faster than I feared.
@@ -44,6 +52,8 @@ odile(happy): Good. Then let's find out if your shadow is listening.
 ! flag pro.started
 ! flag pip_gone
 ! refresh
+! sound pip
+! fly pip 24 13 hero 0.9
 ~: Pip zips around you twice and settles into the little lantern on your belt. It glows a shade warmer.
 odile: Your first task is simple. Have your shadow up there do anything at all. Swing a sword, plant a seed, catch a fish.
 ! quest st_first_echo

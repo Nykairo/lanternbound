@@ -3,18 +3,24 @@
 === lv_arrive
 ! flag ch1.arrived
 ! chapter 1
+! cam 28 14 1
 ! title Chapter_I The Town That Hums
+! wait 1.5
+! cam
 ! face tamsin hero
 tamsin(surprised): Oh! A traveller! An actual one, with a lantern and everything!
 tamsin(happy): I'm Tamsin. Courier, messenger, fastest legs in Lanternvale. Two years running. Three if you count the goose.
 tamsin: Is that a spark in your lantern? A real one? Odile sent you, didn't she. She said someone would come one day.
 ! flag met.tamsin
+! sound humming
+! wait 0.5
 tamsin(worried): Listen. Hear that? The hum. It starts every evening and nobody will say where it's coming from.
 tamsin: Captain Brin thinks it's the graveyard. The Mayor thinks it's "a civic matter". I think it's spooky.
 tamsin: You've got a shadow up in the sky-world, right? Have it poke around up there. The echoes might tell us something.
 ! quest st_hum
 ! flag ch1.hum_given
 tamsin(happy): I'll be in the square by the fountain. Go and say hello to the Mayor. He loves visitors. Very loudly.
+! walk tamsin 14 19
 ! flag ch1.square
 ! refresh
 
@@ -73,7 +79,11 @@ tamsin: Half of them are for you. I put them in a pile. It's a big pile. You mig
 ?flag boss.sexton -> bramble_reward
 ?flag met.bramble -> bramble_idle_early
 bramble(happy): Ah! A visitor! Welcome, welcome, welcome to Lanternvale, jewel of the lower isles! I am Mayor Bramble.
+! face bramble right
+! cam 28 13 0.8
 bramble: You will have noticed our great lantern. Magnificent, isn't it? It's flickering a little. Hardly at all. Barely.
+! cam
+! face bramble hero
 bramble(worried): Alright, it's flickering a great deal. And the humming keeps everyone awake. The Lantern Committee is meeting about it.
 bramble: The Committee is me. I've been meeting about it for weeks. If you can help, I'd be terribly grateful.
 ! flag met.bramble
@@ -88,7 +98,11 @@ bramble(happy): On behalf of the Committee, and the town, and my back, which has
 bramble: Please, take this. Glimmerweave, made for the Founders' Day parade. It suits you better than it ever suited me.
 ! give glimmerweave
 bramble(worried): I have more bad news, I'm afraid. Letters from the other isles. Haybarrow first. Farmer Tuck says the seasons have stopped.
+! cam 9 5 0.85
+! sound gate_squeak
+! wait 0.9
 bramble: The road north-west goes straight there. I've had the gate opened for you. Lanternvale is in your debt, lamplighter.
+! cam
 ! unlock haybarrow
 ! flag ch1.done
 ! slots 4
@@ -317,7 +331,11 @@ sexton: You've come about the bell, haven't you. I can see it in your face.
 
 === sexton_confront
 sexton(sad): You followed the hum. I suppose somebody had to.
+! cam 48 31 0.6
+! sound humming
+! wait 0.5
 sexton: There is a bell beneath this chapel. No rope. No clapper. It rings anyway, every evening, and the dead sit up to listen.
+! cam
 sexton(worried): I took a little of the great lantern's light to keep it ringing. Only a little. Only so they wouldn't be forgotten.
 * The whole town is going dark. -> sexton_dark
 * Who are you keeping awake? -> sexton_who
@@ -330,18 +348,27 @@ sexton(sad): Everyone I ever buried. Forty years of names. When the grey came I 
 sexton(angry): And now the bell won't stop! It's inside me. It rings in my teeth. Get back, lamplighter. Get BACK.
 ! shake 6
 ! sound bell_toll
+! fx grey sexton
+! glow 1.6 B8B6C4
 ~: The air turns cold and grey. The silent bell tolls once, so loudly that it makes no sound at all.
 ! boss sexton -> sexton_after
 
 === sexton_after
 ! music town
 ~: The grey drains out of the chapel like water out of a bath. Somewhere below, a bell rings once, softly, and stops.
+! sound bell_ring 0.4
+! wait 0.6
 sexton(sad): I... I'm sorry. I held on so hard that I forgot what I was holding on for.
 sexton: Take the light back to the lantern. Let the dead rest. I think they've been waiting for someone to tell them they could.
 ~: You lift your lantern towards the great lamp in the square. Pip leaps out, a streak of gold across the dusk.
+! cam 40 27 0.8
+! sound pip
+! fly pip hero 34 22 1.2
 ! shake 3
 ! flag lit.lanternvale
 ! vision town
+! fly pip 34 22 hero 0.9
+! cam
 pip(happy): Pip! Pip pip!
 ~: Pip comes back to your lantern, a little brighter than before. It seems to like this work.
 ~: (The Mayor will want to hear about this. And hard patrols are open in Lanternvale now.)

@@ -30,16 +30,22 @@ ysolde: It's stirring. I saw it lift its head. Go to the north glade, carefully.
 ! unflag trig.lw_glade
 
 === lw_glade_fight
+! cam 20 4 0.7
 ~: The Moonhart lowers its antlers. Moonlight drips off them like water. It doesn't know you. It doesn't know anything.
+! glow 1.4 DFE6FF
 ! sound stag_call
 ! shake 4
+! wait 0.6
 ! boss moonhart -> moonhart_after
 
 === moonhart_after
 ! music lune
 ~: The Moonhart staggers, then shakes its great head. Its eyes clear to silver. It looks at you, and dips its antlers.
+! sound stag_call 0.5
+! fx dust 20 5
 ~: Then it bolts, out of the glade and across the marsh, and the moon swings round in the sky to follow it.
 ! sound relight
+! glow 2 DFE6FF
 ! flag lit.lunewild
 ~: (Ysolde will want to know.)
 
@@ -87,6 +93,8 @@ lumen: it's awake. it's angry. it's in the big chamber, north. please be careful
 ! unflag trig.pd_heart
 
 === pd_heart_fight
+! cam 20 4 0.7
+! glow 1.4 FFD0F0
 ~: The great crystal turns, and the light breaks into seven furious colours, every one of them aimed at you.
 ! sound prism_hum
 ! shake 5
@@ -96,6 +104,7 @@ lumen: it's awake. it's angry. it's in the big chamber, north. please be careful
 ! music crystal
 ~: The Prism Heart dims, then settles into a slow, gentle shimmer. The colours run back into the walls like paint.
 ! sound relight
+! glow 2 C8E8FF
 ! flag lit.prismdeep
 ~: (Lumen is waiting.)
 
@@ -141,6 +150,8 @@ tinsel: The bell shivered last night! Winterjaw's waking. It's up the hill, west
 ~: (Walk up to the frozen hill when you're ready. The wolf will match your strength, whatever it is.)
 
 === fb_hill
+! cam 8 3 0.7
+! fx frost 8 4
 ~: A huge white wolf uncurls from around the frozen bell, and yawns, showing teeth like icicles.
 ! sound wolf_howl
 ! shake 5
@@ -149,6 +160,8 @@ tinsel: The bell shivered last night! Winterjaw's waking. It's up the hill, west
 === winterjaw_after
 ! music frost
 ~: Winterjaw shakes the frost from its coat, sneezes, and trots off into the snow like a very large, very sheepish dog.
+! sound bell_ring
+! glow 2
 ~: The great bell, freed at last, rings out over Frostbell. Windows light up, one after another, all down the hill.
 ! sound relight
 ! flag lit.frostbell
@@ -201,6 +214,8 @@ tinsel: Frostbell's awake whenever you're here, lamplighter. We decided. Bell's 
 ~: She doesn't. She spends the next sixty years wishing she had. She keeps the kettle on anyway. Every single day.
 
 === vision_dawn
+! now
+! air stars
 ! image dawn_1
 ~: On every isle, all at once, the lanterns come alight.
 ~: Lanternvale. Haybarrow. The Whisperwood. The hollow, the mountain, the marsh, the fire, the tombs, the Rim, the Seam.

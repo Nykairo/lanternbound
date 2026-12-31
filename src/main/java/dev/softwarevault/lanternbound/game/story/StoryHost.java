@@ -529,6 +529,14 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 					return true;
 				}
 			}
+			case "stroll" -> {
+				// off they go, and the talk goes on in the meantime
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					npc.hidden = false;
+					npc.walkTo(Integer.parseInt(a[1]) * Level.T + Level.T / 2f, Integer.parseInt(a[2]) * Level.T + Level.T - 2);
+				}
+			}
 			case "feel" -> {
 				Npc npc = level.npc(a[0]);
 				if (npc != null) {

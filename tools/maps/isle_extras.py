@@ -19,7 +19,7 @@ SECRETS = {
     "mirefen": ("mf_frog", "frog_statue", (27, 14), "Stare"),
     "cinder": ("cr_banner", "banner", (16, 15), "Look closer"),
     "ossuary": ("os_box", "sarcophagus", (34, 21), "Read"),
-    "starfall": ("sf_obelisk", "obelisk", (36, 6), "Read"),
+    "starfall": ("sf_obelisk", "obelisk", (33, 7), "Read"),
     "seam": ("sm_mirror", "mirror_house", (28, 10), "Look"),
     "frostbell": ("fb_gift", "gift_pile", (22, 14), "Look"),
     "stillcourt": ("sc_tick", "clock_shard", (36, 14), "Listen"),

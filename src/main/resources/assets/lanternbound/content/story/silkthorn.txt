@@ -3,8 +3,16 @@
 === sk_arrive
 ! flag ch4.arrived
 ! chapter 4
+! cam 23 26 1
 ! title Chapter_IV The Weaver's Knot
+! wait 1.3
+! cam
 ~: Silk hangs over everything here, thread on thread, so thick the light comes through it pale and soft.
+! sound tick 0.7
+! wait 0.4
+! sound tick 0.7
+! wait 0.4
+! sound tick 0.7
 ~: Somewhere deep in the hollow, a great loom is clicking. Click. Click. Like a heartbeat that won't slow down.
 
 === talk_nix
@@ -90,8 +98,10 @@ vey(angry): How dare you. How DARE you.
 
 === vey_fight
 vey(angry): If I have to wrap you up too, little light, then so be it. Into the web.
+! emote vey anger
 ! sound vey_hiss
 ! shake 5
+! wait 0.7
 ! boss vey -> vey_after
 
 === vey_after
@@ -99,6 +109,8 @@ vey(angry): If I have to wrap you up too, little light, then so be it. Into the 
 ~: Matron Vey sinks down onto the floor of the hollow. Her legs go still for the first time in years.
 vey(sad): I couldn't stop. If I stopped weaving, it would get in. That's what I told myself, every hour of every day.
 vey: But it was already in. It was in me. The fear was the grey all along.
+! sound pip
+! fly pip hero 23 24 0.8
 ! flag lit.silkthorn
 ! vision silk
 vey: Take this thread. It's the first I ever spun, and the strongest. It will hold a bridge to Anvilheart, under the mountain.

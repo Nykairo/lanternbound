@@ -39,7 +39,7 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll");
 	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
@@ -214,7 +214,7 @@ class ContentTest {
 			case "fx" -> check(a.length > 1 && EFFECTS.contains(a[0]) && spot(a, 1) == a.length, where + ": !fx KIND WHO or !fx KIND X Y");
 			case "glow" -> check(a.length >= 1 && a[0].matches("\\d+(\\.\\d+)?") && (a.length == 1 || a[1].matches("[0-9A-Fa-f]{6}")), where + ": !glow SECONDS [COLOUR]");
 			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");
-			case "put" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !put WHO X Y");
+			case "put", "stroll" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !" + cmd.name() + " WHO X Y");
 			case "colour" -> check(a.length == 2 && a[0].matches("\\d+") && a[1].matches("\\d+"), where + ": !colour X Y");
 			case "deed" -> check(a.length >= 1 && questWants(a[0]), where + ": !deed " + (a.length > 0 ? a[0] : "?") + " that no quest is waiting for");
 			case "travel" -> check(a.length >= 1 && Regions.exists(a[0]), where + ": !travel unknown region");

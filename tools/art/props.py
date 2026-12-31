@@ -374,22 +374,6 @@ def bone_pile():
     return finish(p), 10, 11
 
 
-def obelisk(frame):
-    p = Pix(16, 38)
-    for y in range(4, 36):
-        hw = 3 + int((y - 4) / 32 * 3)
-        for x in range(8 - hw, 8 + hw):
-            p.set(x, y, P.VOID[2] if x < 8 else P.VOID[1])
-    p.line(5, 4, 8, 0, P.VOID[3])
-    p.line(8, 0, 10, 4, P.VOID[2])
-    glow = [P.VIOLET[3], P.VIOLET[4], P.VIOLET[5]][frame]
-    for y in (10, 16, 22, 28):
-        p.set(7, y, glow)
-        p.set(8, y + 1, glow)
-    p.rect(2, 35, 12, 3, P.VOID[3])
-    return finish(p), 8, 37
-
-
 def clock_shard():
     p = Pix(18, 18)
     p.ellipse(9, 9, 7, 7, P.STILL[4])
@@ -476,6 +460,7 @@ def leaning(p, push):
 def build(sprites, wanted, swaying=()):
     import home
     import houses
+    import hushed
     import isles
     import nightprops
     import sagaprops
@@ -499,10 +484,10 @@ def build(sprites, wanted, swaying=()):
     made["snowman"] = snowman()
     made["gift_pile"] = gift_pile()
     made["cocoon"] = cocoon()
-    animated = {"candles": candles, "obelisk": obelisk, "rift_tear": rift_tear, "windmill": houses.windmill}
-    for part in (things.made(), houses.made(), nightprops.made(), isles.props_made(), home.props_made(), sagaprops.made()):
+    animated = {"candles": candles, "rift_tear": rift_tear, "windmill": houses.windmill}
+    for part in (things.made(), houses.made(), nightprops.made(), isles.props_made(), home.props_made(), sagaprops.made(), hushed.made()):
         made.update(part)
-    for part in (things.animated(), nightprops.animated(), isles.props_animated(), home.props_animated(), sagaprops.animated()):
+    for part in (things.animated(), nightprops.animated(), isles.props_animated(), home.props_animated(), sagaprops.animated(), hushed.animated()):
         animated.update(part)
     for name, frames in wanted.items():
         if name in animated:
@@ -512,6 +497,8 @@ def build(sprites, wanted, swaying=()):
             img, ox, oy = animated[name](0)
             sprites["p." + name] = (img.img, ox, oy)
             continue
+        if name == "wheat_green":
+            continue  # comes out of the ripe one, see below
         if name not in made:
             raise KeyError("no art for prop " + name)
         for shape in [name] + sorted(m for m in made if m.startswith(name + "~")):
@@ -520,4 +507,5 @@ def build(sprites, wanted, swaying=()):
             if name in swaying:
                 for f, push in enumerate((0, 1, -1)):
                     sprites["p.%s.%d" % (shape, f)] = (leaning(img, push).img, ox + 1, oy)
+    hushed.finishing(sprites)
     sagaprops.greyed(sprites)

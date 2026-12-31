@@ -3,7 +3,10 @@
 === sf_arrive
 ! flag ch9.arrived
 ! chapter 9
+! cam 33 8 1
 ! title Chapter_IX Where Light Leaks
+! wait 1.5
+! cam
 ~: The ground ends here. Not at a cliff, not at a shore. It just stops, and beyond it is nothing at all, with stars in it.
 ~: Thin threads of light trickle over the edge like water off a table and fall away into the dark. The world is leaking.
 
@@ -41,6 +44,9 @@ quenna: The cracks are holding. For now. The seraph waits at the far edge, north
 ! unflag trig.sf_rim
 
 === sf_rim_fight
+! cam 38 5 0.7
+! shake 3
+! glow 1.4 E8E4FF
 ~: Out of the starry nothing rises a shape of white wings and black glass, its six eyes cracked like the Rim itself.
 ! sound seraph_cry
 ! shake 6

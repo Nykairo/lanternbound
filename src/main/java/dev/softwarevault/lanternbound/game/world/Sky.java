@@ -22,6 +22,8 @@ public final class Sky {
 		VOID(true, 0xE0FFFFFF, 0xFF4A3670, 0xFF06040E, 0xFF100A22, 0xFF1D1238, 0xFF2E1B52, 0xFF46286C),
 		DEEP(true, 0xB0B0A8D8, 0xFF2C2A54, 0xFF03020A, 0xFF070618, 0xFF0D0B28, 0xFF15123A, 0xFF1F1B4C),
 		DAWN(true, 0xE0E8A8B0, 0xFF9A6A94, 0xFF14163A, 0xFF33306A, 0xFF7A4C84, 0xFFCC7E84, 0xFFFBC48C),
+		/** The one evening that doesn't end: nothing in it moves, not even the clouds. */
+		HELD(false, 0xD8FFC08A, 0xFFB06A62, 0xFF4A2356, 0xFF86365C, 0xFFC4545A, 0xFFEE8048, 0xFFFFB054, 0xFFFFD27C),
 		MIST(false, 0xD0D6D4DE, 0xFF9A98AA, 0xFF77768A, 0xFF8F8EA1, 0xFFA8A7B6, 0xFFC0BFCA, 0xFFB2B1BE, 0xFF9C9BAC, 0xFF8A899B),
 		TITLE(true, 0, 0, 0xFF090719, 0xFF100C28, 0xFF1C1440, 0xFF371D50, 0xFF6E3658, 0xFFBC6A5C, 0xFF6E3658);
 
@@ -44,7 +46,11 @@ public final class Sky {
 	private static Picture painted;
 	private static Kind paintedKind;
 
-	static void draw(Canvas g, Atlas atlas, String sky, float time, float camX, float camY) {
+	/**
+	 * @param lanterns how many isles have their light back: at night they are out there, small and gold
+	 * @param sunX     where the sun stands in the world, for the evening that is being held
+	 */
+	static void draw(Canvas g, Atlas atlas, String sky, float time, float camX, float camY, int lanterns, float sunX) {
 		Kind kind = switch (sky) {
 			case "day" -> Kind.DAY;
 			case "dusk" -> Kind.DUSK;
@@ -53,6 +59,7 @@ public final class Sky {
 			case "deep" -> Kind.DEEP;
 			case "dawn" -> Kind.DAWN;
 			case "mist" -> Kind.MIST;
+			case "held" -> Kind.HELD;
 			default -> null;
 		};
 		if (kind == null || !g.seen()) {
@@ -69,6 +76,14 @@ public final class Sky {
 				int a = (int) (110 + 110 * Math.sin(time * 1.7 + i * 2.1));
 				g.sprite(star, sx, sy, 1, Math.max(20, a) << 24 | 0xFFFFFF);
 			}
+		}
+		if (kind == Kind.HELD) {
+			time = 0;
+			Sprite sun = atlas.get("sky.heldsun");
+			g.sprite(sun, g.snap(sunX - camX - sun.w() / 2f), g.snap(36 - camY - sun.h()), 1, Canvas.WHITE);
+		}
+		if (kind == Kind.NIGHT && lanterns > 0) {
+			lit(g, atlas, time, w, h, lanterns);
 		}
 		// far islands hang almost still, clouds go past them at their own pace
 		for (int i = 0; i < 3; i++) {
@@ -87,6 +102,23 @@ public final class Sky {
 			float x = wrap(i * 173 + time * (2 + size * 1.6f) - camX * near, span) - cloud.w() - 10;
 			float y = wrap(i * 61 + 13 - camY * near * 0.8f, h + 70f) - 40;
 			g.sprite(cloud, x, y, 1, kind.clouds);
+		}
+	}
+
+	/** Every lantern that burns again, and all the little ones that were lit from it. */
+	private static void lit(Canvas g, Atlas atlas, float time, int w, int h, int lanterns) {
+		Sprite glow = atlas.get("fx.glow_s");
+		int n = Math.min(66, lanterns * 5);
+		for (int i = 0; i < n; i++) {
+			float x = Noise.unit(i, 6, 53) * w;
+			float y = Noise.unit(i, 7, 53) * h;
+			float beat = 0.8f + 0.2f * (float) Math.sin(time * (1.1f + i % 4 * 0.3f) + i * 1.9f);
+			boolean near = i % 5 == 0;
+			if (near) {
+				g.sprite(glow, x - glow.w() / 2f, y - glow.h() / 2f, 1, Math.round(70 * beat) << 24 | 0xFFC060);
+			}
+			int size = near ? 2 : 1;
+			g.rect(Math.round(x), Math.round(y), size, size, Math.round((near ? 255 : 190) * beat) << 24 | (near ? 0xFFE9A8 : 0xFFD27A));
 		}
 	}
 
@@ -187,7 +219,7 @@ public final class Sky {
 						float n = Noise.soft(x, y * 2.4f, 64, 5) * 0.7f + Noise.soft(x, y * 2.4f, 21, 6) * 0.3f;
 						at += n > 0.86f - t * 0.5f ? 5 : 0;
 					}
-					case DUSK, DAWN -> {
+					case DUSK, DAWN, HELD -> {
 						// long streaks that catch the light from under the edge of the world
 						float n = Noise.soft(x * 0.3f, y * 2.6f, 26, 7) * 0.7f + Noise.soft(x * 0.5f, y * 3, 11, 8) * 0.3f;
 						at += n > 0.66f ? 4.5f : n > 0.56f ? 2.2f : 0;

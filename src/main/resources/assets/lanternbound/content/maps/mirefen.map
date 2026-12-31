@@ -55,6 +55,14 @@ exit 0 25 0 28 lanternvale from_mirefen
 exit 47 21 47 24 cinder from_mirefen
 trigger mf_arrive 2 24 6 29 mf_arrive if:!ch6.arrived
 use secret_mf_frog 27 14 secret_mf_frog Stare if:!secret.mf_frog
+propif sleeper_a 17 9 !lit.mirefen
+propif sleeper_b 21 10 !lit.mirefen
+propif sleeper_c 30 9 !lit.mirefen
+propif sleeper_a 32 7 !lit.mirefen
+propif sleeper_b 16 5 !lit.mirefen
+propif sleeper_c 13 23 !lit.mirefen
+propif sleeper_a 24 25 !lit.mirefen
+propif sleeper_b 30 25 !lit.mirefen
 use mooring_post 20 12 mooring_post Look
 propif friday_crate 29 12 done.t_wick_3
 use friday_crate 29 12 friday_crate Look if:done.t_wick_3
@@ -121,5 +129,6 @@ prop cattail 6 6
 prop cattail 27 13
 prop fern 43 28
 prop cattail 11 6
+prop lamp 27 12
 prop ferry 26 9
 prop mooring_post 20 12

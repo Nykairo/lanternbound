@@ -342,7 +342,7 @@ def anvilheart():
     m.path([(25, 15), (36, 18), (48, 16)], "_", 2)
     m.path([(36, 18), (40, 27), (44, 34)], "_", 1)
     m.rect(19, 4, 31, 10, "=")
-    m.prop("forge", 25, 6)
+    m.prop("great_forge", 26, 6)
     m.prop("anvil", 22, 8)
     m.prop("anvil", 28, 8)
     m.reserve_rect(20, 4, 30, 9)
@@ -555,7 +555,7 @@ def starfall():
     m.reserve_rect(12, 10, 20, 13)
     for (x, y) in [(10, 8), (30, 20), (34, 12), (8, 22), (26, 26)]:
         m.prop("end_pillar", x, y)
-    m.prop("obelisk", 36, 6)
+    m.prop("obelisk", 33, 7)
     m.patrol(28, 16)
     m.reserve_rect(25, 14, 31, 17)
     m.sign(5, 13, "Starfall Rim | Do not lean on the edge of the world.")
@@ -639,6 +639,8 @@ def stillcourt():
     m = Map("stillcourt", "The Still Court", "still", 44, 34, "o", 0.15, "dusk", "still", seed=25)
     m.noise("=", 0.15)
     m.border("W", 2, 0)
+    # open to the north, where it has been the same evening for a thousand years
+    m.rect(2, 0, 41, 1, " ")
     m.opening(41, 25, 43, 28, "o")
     m.path([(42, 26), (24, 26), (22, 20), (22, 9)], "k", 3)
     m.prop("still_gate", 22, 21)

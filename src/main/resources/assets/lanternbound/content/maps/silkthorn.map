@@ -51,6 +51,18 @@ spawn from_lanternvale 21 4
 exit 20 0 22 0 lanternvale from_silkthorn
 trigger sk_arrive 19 2 23 6 sk_arrive if:!ch4.arrived
 use secret_sk_cocoon 17 18 secret_sk_cocoon Listen if:!secret.sk_cocoon
+propif silk_veil 8 7 !lit.silkthorn
+propif silk_veil 15 9 !lit.silkthorn
+propif silk_veil 28 5 !lit.silkthorn
+propif silk_veil 34 13 !lit.silkthorn
+propif silk_veil 10 17 !lit.silkthorn
+propif silk_veil 29 17 !lit.silkthorn
+propif silk_veil 15 21 !lit.silkthorn
+propif silk_veil 33 23 !lit.silkthorn
+propif silk_veil 9 26 !lit.silkthorn
+propif silk_veil 37 18 !lit.silkthorn
+propif silk_veil 24 23 !lit.silkthorn
+propif silk_veil 21 14 !lit.silkthorn
 prop silk_hut 12 11
 prop silk_hut 31 9
 prop silk_hut 23 26
@@ -119,3 +131,9 @@ prop web 10 2
 prop web 40 23
 prop web 28 3
 prop web 6 15
+prop silk_lantern 18 8
+prop silk_lantern 25 11
+prop silk_lantern 19 17
+prop silk_lantern 25 20
+prop silk_lantern 20 25
+prop silk_lantern 27 26

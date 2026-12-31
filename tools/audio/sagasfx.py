@@ -222,3 +222,15 @@ def _whale():
     far = sine(np.concatenate([glide(420, 560, 0.5), glide(560, 390, 0.7)])[: n_of(1.2)], 1.2) * env(1.2, [(0, 0), (0.4, 1), (1.2, 0)])
     lights = sparkle(1.8, 12, 1400, 4200) * 0.16
     return reverb(layer(low * 0.7, voice * 0.22, at(far * 0.1, 2.6), at(lights, 2.2)), 3.4, 0.42)
+
+
+@sound("humming")
+def _humming():
+    """A whole town humming in its sleep, one note, somewhere under the floor. Mmmm."""
+    t = 3.4
+    out = np.zeros(n_of(t))
+    for i, (m, level) in enumerate(((45, 0.5), (45.12, 0.45), (52, 0.3), (57, 0.22), (57.1, 0.18))):
+        f = vibrato(np.full(n_of(t), hz(m)), t, 4.2 + i * 0.35, 0.009, 0.3)
+        mouth = bandpass(saw(f, t), 180, 620) + 0.5 * sine(f, t)
+        out += mouth * env(t, [(0, 0), (0.7 + i * 0.08, 1), (2.3, 0.9), (t, 0)]) * level
+    return reverb(lowpass(out, 900) * 0.55, 2.6, 0.34)

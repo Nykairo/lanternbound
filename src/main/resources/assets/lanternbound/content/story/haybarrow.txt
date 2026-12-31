@@ -3,9 +3,15 @@
 === hb_arrive
 ! flag ch2.arrived
 ! chapter 2
+! cam 23 11 1
 ! title Chapter_II Fields That Forgot
+! wait 1.5
+! cam
 ~: The air smells of spring. Blossom, rain, new grass. It has smelled exactly like this for a very long time.
+! sound gate_squeak 0.45
 ~: The same bird sings the same three notes from the same fence post. A gate squeaks. Then it squeaks again, the same way.
+! sound gate_squeak 0.45
+! wait 0.7
 
 === talk_tuck
 ?flag ending -> tuck_end
@@ -40,13 +46,21 @@ tuck: Something keeps thrashing about in the barn at night. I won't send you in 
 ~: (Reach {gold}level 8{/} before you go into Tuck's barn.)
 
 === tuck_barn
+! face tuck right
+! cam 21 10 0.8
+! sound thud
+! shake 2
 tuck(worried): You hear that? In the barn. It started the night the seasons stuck, and it's louder every week.
 tuck: Grandpa's old Thresher is in there. A harvest machine the lamplighters built, ages ago. It brought in every harvest for a hundred years.
+! cam
+! face tuck hero
 tuck(sad): I think it's still trying. Trying to bring in a harvest that never comes. Round and round in the dark.
 * I'll go in. -> tuck_barn_go
 * Give me a minute. -> end_talk
 
 === tuck_barn_go
+! cam 22 10 0.9
+! fx dust 22 10
 ~: The barn door groans open. Something huge stands up in the dark, all blades and straw and grinding gears.
 ! sound thresher_wake
 ! shake 5
@@ -57,6 +71,8 @@ tuck(sad): I think it's still trying. Trying to bring in a harvest that never co
 ~: The Thresher sputters, coughs out a cloud of chaff, and sits down heavily, like an old dog after a long walk.
 ~: Outside, the sky changes colour. The light goes long and golden. Somewhere, a cricket starts up, delighted.
 ~: You raise your lantern and Pip flies out over the fields.
+! sound pip
+! fly pip hero 27 5 1.1
 ! flag lit.haybarrow
 ! vision harvest
 tuck(surprised): Summer. It's summer! Look at the wheat! Look at it go!

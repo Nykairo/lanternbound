@@ -1138,7 +1138,9 @@ def flower_row():
 GREYED = ("lantern_cold", "hive_house_a", "hive_house_b", "hive_house_c", "wickery", "wick_rack", "wax_vat", "washing_line", "hive_row", "tree_fruit", "tree_birch", "tree_oak",
           "bush_berry", "bush", "fence_h", "fence_v", "fence_post", "lamp", "crate", "barrel", "well", "cart", "bench", "flowers_a", "flowers_b", "flowers_c", "pebbles", "notice_board",
           "grass_tuft", "beehive", "garden_bed", "rock_s", "sign", "candle_stall", "flower_row", "stump", "sack_pile", "haybale", "pot_plant", "mushroom_s",
-          "fern", "log")
+          "fern", "log",
+          # and what goes pale down in Prismdeep and under the grey moon
+          "crystal_violet", "crystal_l", "crystal_s", "tree_crystal", "mushroom_glow")
 
 
 def made():

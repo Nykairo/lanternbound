@@ -3,8 +3,12 @@
 === mf_arrive
 ! flag ch6.arrived
 ! chapter 6
+! cam 24 11 1
 ! title Chapter_VI The Drowned Bell
+! wait 1.5
+! cam
 ~: Warm mist, warm water, frogs singing in a hundred voices. Mirefen is the kind of place that hugs you whether you want it or not.
+! sound bell_toll 0.3
 ~: But under the frogsong there's another sound. Low, slow, coming up through the mud. Dong. Dong. Like a lullaby for giants.
 
 === talk_marigold
@@ -79,7 +83,11 @@ coil: The line's ready. You're not.
 
 === coil_row
 coil: Get in.
+! cam 25 9 0.8
+! sound wave 0.35
 ~: Coil rows you out over the black water without a sound. In the middle of the lake, he stops, and drops your line over the side.
+! fx splash 25 9
+! shake 3
 ~: The line goes taut. The whole lake shivers. Something vast and green and full of silence rises out of the deep.
 ! sound bell_toll
 ! shake 6
@@ -89,8 +97,12 @@ coil: Get in.
 ! music mire
 ~: The drowned bell cracks down the middle. The sound that comes out of it isn't a toll. It's a sigh.
 ~: All across Mirefen, sleepers sit up in their beds, blinking and asking what day it is.
+! cam 25 11 0.7
+! sound pip
+! fly pip hero 26 10 0.9
 ! flag lit.mirefen
 ! vision lake
+! cam
 coil: ...Good.
 coil(sad): I ferried another lamplighter, once. A tall man with a lantern like the sun. He wanted to go to the top of the sky.
 coil: I asked him why. He said: "To keep an evening." I didn't understand. I think I do now.

@@ -24,6 +24,10 @@ public final class PropInstance {
 	/** What it looks like without its colours, for the few things that ever have to stand there like that. */
 	private final Sprite drained;
 	boolean grey;
+	/** What stands here in its place until the lantern of the isle burns again, or null. */
+	PropInstance before;
+	/** Whether it still does. */
+	boolean notYet;
 
 	PropInstance(PropDef def, Atlas atlas, float x, float y, float phase) {
 		this.def = def;
@@ -83,6 +87,16 @@ public final class PropInstance {
 		grey = drained != null && (level.held.contains(def.name()) || level.wash != null && !level.wash.covers(x, y - 5));
 	}
 
+	/** Without its colours, or with them again. */
+	void pale(boolean on) {
+		grey = on && drained != null;
+	}
+
+	/** What there is to see here right now. */
+	PropInstance shown() {
+		return notYet ? before : this;
+	}
+
 	/** Nobody should lose their hero behind a tree: whatever stands in front of them turns half clear. */
 	void tick(Level level, float dt) {
 		Sprite s = frames[0];
@@ -101,6 +115,12 @@ public final class PropInstance {
 	}
 
 	public void render(Canvas g, float sx, float sy, float time) {
+		if (notYet) {
+			before.veil = veil;
+			before.tint = tint;
+			before.render(g, sx, sy, time);
+			return;
+		}
 		Sprite s;
 		if (grey) {
 			s = drained;

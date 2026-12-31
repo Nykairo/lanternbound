@@ -3,7 +3,10 @@
 === ah_arrive
 ! flag ch5.arrived
 ! chapter 5
+! cam 26 7 1
 ! title Chapter_V The Cold Forge
+! wait 1.5
+! cam
 ~: The tunnel opens into a cavern so big it has its own weather. Lamps dot the walls like a second, smaller sky.
 ~: Anvilheart should ring with hammers. It doesn't. The great forge at the heart of the kingdom is dark and silent.
 
@@ -81,6 +84,8 @@ orrin(worried): It will not let itself be lit without a fight. I would face it m
 * Not yet. -> end_talk
 
 === orrin_go
+! cam 26 5 0.85
+! glow 1.4 7AA8D8
 ~: The great forge groans. Iron plates shift. Two cold furnace eyes open in the dark and fix on you.
 ! sound forge_wake
 ! shake 6
@@ -89,11 +94,16 @@ orrin(worried): It will not let itself be lit without a fight. I would face it m
 === cold_forge_after
 ! music mines
 ~: The forge spirit sinks back into its iron shell, steaming. The cold is gone from its eyes.
+! cam 26 5 0.85
+! sound pip
+! fly pip hero 26 5 0.9
 ~: Pip dives into the furnace mouth with a happy chirp. For one breathless second, nothing. Then...
 ! wait 0.8
 ! shake 4
 ! flag lit.anvilheart
 ! vision forge
+! fx embers 26 6
+! cam
 ~: (King Orrin is waiting by the forge.)
 
 === cold_forge_retreat

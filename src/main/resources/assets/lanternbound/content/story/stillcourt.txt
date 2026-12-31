@@ -3,18 +3,30 @@
 === sc_arrive
 ! flag ch11.arrived
 ! chapter 11
+! cam 22 0 1
 ! title Chapter_XI The Last Sunset
+! wait 1.2
 ~: The sun hangs just above the horizon, huge and orange, exactly where it was a thousand years ago.
+! cam 30 27 1
+! wait 1.4
 ~: People stand along the golden path like statues. A child mid-laugh. A man reaching for a falling hat. Nobody has moved in a very long time.
+! cam 22 8 1
+! wait 1
 ~: At the far end of the court, beside a lantern brighter than any you have seen, someone sits with his back to you.
+! wait 0.4
+! cam
+! wait 0.6
 
 === talk_ama
 ?flag ending -> ama_gone
 ?flag boss.vigil -> ama_gone
 ?flag ch11.sunset_given -> ama_wait
+! fx light ama
 ama(happy): Oh! You can see me. Nobody's seen me in such a long time. Hello, lamplighter.
 ama: My name is Ama. Or it was. I'm not quite here, you understand. I'm what he remembers of me. He remembers me very well.
+! cam vigil 0.9
 ama(sad): That's him, at the end of the court. Vigil. He's held this evening for a thousand years, because it was my last one.
+! cam
 ama: He thinks if the sun sets, I'll be gone for good. So he holds it. And the stillness spills out of him, lantern by lantern.
 * How do we stop him? -> ama_how
 * Doesn't he know you're here? -> ama_know
@@ -35,6 +47,8 @@ ama(happy): And when you go to him, tell him something for me, will you? Tell hi
 ama: All the light you have, {hero}. Levels, great work, long work. Whatever your shadow can give. I'll wait. I'm good at waiting.
 
 === ama_go
+! glow 2.4 FFB860
+! shake 1.5
 ama(happy): Look. Look at the sun. It's trembling. It wants to set. It's been wanting to set for a thousand years.
 ama: Go to him now. And remember. Stars.
 
@@ -82,6 +96,7 @@ vigil(sad): So. What will it be, lamplighter?
 vigil(surprised): ...Letters.
 ~: You tell him. One at every lamp, the whole way round, tied up in blue. A gate that squeaks. A bench by a fountain. "Don't you dare fix it."
 vigil(sad): She'd have told me. She'd have said. ...She did say. "Do the round, love," she said. I thought she meant the lamps.
+! glow 2.4 FFE0B0
 ~: His hands open. It's only by a finger's width. All over the sky, something holds its breath.
 ! wait 1.6
 ~: Then he looks at the sun again, and they close.
@@ -101,6 +116,8 @@ vigil(angry): If you want this evening, lamplighter, you'll have to take it from
 ! music none
 ! sound vigil_rise
 ! shake 8
+! fx light vigil
+! glow 3 FFD890
 ~: Vigil stands. The held sun flares behind him, and the whole court fills with light so heavy you can barely lift your feet.
 ! boss vigil -> vigil_after
 
@@ -112,7 +129,13 @@ vigil(angry): If you want this evening, lamplighter, you'll have to take it from
 ~: Vigil's lantern slips from his hands. It doesn't fall. It just floats there, between you, humming softly.
 vigil(sad): I can't hold it anymore. I can't. I'm so tired. I'm sorry. I'm sorry, Ama. I tried.
 ! show ama
+! put ama 19 9
+! face ama right
+! fx light ama
+! sound chime
+! wait 0.6
 ama(happy): Oh, my love. You held on so long. You can put it down now.
+! face vigil left
 vigil(surprised): ...Ama?
 ama: I've been right here. The whole time. You just had to stop looking at the sun.
 vigil(sad): If it sets, you'll be gone.
@@ -121,13 +144,22 @@ ama: Now. I'd very much like to see the stars. Will you watch them with me?
 ~: Vigil looks at her for a long, long time. Then, very slowly, he opens his hands.
 ! shake 2
 ! vision sunset
+! flag lit.stillcourt
+! cam 30 27 1
+! wait 1.6
 ~: The frozen people on the path blink, and breathe, and finish their laughs and catch their hats. And above them, one by one, come the stars.
+! cam 22 0 1
+! wait 1.6
 ! vision dawn
+! cam
 vigil(happy): Oh. I forgot. I forgot how beautiful they are.
 vigil: Child. Take my ember. It's the last of the light I held. Carry it a while longer for me. And tell Odile... tell her I'm coming home. In a way.
 ! give vigil_ember
+! stroll ama 20 20
+! stroll vigil 22 20
+! cam 21 15 0.7
+! wait 0.8
 ~: Vigil and Ama walk away down the golden path, hand in hand, and somewhere along the way they stop being there at all.
-! flag lit.stillcourt
 ! flag ending
 ! chapter 12
 ! title Epilogue Lanterns Over Hearthstead
@@ -135,6 +167,7 @@ vigil: Child. Take my ember. It's the last of the light I held. Carry it a while
 
 === epilogue_home
 ! music home
+! cam 19 9 0.5
 ~: Every lantern in the sky is lit. You can see them from Hearthstead, hundreds of them, from the meadow all the way up to the top of the world.
 ~: Odile is standing in the doorway. The kettle is on.
 ~: (Talk to Odile. Everyone in the isles has something to say to you now.)

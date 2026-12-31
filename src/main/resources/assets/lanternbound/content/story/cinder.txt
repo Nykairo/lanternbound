@@ -3,8 +3,16 @@
 === cr_arrive
 ! flag ch7.arrived
 ! chapter 7
+! cam 11 17 1
 ! title Chapter_VII One Last Flame
+! wait 0.6
 ~: Rivers of lava, black rock, red sky. Two camps glare at each other across the ash: tents and banners to the west, a great hall of books to the east.
+! cam 39 14 1
+! wait 1.6
+! cam 25 8 1
+! wait 0.8
+! sound snore
+! shake 2
 ~: Between them, in a pit of fire, something sleeps. It's snoring. The ground shakes every time it breathes out.
 
 === talk_sel
@@ -123,6 +131,9 @@ brakka: It's time. Walk to the pit, north of the camps. Qorrath will come up to 
 ! unflag trig.cr_pit
 
 === cr_pit_fight
+! cam 25 6 0.7
+! fx embers 25 7
+! shake 3
 ~: The lava lake bulges. A head the size of a house rises out of it, crowned in flame, eyes like two setting suns.
 ! sound qorrath_roar
 ! shake 7
@@ -132,6 +143,8 @@ brakka: It's time. Walk to the pit, north of the camps. Qorrath will come up to 
 ! music cinder
 ~: Qorrath sinks back into the lava with a long, deep sigh, the angry fire burned out of it.
 ~: On both sides of the ash, clan warriors and archivists lower their weapons and their books.
+! sound pip
+! fly pip hero sky 0.9
 ! flag lit.cinder
 ! vision flame
 ~: (Chieftain Brakka wants a word.)

@@ -5,6 +5,8 @@
 ! chapter 10
 ! title Chapter_X A Tear in Time
 ~: The trees here are mirrors. The sky is the colour of a bruise. Your footsteps arrive a moment before your feet do.
+! cam 25 11 0.9
+! wait 0.8
 ~: And there, at the end of the path, is a cottage. A cottage you know. Hearthstead's cottage, but backwards, like a reflection.
 
 === talk_young_odile
@@ -56,6 +58,9 @@ young_odile: The Unwound. It eats time. It's been eating mine. Please be careful
 ! unflag trig.sm_tear
 
 === sm_tear_fight
+! cam 10 4 0.7
+! shake 3
+! glow 1.4 C8A8FF
 ~: The tear opens like an eye. Out of it pours a creature of clock hands and half-finished gestures, ticking in every direction at once.
 ! sound unwound_tick
 ! shake 6
@@ -65,7 +70,11 @@ young_odile: The Unwound. It eats time. It's been eating mine. Please be careful
 ! music seam
 ~: The Unwound comes apart into a thousand little moments, and every one of them finally gets to happen.
 ~: A dropped cup is caught. A door slammed in anger opens again. A goodbye gets said properly.
+! cam 10 4 0.7
+! fx light 10 5
 ~: In the middle of the tear, something glints. A silver needle, threaded with the last light of the Seam.
+! sound pip
+! fly pip hero 10 5 0.9
 ! sound relight
 ~: Pip spins around the needle and the tear starts to sew itself shut, stitch by stitch, with a sound like a zipper.
 ! flag lit.seam
@@ -84,6 +93,8 @@ young_odile(happy): You'll see him, won't you? At the top of the sky. Tell him I
 young_odile: The Still Court is west of here. Through the last gate. Goodbye, {hero}. I think I'm going to be very proud of you, someday.
 ! flag ch10.done
 ! unlock stillcourt
+! fx light young_odile
+! sound chime
 ! hide young_odile
 ~: Young Odile fades like breath on glass. The mirror cottage stands empty, and quiet, and finished.
 ~: (The Still Court lies west. Maybe someone back home would like to hear about this first.)

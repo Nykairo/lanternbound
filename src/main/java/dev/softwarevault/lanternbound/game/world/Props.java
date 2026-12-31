@@ -56,7 +56,8 @@ public final class Props {
 		add(plant("tree_star", -4, -6, 8, 6).lit(22, VIOLET));
 		add(plant("tree_mirror", -5, -6, 10, 6));
 		add(plant("tree_still", -5, -6, 10, 6));
-		add(plant("tree_grandmother", -22, -18, 44, 18).lit(40, 0xFFB4D86B));
+		add(plant("tree_grandmother", -22, -18, 44, 18));
+		add(plant("tree_grandmother_lit", -22, -18, 44, 18).lit(70, 0xFFDDF08A));
 		add(plant("bush", -7, -8, 14, 8));
 		add(plant("bush_berry", -7, -8, 14, 8));
 		add(plant("bush_thorn", -7, -8, 14, 8));
@@ -132,7 +133,8 @@ public final class Props {
 		add(solid("pillar", -6, -6, 12, 6));
 		add(solid("pillar_broken", -6, -6, 12, 6));
 		add(solid("sarcophagus", -12, -8, 24, 8));
-		add(solid("obelisk", -6, -6, 12, 6).lit(40, VIOLET).animated(3, 0.3f));
+		add(solid("obelisk", -12, -7, 24, 7).lit(40, VIOLET).animated(3, 0.3f));
+		add(solid("obelisk_lit", -12, -7, 24, 7).lit(80, PALE).animated(3, 0.3f));
 		add(solid("rift_tear", -6, -4, 12, 4).lit(44, 0xFFE486AD).animated(4, 0.14f));
 		add(solid("still_statue", -7, -6, 14, 6));
 		add(solid("clock_shard", -6, -5, 12, 5).lit(30, PALE));
@@ -326,6 +328,23 @@ public final class Props {
 		add(solid("wax_vat", -11, -7, 22, 7).lit(46, EMBER).animated(4, 0.15f));
 		add(standing("washing_line").animated(4, 0.24f));
 		add(solid("lamp_cold", -2, -3, 4, 3));
+
+		// what an isle looks like until its lantern burns again, and what it gets back (see Hush)
+		add(solid("great_lantern_low", -13, -11, 26, 11).lit(40, WARM).animated(6, 0.13f));
+		add(new PropDef("wheat_green", 1, 0, 0, 0, 0, 0, 0, 0, false, true));
+		add(solid("great_forge", -40, -12, 80, 12).lit(110, EMBER).animated(4, 0.13f));
+		add(solid("great_forge_cold", -40, -12, 80, 12));
+		add(solid("brazier_low", -5, -5, 10, 5).lit(22, EMBER).animated(3, 0.18f));
+		add(solid("brazier_white", -5, -5, 10, 5).lit(62, PALE).animated(3, 0.14f));
+		add(standing("rift_stitched"));
+		add(solid("snow_house_dark", -27, -24, 54, 24));
+		add(solid("silk_lantern", -3, -3, 6, 3).lit(54, WARM).animated(2, 0.6f));
+		add(solid("silk_lantern_cold", -3, -3, 6, 3));
+		add(standing("silk_veil"));
+		add(decal("sleeper_a"));
+		add(decal("sleeper_b"));
+		add(decal("sleeper_c"));
+		add(decal("light_leak", 4, 0.16f));
 		add(standing("straw_friend"));
 		add(solid("shoebox", -8, -5, 16, 5));
 		add(solid("candle_stall", -23, -12, 46, 12).lit(30, WARM).animated(4, 0.18f));

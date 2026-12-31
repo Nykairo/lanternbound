@@ -92,7 +92,38 @@ def far_isle(w, seed, what):
     return p
 
 
+def held_sun():
+    """One sunset, held for a thousand years: a sun as wide as a village, standing on the edge of the world."""
+    w, h, r = 300, 176, 82
+    p = Pix(w, h)
+    cx, cy = w / 2.0, h - 26.0
+    disc = ramp("ffb24a", "ffc864", "ffdc84", "ffeeb0", "fffbe4", "ffffff")
+    for y in range(h):
+        for x in range(w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            d = math.hypot(dx, dy)
+            # bars of cloud that stopped halfway across it
+            bar = smooth_noise(x * 0.10 + 40, y * 1.0, 4.2, 9) + smooth_noise(x * 0.24, y * 1.7, 4, 5) * 0.35
+            low = max(0.0, min(1.0, (dy + r * 0.5) / (r * 0.9)))
+            if d < r:
+                k = 4.9 - (d / r) ** 2 * 1.9 - low * 1.7
+                if bar > 0.98 - low * 0.16:
+                    k -= 1.8
+                p.set(x, y, tone(disc, k))
+                if d > r - 1.6:
+                    p.set(x, y, rgba("fff0b8"))
+            else:
+                a = math.atan2(dy, dx)
+                ray = 0.72 + 0.28 * math.sin(a * 17 + 0.6) * math.sin(a * 7 + 1.4)
+                k = max(0.0, 1 - (d - r) / 62.0) ** 1.6 * ray
+                k = math.floor(k * 9 + ((x + y * 2) % 4) / 4.0) / 9
+                if k > 0:
+                    p.set(x, y, mix(rgba("ff9a4a"), rgba("ffe9a8"), k)[:3] + (int(210 * k),))
+    return p
+
+
 def build(sprites):
+    sprites["sky.heldsun"] = (held_sun().img, 0, 0)
     for i, (w, h) in enumerate(((46, 18), (74, 27), (112, 38))):
         sprites["sky.cloud%d" % i] = (cloud(w, h, 11 + i * 7, DAY).img, 0, 0)
         sprites["sky.dark%d" % i] = (cloud(w, h, 13 + i * 5, DARK).img, 0, 0)

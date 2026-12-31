@@ -349,6 +349,11 @@
    "lanternbound:sfx/hop"
   ]
  },
+ "humming": {
+  "sounds": [
+   "lanternbound:sfx/humming"
+  ]
+ },
  "hurt": {
   "sounds": [
    "lanternbound:sfx/hurt"

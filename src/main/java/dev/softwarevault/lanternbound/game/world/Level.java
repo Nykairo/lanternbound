@@ -61,6 +61,10 @@ public final class Level {
 	private float nightShown = -1;
 	/** Festival weather in place of the region's own air (snow, falling leaves), or empty. */
 	public String festAir = "";
+	/** The sky that hangs here for now instead of the one from the map, or empty. */
+	public String skyNow = "";
+	/** How many isles have their light back; at night they can be seen from everywhere. */
+	public int lanterns;
 	/** A festival layer on top of the air (bats, confetti, fireworks), or empty. */
 	public String festExtra = "";
 	/** True while a postcard is being taken: markers and speech bubbles step out of the picture. */
@@ -70,6 +74,14 @@ public final class Level {
 	/** Props that stay grey whatever happens around them, by name. */
 	public Set<String> held = Set.of();
 	private boolean washing;
+	/** What this place looks like before and after its lantern is lit, or null where nobody ever put one out. */
+	private final Hush.Look look;
+	private boolean hushed;
+	/** While the hush is going: from where, and how far it has gone already. */
+	private float liftX;
+	private float liftY;
+	private float lift = -1;
+	private float liftPace;
 	private static final float NIGHT_DARK = 0.66f;
 	/** Something besides the hero that the camera should keep in view, and how much of its attention it gets. */
 	private int glowColor;
@@ -100,6 +112,7 @@ public final class Level {
 		}
 		this.solidsByTile = new List[tw * th];
 		Atlas atlas = game.atlas();
+		this.look = Hush.of(map.id);
 		for (MapData.Placed p : map.props) {
 			addProp(atlas, Props.get(p.prop()), p.tx() * T + T / 2f, p.ty() * T + T - 1);
 		}
@@ -109,7 +122,19 @@ public final class Level {
 	}
 
 	public PropInstance addProp(Atlas atlas, PropDef def, float ax, float ay) {
-		PropInstance inst = new PropInstance(def, atlas, ax, ay, rng.nextFloat() * 10f);
+		float phase = rng.nextFloat() * 10f;
+		PropInstance inst;
+		if (look == null) {
+			inst = new PropInstance(def, atlas, ax, ay, phase);
+		} else {
+			String before = look.before().get(def.name());
+			String after = look.after().get(def.name());
+			inst = new PropInstance(after == null ? def : Props.get(after), atlas, ax, ay, phase);
+			if (before != null) {
+				inst.before = new PropInstance(Props.get(before), atlas, ax, ay, phase);
+			}
+			hush(inst);
+		}
 		if (def.flat()) {
 			decals.add(inst);
 		} else {
@@ -132,6 +157,54 @@ public final class Level {
 			}
 		}
 		return inst;
+	}
+
+	// --- the hush ---------------------------------------------------------------------
+
+	/** Puts the hush over the place, or leaves it as it is once its lantern burns. */
+	public void hushed(boolean on) {
+		hushed = on && look != null;
+		lift = -1;
+		props.forEach(this::hush);
+		decals.forEach(this::hush);
+	}
+
+	public boolean hushed() {
+		return hushed;
+	}
+
+	public boolean lifting() {
+		return lift >= 0;
+	}
+
+	/** The lantern burns: from here the hush goes, all the way to the last corner. */
+	public void lift(float x, float y) {
+		liftX = x;
+		liftY = y;
+		lift = 50;
+		liftPace = 90;
+	}
+
+	private void hush(PropInstance p) {
+		boolean yet = hushed && (lift < 0 || Math.hypot(p.x - liftX, (p.y - liftY) / 0.78f) > lift);
+		p.notYet = yet && p.before != null;
+		if (look != null && look.pale().contains(p.def.name())) {
+			p.pale(yet);
+		}
+	}
+
+	private void tickHush(float dt) {
+		if (!hushed || lift < 0) {
+			return;
+		}
+		liftPace *= 1 + 1.1f * dt;
+		lift += liftPace * dt;
+		if (lift > Math.hypot(pw, ph) / 0.78f) {
+			hushed(false);
+			return;
+		}
+		props.forEach(this::hush);
+		decals.forEach(this::hush);
 	}
 
 	/** Removes a prop (and its collision), used when chests open or scenery changes. */
@@ -663,6 +736,7 @@ public final class Level {
 			p.tick(this, dt);
 		}
 		tickWash(dt);
+		tickHush(dt);
 		glowLeft = Math.max(0, glowLeft - dt);
 		fx.tick(this, dt);
 		if (hero != null) {
@@ -764,8 +838,9 @@ public final class Level {
 		float cy = g.snap(camera.viewY(alpha));
 
 		if (groundPicture.skyShows) {
-			boolean dark = nightShown > 0.5f && (map.sky.equals("day") || map.sky.equals("dusk"));
-			Sky.draw(g, game.atlas(), wash != null && !wash.flooding() ? "mist" : dark ? "night" : map.sky, time, cx, cy);
+			String sky = skyNow.isEmpty() ? map.sky : skyNow;
+			boolean dark = nightShown > 0.5f && (sky.equals("day") || sky.equals("dusk"));
+			Sky.draw(g, game.atlas(), wash != null && !wash.flooding() ? "mist" : dark ? "night" : sky, time, cx, cy, lanterns, pw / 2f + T / 2f);
 		}
 		groundPicture.draw(g, cx, cy, time, wash);
 
@@ -816,6 +891,20 @@ public final class Level {
 		fx.render(g, this, cx, cy, alpha);
 
 		float dark = Math.max(Math.max(map.dark, NIGHT_DARK * Math.max(0, nightShown)), 0.82f * blackoutShown);
+		if (hushed) {
+			// thickest far away, and never right around whoever carries the light
+			float still = lift < 0 ? 1 : Math.max(0, 1 - lift / 620);
+			lighting.begin(look.grey() * Math.min(1, still * 2.4f), look.colour());
+			if (look.colour() != Hush.GREY && lift < 0) {
+				lighting.heroLight(-9999, 0, 0); // the light of the evening is on everybody
+			} else if (lift >= 0) {
+				lighting.heroLight(liftX - cx, liftY - cy - 8, Math.min(lift, 620));
+			} else if (hero != null) {
+				lighting.heroLight(hero.lerpX(alpha) - cx, hero.lerpY(alpha) - cy - 10, 50);
+			}
+			lighting.draw(g);
+			dark += look.dark() * still;
+		}
 		// lamps flicker like flames do; on a calm screen they only breathe
 		float glowTime = calm() ? time * 0.12f : time;
 		if (dark > 0.01f) {
@@ -824,7 +913,8 @@ public final class Level {
 				lighting.heroLight(hero.lerpX(alpha) - cx, hero.lerpY(alpha) - cy - 10, hero.lanternRadius() + extraLight);
 			}
 			lighting.draw(g);
-			for (PropInstance p : props) {
+			for (PropInstance q : props) {
+				PropInstance p = q.shown();
 				if (p.def.light() > 0 && !p.grey && p.x > left - 60 && p.x < right + 60) {
 					lighting.glow(g, p.x - cx, p.y - cy - 12, p.def.light(), p.def.lightColor(), glowTime, p.phase);
 				}
@@ -859,7 +949,7 @@ public final class Level {
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}
-		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : wash != null ? "motes" : region.ambience();
+		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : wash != null || hushed && lift < 0 && look.colour() == Hush.GREY ? "motes" : region.ambience();
 		Ambience.draw(g, game.atlas(), air, time, cx, cy, dark);
 		if (!festExtra.isEmpty() && (!festExtra.equals("fireworks") || nightShown > 0.5f || dark > 0.2f)) {
 			Ambience.draw(g, game.atlas(), calm() && festExtra.equals("fireworks") ? "calm_fireworks" : festExtra, time, cx, cy, dark);

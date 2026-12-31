@@ -195,6 +195,10 @@ public final class WorldScene extends Scene {
 		side.leave();
 		pursuit.leave();
 		level = new Level(game, data, region, save.seed ^ regionId.hashCode());
+		level.hushed(!story.flag("lit." + regionId));
+		if (regionId.equals("stillcourt")) {
+			level.roomAbove(96); // to see how big it is, the sun that somebody is holding up
+		}
 		spots.clear();
 		exits.clear();
 		triggers.clear();
@@ -568,7 +572,16 @@ public final class WorldScene extends Scene {
 		if (home == null || home.hero == null) {
 			return;
 		}
-		home.night = !region.below() && story.flag("night") && !story.flag("morning");
+		// the sun sets at the end of the first act, and nobody sees it again until the end of the second
+		boolean court = home.map.id.equals("stillcourt");
+		home.night = !region.below() && story.flag(court ? "lit.stillcourt" : "ending") && !story.flag("morning");
+		home.lanterns = 0;
+		for (String f : game.save().world.flags) {
+			home.lanterns += f.startsWith("lit.") ? 1 : 0;
+		}
+		if (court) {
+			home.skyNow = !story.flag("lit.stillcourt") ? "held" : story.flag("morning") ? "day" : "dusk";
+		}
 		// once found, the sun walks with you everywhere until it rises, up in the isles too
 		boolean want = story.flag("sun.with") && !story.flag("sun.away") && !story.flag("morning");
 		if (!want) {
@@ -941,6 +954,11 @@ public final class WorldScene extends Scene {
 			partner.locked = !onTop && arena == null;
 		}
 		staging(onTop, dt);
+		if (arena == null && level.hushed() && !level.lifting() && !(game.top() instanceof VisionScene) && story.flag("lit." + level.map.id)) {
+			// the lantern of this isle burns again: the grey goes, and everybody can watch it go
+			level.lift(hero.x, hero.y - 8);
+			game.audio().play("colour", 0.6f, 1f);
+		}
 		level.tick(dt);
 		bannerTime -= dt;
 		exitCooldown -= dt;

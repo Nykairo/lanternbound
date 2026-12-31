@@ -3,7 +3,11 @@
 === ww_arrive
 ! flag ch3.arrived
 ! chapter 3
+! cam 23 11 1
 ! title Chapter_III The Memory Trees
+! wait 1.5
+! cam
+! sound whisper 0.5
 ~: The trees here are old, and they whisper. Not the wind in the leaves. Actual whispers, too soft to make out.
 ~: Every so often a whisper trails off in the middle of a word, as if the tree has forgotten what it was saying.
 
@@ -91,6 +95,10 @@ grandmother(worried): It is awake now. I can feel it, coiled in the grey grove. 
 ! unflag trig.ww_hollow
 
 === ww_hollow_fight
+! cam 40 5 0.7
+! sound whisper 0.6
+! shake 3
+! fx dust 40 6
 ~: The grey grove creaks. A dead tree peels itself out of the ground, hollow all the way through, full of stolen whispers.
 ! sound hollow_roar
 ! shake 6
@@ -98,7 +106,10 @@ grandmother(worried): It is awake now. I can feel it, coiled in the grey grove. 
 
 === hollowbark_after
 ! music forest
+! fx dust 40 6
 ~: Hollowbark crumbles into dry leaves. For a moment the air is full of voices, thousands of them, every memory it ever stole.
+! sound whisper 0.7
+! fly leaf hero sky 1.2
 ! flag lit.whisperwood
 ! vision seeds
 ~: (Grandmother Oak is waiting for you in the clearing.)
@@ -113,6 +124,7 @@ grandmother: Sit. Listen. This is a very old one. From when I was a sapling, and
 ! vision lamplighters
 grandmother(sad): Vigil and Ama. The two brightest lights I ever saw. When she died, he climbed up into the sky to catch the sunset she loved.
 grandmother: I think he is still up there, holding it. I think that is where the grey comes from. Grief, held too long.
+! fly leaf grandmother hero 0.9
 grandmother: Take this seed. Plant it wherever you think someone needs to remember something.
 ! give memory_seed
 grandmother: The hollow of the weavers lies south of Lanternvale. Their matron has sealed it shut. Go gently there.

@@ -105,6 +105,8 @@ final class Pursuit {
 		if (world.level() != null && c.region().equals(world.level().map.id)) {
 			begin(c);
 			countdown = 1.2f;
+			// how the race stands is written where the name of the place would be
+			world.noBanner();
 		}
 	}
 
@@ -423,6 +425,7 @@ final class Pursuit {
 		int x = (g.width() - w) / 2;
 		int y = 5;
 		g.rect(x, y, w, 25, 0xB0120D1C);
+		level.cover(x, y, w, 25);
 		g.rect(x, y, w, 1, Colors.GOLD_DARK);
 		f.shadow(g, mine, x + 6, y + 4, Colors.GOLD_LIGHT);
 		game.ui().bar(g, x + 48, y + 7, w - 56, 3, n / (float) doors.size(), Colors.GOLD, 0xFF241A12);

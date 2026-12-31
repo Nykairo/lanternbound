@@ -65,7 +65,7 @@ public final class WorldScene extends Scene {
 	private final Pursuit pursuit;
 	private Arena arena;
 	private Level overworld;
-	private float bannerTime;
+	private final Banner banner = new Banner();
 	/** Where a scene has turned the camera to: x, y and how far. Null when it just goes along with the talking. */
 	public float[] camera;
 	/** A scene of the story is playing: black bars above and below, and how far they have come in. */
@@ -75,8 +75,6 @@ public final class WorldScene extends Scene {
 	float veil;
 	/** How far the bars and lists of the hero have slid out of the way, 0 to 1. */
 	private float aside;
-	private String bannerTitle = "";
-	private String bannerSub = "";
 	private Object focus;
 	/** How tall the black bars are. */
 	private static final int BAR = 15;
@@ -768,9 +766,22 @@ public final class WorldScene extends Scene {
 	}
 
 	public void banner(String title, String sub) {
-		bannerTitle = title;
-		bannerSub = sub == null ? "" : sub;
-		bannerTime = 3.2f;
+		banner.show(title, sub);
+		quiet();
+	}
+
+	/** The name of a great foe, in the open ground between it and the hero, where it hides neither of them. */
+	public void name(Entity whose, String title, String sub, float seconds) {
+		banner.name(whose, title, sub, seconds);
+		quiet();
+	}
+
+	/** Takes the big letters away, for when something else needs the top of the picture. */
+	void noBanner() {
+		banner.clear();
+	}
+
+	private void quiet() {
 		if (level != null) {
 			// nobody talks over the big letters
 			for (Entity e : level.entities) {
@@ -783,7 +794,7 @@ public final class WorldScene extends Scene {
 
 	/** Whether big letters are across the top right now. */
 	boolean bannerUp() {
-		return bannerTime > 0.3f;
+		return banner.up() && banner.left() > 0.3f;
 	}
 
 	// --- arenas -----------------------------------------------------------------------
@@ -1025,7 +1036,7 @@ public final class WorldScene extends Scene {
 			game.audio().play("colour", 0.6f, 1f);
 		}
 		level.tick(dt);
-		bannerTime -= dt;
+		banner.tick(dt);
 		exitCooldown -= dt;
 		markerClock -= dt;
 		if (markerClock <= 0) {
@@ -1265,8 +1276,8 @@ public final class WorldScene extends Scene {
 			level.removeProp(closed);
 			level.addProp(game.atlas(), Props.get("chest_open"), closed.x, closed.y);
 		}
-		String name = item.equals("glimmers") ? count + " glimmers" : count + "x " + dev.softwarevault.lanternbound.game.data.Items.get(item).name();
-		level.fx.text(s.x(), s.y() - 18, "+" + name, Colors.GOLD_LIGHT, 1.4f);
+		String name = item.equals("glimmers") ? item : dev.softwarevault.lanternbound.game.data.Items.get(item).name();
+		level.fx.gain(s.x(), s.y() - 18, name, count, Colors.GOLD_LIGHT, 1.4f);
 		game.core.markDirty();
 	}
 
@@ -1346,6 +1357,7 @@ public final class WorldScene extends Scene {
 			return;
 		}
 		level.render(g, alpha);
+		level.uncover();
 		Scene top = game.top();
 		boolean onTop = top == this;
 		if (onTop || !top.coversHud()) {
@@ -1359,7 +1371,7 @@ public final class WorldScene extends Scene {
 				g.rect(0, 0, g.width(), h, 0xFF07050F);
 				g.rect(0, g.height() - h, g.width(), h, 0xFF07050F);
 			}
-			hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, onTop, aside);
+			hud.render(g, alpha, banner, onTop, aside);
 		}
 		if (veil > 0) {
 			g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF07050F, veil));

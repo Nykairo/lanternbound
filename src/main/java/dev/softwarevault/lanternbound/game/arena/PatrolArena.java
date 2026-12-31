@@ -427,6 +427,7 @@ public final class PatrolArena extends Arena {
 		int w = Math.max(f.width(text), f.width(foes)) + 16;
 		int x = g.width() - w - 4;
 		g.rect(x, 4, w, 26, 0x99120D1C);
+		level.cover(x, 4, w, 26);
 		f.shadow(g, text, x + 8, 7, Colors.GOLD_LIGHT);
 		f.draw(g, foes, x + 8, 17, Colors.TEXT_DIM);
 		if (round != null) {

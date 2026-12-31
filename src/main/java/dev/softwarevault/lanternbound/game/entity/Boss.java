@@ -101,6 +101,8 @@ public final class Boss extends Enemy {
 	private final String bullet;
 	private State state = State.INTRO;
 	private float stateTime;
+	/** How long it stands there and lets itself be looked at before it begins. */
+	private float entrance = 1.8f;
 	private float recoverFor = 0.45f;
 	private int stage;
 	private Move move;
@@ -178,6 +180,10 @@ public final class Boss extends Enemy {
 				bd.speed(), bd.radius(), false, "", 0, "", 0, true, 0);
 	}
 
+	public void entrance(float seconds) {
+		entrance = seconds;
+	}
+
 	public boolean awake() {
 		return state != State.INTRO;
 	}
@@ -253,7 +259,7 @@ public final class Boss extends Enemy {
 		switch (state) {
 			case INTRO -> {
 				invulnerable = 0.2f;
-				if (stateTime > 1.8f) {
+				if (stateTime > entrance) {
 					set(State.MOVE);
 				}
 			}

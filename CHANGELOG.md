@@ -45,6 +45,7 @@ Your saves carry on where they are.
 - Lose to a great foe and you are told what to do differently. Whoever comes back for a second
   try gets a short scene of their own instead of the long one again.
 - The longest fights are shorter and sharper.
+- The name of a great foe comes up below it and no longer across its face.
 
 **Comfort**
 
@@ -61,6 +62,9 @@ Your saves carry on where they are.
   has happened already is put right when you open it.
 - The picture doesn't jump any more when an isle or a fight has faded in, the camera starts and
   stops gently, and a fight ends with a fade instead of a cut.
+- What you pick up lines up over your head and counts along (+6 Mire Scale), where the names used
+  to lie on top of each other. The numbers of a quick row of blows stand side by side as well.
+- Speech bubbles keep out from under the plates in the corners.
 - The sun walks beside you instead of in front of you.
 - Large letters no longer run out of room, and long story names fit their page.
 - The lanterns on the title page keep out of the title.

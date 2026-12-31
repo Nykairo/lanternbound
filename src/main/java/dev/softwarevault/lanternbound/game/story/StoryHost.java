@@ -384,7 +384,7 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				game.giveItem("glimmers", n);
 				game.audio().play("coin", 0.6f, 1f);
 				if (level != null && level.hero != null) {
-					level.fx.text(level.hero.x, level.hero.y - 26, "+" + n + " glimmers", 0xFFFFE07A, 1.6f);
+					level.fx.gain(level.hero.x, level.hero.y - 36, "glimmers", n, 0xFFFFE07A, 1.6f);
 				}
 			}
 			case "exp" -> {
@@ -827,10 +827,9 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 	/** Gives something to the hero, and says so over their head. */
 	private void hand(Level level, String item, int n) {
 		game.giveItem(item, n);
-		String name = item.equals("glimmers") ? n == 1 ? "glimmer" : "glimmers" : Items.get(item).name();
 		game.audio().play("pickup", 0.6f, 1f);
 		if (level != null && level.hero != null) {
-			level.fx.text(level.hero.x, level.hero.y - 26, "+" + (n > 1 || item.equals("glimmers") ? n + " " : "") + name, 0xFFFFE07A, 1.6f);
+			level.fx.gain(level.hero.x, level.hero.y - 36, item.equals("glimmers") ? item : Items.get(item).name(), n, 0xFFFFE07A, 1.6f);
 		}
 	}
 

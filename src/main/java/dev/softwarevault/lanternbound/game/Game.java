@@ -672,7 +672,10 @@ public final class Game {
 			core.deed(p.amount, "loot:" + p.item);
 			ItemDef def = Items.get(p.item);
 			audio.play("pickup", 0.5f, 1f);
-			level.fx.text(p.x, p.y - 14, "+" + (def == null ? p.item : def.name()), 0xFFB4D86B, 1.0f);
+			// over the head of whoever picked it up, not across their face
+			float x = level.hero == null ? p.x : level.hero.x;
+			float y = level.hero == null ? p.y : level.hero.y;
+			level.fx.gain(x, y - 36, def == null ? p.item : def.name(), p.amount, 0xFFB4D86B, 1.0f);
 			if (world != null) {
 				world.tallyLoot(p.item, p.amount);
 			}

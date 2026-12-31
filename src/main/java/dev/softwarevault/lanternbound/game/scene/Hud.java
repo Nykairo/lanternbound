@@ -39,7 +39,7 @@ public final class Hud {
 	}
 
 	/** @param aside 0 when everything is in its place, 1 when the numbers have slid off to both sides for a talk */
-	public void render(Canvas g, float alpha, float bannerTime, String title, String sub, boolean onTop, float aside) {
+	void render(Canvas g, float alpha, Banner banner, boolean onTop, float aside) {
 		Level level = world.level();
 		SaveGame save = game.save();
 		if (level == null || level.hero == null || save == null) {
@@ -56,7 +56,7 @@ public final class Hud {
 				partnerPlate(g, partner, left, 46);
 			}
 			if (!world.inArena()) {
-				float make = Math.max(out, onTop ? room(g, bannerTime, title, sub) : 0);
+				float make = Math.max(out, onTop ? room(g, banner) : 0);
 				LayoutProbe.passing = make > 0;
 				if (make < 1) {
 					tracker(g, save, g.width() - 4 + Math.round(make * 170));
@@ -72,11 +72,11 @@ public final class Hud {
 			return; // a dialog box or a popup owns the middle and the bottom of the screen
 		}
 		if (!world.inArena()) {
-			prompt(g, level, alpha, bannerBox(g, bannerTime, title, sub));
+			prompt(g, level, alpha, bannerBox(g, banner));
 			hints(g);
 		}
 		skills(g, hero, save, 4, g.height() - 26);
-		banner(g, bannerTime, title, sub);
+		banner(g, level, alpha, banner);
 		autoNote(g);
 		postcard(g);
 	}
@@ -113,6 +113,7 @@ public final class Hud {
 		int kw = ui.keycapWidth(key);
 		int w = kw + f.width(label) + 14;
 		ui.panel(g, x, y, w, 15, Ui.Style.DARK);
+		world.level().cover(x, y, w, 15);
 		ui.keycap(g, x + 5, y + 3, key);
 		int color = Colors.TEXT_DIM;
 		if (auto) {
@@ -168,6 +169,7 @@ public final class Hud {
 		String health = hero.hp + "/" + hero.maxHp;
 		int w = Math.max(118, 81 + f.width(hero.maxHp + "/" + hero.maxHp) + 6);
 		ui.panel(g, x, y, w, 40, Ui.Style.DARK);
+		world.level().cover(x, y, w, 40);
 		f.shadow(g, hero.knownName(save.hero.name), x + 6, y + 4, Colors.TEXT);
 		String lv = "Lv " + save.hero.level;
 		f.shadow(g, lv, x + w - 6 - f.width(lv), y + 4, Colors.GOLD_LIGHT);
@@ -211,6 +213,7 @@ public final class Hud {
 		Ui ui = game.ui();
 		Font f = game.font();
 		ui.panel(g, x, y, 92, 20, Ui.Style.DARK);
+		world.level().cover(x, y, 92, 20);
 		f.shadow(g, partner.data.name, x + 6, y + 3, partner.down() ? Colors.TEXT_FAINT : Colors.TEXT);
 		float frac = partner.maxHp <= 0 ? 0 : partner.hp / (float) partner.maxHp;
 		ui.bar(g, x + 6, y + 13, 80, 3, frac, partner.down() ? 0xFF6A6A7A : Colors.GREEN, 0xFF14202A);
@@ -223,12 +226,12 @@ public final class Hud {
 	// --- quests -------------------------------------------------------------------------
 
 	/** How far the list steps aside for big letters that need its place, 0 to 1. */
-	private float room(Canvas g, float time, String title, String sub) {
-		int[] box = bannerBox(g, time, title, sub);
+	private float room(Canvas g, Banner b) {
+		int[] box = bannerBox(g, b);
 		if (box == null || box[2] < g.width() - 4 - trackerWidth(g)) {
 			return 0;
 		}
-		float t = Mth.clamp(Math.min((3.2f - time) / 0.25f, time / 0.45f), 0, 1);
+		float t = Mth.clamp(Math.min(b.shown() / 0.25f, b.left() / 0.45f), 0, 1);
 		return t * t * (3 - 2 * t);
 	}
 
@@ -262,6 +265,7 @@ public final class Hud {
 		int extra = what.size() * 10 + (what.isEmpty() ? 0 : 2);
 		int h = 6 + shown * 21 + extra;
 		g.rect(x, y, w, h, 0x99120D1C);
+		world.level().cover(x, y, w, h + (active.size() > shown ? Font.LINE : 0));
 		g.rect(x, y, 2, h, Colors.GOLD_DARK);
 		if (first.pinned) {
 			g.rect(x, y, 2, 23 + extra, Colors.GOLD_LIGHT);
@@ -426,17 +430,17 @@ public final class Hud {
 		ui.hint(g, sx, sy, key, label);
 	}
 
-	/** Where the banner is on the screen right now: left, top, right, bottom. Null while there is none. */
-	private int[] bannerBox(Canvas g, float time, String title, String sub) {
-		if (time <= 0 || title == null || title.isEmpty()) {
+	/** Where the banner is on the screen right now: left, top, right, bottom. Null while there is none up there. */
+	private int[] bannerBox(Canvas g, Banner b) {
+		if (!b.up() || b.whose != null) {
 			return null;
 		}
 		Font f = game.font();
 		int cx = g.width() / 2;
-		int scale = bannerScale(f, title, cx);
-		int wide = f.bigWidth(title, scale);
+		int scale = bannerScale(f, b, g.width());
+		int wide = f.bigWidth(b.title, scale);
 		int bottom = 30 + (scale == 2 ? 19 : 11) + 2;
-		for (String l : bannerLines(f, sub, g.width())) {
+		for (String l : bannerLines(f, b, g.width())) {
 			wide = Math.max(wide, f.width(l));
 			bottom += Font.LINE;
 		}
@@ -448,40 +452,44 @@ public final class Hud {
 	 * The hero's plate sits on the left and the quest list on the right: on a small window a long
 	 * name like "The Midnight Market" would run into them, so it comes down to plain size.
 	 */
-	private static int bannerScale(Font f, String title, int cx) {
-		return f.bigWidth(title, 2) <= 2 * (cx - 128) ? 2 : 1;
+	private static int bannerScale(Font f, Banner b, int viewW) {
+		return f.bigWidth(b.title, 2) <= (b.whose != null ? viewW - 28 : viewW - 256) ? 2 : 1;
 	}
 
-	/** A long second line is broken in two rather than run off the sides. */
-	private static List<String> bannerLines(Font f, String sub, int viewW) {
-		return sub == null || sub.isEmpty() ? List.of() : f.balance(sub, Math.min(380, viewW - 28));
-	}
-
-	private void banner(Canvas g, float time, String title, String sub) {
-		if (time <= 0 || title == null || title.isEmpty()) {
-			return;
+	/** A long second line is broken in two rather than run off the sides, or in a fight under what hangs below the hero's plate. */
+	private List<String> bannerLines(Font f, Banner b, int viewW) {
+		int most = Math.min(380, viewW - 28);
+		if (b.whose == null && (world.inArena() || world.partner() != null)) {
+			most = Math.min(most, viewW - 2 * (world.partner() != null ? 102 : 82));
 		}
-		float shown = 3.2f - time;
-		float a = Math.min(1f, Math.min(shown / 0.45f, time / 0.8f));
-		if (a <= 0) {
+		return b.sub.isEmpty() ? List.of() : f.balance(b.sub, most);
+	}
+
+	private void banner(Canvas g, Level level, float alpha, Banner b) {
+		float a = b.alpha();
+		if (!b.up() || a <= 0) {
 			return;
 		}
 		Font f = game.font();
 		int cx = g.width() / 2;
-		int y = 30 - Math.round((1 - Mth.easeOutCubic(Math.min(1, shown / 0.45f))) * 6);
-		int scale = bannerScale(f, title, cx);
-		int tw = f.bigWidth(title, scale);
+		int scale = bannerScale(f, b, g.width());
+		int tw = f.bigWidth(b.title, scale);
 		int under = scale == 2 ? 19 : 11;
-		List<String> under2 = bannerLines(f, sub, g.width());
+		List<String> lines = bannerLines(f, b, g.width());
 		int subW = 0;
-		for (String l : under2) {
+		for (String l : lines) {
 			subW = Math.max(subW, f.width(l));
 		}
+		if (b.unplaced()) {
+			b.between(level.screenY(b.whose.y, alpha), level.screenY(level.hero.y, alpha) - 26, under + 4 + lines.size() * Font.LINE, g.height());
+		}
+		int y = b.y();
 		int lineW = Math.max(tw, subW) + 24;
+		level.cover(cx - lineW / 2f, y, lineW, under + 6 + lines.size() * Font.LINE);
 		g.rect(cx - lineW / 2f, y + under, lineW, 1, Mth.withAlpha(Colors.GOLD, a * 0.8f));
-		f.big(g, title, cx - tw / 2f, y, scale, Mth.withAlpha(Colors.GOLD_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));
+		f.big(g, b.title, cx - tw / 2f, y, scale, Mth.withAlpha(Colors.GOLD_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));
 		int ly = y + under + 4;
-		for (String l : under2) {
+		for (String l : lines) {
 			f.outline(g, l, cx - f.width(l) / 2f, ly, Mth.withAlpha(Colors.TEXT, a), Mth.withAlpha(0xFF120D1C, a));
 			ly += Font.LINE;
 		}

@@ -37,6 +37,11 @@ public final class Fx {
 		float oy;
 		float tx;
 		float ty;
+		/** How far they still have to move up to make room for newer ones. */
+		float push;
+		/** What went into the bag, and how many of it so far. */
+		String name;
+		int count;
 	}
 
 	private final Game game;
@@ -63,6 +68,9 @@ public final class Fx {
 		// words and numbers are for reading, so the dark never covers them
 		p.lit = kind == Kind.TEXT;
 		p.follow = null;
+		p.push = 0;
+		p.name = null;
+		p.count = 0;
 		live.add(p);
 		return p;
 	}
@@ -148,33 +156,117 @@ public final class Fx {
 			p.vy = rand(-28, -16);
 			p.color = 0xFFB4D86B;
 		}
-		P t = make(Kind.TEXT, x, y - 12, 0.9f);
-		t.text = "+" + amount;
-		t.color = Colors.GREEN_LIGHT;
-		t.vy = -22;
+		words(x, y - 12, "+" + amount, Colors.GREEN_LIGHT, 0.9f);
 	}
 
-	private int beside;
+	/** Where a number may stand, in its own widths and heights from the blow, the nearest places first. */
+	private static final int[][] ROUND = {{0, 0}, {1, 0}, {-1, 0}, {0, -1}, {1, -1}, {-1, -1}, {2, 0}, {-2, 0}, {0, -2}, {1, -2}, {-1, -2}};
+	private int hand = 1;
 
 	public void damageNumber(float x, float y, int amount, boolean crit, boolean onFriend) {
-		// one after another they come out side by side, so a quick row of hits can still be read
-		beside = (beside + 2) % 5;
-		int lane = beside - 2;
-		P p = make(Kind.TEXT, x + lane * 9 + rand(-2, 2), y - (lane & 1) * 5, crit ? 0.85f : 0.65f);
-		p.text = crit ? amount + "!" : Integer.toString(amount);
+		String text = crit ? amount + "!" : Integer.toString(amount);
+		int size = crit ? 2 : 1;
+		float w = game.font().width(text) * size + 6;
+		float h = 8 * size + 3;
+		x += rand(-2, 2);
+		// a quick row of hits can still be read: each one looks for a place next to the ones before
+		hand = -hand;
+		int[] at = ROUND[0];
+		float least = Float.MAX_VALUE;
+		for (int[] spot : ROUND) {
+			float over = crowd(x + spot[0] * hand * w, y + spot[1] * h, w, h);
+			if (over < least) {
+				least = over;
+				at = spot;
+			}
+			if (over <= 0) {
+				break;
+			}
+		}
+		P p = make(Kind.TEXT, x + at[0] * hand * w, y + at[1] * h, crit ? 0.85f : 0.65f);
+		p.text = text;
 		p.color = onFriend ? 0xFFFF8070 : crit ? Colors.GOLD_LIGHT : Colors.WHITE;
 		p.vy = -36;
-		p.vx = lane * 6 + rand(-3, 3);
+		p.vx = at[0] * hand * 5;
 		p.gravity = 70;
-		p.size = crit ? 2 : 1;
+		p.size = size;
+	}
+
+	/** How much of a spot is taken by what is written there already. */
+	private float crowd(float x, float y, float w, float h) {
+		float sum = 0;
+		for (P p : live) {
+			if (p.kind != Kind.TEXT) {
+				continue;
+			}
+			float half = game.font().width(p.text) * p.size / 2f;
+			float wide = Math.min(x + w / 2, p.x + half) - Math.max(x - w / 2, p.x - half);
+			float high = Math.min(y + h, p.y + 8 * p.size) - Math.max(y, p.y);
+			if (wide > 0 && high > 0) {
+				sum += wide * high * Math.min(1, p.life / p.max * 2);
+			}
+		}
+		return sum;
 	}
 
 	public void text(float x, float y, String text, int color, float life) {
+		words(x, y, text, color, life);
+	}
+
+	private P words(float x, float y, String text, int color, float life) {
 		P p = make(Kind.TEXT, x, y, life);
 		p.text = text;
 		p.color = color;
 		p.vy = -14;
+		lineUp(p);
+		return p;
 	}
+
+	/** Something that has just gone into the bag. More of the same a moment later only counts up. */
+	public void gain(float x, float y, String name, int n, int color, float life) {
+		for (P p : live) {
+			if (name.equals(p.name) && p.color == color && p.life > p.max * 0.3f && Math.abs(p.x - x) < 48 && Math.abs(p.y - y) < 48) {
+				p.count += n;
+				p.text = gained(name, p.count);
+				p.life = p.max = life;
+				return;
+			}
+		}
+		P p = words(x, y, gained(name, n), color, life);
+		p.name = name;
+		p.count = n;
+	}
+
+	private static String gained(String name, int n) {
+		if (name.equals("glimmers")) {
+			return "+" + n + (n == 1 ? " glimmer" : " glimmers");
+		}
+		return n > 1 ? "+" + n + " " + name : "+" + name;
+	}
+
+	/** Whatever was there first moves up a line, and so does everything above it that would be in the way. */
+	private void lineUp(P fresh) {
+		float half = game.font().width(fresh.text) / 2f + 2;
+		float line = fresh.y;
+		List<P> pile = new ArrayList<>();
+		for (P p : live) {
+			if (p != fresh && p.kind == Kind.TEXT && Math.abs(p.x - fresh.x) < half + game.font().width(p.text) * p.size / 2f && p.y - p.push < line + LINE) {
+				pile.add(p);
+			}
+		}
+		pile.sort((a, b) -> Float.compare(b.y - b.push, a.y - a.push));
+		for (P p : pile) {
+			float at = p.y - p.push;
+			float room = line - LINE * p.size;
+			if (at > room) {
+				at = room;
+				p.push = p.y - at;
+			}
+			line = at;
+		}
+	}
+
+	private static final int LINE = 10;
 
 	/** The arc of a blade round whoever swings it, dyed by what the blade does. */
 	public void swoosh(Hero hero, int facing, int step, int color) {
@@ -323,6 +415,11 @@ public final class Fx {
 				live.remove(i);
 				spare.add(p);
 				continue;
+			}
+			if (p.push > 0) {
+				float step = Math.min(p.push, 200 * dt);
+				p.y -= step;
+				p.push -= step;
 			}
 			p.vy += p.gravity * dt;
 			p.x += p.vx * dt;

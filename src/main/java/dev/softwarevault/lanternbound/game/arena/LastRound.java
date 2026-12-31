@@ -502,6 +502,7 @@ final class LastRound {
 		int w = Math.max(f.width(name), 40) + 16;
 		int x = right - w;
 		g.rect(x, y, w, 24, 0x99120D1C);
+		level.cover(x, y, w, 24);
 		f.shadow(g, name, x + 8, y + 3, 0xFFB4E4F0);
 		for (int i = 0; i < POSTS; i++) {
 			boolean on = i < lit;

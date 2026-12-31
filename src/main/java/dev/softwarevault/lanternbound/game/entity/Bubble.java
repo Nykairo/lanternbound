@@ -15,6 +15,9 @@ final class Bubble {
 	private List<String> lines;
 	private int scale = 1;
 	private boolean below;
+	/** How far it has moved over, and down, so the plates in the corners don't cover it. */
+	private float over;
+	private float down;
 	private float left;
 	private float age;
 
@@ -64,16 +67,15 @@ final class Bubble {
 		w += 10;
 		int h = lines.size() * 10 * k + 6;
 		float a = Mth.clamp(Math.min(age * 7, left * 4), 0, 1);
-		// the bubble keeps inside the window, its tail stays over the speaker
-		float x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
 		if (fresh) {
-			// with the hero right behind the speaker it would hide them, so then it hangs under the feet;
 			// settled once per bubble, or it would jump about as the hero walks past
-			boolean room = feet + 10 + h < g.height() - 30;
-			below = room && (feet - 34 - h < 3 || hx + 9 > x && hx - 9 < x + w && hy > feet - 34 - h && hy - 26 < feet - 31);
+			place(g, level, tip, feet, w, h, hx, hy);
 		}
+		// the bubble keeps inside the window, its tail stays over the speaker
+		float x = inside(g, tip - w / 2 + over, w);
 		float slide = g.snap((1 - a) * 4);
-		float y = below ? feet + 9 - slide : feet - 34 - h + slide;
+		float y = below ? feet + 9 + down - slide : feet - 34 - h + slide;
+		x = aside(g, level, x, y, w, h);
 		int ink = Mth.withAlpha(0xFF1B1426, a * 0.92f);
 		int paper = Mth.withAlpha(0xFFF7F0DE, a * 0.96f);
 		g.rect(x + 1, y, w - 2, h, ink);
@@ -98,5 +100,82 @@ final class Bubble {
 			f.rich(g, l, x + 5, ly, k, Mth.withAlpha(0xFF3A2618, a), Integer.MAX_VALUE, 0, false);
 			ly += 10 * k;
 		}
+	}
+
+	private static float inside(Canvas g, float x, int w) {
+		return Math.max(3, Math.min(g.width() - w - 3, x));
+	}
+
+	/**
+	 * Looks for the best spot: over the speaker's head if it can be, under the feet when it would
+	 * hide the hero or run off the top, and a bit to the side or further down when one of the
+	 * plates in the corners lies there.
+	 */
+	private void place(Canvas g, Level level, float tip, float feet, int w, int h, float hx, float hy) {
+		float middle = inside(g, tip - w / 2, w);
+		float best = Float.MAX_VALUE;
+		for (int j = -2; j < 0 || level.plate(j) != null; j++) {
+			boolean under = j > -2;
+			float lower = j < 0 ? 0 : level.plate(j)[1] + level.plate(j)[3] + 4 - (feet + 9);
+			if (lower < 0) {
+				continue;
+			}
+			float y = under ? feet + 9 + lower : feet - 34 - h;
+			float cost = under ? 10 + lower * 3 : 0;
+			cost += under ? Math.max(0, y + h - (g.height() - 31)) * 40 : Math.max(0, 3 - y) * 40;
+			for (int i = -1; i < 0 || level.plate(i / 2) != null; i++) {
+				float x = middle;
+				if (i >= 0) {
+					float[] p = level.plate(i / 2);
+					x = inside(g, i % 2 == 0 ? p[0] + p[2] + 3 : p[0] - w - 3, w);
+				}
+				float c = cost + Math.abs(x - middle);
+				// the tail has to reach whoever is talking
+				c += Math.max(0, Math.max(x + 5 - tip, tip - (x + w - 6))) * 12;
+				if (hx + 9 > x && hx - 9 < x + w && hy > y && hy - 26 < y + h + 3) {
+					c += 250;
+				}
+				float hidden = under(level, x, y, w, h);
+				c += hidden > 0 ? 300 + hidden / 4 : 0;
+				if (c < best) {
+					best = c;
+					below = under;
+					over = x - middle;
+					down = lower;
+				}
+			}
+		}
+	}
+
+	/** Whoever is talking walks about, so the bubble leans against the edge of a plate instead of sliding under it. */
+	private static float aside(Canvas g, Level level, float x, float y, int w, int h) {
+		float best = x;
+		float least = under(level, x, y, w, h);
+		for (int k = 0; least > 0 && level.plate(k) != null; k++) {
+			float[] p = level.plate(k);
+			for (float to : new float[] {p[0] + p[2] + 3, p[0] - w - 3}) {
+				float there = inside(g, to, w);
+				float hidden = Math.abs(there - x) <= 26 ? under(level, there, y, w, h) : least;
+				if (hidden < least) {
+					least = hidden;
+					best = there;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** How much of a bubble there would lie under the plates. */
+	private static float under(Level level, float x, float y, int w, int h) {
+		float sum = 0;
+		for (int k = 0; level.plate(k) != null; k++) {
+			float[] p = level.plate(k);
+			float wide = Math.min(x + w, p[0] + p[2]) - Math.max(x, p[0]);
+			float high = Math.min(y + h, p[1] + p[3]) - Math.max(y, p[1]);
+			if (wide > 0 && high > 0) {
+				sum += wide * high;
+			}
+		}
+		return sum;
 	}
 }

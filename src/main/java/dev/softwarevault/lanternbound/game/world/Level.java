@@ -1143,6 +1143,31 @@ public final class Level {
 		return wx - camera.viewX(alpha);
 	}
 
+	/** The plates that lay over the picture when it was last drawn: left, top, width and height of each. */
+	private final float[][] covered = new float[8][4];
+	private int covers;
+
+	/** Something of the heads-up display lies here, so nobody should hang a speech bubble under it. */
+	public void cover(float x, float y, float w, float h) {
+		if (covers < covered.length) {
+			float[] p = covered[covers++];
+			p[0] = x;
+			p[1] = y;
+			p[2] = w;
+			p[3] = h;
+		}
+	}
+
+	/** Forgets the plates of the last picture; whatever is drawn over the new one says so again. */
+	public void uncover() {
+		covers = 0;
+	}
+
+	/** Left, top, width and height of plate {@code i}, or null when there are not that many. For looking at only. */
+	public float[] plate(int i) {
+		return i < covers ? covered[i] : null;
+	}
+
 	public float screenY(float wy, float alpha) {
 		return wy - camera.viewY(alpha);
 	}

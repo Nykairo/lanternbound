@@ -127,7 +127,10 @@ public final class BossArena extends Arena {
 
 	@Override
 	public void start(WorldScene world) {
-		world.banner(def.name(), rematch ? "Back for another go, at level " + boss.lvl : def.title());
+		// the first time there is a moment to look at each other; whoever comes back wants to get on with it
+		float entrance = rematch || LOST.containsKey(bossId) ? 1.4f : 2.1f;
+		boss.entrance(entrance);
+		world.name(boss, def.name(), rematch ? "Back for another go, at level " + boss.lvl : def.title(), entrance + 0.7f);
 		level.game.audio().play("boss_intro", 0.8f, 1f);
 	}
 

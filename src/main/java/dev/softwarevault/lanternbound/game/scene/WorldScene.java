@@ -36,6 +36,7 @@ import dev.softwarevault.lanternbound.game.story.ScriptRunner;
 import dev.softwarevault.lanternbound.game.story.StoryHost;
 import dev.softwarevault.lanternbound.game.world.Festoons;
 import dev.softwarevault.lanternbound.game.world.Lamps;
+import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
 import dev.softwarevault.lanternbound.game.world.PropInstance;
@@ -63,9 +64,18 @@ public final class WorldScene extends Scene {
 	private Arena arena;
 	private Level overworld;
 	private float bannerTime;
+	/** Where a scene has turned the camera to: x, y and how far. Null when it just goes along with the talking. */
+	public float[] camera;
+	/** A scene of the story is playing: black bars above and below, and how far they have come in. */
+	private boolean cinema;
+	private float bars;
+	/** How far the bars and lists of the hero have slid out of the way, 0 to 1. */
+	private float aside;
 	private String bannerTitle = "";
 	private String bannerSub = "";
 	private Object focus;
+	/** How tall the black bars are. */
+	private static final int BAR = 15;
 	private float markerClock;
 	private float sagaClock = 2;
 	private float exitCooldown;
@@ -802,6 +812,12 @@ public final class WorldScene extends Scene {
 
 	// --- story ------------------------------------------------------------------------
 
+	/** Plays a scene that begins by itself: somewhere the story takes over for a moment. */
+	public void runScene(String label) {
+		runScript(label);
+		cinema = true;
+	}
+
 	public void runScript(String label) {
 		ScriptRunner runner = new ScriptRunner(game.script(), story, label);
 		DialogScene dialog = new DialogScene(game, this, runner);
@@ -892,6 +908,7 @@ public final class WorldScene extends Scene {
 		if (partner != null) {
 			partner.locked = !onTop && arena == null;
 		}
+		staging(onTop, dt);
 		level.tick(dt);
 		bannerTime -= dt;
 		exitCooldown -= dt;
@@ -943,7 +960,7 @@ public final class WorldScene extends Scene {
 		if (pendingScript != null) {
 			String label = pendingScript;
 			pendingScript = null;
-			runScript(label);
+			runScene(label);
 			return;
 		}
 		if (!game.save().pending.isEmpty()) {
@@ -956,7 +973,7 @@ public final class WorldScene extends Scene {
 			sagaClock = 1;
 			String label = Sagas.byItself(game.save(), story);
 			if (label != null) {
-				runScript(label);
+				runScene(label);
 				return;
 			}
 		}
@@ -986,6 +1003,22 @@ public final class WorldScene extends Scene {
 			// the overworld is safe, this only happens with odd scripted damage
 			hero.revive(1f);
 		}
+	}
+
+	/** What the screen does around a talk: the numbers step aside, a scene of the story gets its black bars. */
+	private void staging(boolean onTop, float dt) {
+		boolean talking = game.top() instanceof DialogScene;
+		if (onTop) {
+			camera = null;
+			cinema = false;
+			if (arena == null) {
+				level.lookAt(level.hero.x, level.hero.y, 0);
+			}
+		} else if (camera != null && arena == null) {
+			level.lookAt(camera[0], camera[1], camera[2]);
+		}
+		aside = Mth.approach(aside, talking ? 1 : 0, dt * 4.5f);
+		bars = Mth.approach(bars, cinema && !onTop ? 1 : 0, dt * 3.2f);
 	}
 
 	private Object findFocus(Hero hero) {
@@ -1168,7 +1201,7 @@ public final class WorldScene extends Scene {
 			}
 			if (!story.flag("trig." + t.id()) && (t.extra().isEmpty() || story.allFlags(t.extra()))) {
 				game.save().world.flags.add("trig." + t.id());
-				runScript(t.target());
+				runScene(t.target());
 				return;
 			}
 		}
@@ -1196,7 +1229,12 @@ public final class WorldScene extends Scene {
 			} else {
 				pursuit.render(g, alpha);
 			}
-			hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, onTop);
+			if (bars > 0) {
+				int h = Math.round(Mth.easeOutCubic(bars) * BAR);
+				g.rect(0, 0, g.width(), h, 0xFF07050F);
+				g.rect(0, g.height() - h, g.width(), h, 0xFF07050F);
+			}
+			hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, onTop, aside);
 		}
 	}
 }

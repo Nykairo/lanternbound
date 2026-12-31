@@ -525,6 +525,28 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 					return true;
 				}
 			}
+			case "feel" -> {
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					npc.feel(a[1]);
+				}
+			}
+			case "cam" -> {
+				// over to somebody, or to a tile; with nothing at all it goes back to whoever is talking
+				if (a.length == 0) {
+					world.camera = null;
+					level.lookAt(level.hero.x, level.hero.y, 0);
+				} else {
+					float[] p = spot(level, a, 0);
+					float much = a.length > p[2] ? Float.parseFloat(a[(int) p[2]]) : 0.85f;
+					world.camera = new float[] {p[0], p[1], much};
+				}
+			}
+			case "fx" -> {
+				float[] p = spot(level, a, 1);
+				effect(level, a[0], p[0], p[1]);
+			}
+			case "glow" -> level.glow(a.length > 1 ? (int) Long.parseLong("FF" + a[1], 16) : 0xFFFFE8B0, Float.parseFloat(a[0]));
 			case "herowalk" -> {
 				Hero h = level.hero;
 				float tx = Integer.parseInt(a[0]) * Level.T + Level.T / 2f;
@@ -658,6 +680,57 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 		}
 		world.refreshNpcs();
 		return false;
+	}
+
+	/** Where a stage direction means: somebody's feet, "hero", or a tile. Third comes the index of what follows it. */
+	private static float[] spot(Level level, String[] a, int from) {
+		if (a[from].equals("hero")) {
+			return new float[] {level.hero.x, level.hero.y, from + 1};
+		}
+		if (a[from].matches("-?\\d+")) {
+			return new float[] {Integer.parseInt(a[from]) * Level.T + Level.T / 2f, Integer.parseInt(a[from + 1]) * Level.T + Level.T - 2, from + 2};
+		}
+		Npc n = level.npc(a[from]);
+		return n == null ? new float[] {level.hero.x, level.hero.y, from + 1} : new float[] {n.x, n.y, from + 1};
+	}
+
+	/** The little effects a scene can ask for. */
+	private static void effect(Level level, String kind, float x, float y) {
+		switch (kind) {
+			case "sparks" -> level.fx.sparks(x, y - 14, 16, 0xFFFFE07A);
+			case "ring" -> level.fx.ring(x, y - 6, 60, 0xFFFFE07A);
+			case "poof" -> level.fx.poof(x, y - 8, 0xFFF4EEDC);
+			case "hearts" -> {
+				for (int i = -1; i < 2; i++) {
+					level.fx.heart(x + i * 7, y - 22 - (i == 0 ? 5 : 0));
+				}
+			}
+			case "embers" -> {
+				for (int i = 0; i < 14; i++) {
+					level.fx.ember(x + level.rng.range(-16f, 16f), y - level.rng.range(0f, 20f));
+				}
+			}
+			case "splash" -> level.fx.splash(x, y, 0xFFBFE8F4);
+			case "dust" -> {
+				for (int i = 0; i < 8; i++) {
+					level.fx.dust(x + level.rng.range(-14f, 14f), y + level.rng.range(-3f, 3f));
+				}
+			}
+			case "light" -> {
+				level.fx.sparks(x, y - 14, 22, 0xFFFFF6D0);
+				level.fx.ring(x, y - 10, 90, 0xFFFFF6D0);
+				level.fx.ring(x, y - 10, 46, 0xFFFFE07A);
+			}
+			case "frost" -> {
+				level.fx.sparks(x, y - 12, 16, 0xFFDFF4FF);
+				level.fx.ring(x, y - 6, 50, 0xFFB8E0F8);
+			}
+			case "grey" -> {
+				level.fx.sparks(x, y - 12, 14, 0xFFB8B6C4);
+				level.fx.ring(x, y - 6, 50, 0xFFB8B6C4);
+			}
+			default -> throw new IllegalArgumentException("no such effect: " + kind);
+		}
 	}
 
 	/** Gives something to the hero, and says so over their head. */

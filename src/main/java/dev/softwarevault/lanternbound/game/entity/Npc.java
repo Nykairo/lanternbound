@@ -52,6 +52,11 @@ public final class Npc extends Entity {
 	private boolean driven;
 	private float driveX;
 	private float driveY;
+	/** What the last thing they said did to them, for a little acting; and since when. */
+	private String mood = "";
+	private float moodAge;
+	/** Above zero while their words are running into the box. */
+	private float speaking;
 
 	public Npc(Npcs.NpcDef def, float x, float y, int facing) {
 		super(x, y);
@@ -87,6 +92,48 @@ public final class Npc extends Entity {
 		facing = Actor.facingOf(other.x - x, other.y - y, facing);
 	}
 
+	/** How they take what is being said: a hop, a shiver, a sag of the shoulders. */
+	public void feel(String how) {
+		mood = how;
+		moodAge = 0;
+	}
+
+	/** Their mouth is going; to be said again every tick. */
+	public void speak() {
+		speaking = 0.1f;
+	}
+
+	/** Whether a feeling is showing over the head. */
+	public boolean emoting() {
+		return emoteTime > 0;
+	}
+
+	/** People made of people move; a tree with a face doesn't hop. */
+	private boolean nimble(Sprite s) {
+		return s.h() <= 34 && !def.id().equals("grandmother");
+	}
+
+	private float actX(Level level) {
+		if (level.game.settings().calm) {
+			return 0;
+		}
+		return switch (mood) {
+			case "angry" -> moodAge < 0.42f ? (int) (moodAge * 26) % 2 == 0 ? 1 : -1 : 0;
+			case "worried" -> moodAge < 0.9f ? (float) Math.sin(moodAge * 14) * 1.2f * (1 - moodAge / 0.9f) : 0;
+			default -> 0;
+		};
+	}
+
+	private float actY() {
+		float y = switch (mood) {
+			case "surprised" -> moodAge < 0.3f ? (float) -Math.sin(moodAge / 0.3f * Math.PI) * 5 : 0;
+			case "happy" -> moodAge < 0.44f ? (float) -Math.abs(Math.sin(moodAge / 0.22f * Math.PI)) * 3 : 0;
+			case "sad" -> Math.min(1, moodAge * 2.5f);
+			default -> 0;
+		};
+		return speaking > 0 && moodAge > 0.44f && (int) (clock * 5.5f) % 2 == 0 ? y - 1 : y;
+	}
+
 	/** Says something out loud without stopping anyone: a bubble over the head, gone again in a moment. */
 	public void say(String text) {
 		said = text;
@@ -113,6 +160,8 @@ public final class Npc extends Entity {
 	@Override
 	public void tick(Level level, float dt) {
 		clock += dt;
+		moodAge += dt;
+		speaking -= dt;
 		if (emoteTime > 0) {
 			emoteTime -= dt;
 			emoteAge += dt;
@@ -248,6 +297,10 @@ public final class Npc extends Entity {
 		Sprite s = pose(level.game.atlas());
 		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
 				: def.id().equals("sun") ? (float) Math.sin(clock * 2.4f) * 2 - 4 : 0;
+		if (!walking && nimble(s)) {
+			ix += actX(level);
+			bob += actY();
+		}
 		int tint = Canvas.WHITE;
 		if (def.ghost()) {
 			// they come and go a little, like somebody breathing

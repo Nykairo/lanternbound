@@ -39,7 +39,8 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow");
+	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
 	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
@@ -49,6 +50,14 @@ class ContentTest {
 	private final Script script = Script.loadAll();
 	private final Quests quests = QuestTable.build();
 	private final List<String> problems = new ArrayList<>();
+
+	/** How many words a place takes up from {@code from} on, counted from the front, or 0 when it isn't one. */
+	private static int spot(String[] a, int from) {
+		if (a[from].equals("hero") || Npcs.exists(a[from])) {
+			return from + 1;
+		}
+		return a.length > from + 1 && a[from].matches("\\d+") && a[from + 1].matches("\\d+") ? from + 2 : 0;
+	}
 
 	private void check(boolean ok, String problem) {
 		if (!ok) {
@@ -184,6 +193,11 @@ class ContentTest {
 			case "letter" -> check(a.length == 1 && script.has("letter_" + a[0]), where + ": !letter without a letter_ label");
 			case "post" -> check(a.length == 0 || a.length == 1 && DailyPost.all().stream().anyMatch(l -> l.id().equals(a[0])), where + ": !post nobody writes that");
 			case "melody" -> check(a.length == 1 && !cmd.target().isEmpty(), where + ": !melody TUNE -> LABEL");
+			case "feel" -> check(a.length == 2 && Npcs.exists(a[0]) && Set.of("happy", "sad", "angry", "surprised", "worried").contains(a[1]), where + ": !feel WHO MOOD");
+			case "cam" -> check(a.length == 0 || spot(a, 0) > 0 && (a.length == spot(a, 0) || a.length == spot(a, 0) + 1 && a[a.length - 1].matches("[01]?(\\.\\d+)?")),
+					where + ": !cam WHO [MUCH] or !cam X Y [MUCH]");
+			case "fx" -> check(a.length > 1 && EFFECTS.contains(a[0]) && spot(a, 1) == a.length, where + ": !fx KIND WHO or !fx KIND X Y");
+			case "glow" -> check(a.length >= 1 && a[0].matches("\\d+(\\.\\d+)?") && (a.length == 1 || a[1].matches("[0-9A-Fa-f]{6}")), where + ": !glow SECONDS [COLOUR]");
 			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");
 			case "put" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !put WHO X Y");
 			case "colour" -> check(a.length == 2 && a[0].matches("\\d+") && a[1].matches("\\d+"), where + ": !colour X Y");

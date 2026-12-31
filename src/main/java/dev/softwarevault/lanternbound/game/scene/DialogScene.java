@@ -1,13 +1,16 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
 import dev.softwarevault.lanternbound.game.content.Hats;
 import dev.softwarevault.lanternbound.game.data.Npcs;
+import dev.softwarevault.lanternbound.game.entity.Npc;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
@@ -21,6 +24,7 @@ import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.story.ScriptRunner;
 import dev.softwarevault.lanternbound.game.story.StoryHost;
 import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.world.Level;
 
 /** The talking box: portrait, name, typewriter text with voice blips, and choices. */
 public final class DialogScene extends Scene {
@@ -32,6 +36,10 @@ public final class DialogScene extends Scene {
 	private final WorldScene world;
 	private final ScriptRunner runner;
 	private final Set<String> barked = new HashSet<>();
+	/** Everybody who has said something in this scene, with how they felt about it last. */
+	private final Map<String, String> cast = new HashMap<>();
+	/** Who has the word right now, if they are standing here. */
+	private Npc speaker;
 	private Script.Say line;
 	private List<String> wrapped = List.of();
 	private int page;
@@ -122,7 +130,44 @@ public final class DialogScene extends Scene {
 		startPage();
 		choice = 0;
 		speakerSound(line);
+		stage(line);
 	}
+
+	/**
+	 * What everybody does while somebody speaks: whoever has the word shows how they feel about it, the
+	 * others turn to them, and the camera leans over to where the talking is.
+	 */
+	private void stage(Script.Say say) {
+		speaker = null;
+		Level level = world.level();
+		if (level == null || level.hero == null) {
+			return;
+		}
+		Npc who = say.speaker().equals("~") || !Npcs.exists(say.speaker()) ? null : level.npc(say.speaker());
+		if (who == null || who.hidden) {
+			return; // a voice from somewhere else, or nobody's
+		}
+		speaker = who;
+		String was = cast.put(say.speaker(), say.mood());
+		who.feel(say.mood());
+		String shows = FEELINGS.get(say.mood());
+		if (shows != null && !say.mood().equals(was) && !who.emoting()) {
+			who.emote(shows, 1.1f);
+		}
+		for (String other : cast.keySet()) {
+			Npc n = other.equals(say.speaker()) ? null : level.npc(other);
+			if (n != null && !n.hidden && !n.walking() && n.distTo(who) < 120) {
+				n.face(who);
+			}
+		}
+		if (!world.inArena() && world.camera == null) {
+			float far = who.distTo(level.hero);
+			level.lookAt(who.x, who.y + 10, far < 64 ? 0.5f : far < 260 ? 0.62f : 0);
+		}
+	}
+
+	/** What shows over somebody's head when their mood turns. */
+	private static final Map<String, String> FEELINGS = Map.of("surprised", "excl", "angry", "anger", "worried", "sweat", "sad", "dots");
 
 	private void wrap() {
 		wrapW = (boxWidth(game.viewWidth()) - (hasPortrait(line.speaker()) ? 66 : 18)) / scale;
@@ -202,6 +247,9 @@ public final class DialogScene extends Scene {
 			reveal = pageLength;
 		}
 		typewriter(dt);
+		if (speaker != null && reveal < pageLength && hold <= 0) {
+			speaker.speak();
+		}
 
 		Input in = game.input();
 		boolean revealed = reveal >= pageLength;

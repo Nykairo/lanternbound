@@ -17,6 +17,7 @@ import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.util.Rng;
 
 /**
@@ -71,6 +72,9 @@ public final class Level {
 	private boolean washing;
 	private static final float NIGHT_DARK = 0.66f;
 	/** Something besides the hero that the camera should keep in view, and how much of its attention it gets. */
+	private int glowColor;
+	private float glowFor = 1;
+	private float glowLeft;
 	private float lookX;
 	private float lookY;
 	private float lookWant;
@@ -659,6 +663,7 @@ public final class Level {
 			p.tick(this, dt);
 		}
 		tickWash(dt);
+		glowLeft = Math.max(0, glowLeft - dt);
 		fx.tick(this, dt);
 		if (hero != null) {
 			if (firstTick) {
@@ -706,6 +711,13 @@ public final class Level {
 			return 0;
 		}
 		return was + ((over ? 1 : 0) - was) * Math.min(1, dt * 9);
+	}
+
+	/** Lets a great light flare up over everything and fade again. */
+	public void glow(int color, float seconds) {
+		glowColor = color;
+		glowFor = Math.max(0.1f, seconds);
+		glowLeft = glowFor;
 	}
 
 	/** Leans the camera toward a place, from 0 (only the hero counts) to 1 (only the place does). */
@@ -839,6 +851,11 @@ public final class Level {
 			}
 		}
 		fx.renderLit(g, this, cx, cy, alpha);
+		if (glowLeft > 0) {
+			// a great light that has just come on, going back to what it always is
+			float t = glowLeft / glowFor;
+			g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(glowColor, t * t * (calm() ? 0.14f : 0.5f)));
+		}
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}

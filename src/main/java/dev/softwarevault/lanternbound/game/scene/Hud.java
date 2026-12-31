@@ -37,25 +37,29 @@ public final class Hud {
 		this.world = world;
 	}
 
-	public void render(Canvas g, float alpha, float bannerTime, String title, String sub, boolean onTop) {
+	/** @param aside 0 when everything is in its place, 1 when the numbers have slid off to both sides for a talk */
+	public void render(Canvas g, float alpha, float bannerTime, String title, String sub, boolean onTop, float aside) {
 		Level level = world.level();
 		SaveGame save = game.save();
 		if (level == null || level.hero == null || save == null) {
 			return;
 		}
 		Hero hero = level.hero;
-		heroPlate(g, hero, save, 4, 4);
-		Companion partner = world.partner();
-		if (partner != null) {
-			partnerPlate(g, partner, 4, 46);
+		if (aside < 1) {
+			float out = aside * aside * (3 - 2 * aside);
+			int left = 4 - Math.round(out * 170);
+			heroPlate(g, hero, save, left, 4);
+			Companion partner = world.partner();
+			if (partner != null) {
+				partnerPlate(g, partner, left, 46);
+			}
+			if (!world.inArena()) {
+				tracker(g, save, g.width() - 4 + Math.round(out * 170));
+			} else {
+				combatMode(g, left, partner != null ? 68 : 46);
+			}
+			boosts(g, hero, left, partner != null ? world.inArena() ? 86 : 68 : world.inArena() ? 64 : 46);
 		}
-		if (!world.inArena()) {
-			tracker(g, save, g.width() - 4);
-		}
-		if (world.inArena()) {
-			combatMode(g, 4, partner != null ? 68 : 46);
-		}
-		boosts(g, hero, 4, partner != null ? world.inArena() ? 86 : 68 : world.inArena() ? 64 : 46);
 		if (!onTop) {
 			return; // a dialog box or a popup owns the middle and the bottom of the screen
 		}

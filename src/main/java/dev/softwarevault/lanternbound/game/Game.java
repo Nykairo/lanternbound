@@ -347,7 +347,7 @@ public final class Game {
 		core.setActive(s);
 		core.saveActive(true);
 		startWorld(s);
-		world.runScript("prologue_start");
+		world.runScene("prologue_start");
 		return s;
 	}
 

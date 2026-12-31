@@ -18,6 +18,7 @@ import hero
 import home
 import javadata
 import memories
+import chapters
 import pack
 import people
 import pets
@@ -54,6 +55,7 @@ def main():
     skies.build(sprites)
     standing.build(sprites)
     sagaitems.build(sprites)
+    chapters.build(sprites)
     missing = check(sprites)
     if missing:
         sys.exit("missing sprites:\n  " + "\n  ".join(missing))
@@ -119,6 +121,7 @@ def check(sprites):
     need += ["p.%s.grey" % n for n in sagaprops.GREYED]
     for v in memories.VISIONS:
         need.append("vision." + v)
+    need += ["card." + c for c in chapters.CARDS]
     return [n for n in need if n not in sprites]
 
 

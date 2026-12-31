@@ -63,6 +63,8 @@ Your saves carry on where they are.
 - Large letters no longer run out of room, and long story names fit their page.
 - The lanterns on the title page keep out of the title.
 - Pictures nobody is looking at leave the graphics card's memory again.
+- The Linux installer also takes the folder of a whole Prism or MultiMC instance, and finds the
+  Minecraft in it by itself.
 
 ## 1.5.0: Made to Measure
 

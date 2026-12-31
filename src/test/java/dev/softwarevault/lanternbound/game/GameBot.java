@@ -494,14 +494,36 @@ final class GameBot {
 			press(Button.CONFIRM);
 			return;
 		}
+		if (hasty) {
+			// the key stays down until somebody asks something, or there is nothing more to say
+			game.input().setHeld(Button.CONFIRM, true);
+			for (int i = 0; i < 60 * 40 && top() == d && d.options().isEmpty(); i++) {
+				tick();
+			}
+			game.input().setHeld(Button.CONFIRM, false);
+			tick();
+			return;
+		}
 		press(Button.CONFIRM);
 	}
+
+	/** For somebody who has heard it all before and keeps the key down. */
+	boolean hasty;
 
 	/** A choice the bot takes whenever it is offered, like a player who knows which ending they want. */
 	String prefer;
 
+	/** For somebody who answers whatever comes to mind, instead of whatever gets the story on. */
+	java.util.Random whim;
+
 	int pickOption(Script.Say line) {
 		List<Script.Option> options = line.options();
+		if (whim != null && whim.nextInt(4) > 0) {
+			int i = whim.nextInt(options.size());
+			if (effects(options.get(i).target()).stream().noneMatch(c -> c.name().equals("retire"))) {
+				return i;
+			}
+		}
 		for (int i = 0; prefer != null && i < options.size(); i++) {
 			if (options.get(i).target().equals(prefer)) {
 				chosen.merge(prefer, 1, Integer::sum);

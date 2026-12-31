@@ -136,7 +136,7 @@ find_targets() {
 	done
 }
 
-is_instance() { [ -f "$1/../instance.cfg" ]; }
+is_instance() { [ -f "$1/../instance.cfg" ] || [ -f "$1/../mmc-pack.json" ]; }
 
 describe() {
 	if is_instance "$1"; then
@@ -179,6 +179,12 @@ TARGET="${TARGET/#\~/$HOME}"
 [ -n "$TARGET" ] || fail "no folder given."
 mkdir -p "$TARGET" 2> /dev/null || fail "cannot use $TARGET"
 TARGET="$(cd "$TARGET" && pwd)"
+# the folder of a whole instance will do as well: what counts is the Minecraft in it
+if [ -f "$TARGET/instance.cfg" ] || [ -f "$TARGET/mmc-pack.json" ]; then
+	if [ -d "$TARGET/.minecraft" ] && [ ! -d "$TARGET/minecraft" ]; then TARGET="$TARGET/.minecraft"
+	else TARGET="$TARGET/minecraft"; fi
+	mkdir -p "$TARGET" 2> /dev/null || fail "cannot use $TARGET"
+fi
 fine "$(describe "$TARGET")"
 
 # ---------------------------------------------------------------- the launcher profile

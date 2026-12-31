@@ -74,6 +74,14 @@ public final class WelcomeBack {
 						+ (who.isEmpty() || where.isEmpty() ? "." : ". Go and see " + StoryHost.nameOf(s, who) + " in " + Regions.get(where).name() + "."));
 			}
 		}
+		// what has come along since, or was there all the time without anybody asking
+		for (Sagas.Saga saga : Sagas.big()) {
+			String where = Sagas.nextRegion(s, story, saga);
+			String who = Sagas.nextWho(s, story, saga);
+			if (out.size() < LINES && Sagas.state(s, story, saga) == Sagas.State.READY && !who.isEmpty() && !where.isEmpty()) {
+				out.add("A new story: {rust}" + saga.title + "{/}. It begins with " + StoryHost.nameOf(s, who) + " in " + Regions.get(where).name() + ".");
+			}
+		}
 		for (QuestState q : s.quests.shown()) {
 			QuestDef d = game.core.quests.get(q.id);
 			if (out.size() < LINES && d != null && !q.done && Sagas.of(q.id) == null) {

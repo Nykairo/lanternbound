@@ -277,6 +277,22 @@ class PlaythroughTest {
 		assertTrue(bot.timesLeft > 60, "left only " + bot.timesLeft + " times");
 	}
 
+	/** Somebody who answers whatever comes to mind: no answer may lead into a dead end, in the story or in the long ones beside it. */
+	@Test
+	void theStoryForSomebodyWhoAnswersAnything() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-whim"), ME, "Skyfolk"));
+		bot.newStory(0, "Wren", false, null);
+		bot.whim = new java.util.Random(21);
+		bot.settle();
+		for (String goal : java.util.List.of("ending", "epi.home", "night", "morning")) {
+			bot.playUntil(goal);
+		}
+		for (var saga : dev.softwarevault.lanternbound.game.content.Sagas.big()) {
+			bot.play(saga);
+		}
+		System.out.println("    chose " + bot.save().world.choices);
+	}
+
 	/** Somebody who loses every great fight the first time and leaves, or walks out of it: there has to be a second time. */
 	@Test
 	void theStoryForSomebodyWhoRunsFromEveryFight() throws Exception {

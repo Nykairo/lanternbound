@@ -175,7 +175,7 @@ final class TalesPage {
 			int ly = words(g, Recaps.text(s, ch), x, y + 26, w, 9, Colors.TEXT_DIM) + 5;
 			words(g, whereTo(), x, ly, w, 5, Colors.GOLD);
 			hint(g, "Read it all", x, bottom);
-			face(g, leads.isEmpty() ? "" : leads.get(0).who(), x + w, bottom - 2);
+			face(g, leads.isEmpty() ? "" : leads.get(0).who(), x + w, bottom - 6);
 			return;
 		}
 		Saga saga = row.saga;
@@ -218,8 +218,8 @@ final class TalesPage {
 		if (told > 0 || row.state == State.RUNNING) {
 			hint(g, "Read it", x, bottom);
 		}
-		if (ly < bottom - 44) {
-			face(g, row.state == State.OVER ? saga.endWho : Sagas.nextWho(s, world.story(), saga), x + w, bottom - 2);
+		if (ly < bottom - 48) {
+			face(g, row.state == State.OVER ? saga.endWho : Sagas.nextWho(s, world.story(), saga), x + w, bottom - 6);
 		}
 	}
 

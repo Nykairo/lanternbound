@@ -51,7 +51,7 @@ final class SkyPage {
 			sky(g, r);
 		}
 		// two dots for the two pages, and what waits on the other one
-		int y = r[1] + r[3] - 11;
+		int y = r[1] + r[3] - 14;
 		int x = r[0] + 12;
 		for (int i = 0; i < PAGES; i++) {
 			g.rect(x + i * 8, y + 2, 4, 4, 0xFF120D1C);

@@ -530,15 +530,16 @@ public final class MenuScene extends Scene {
 		renderTabs(g);
 		if (tab != Tab.DIARY && tab != Tab.SECRETS && tab != Tab.BEASTS) {
 			String hint = game.input().key(Button.BACK) + " to close";
-			f.draw(g, hint, r[0] + r[2] - 8 - f.width(hint), r[1] + r[3] - 11, Colors.TEXT_FAINT);
+			f.draw(g, hint, r[0] + r[2] - 8 - f.width(hint), r[1] + r[3] - 14, Colors.TEXT_FAINT);
 		}
 		if (messageTime > 0) {
-			// a tag that opens on the lower edge of the panel, where no tab has anything to read
+			// a tag that opens on the lower edge of the panel, just under the last line of every tab
+			int my = Math.min(r[1] + r[3] - 2, g.height() - 16);
 			float wide = Mth.easeOutCubic(Math.min(1, Math.min((2.5f - messageTime) * 6, messageTime * 6)));
 			int mw = Math.max(12, Math.round((f.width(message) + 18) * wide));
-			ui.panel(g, (g.width() - mw) / 2, r[1] + r[3] - 7, mw, 15, Ui.Style.GOLD);
+			ui.panel(g, (g.width() - mw) / 2, my, mw, 15, Ui.Style.GOLD);
 			if (wide > 0.98f) {
-				f.centered(g, message, g.width() / 2f, r[1] + r[3] - 3, Colors.GOLD_LIGHT);
+				f.centered(g, message, g.width() / 2f, my + 4, Colors.GOLD_LIGHT);
 			}
 		}
 		if (picker != null) {

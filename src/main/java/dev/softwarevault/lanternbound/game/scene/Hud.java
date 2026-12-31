@@ -77,7 +77,7 @@ public final class Hud {
 		}
 		skills(g, hero, save, 4, g.height() - 26);
 		banner(g, level, alpha, banner);
-		autoNote(g);
+		autoNote(g, bannerBox(g, banner));
 		postcard(g);
 	}
 
@@ -143,7 +143,7 @@ public final class Hud {
 		}
 	}
 
-	private void autoNote(Canvas g) {
+	private void autoNote(Canvas g, int[] banner) {
 		if (world.autoNote <= 0) {
 			return;
 		}
@@ -156,7 +156,8 @@ public final class Hud {
 			text = auto ? "Fights will play themselves" : "You will fight by hand";
 		}
 		float a = Math.min(1f, world.autoNote / 0.4f);
-		f.outline(g, text, g.width() / 2f - f.width(text) / 2f, 50, Mth.withAlpha(auto ? Colors.GOLD_LIGHT : Colors.TEXT, a),
+		int y = banner == null ? 50 : Math.max(50, banner[3] + 3);
+		f.outline(g, text, g.width() / 2f - f.width(text) / 2f, y, Mth.withAlpha(auto ? Colors.GOLD_LIGHT : Colors.TEXT, a),
 				Mth.withAlpha(0xFF120D1C, a));
 	}
 

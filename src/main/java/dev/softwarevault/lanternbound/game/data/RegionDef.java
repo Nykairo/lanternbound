@@ -11,7 +11,7 @@ import dev.softwarevault.lanternbound.game.skyblock.Island;
  *
  * @param level      patrol level for Patrol I (II and III add 3 and 6), 0 = follows the hero
  * @param mapX       position on the world map, in map pixels
- * @param ambience   particles drifting over the region: fireflies, snow, ash, motes, spores, bubbles, petals, none
+ * @param ambience   what drifts through the air there, one of the kinds in Ambience or several joined with a plus; none for nothing
  * @param arena      patrol arena style: floor terrain char, wall terrain char, obstacle props
  * @param page       which painting of the world map shows it: 0 the sky, 1 the Night Road, -1 none
  * @param shownAs    the region whose spot on the map stands for it: itself, or the one it lies inside

@@ -9,6 +9,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+import air
 import doll
 import font
 import foes
@@ -63,6 +64,7 @@ def main():
     standing.build(sprites)
     sagaitems.build(sprites)
     chapters.build(sprites)
+    air.build(sprites)
     missing = check(sprites)
     if missing:
         sys.exit("missing sprites:\n  " + "\n  ".join(missing))
@@ -133,6 +135,7 @@ def check(sprites):
         need.append("vision." + v)
     need += ["vision." + v for v in storypictures.LAYERS]
     need += ["card." + c for c in chapters.CARDS]
+    need += ["air." + n for n in air.CHARTS] + ["air.beam%d" % i for i in range(3)]
     return [n for n in need if n not in sprites]
 
 

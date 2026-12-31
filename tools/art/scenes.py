@@ -22,9 +22,11 @@ def regions():
     src = open(os.path.join(ROOT, "src/main/java/dev/softwarevault/lanternbound/game/data/Regions.java"), encoding="utf-8").read()
     out = {}
     pat = (r'add\("([a-z]+)",\s*"([^"]+)",\s*"[^"]+",\s*EnumSet\.[^;]*?\),\s*(-?\d+),\s*List\.of\([^)]*\),\s*"[a-z_]*",\s*"[a-z_]*",'
-           r'\s*"[a-z_]*",\s*(\d+),\s*(\d+),\s*\'.\',\s*\'.\',\s*List\.of\([^)]*\),\s*"([a-z]+)",\s*(true|false)\)')
+           r'\s*"[a-z_+]*",\s*(\d+),\s*(\d+),\s*\'.\',\s*\'.\',\s*List\.of\([^)]*\),\s*"([a-z]+)",\s*(true|false)\)')
     for m in re.finditer(pat, src, re.S):
         out[m.group(1)] = dict(name=m.group(2), level=int(m.group(3)), x=int(m.group(4)), y=int(m.group(5)), set=m.group(6), side=m.group(7) == "true")
+    listed = len(re.findall(r'\tadd\("', src))
+    assert len(out) == listed, "read %d of the %d isles in Regions.java" % (len(out), listed)
     return out
 
 

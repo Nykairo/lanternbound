@@ -85,6 +85,9 @@ public final class Sky {
 		if (kind == Kind.NIGHT && lanterns > 0) {
 			lit(g, atlas, time, w, h, lanterns);
 		}
+		if (kind == Kind.NIGHT || kind == Kind.VOID) {
+			falling(g, time, w, h);
+		}
 		// far islands hang almost still, clouds go past them at their own pace
 		for (int i = 0; i < 3; i++) {
 			Sprite isle = atlas.get("sky.isle" + i);
@@ -102,6 +105,30 @@ public final class Sky {
 			float x = wrap(i * 173 + time * (2 + size * 1.6f) - camX * near, span) - cloud.w() - 10;
 			float y = wrap(i * 61 + 13 - camY * near * 0.8f, h + 70f) - 40;
 			g.sprite(cloud, x, y, 1, kind.clouds);
+		}
+	}
+
+	/** Now and then a star lets go. It's over before you can say so. */
+	private static void falling(Canvas g, float time, int w, int h) {
+		float every = 7.5f;
+		int n = (int) (time / every);
+		float t = (time - n * every) / 0.8f;
+		if (t > 1) {
+			return;
+		}
+		float x = (0.1f + 0.8f * Noise.unit(n, 1, 67)) * w;
+		float y = Noise.unit(n, 2, 67) * h * 0.7f;
+		int way = Noise.unit(n, 3, 67) < 0.5f ? -1 : 1;
+		float bright = (float) Math.sin(t * Math.PI);
+		for (int i = 0; i < 22; i++) {
+			// the tail thins out behind it
+			float back = i / 22f;
+			float gone = t * 92 - i * 1.6f;
+			if (gone < 0) {
+				break;
+			}
+			int a = Math.round(235 * bright * (1 - back) * (1 - back));
+			g.rect(Math.round(x + way * gone), Math.round(y + gone * 0.46f), i < 2 ? 2 : 1, 1, a << 24 | 0xFFF6DE);
 		}
 	}
 
@@ -146,6 +173,7 @@ public final class Sky {
 			float tw = Math.max(0, (float) Math.sin(time * (0.5 + i % 5 * 0.17) + i * 2.1));
 			g.sprite(star, Noise.unit(i, 1, 41) * w, Noise.unit(i, 2, 41) * h * 0.5f, 1, Math.round(14 + 170 * tw * tw) << 24 | 0xFFF6DE);
 		}
+		falling(g, time, w, h / 2);
 		lanterns(g, atlas, time, lx, ly, ls, false);
 		for (int i = 0; i < TITLE_ISLES.length; i++) {
 			float[] q = TITLE_ISLES[i];

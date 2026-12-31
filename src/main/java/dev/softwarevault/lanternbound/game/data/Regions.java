@@ -85,7 +85,7 @@ public final class Regions {
 				3, List.of("dimwisp", "gravelurk"), "bellghoul", "town", "fireflies", 150, 98,
 				':', 'H', List.of("gravestone", "tree_dead", "rock_s", "grave_cross"), "town", false);
 		add("haybarrow", "Haybarrow", "Fields that forgot the season", EnumSet.of(Island.FARMING_ISLANDS, Island.GARDEN),
-				7, List.of("strawling", "crowbat"), "threshound", "fields", "petals", 94, 64,
+				7, List.of("strawling", "crowbat"), "threshound", "fields", "chaff", 94, 64,
 				'.', 'H', List.of("haybale", "scarecrow", "rock_s", "pumpkin"), "fields", false);
 		add("whisperwood", "Whisperwood", "Where the trees keep the world's memories", EnumSet.of(Island.PARK),
 				11, List.of("barkbeetle", "sporecap", "thornfox"), "mossback", "forest", "spores", 56, 38,
@@ -94,13 +94,13 @@ public final class Regions {
 				15, List.of("moonmoth", "bogged", "antlerling"), "spirit_stag", "lune", "fireflies", 22, 82,
 				'm', 'H', List.of("tree_willow", "mushroom_glow", "rock_mossy"), "lune", true);
 		add("silkthorn", "Silkthorn Hollow", "Webs over everything, and someone weaving still", EnumSet.of(Island.SPIDERS_DEN),
-				15, List.of("spiderling", "webspitter"), "broodguard", "silk", "motes", 112, 146,
+				15, List.of("spiderling", "webspitter"), "broodguard", "silk", "threads+motes", 112, 146,
 				':', 'W', List.of("bush_thorn", "cocoon", "rock_s"), "silk", false);
 		add("anvilheart", "Anvilheart", "The kingdom under the mountain", EnumSet.of(Island.GOLEMFORGE, Island.DEEP_CAVERNS, Island.DWARVEN_MINES, Island.MINESHAFT),
-				19, List.of("rockmite", "goblin_sneak", "glimmer_golem"), "forge_sentinel", "mines", "motes", 200, 134,
+				19, List.of("rockmite", "goblin_sneak", "glimmer_golem"), "forge_sentinel", "mines", "embers", 200, 134,
 				'o', 'W', List.of("ore_rock", "support_beam", "mine_cart", "crate"), "mine", false);
 		add("prismdeep", "Prismdeep", "Caves that split the light", EnumSet.of(Island.CRYSTAL_HOLLOWS),
-				24, List.of("shardcrawler", "prismwisp"), "gem_colossus", "crystal", "motes", 242, 160,
+				24, List.of("shardcrawler", "prismwisp"), "gem_colossus", "crystal", "prisms", 242, 160,
 				'c', 'W', List.of("crystal_s", "crystal_l", "crystal_violet"), "crystal", true);
 		add("mirefen", "Mirefen", "Still water and the folk who wait by it", EnumSet.of(Island.BACKWATER_BAYOU, Island.LOTUS_ATOLL),
 				23, List.of("bogfrog", "mireleech", "lantern_eel"), "gator_knight", "mire", "fireflies", 206, 58,
@@ -109,13 +109,13 @@ public final class Regions {
 				27, List.of("ember_imp", "ash_brute", "magma_blob"), "ashen_champion", "cinder", "ash", 270, 100,
 				'a', 'W', List.of("lava_rock", "basalt", "brazier"), "cinder", false);
 		add("ossuary", "The Ossuary", "Where the old lamplighters rest", EnumSet.of(Island.DUNGEON_HUB, Island.DUNGEON),
-				31, List.of("bone_rattler", "crypt_ghoul", "shade"), "ossuary_knight", "ossuary", "motes", 166, 34,
+				31, List.of("bone_rattler", "crypt_ghoul", "shade"), "ossuary_knight", "ossuary", "wisps+motes", 166, 34,
 				'b', 'W', List.of("pillar", "pillar_broken", "sarcophagus", "bone_pile"), "crypt", false);
 		add("starfall", "Starfall Rim", "The edge of the world, leaking light", EnumSet.of(Island.END),
-				35, List.of("hollowfolk", "void_mote", "wyrmling"), "rimewalker", "starfall", "motes", 284, 32,
+				35, List.of("hollowfolk", "void_mote", "wyrmling"), "rimewalker", "starfall", "stardust", 284, 32,
 				'e', 'W', List.of("end_pillar", "crystal_violet", "obelisk"), "void", false);
 		add("seam", "The Seam", "Where time tore open", EnumSet.of(Island.RIFT),
-				39, List.of("mirror_imp", "tick", "echo_knight"), "paradox", "seam", "motes", 236, 14,
+				39, List.of("mirror_imp", "tick", "echo_knight"), "paradox", "seam", "ticks", 236, 14,
 				'r', 'H', List.of("tree_mirror", "rift_tear", "rock_s"), "rift", false);
 		add("frostbell", "Frostbell", "A bell-town that only wakes in winter", EnumSet.of(Island.WINTER),
 				0, List.of("snowling", "ice_mite"), "rimefang", "frost", "snow", 28, 152,
@@ -125,17 +125,17 @@ public final class Regions {
 				'o', 'W', List.of("still_statue", "pillar", "clock_shard"), "still", false);
 		// not on any map until somebody says its name, and nothing in it wants to fight you
 		add("wickby", "Wickby", "The sixteenth lantern, and the best wicks in the sky", EnumSet.noneOf(Island.class),
-				0, List.of(), "", "wickby", "petals", 22, 118, '.', 'H', List.of("beehive", "stump", "bush", "flower_row", "barrel", "flowers_c", "flowers_a", "bush_berry"), "wickby", true);
+				0, List.of(), "", "wickby", "bees+petals", 22, 118, '.', 'H', List.of("beehive", "stump", "bush", "flower_row", "barrel", "flowers_c", "flowers_a", "bush_berry"), "wickby", true);
 
 		// --- the Night Road: twelve hours under the world, in the order the sun walks them ---
 		hour(1, "gloaming", "The Gloaming Stair", "Where evening steps down into night", EnumSet.of(Island.HUB, Island.PRIVATE_ISLAND),
-				44, List.of("duskmoth", "wickling", "lampwisp"), "old_lamppost", "gloaming", "motes",
+				44, List.of("duskmoth", "wickling", "lampwisp"), "old_lamppost", "gloaming", "dusk",
 				'o', 'W', List.of("star_post", "pillar_broken", "rock_s"), "stair");
 		hour(2, "longtable", "The Long Table", "Supper for a thousand years, going cold", EnumSet.of(Island.FARMING_ISLANDS, Island.GARDEN, Island.BACKWATER_BAYOU),
 				47, List.of("crumbling", "jelly_mold", "spoonbat"), "teapot_tyrant", "supper", "fireflies",
 				'p', 'H', List.of("table_chair", "barrel", "crate"), "table");
 		hour(3, "storybook", "Storybook Vale", "Every bedtime story, waiting for its ending", EnumSet.of(Island.HUB, Island.PARK),
-				50, List.of("inkblot", "paper_crow", "page_soldier"), "grim_quill", "story", "petals",
+				50, List.of("inkblot", "paper_crow", "page_soldier"), "grim_quill", "story", "letters+scraps",
 				's', 'H', List.of("ink_tree", "giant_book", "rock_s"), "book");
 		hour(4, "dreamsea", "The Sea of Sleep", "Shallow water, deep dreams", EnumSet.of(Island.LOTUS_ATOLL, Island.BACKWATER_BAYOU, Island.WINTER),
 				53, List.of("sleepwalker", "dream_jelly", "snore_crab"), "insomniac", "dream", "bubbles",
@@ -144,7 +144,7 @@ public final class Regions {
 				55, List.of("nightfox", "owlet", "bramble_boar"), "gloomhound", "hunt", "fireflies",
 				'm', 'H', List.of("owl_tree", "stump", "mushroom_glow"), "owl");
 		hour(6, "midnight", "The Midnight Market", "Everything is for sale, even the hour", EnumSet.of(Island.DARK_AUCTION, Island.HUB),
-				58, List.of("pickpocket", "lantern_moth", "masker"), "bouncer", "midnight", "motes",
+				58, List.of("pickpocket", "lantern_moth", "masker"), "bouncer", "midnight", "glitter",
 				'=', 'W', List.of("crate", "barrel", "night_stall"), "market");
 		hour(7, "gulf", "The Gulf", "The darkest hour, and something hungry in it", EnumSet.of(Island.END, Island.DUNGEON),
 				60, List.of("gloomling", "nothing", "gulf_eel"), "maw", "gulf", "none",
@@ -153,19 +153,19 @@ public final class Regions {
 				61, List.of("gutworm", "acid_blob"), "maw", "gulf", "bubbles",
 				'u', 'W', List.of("rib_arch", "rock_s"), "belly");
 		hour(8, "nightmill", "The Night Mill", "Where the morning is made", EnumSet.of(Island.DWARVEN_MINES, Island.MINESHAFT, Island.GOLEMFORGE),
-				63, List.of("cogbug", "steam_wisp", "flour_golem"), "overseer", "mill", "motes",
+				63, List.of("cogbug", "steam_wisp", "flour_golem"), "overseer", "mill", "flour",
 				'p', 'W', List.of("crate", "sack_pile", "support_beam"), "mill");
 		hour(9, "wolfhour", "The Fretting Fields", "Every worry walks here at three in the morning", EnumSet.of(Island.SPIDERS_DEN, Island.CRIMSON_ISLE, Island.RIFT),
-				65, List.of("worry", "what_if", "dread_crow"), "doubt", "worry", "ash",
+				65, List.of("worry", "what_if", "dread_crow"), "doubt", "worry", "worries",
 				':', 'H', List.of("worry_tree", "rock_s", "fence_post"), "worry");
 		hour(10, "rimeglass", "Rimeglass Mere", "The coldest hour, and the stars freezing", EnumSet.of(Island.WINTER, Island.MINESHAFT),
-				68, List.of("frostling", "ice_moth", "glass_crab"), "rimeknight", "rime", "snow",
+				68, List.of("frostling", "ice_moth", "glass_crab"), "rimeknight", "rime", "frost+flakes",
 				'*', 'H', List.of("ice_spike", "frost_fern", "rock_s"), "rime");
 		hour(11, "choir", "The Choir Cliffs", "Where the birds rehearse the morning", EnumSet.of(Island.PARK, Island.GALATEA, Island.FARMING_ISLANDS),
-				70, List.of("mute_moth", "shrike", "stoneface"), "silencer", "choir", "petals",
+				70, List.of("mute_moth", "shrike", "stoneface"), "silencer", "choir", "feathers",
 				'o', 'W', List.of("bird_perch", "rock_s", "rock_mossy"), "choir");
 		hour(12, "daybreak", "Daybreak Rim", "The edge of the night, and a door to morning", EnumSet.noneOf(Island.class),
-				73, List.of("nightmoth", "dusk_knight", "falling_star"), "eclipse_guard", "daybreak", "motes",
+				73, List.of("nightmoth", "dusk_knight", "falling_star"), "eclipse_guard", "daybreak", "sunmotes",
 				'e', 'W', List.of("sun_obelisk", "rock_s", "pillar"), "dawn");
 
 		// --- indoors ---

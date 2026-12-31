@@ -53,6 +53,7 @@ public final class Level {
 	private final List<PropInstance> decals = new ArrayList<>();
 	private final Ground groundPicture;
 	private final Lighting lighting;
+	private final Shade shade;
 	/** Extra reach for the hero's light, from whatever walks with them (the sun, mostly). */
 	public float extraLight;
 	/** Seconds left of a boss putting the lights out; the darkness fades in and out around it. */
@@ -120,6 +121,7 @@ public final class Level {
 		}
 		this.groundPicture = new Ground(map, props);
 		this.lighting = new Lighting(atlas);
+		this.shade = new Shade(map);
 		this.fx = new Fx(game);
 	}
 
@@ -930,6 +932,10 @@ public final class Level {
 				d.render(g, d.x - cx, d.y - cy, time);
 			}
 		}
+		boolean awake = !hushed && wash == null;
+		if (awake) {
+			shade.under(g, time, cx, cy);
+		}
 		for (Entity e : entities) {
 			e.renderFloor(g, this, cx, cy, alpha);
 		}
@@ -965,6 +971,9 @@ public final class Level {
 			}
 		}
 		fx.render(g, this, cx, cy, alpha);
+		if (awake && nightShown < 0.4f) {
+			shade.over(g, time, cx, cy);
+		}
 
 		float dark = Math.max(Math.max(map.dark, NIGHT_DARK * Math.max(0, nightShown)), 0.82f * blackoutShown);
 		if (hushed) {
@@ -1021,6 +1030,9 @@ public final class Level {
 				}
 			}
 		}
+		if (awake && blackoutShown < 0.1f) {
+			shade.beams(g, game.atlas(), time, cx, cy);
+		}
 		fx.renderLit(g, this, cx, cy, alpha);
 		if (glowLeft > 0) {
 			// a great light that has just come on, going back to what it always is
@@ -1030,7 +1042,7 @@ public final class Level {
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}
-		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : wash != null || hushed && lift < 0 && look.colour() == Hush.GREY ? "motes" : region.ambience();
+		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : wash != null || hushed && lift < 0 && look.colour() == Hush.GREY ? "motes" : skyNow.equals("held") ? "held" : region.ambience();
 		Ambience.draw(g, game.atlas(), air, time, cx, cy, dark);
 		if (!festExtra.isEmpty() && (!festExtra.equals("fireworks") || nightShown > 0.5f || dark > 0.2f)) {
 			Ambience.draw(g, game.atlas(), calm() && festExtra.equals("fireworks") ? "calm_fireworks" : festExtra, time, cx, cy, dark);

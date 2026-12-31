@@ -11,31 +11,31 @@ public final class News {
 	public record Item(String heading, String text, String face) {
 	}
 
-	public static final String TITLE = "Everybody has a story";
+	public static final String TITLE = "Drawn anew";
 
 	public static final List<Item> ITEMS = List.of(
-			new Item("Everybody has a story",
-					"Five long stories have begun in the sky. Something steals the post, and it honks. Ama wants to walk one last round. And there is an isle that nobody remembers.\n\n"
-							+ "They begin when somebody has something on their mind, and they go on for a good while. The Stories page in the menu knows them all, and what comes next.",
-					"tamsin"),
-			new Item("It happens in front of you",
-					"The story is the one you know. But now people walk over to each other, get a fright, look away and run. The great ones step out into their own scenes, and every chapter begins with a card of its isle.\n\n"
-							+ "Half told is told again: whoever closes the game in the middle of a talk comes back to that talk.",
-					"odile"),
-			new Item("The isles wake up",
-					"Where a lantern has gone out, an isle is grey and hushed. Light it, and you can watch the colour come back, and the hens, the frogs and the people.\n\n"
-							+ "Every isle has an air and a sound of its own. The second half of the story has been built again from the ground up.",
-					"bramble"),
-			new Item("Out on patrol",
-					"There are sixty-five places to fight in now, and you never get the same one twice running. Foes walk round a pond instead of against it.\n\n"
-							+ "And halfway through, something may turn up that nobody planned for. If it honks, let it.",
+			new Item("Drawn anew",
+					"Somebody has gone through every picture in the game with a very fine pencil. It is the same world with the same people in it, and now you can see their buttons.\n\n"
+							+ "Nothing has moved. Your stories go on exactly where you left them.",
+					"posy"),
+			new Item("Everybody you meet",
+					"People have hands, light on their hair and a walk of six steps, and so do you. On their portraits they wear what they wear in the street.\n\n"
+							+ "Look at the animal folk when they talk to you. Some of them have combed their fur for this.",
+					"kettlebell"),
+			new Item("Everything you fight",
+					"The small foes walk instead of sliding. A wyrmling is a dragon now, a crow has feathers, and an old lamppost has had enough of its corner.\n\n"
+							+ "The great ones have been gone over as well, and there is room for their wings now. Mind the wings.",
 					"brin"),
-			new Item("Close one!",
-					"Roll at the very last moment, right through a blow, and your next swing lands twice as well.\n\n"
-							+ "Whoever loses to one of the great foes is told what to do differently. The longest fights have become shorter, and sharper.",
-					"garran"),
-			new Item("Small comforts",
-					"Hold the talk key to hurry through what you have heard before. Pin a quest in the log to keep it on the screen. Turn music and sounds up and down in the settings.\n\n"
-							+ "And once somebody has put the post in order, a letter comes for you every day.",
-					"posy"));
+			new Item("Every isle",
+					"Trees have boughs, bark and roots, and no two of them grow alike. Hedges are made of leaves, and the leaves take on the colour of the place.\n\n"
+							+ "The twelve gates of the night look like the hours they stand for, and islands hang on real rock.",
+					"rue"),
+			new Item("In your hands",
+					"The notice board is cork in a wooden frame. Books are bound in leather. And a letter comes on whatever somebody had lying about: torn paper, a piece of a sack, a slab of stone.\n\n"
+							+ "One of them is a leaf.",
+					"grandmother"),
+			new Item("Over the door",
+					"The name of the game is cut out of lamplight now. Look at the O. It is a lantern, and somebody has lit it.\n\n"
+							+ "There are heaps of cloud under it and a whole town asleep on a rock. It comes past every few minutes.",
+					"odile"));
 }

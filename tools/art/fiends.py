@@ -243,6 +243,11 @@ WEAPONS = {
         "up": (-3, -7, ["..zhhz.", ".zyYYhz", ".hYwYhz", ".zyYYhz", "..zhhz."] + ["...24.."] * 20),
         "hit": (-6, 2, [".zhhz.....", "zyYYhz....", "hYwYhz....", "zyYYhz....", ".zhhz24...", "....24....", ".....24...", ".....24...", "......24..", "......24..", ".......24.", ".......24.", "........24", "........24"]),
     },
+    "cane": {
+        "down": (0, 12, [".zhz..", "zyYhz.", "hYYhz.", ".zhz..", "..24..", "..24..", "..24..", "..24..", "..24..", "..24..", "..24..", "..24.."]),
+        "up": (12, -3, ["..zhz.", ".zyYhz", ".hYYhz", "..zhz.", "..24..", "..24..", ".24...", ".24...", ".24...", "24....", "24...."]),
+        "hit": (-12, 11, [".zhz............", "zyYhz44444444444", "hYYhz22222222222", ".zhz............"]),
+    },
     "lance": {
         "down": (0, -6, ["..9..", ".969.", ".969.", "96799", "96789", ".979.", ".zhz."] + ["..24."] * 22),
         "up": (6, 2, ["..................", ".......999........", "999999966799......", "966666777778z24242", "999999988899......", ".......999........"]),
@@ -423,6 +428,15 @@ LOOKS = {
 PAPER_HAT = (0, -5, [".......55.......", "......5125......", ".....511225.....", "....51112225....", "..551111222355..", ".51111122223335.", "5111111222233335", ".55555555555555."], F.felt("e8dcc0", gleam=0.7))
 LOOKS["page_soldier"] = dict(head="doll", body=F.BODY["scarf"]["l"], sleeve="sleeve", weapon="lance", behind=True, steel=dict(metal("3a3448"), **F.hues("1234", [rgba("ffe08a"), rgba("e0b040"), rgba("b8842a"), rgba("6a4a1c")])),
                              eyes=[(3, 7, ["oo", "oo", "oo"])], on=[PAPER_HAT], pal=tones("f8f0dc", "c8bc9c", "e4d8bc", "c8bc9c", legs="d0c4a4", boots="8a7e66"))
+# he has watched the mill for so long that his hat has grown into his head
+STOVEPIPE = (0, -9, ["..55555555...", ".5122222335..", ".5122222335..", ".5112222335..", ".5122222335..", ".5122222335..", ".5122222335..", ".9677777889..", ".9677777889..",
+                      "555555555555.", "5112222222335", ".55555555555."], dict(F.felt("54382a"), **F.hues("6789", [rgba("ffe9a0"), rgba("e0b040"), rgba("a87a28"), rgba("5a3a18")])))
+LOOKS["overseer"] = dict(head="doll", body=F.BODY["coat"]["l"], legs="coat", sleeve="sleeve", weapon="cane", tall=2,
+                         steel=dict(metal(), y=rgba("d8fff4"), Y=rgba("71d5c2"), h=rgba("d19b2c"), z=rgba("7a5218"), w=rgba("ffffff")),
+                         eyes=[(6, 5, ["ooo", ".w.", ".o."]), (1, 5, ["oo..", ".ZGG", "ZyYG", "ZYyG", ".ZGG", "..Z."])],
+                         on=[STOVEPIPE, (-1, 9, [".55.555.55..", "511211222355", "5.5555555535", "..........5."], F.felt("c8b8a8"))],
+                         pal=tones("e4b494", "6a4a34", "6e4a34", "d8b888", legs="3a2a22", boots="1e1612", Z="7a5218", G="f2ca5c", Y="b8f0e4", y="ffffff"),
+                         over=[(4, 18, ["Z....", ".G..Z", "..GZ."], dict(Z=rgba("a87a28"), G=rgba("ffe08a")))])
 F.ARMS["bone"] = {"l": ["dbbd", ".dbd", ".dbd", ".dbd", "dbbd"]}
 F.SLEEVES["bone"] = str.maketrans("ABCDEabcd", "bbcddbbcd")
 

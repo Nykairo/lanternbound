@@ -270,17 +270,30 @@ def bullet(name, f):
 
 def ice_crystal(f):
     """Winterjaw's crystals: a cluster of three points, catching the light in turn."""
-    p = Pix(13, 17)
-    ice = [_c("4a7aa8"), _c("8ab8e0"), _c("c8e8ff"), _c("ffffff")]
-    for (x, top, w) in ((3, 7, 2), (6, 1, 3), (10, 5, 2)):
-        for y in range(top, 16):
-            hw = min(w, (y - top) // 2 + 1)
-            for xx in range(x - hw, x + hw + 1):
-                p.set(xx, y, ice[1] if xx < x else ice[2] if xx == x else ice[0])
-    glint = (6, 3) if f == 0 else (10, 7)
-    p.set(*glint, ice[3])
-    p.set(glint[0], glint[1] + 1, ice[2])
-    p.outline(_c("1e3450"))
+    p = Pix(19, 23)
+    ice = [_c("24527e"), _c("3f7cb0"), _c("6caade"), _c("a4d4f6"), _c("dcf2ff"), _c("ffffff")]
+    # (foot, lean, half width, height), the ones at the back first; every shard has a lit side, a face and a dark side
+    for (fx, lean, half, tall) in ((4, -3, 1.9, 11), (14.5, 3, 2.1, 13), (9.4, 0.4, 3.1, 19), (6.6, -1.6, 1.6, 7), (12.4, 1.2, 1.5, 6)):
+        for y in range(20 - tall, 21):
+            t = (20 - y) / float(tall)
+            hw = half * (min(1.0, (1 - t) * 3.2) if t > 0.68 else 1.0 - 0.1 * t)
+            mx = fx + lean * t
+            for x in range(int(round(mx - hw)), int(round(mx + hw)) + 1):
+                d = (x - mx) / max(0.7, half)
+                k = 4 if d < -0.3 else 3 if d < 0.28 else 1
+                if t > 0.68:
+                    k += 1 if d < 0.2 else 0
+                p.set(x, y, ice[max(0, min(5, k - (1 if t < 0.2 else 0)))])
+            if t < 0.68:
+                p.set(int(round(mx + half * 0.28)), y, ice[2])
+    for x in range(3, 17):
+        p.set(x, 20, ice[4] if x < 11 else ice[3])
+        if 4 < x < 15:
+            p.set(x, 21, ice[3] if x < 9 else ice[2])
+    (gx, gy) = (8, 5) if f == 0 else (16, 10)
+    for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        p.set(gx + dx, gy + dy, ice[5])
+    p.outline(_c("173352"))
     return p
 
 

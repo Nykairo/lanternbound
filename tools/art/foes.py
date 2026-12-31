@@ -94,7 +94,11 @@ def build(sprites, enemies, bosses):
     import fiends     # whoever has two legs and hands
     import golems     # whoever is made of something heavy
     import vermin     # hounds, beetles, wisps and blobs
+    import winged     # dragons, bats and birds
+    import oddments   # lamps on legs, candle ends, worms and jellyfish
     FOES.update(nightfoes.FOES)
+    FOES.update(winged.FOES)
+    FOES.update(oddments.FOES)
     # these can walk: pictures w0 and on, between one stand and the next
     steps = {}
     for eid in fiends.LOOKS:

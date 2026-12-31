@@ -6,13 +6,12 @@ them on the maps, and says which of them change once the story has been there.
 """
 import math
 
-import numpy as np
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise
+from px import Pix, rgba, mix, hash2, smooth_noise
 import palette as P
 import houses as H
-from houses import tone, GLOW, TIMBER, SLATE, BRICK
-from clay import Clay, fur, rough, both, scales, noise
+from houses import tone, GLOW, TIMBER, SLATE
+from clay import Clay, Mini, fur, rough, both
 
 INK = P.INK
 
@@ -1304,44 +1303,58 @@ def night_moth(f):
 
 
 def rushing_owl(f):
-    """Going past too fast to be anybody in particular."""
-    p = Pix(26, 18)
-    r = ramp("2a2838", "444256", "646278", "8c8a9e", "b4b2c4")
-    p.ellipse(13, 10, 5.5, 3.2, r[2])
-    p.ellipse(18, 9, 3.4, 3, r[3])
-    for k in range(9):
-        y = 8 - (k if f == 0 else -k // 2)
-        for q in range(3):
-            p.set(12 - k // 3 - q, max(1, y + q), r[1 + (q == 0) + (k < 4)])
-            p.set(10 - k // 2 - q, max(1, y + q), r[1 + (q == 0)])
-    for k in range(4):
-        p.set(7 - k, 10 + k // 2, r[1])
-        p.set(7 - k, 11 + k // 2, r[1])
-    p.set(19, 8, STAR[4])
-    p.set(20, 8, STAR[4])
-    p.set(21, 10, P.GOLD[2])
-    p.outline(INK)
+    """Going past too fast to be anybody in particular: a round head, and wings as long as the rest of it."""
+    c = Mini(44, 40, 0.8)
+    r = ramp("221f30", "3a374c", "57546c", "7c7a92", "a4a2b8", "ccc9da")
+    face = ramp("57546c", "8c899e", "bab6c8", "e0dcea")
+    cx, cy = 20.0, 20.0 + (1 if f == 0 else -2)
+    for (o, z, dim) in ((3.0, -6, 0.9), (0.0, 7, 0.0)):
+        sx, sy = cx + 1.0 + o, cy - 1.8
+        for k in range(6):
+            a = -2.5 + k * 0.25 if f == 0 else 2.72 - k * 0.24
+            long = 15.0 - abs(k - 2.4) * 1.2
+            c.limb([(sx, sy, 2.2), (sx + math.cos(a) * long * 0.55, sy + math.sin(a) * long * 0.55, 1.8), (sx + math.cos(a) * long, sy + math.sin(a) * long, 0.8)], r, z=z + k * 0.25, mid=3.4 - k * 0.24 - dim, part=20 + k + int(o) * 4)
+    c.limb([(cx - 9.5, cy + 1.4, 1.3), (cx - 5, cy + 0.6, 2.8), (cx + 1, cy + 0.2, 4.2), (cx + 5, cy - 0.4, 4.0)], r, z=1, mid=2.9, part=1)
+    c.ball(cx + 9.0, cy - 1.4, 4.6, 4.4, r, z=4, mid=3.2, part=2)
+    c.ball(cx + 11.0, cy - 0.8, 2.9, 3.4, face, z=8, rz=1, mid=1.8, part=3)
+    c.limb([(cx + 7.0, cy - 5.0, 0.9), (cx + 5.6, cy - 7.8, 0.6)], r, z=5, mid=2.6, part=4)
+    p = c.done(line=0.42)
+    x, y = c.px(cx + 11.4), c.px(cy - 1.6)
+    p.set(x, y, STAR[4])
+    p.set(x + 1, y, INK)
+    p.set(x, y + 1, STAR[3])
+    p.set(x + 2, y + 1, P.GOLD[3])
+    p.set(x + 2, y + 2, P.GOLD[2])
     return p
 
 
 def rushing_fox(f):
-    p = Pix(30, 16)
-    r = ramp("2a2434", "463c4e", "6a5c6a", "948290", "bcaab4")
-    p.ellipse(14, 8, 6.5, 2.8, r[2])
-    p.ellipse(21, 7, 3, 2.4, r[3])
-    p.hline(23, 26, 8, r[3])
-    p.set(27, 8, INK)
-    p.set(20, 4, r[3])
-    p.set(20, 3, r[2])
-    p.set(22, 4, r[2])
-    for k in range(8):
-        p.set(7 - k, 7 - k // 4 + f, r[2 if k < 5 else 4])
-        p.set(7 - k, 8 - k // 4 + f, r[2 if k < 5 else 4])
-    legs = ((10, 6, 13), (12, 9, 13), (17, 21, 13), (19, 24, 12)) if f == 0 else ((10, 12, 13), (12, 14, 13), (17, 15, 13), (19, 17, 13))
-    for (x0, x1, y1) in legs:
-        p.line(x0, 9, x1, y1, r[1])
-    p.set(22, 6, STAR[4])
-    p.outline(INK)
+    """All of it is legs and tail: stretched out over the grass, and gathered under itself."""
+    c = Mini(46, 29, 0.86)
+    r = ramp("221c2c", "3c3344", "5c5060", "847484", "ac9cac", "d6c8d2")
+    pale = ramp("847484", "ac9cac", "d6c8d2", "f4ecf0")
+    low = 2.4
+    up = low if f == 0 else low - 1.6
+    x0 = 3.0
+    legs = (((23, 12), (29, 14.4), (35, 14.6)), ((21.5, 12), (27, 16), (32.4, 17.6)), ((13, 12), (8, 15), (2.4, 15.6)), ((14.4, 12.4), (10, 16.6), (5, 18.6))) if f == 0 else \
+           (((23, 12), (22, 16.4), (17.6, 18.4)), ((21.6, 12), (24.4, 16.6), (20.8, 19.4)), ((13, 12), (16.4, 16.6), (21, 17.4)), ((14, 12.4), (13.2, 17), (17.4, 19.2)))
+    for k, (a, b, e) in enumerate(legs):
+        c.limb([(a[0] + x0, a[1] + up, 1.7), (b[0] + x0, b[1] + (up + low) * 0.5, 1.1), (e[0] + x0, e[1] + low, 0.75)], r, z=-3 if k % 2 == 0 else 5, mid=1.6 if k % 2 == 0 else 2.6, part=10 + k)
+    # the tail streams out behind
+    c.limb([(11 + x0, 9.4 + up, 1.6), (6 + x0, 8.4 + low + (up - low) * 0.4, 2.7), (1.4 + x0, 8.6 + low - (up - low) * 0.3, 2.0)], r, z=1, mid=2.8, part=2)
+    c.limb([(1.8 + x0, 8.6 + low - (up - low) * 0.3, 1.9), (-2.0 + x0, 9.2 + low - (up - low) * 0.5, 0.8)], pale, z=1.4, mid=2.4, part=3)
+    c.limb([(12 + x0, 10.4 + up, 3.0), (17 + x0, 9.8 + up, 3.3), (23 + x0, 9.4 + up, 3.4)], r, z=2, mid=2.9, look=fur(0.1, 0.5, 4, 5.0, 1.5), part=1)
+    c.limb([(23 + x0, 9 + up, 2.8), (27 + x0, 6.6 + up, 2.4)], r, z=2.4, mid=3.0, part=1)
+    for (o, z) in ((1.6, 2), (0.0, 7)):
+        c.slab([(26.4 + o + x0, 4.8 + up), (25.6 + o + x0, 0.6 + up), (28.8 + o + x0, 3.8 + up)], r, z=z, mid=2.4 + z * 0.12, part=20 + int(o))
+    c.ball(28.6 + x0, 6.6 + up, 3.1, 2.7, r, z=5, mid=3.1, part=4)
+    c.limb([(30.4 + x0, 7.4 + up, 1.6), (34.6 + x0, 8.6 + up, 0.8)], pale, z=5.4, mid=1.8, part=5)
+    p = c.done(line=0.42)
+    x, y = c.px(30.0 + x0), c.px(6.4 + up)
+    p.set(x, y, STAR[4])
+    p.set(x - 1, y - 1, r[0])
+    p.set(x, y - 1, r[0])
+    p.set(c.px(35.2 + x0), c.px(8.4 + up), INK)
     return p
 
 

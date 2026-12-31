@@ -5,7 +5,7 @@ import math
 
 import numpy as np
 
-from px import Pix, mix, rgba, hash2, trim
+from px import Pix, mix, rgba, trim
 import palette as P
 
 INK = P.INK
@@ -46,19 +46,34 @@ def swoosh(facing, kind, frame):
             if deep < 0 or deep > wide:
                 continue
             inner = deep / max(0.8, wide)
-            k = (0.25 + 0.75 * t) * fade
-            if inner > 0.55:
-                k *= 0.55
-            step = max(1, min(4, int(k * 4 + (((x * 2 + y * 3) % 4) + 0.5) / 4)))
+            k = (0.3 + 0.7 * t) * fade
+            # three clear tones one inside the other: the edge itself, the light behind it, and a breath of air
+            if inner > 0.72:
+                k *= 0.34
+            elif inner > 0.4:
+                k *= 0.62
+            elif deep < 1.2 and t > 0.45:
+                k = min(1.0, k * 1.3)
+            step = max(1, min(4, int(round(k * 4))))
             p.set(x, y, (255, 255, 255, 64 * step - 1))
+    # two threads of wind that the blade has pulled loose
+    for (far, start, long) in ((out - thick - 2.2, 0.16, 0.42), (out + 1.8, 0.3, 0.34)):
+        if frame in (1, 2):
+            for i in range(26):
+                a = base + way * (tail + (lead - tail) * (start + long * i / 25.0))
+                x, y = int(SWING / 2 + math.cos(a) * far), int(SWING / 2 + math.sin(a) * far * 0.86)
+                if p.get(x, y)[3] == 0:
+                    p.set(x, y, (255, 255, 255, 88 if 5 < i < 21 else 48))
     return p
 
 
 def puff(f):
-    """A ball of dust that swells and comes apart, lit from the upper left."""
+    """A ball of dust that swells and comes apart into smaller ones, lit from the upper left."""
     p = Pix(14, 14)
     r = (2.4, 3.8, 5.0, 5.8)[f]
-    heads = ((0, 0, r), (-r * 0.45, r * 0.25, r * 0.72), (r * 0.5, -r * 0.1, r * 0.66), (0.1 * r, -r * 0.45, r * 0.6))
+    heads = ((0, 0, r), (-r * 0.45, r * 0.25, r * 0.72), (r * 0.5, -r * 0.1, r * 0.66), (0.1 * r, -r * 0.45, r * 0.6)) if f < 2 else \
+        ((-2.8, 0.9, 2.9), (2.6, 1.4, 2.6), (0.4, -2.6, 2.7), (0.2, 3.4, 1.9)) if f == 2 else \
+        ((-4.4, 1.6, 1.9), (4.0, 2.2, 1.7), (1.2, -4.4, 1.8), (-2.8, -3.6, 1.2), (0.4, 4.6, 1.2))
     for y in range(14):
         for x in range(14):
             dx, dy = x + 0.5 - 7, y + 0.5 - 7
@@ -68,7 +83,7 @@ def puff(f):
                 d = ux * ux + uy * uy
                 if d <= 1 and (best is None or d < best[0]):
                     best = (d, ux, uy)
-            if best is None or (f == 3 and hash2(x, y, 5) < 0.34) or (f == 2 and hash2(x, y, 5) < 0.12):
+            if best is None:
                 continue
             k = 0.78 - best[1] * 0.16 - best[2] * 0.24
             v = 255 if k > 0.86 else 226 if k > 0.68 else 188

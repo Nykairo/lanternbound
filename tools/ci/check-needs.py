@@ -4,7 +4,7 @@ depend on: every "depends" entry of each jar, and of the jars nested inside them
 and new enough. Minecraft, Java and Fabric Loader come from the launcher. Prints the list
 of what is there either way.
 
-    python3 tools/ci/check-needs.py build/libs/lanternbound-1.6.0+26.2.jar build/needs
+    python3 tools/ci/check-needs.py build/libs/lanternbound-1.7.0+26.2.jar build/needs
 """
 import glob
 import io

@@ -437,6 +437,10 @@ CORD = ramp("5e4630", "96784c", "cbad78")
 PALE = rgba("b6ffd0")
 
 
+HOLY = ramp("3a2c22", "6a4e2e", "9c7840", "c8a45c", "e8d090")
+PATCH = ramp("1e2a30", "304650", "4c6a70", "72949a")
+
+
 def sexton(pose):
     """Keeper of the Hush: a hood, a rope and the parish bell. Nobody has seen what is inside the hood."""
     c = Clay(84, 84)
@@ -447,6 +451,11 @@ def sexton(pose):
     hy = 25 - b + (2 if act else 0)
     c.cloth([(hy + 9, cx - 9 + lean * 0.7, cx + 9 + lean * 0.7), (hy + 24, cx - 9 + lean * 0.3, cx + 9 + lean * 0.3), (62, cx - 14 - b * 0.5, cx + 13 + b * 0.5),
              (g + 1, cx - 20 - b, cx + 18 + b)], COWL, folds=6, deep=1.0, phase=0.6, sway=0.5 + b * 0.3, hem=ragged(3, 4))
+    # a woven border a hand above the hem, and what somebody has mended with whatever there was
+    c.cloth([(g - 7, cx - 17.8 - b, cx + 16.4 + b), (g - 4, cx - 18.9 - b, cx + 17.2 + b)], HOLY, z=1.2, mid=2.2, folds=6, deep=1.0, phase=1.8, sway=0.5 + b * 0.3,
+            look=lambda x, y: np.where((np.floor(x) + np.floor(y)) % 4 == 0, 1.2, np.where((np.floor(x) - np.floor(y)) % 4 == 0, -0.9, 0)))
+    c.slab([(cx + 5, g - 21), (cx + 11, g - 22), (cx + 12, g - 14), (cx + 6, g - 13)], PATCH, z=9, mid=2.6, across=0.8, down=0.6)
+    c.slab([(cx - 13, g - 16), (cx - 8.6, g - 16.6), (cx - 8, g - 10), (cx - 12.8, g - 9.6)], COWL, z=9, mid=4.0, across=0.8, down=0.6)
     c.cloth([(hy + 23, cx - 9.6 + lean * 0.3, cx + 9.6 + lean * 0.3), (hy + 26, cx - 9.8 + lean * 0.3, cx + 9.8 + lean * 0.3)], CORD, z=2, mid=1.4)
     c.limb([(cx - 4, hy + 26, 1.3), (cx - 5 - b, hy + 35, 1.1), (cx - 4 - b, hy + 41, 1.7)], CORD, z=9, mid=1.6)
     c.cloth([(hy + 4, cx - 7 + lean, cx + 7 + lean), (hy + 10, cx - 14 + lean, cx + 14 + lean), (hy + 20 + b * 0.5, cx - 17 + lean * 0.7, cx + 17 + lean * 0.7)], COWL, z=7,
@@ -467,6 +476,14 @@ def sexton(pose):
     big_bell(c, hand[0] + 0.5, hand[1] + 1, 17, ang, z=22)
     c.ball(hand[0], hand[1], 2.6, 2.2, P.BONE, z=26, mid=3.2)
     p = c.done()
+    # stitches round the patches
+    for (x0, y0, x1, y1) in ((4, -22, 12, -13), (-14, -17, -8, -9)):
+        for (x, y) in ((x0, y0 + 2), (x0, y0 + 5), (x1, y0 + 2), (x1, y0 + 5), (x0 + 2, y0), (x0 + 5, y0), (x0 + 2, y1), (x0 + 5, y1)):
+            xx, yy = int(cx + x), int(g + y)
+            if p.get(xx, yy)[3]:
+                p.set(xx, yy, CORD[-1])
+    # what looks out of the hood throws a little light on the edge of it
+    forge_light(p, cx + lean - 0.8, hy + 2, 11.5, PALE, 0.2 if not act else 0.32, 7.0)
     for (dx, wide) in ((-3.5, 2), (1.5, 2)):
         ex, ey = int(cx + lean + dx - 0.5), int(hy + 1.5)
         p.rect(ex, ey, wide, 1 if pose != "act" else 2, PALE)
@@ -661,7 +678,7 @@ def vey(pose):
     return p, cx, g
 
 
-COLD = ramp("16151f", "25242f", "393846", "525262", "74758a", "a3a5bb")
+COLD = ramp("12121e", "222434", "373a50", "525870", "7a829c", "b4bed2")
 FLAME = ramp("1a4a9a", "2f86e0", "5ad0ff", "b0f0ff", "ffffff")
 
 
@@ -740,7 +757,50 @@ def cold_forge(pose):
     for dx in (-5, 3):
         p.rect(int(hx + dx), int(hy + 7), 3, 2, FLAME[3])
         p.set(int(hx + dx), int(hy + 7), W)
+        p.hline(int(hx + dx), int(hx + dx) + 2, int(hy + 9), FLAME[1])
+    # the light of the fire on everything round the hatch, and in the cracks it has worked its way out through
+    forge_light(p, cx, my, 23 if hot else 19, FLAME[2], 0.34 if hot else 0.24, 11.0)
+    for (x, y, way) in ((-17, -9, ((1, 1), (0, 1), (1, 1), (1, 0), (0, 1), (1, 1))), (16, 2, ((-1, 1), (0, 1), (-1, 1), (0, 1), (-1, 0), (0, 1), (-1, 1))),
+                        (-14, 11, ((1, 0), (1, 1), (0, 1), (1, 1)))):
+        xx, yy = int(cx + x), int(my + y)
+        for (n, (dx, dy)) in enumerate(way):
+            if p.get(xx, yy)[3]:
+                p.set(xx, yy, FLAME[3] if n in (1, 2, 3) else FLAME[2])
+                p.set(xx, yy + 1, mix(p.get(xx, yy + 1), FLAME[1], 0.5))
+            xx, yy = xx + dx, yy + dy
+    # rivets round the shoulders and on the hammer, each with a light and a shadow of its own
+    for side in (-1, 1):
+        for a in (-2.6, -1.9, -1.2, -0.5):
+            x, y = int(cx + side * 20 + math.cos(a) * 4.6), int(top + 9 + math.sin(a) * 4.2)
+            p.set(x, y, COLD[-1])
+            p.set(x + 1, y + 1, COLD[0])
+    hammer = (ha[0], ha[1] + (4 if not wind else -5))
+    for (dx, dy) in ((-8, -4), (7, -4), (-8, 5), (7, 5)):
+        x, y = int(hammer[0] + dx), int(hammer[1] + dy)
+        if p.get(x, y)[3]:
+            p.set(x, y, COLD[-1])
+            p.set(x + 1, y + 1, COLD[1])
+    # frost on whatever is highest and farthest from the fire
+    for (x0, x1, y0) in ((cx - 25, cx - 16, top + 2), (cx + 16, cx + 25, top + 2), (hx - 11, hx + 9, hy - 5)):
+        for x in range(int(x0), int(x1)):
+            for y in range(int(y0) - 3, int(y0) + 6):
+                if p.get(x, y)[3] and not p.get(x, y - 1)[3] and hash2(x, 3, 9) > 0.35:
+                    p.set(x, y + 1, rgba("cfe8f4") if hash2(x, 4, 9) > 0.4 else rgba("9cc4dc"))
+                    if hash2(x, 5, 9) > 0.6:
+                        p.set(x, y + 2, rgba("9cc4dc"))
+                    break
     return p, cx, g
+
+
+def forge_light(p, cx, cy, r, colour, much, inner=0.0):
+    """Lays the colour of a fire on what is near it, in two steps."""
+    for y in range(int(cy - r), int(cy + r) + 1):
+        for x in range(int(cx - r), int(cx + r) + 1):
+            d = math.hypot(x + 0.5 - cx, (y + 0.5 - cy) * 1.06)
+            if inner < d < r:
+                c = p.get(x, y)
+                if c[3] == 255 and c[:3] != INK[:3]:
+                    p.set(x, y, mix(c, colour, much if d < inner + (r - inner) * 0.45 else much * 0.45))
 
 
 VERDIGRIS = ramp("14291f", "21463a", "32685a", "4e907a", "7dba9a", "b8e2c0")

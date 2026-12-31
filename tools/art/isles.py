@@ -472,25 +472,11 @@ def icon(iid, kind):
 
 def effects(sprites):
     for f in (0, 1):
-        p = Pix(13, 7)
-        body = rgba("161020")
-        wing = rgba("4a3e66")
-        p.ellipse(6, 4, 1.6, 2, body)
-        p.set(5, 2, body)
-        p.set(7, 2, body)
-        p.set(5, 3, P.RED[4])
-        p.set(7, 3, P.RED[4])
-        if f == 0:
-            for i in range(5):
-                p.set(5 - i, 3 - i // 2, wing)
-                p.set(7 + i, 3 - i // 2, wing)
-                p.set(5 - i, 4 - i // 3, wing)
-                p.set(7 + i, 4 - i // 3, wing)
-        else:
-            for i in range(5):
-                p.set(5 - i, 4 + i // 2, wing)
-                p.set(7 + i, 4 + i // 2, wing)
-        sprites["fx.bat.%d" % f] = (p.img, 6, 4)
+        p = Pix(15, 8)
+        p.grid(([".a...........a.", ".aa..b...b..aa.", "aaac.bbbbb.caaa", "acbbbebbbebbbca", "ac.bbbbbbbbb.ca", "c...bbbbbbb...c", ".....bb.bb.....", "......b.b......"],
+                ["...............", ".....b...b.....", ".....bbbbb.....", "..acbebbbebca..", ".aacbbbbbbbcaa.", "aac.cbbbbbc.caa", "ac....b.b....ca", "a.............a"])[f],
+               {"a": rgba("6a5a8e"), "b": rgba("1a1428"), "c": rgba("3a2f56"), "e": P.RED[4]})
+        sprites["fx.bat.%d" % f] = (p.img, 7, 4)
     p = Pix(2, 2)
     p.rect(0, 0, 2, 2, W)
     sprites["fx.confetti"] = (p.img, 1, 1)

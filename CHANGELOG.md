@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.7.0: Drawn Anew
+
+The pictures of the whole game, gone through one by one. About 10,000 of the 11,300 have
+changed: most are drawn from the ground up, and what was good already has got the same light and the
+same fine lines. The style is the one you know, only with more in it. Your saves carry on where they are.
+
+**People**
+
+- Your wanderer, everybody in the streets and the animal folk are new, with hands, folds and
+  light on their hair, and they walk in six steps instead of two.
+- The faces in the dialogue wear what their owners wear: aprons, collars, chains, cloaks with a
+  clasp. Your own does too, in the colours of your skin.
+
+**Foes**
+
+- 69 of the small foes are drawn again. Ghouls, goblins and knights walk, hounds run, beetles crawl.
+  Wyrmlings, bats, crows and owls have real wings, eels swim, the Overseer has got his hat, and the old
+  lamppost has arms.
+- Of the great ones, Winterjaw, the Ink Wolf, Moonhart, Brother Sexton and the Cold Forge have been
+  worked over, and all 27 have room for everything they spread, swing or drag behind them. The dream horses gallop.
+- Swings, smoke, ice and dust are cleaner to read in a busy fight.
+
+**The isles**
+
+- Trees with boughs, bark and roots, each in several shapes, with bushes, flowers, grass, reeds, ferns and
+  mushrooms to go with them. Rocks, crystals, graves, stumps and pumpkins come in shapes too.
+- Hedges made of leaves, and richer soil. What grows takes on a little of the colour of the place it
+  grows in, and snow lies on what stands in snow.
+- The gates of the Night Road look like the twelve hours they stand for.
+- Floating islands hang on blocks of rock with turf over the edge, and clouds are heaps of
+  cloud, in every sky and on the world map.
+
+**What you carry and what you read**
+
+- 133 items, all pets and all hats.
+- Panels have lit frames, woven cloth and brass corners, a chosen row gets a gold ribbon, and skills and
+  food lie in trays that shine when they are ready.
+- The notice board is cork in a wooden frame. Books have leather covers, clean pages and a
+  ribbon. Letters come on torn paper, sackcloth, dark paper with a gold line, a slab of stone or a leaf,
+  depending on who wrote them.
+- A new title page: a name cut out of lamplight, with a lantern for its O that is really lit, a town
+  asleep on its rock and a sea of cloud. The icon and the installer match it.
+
+**Fixed**
+
+- The ribbon round Ama's letters no longer hangs over the first line.
+- Great foes with wide wings are no longer cut off at the edge.
+- The hammer on the anvils of the Last Verse has got its head back.
+
 ## 1.6.0: Everybody Has a Story
 
 The story is the one you know, told a good deal better, and there is a lot more around it.

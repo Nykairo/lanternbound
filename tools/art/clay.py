@@ -239,6 +239,35 @@ class Clay:
         return p
 
 
+class Mini(Clay):
+    """The same table with everything on it a little smaller (or larger): shapes are given at their full size."""
+
+    def __init__(self, w, h, scale):
+        super().__init__(int(math.ceil(w * scale)), int(math.ceil(h * scale)))
+        self.s = scale
+
+    def px(self, v):
+        """Which pixel a place at full size falls on."""
+        return int(math.floor(v * self.s))
+
+    def _less(self, kw):
+        return {k: v * self.s if k in ("z", "rz") and v is not None else v for k, v in kw.items()}
+
+    def ball(self, cx, cy, rx, ry, ramp, **kw):
+        s = self.s
+        return super().ball(cx * s, cy * s, rx * s, ry * s, ramp, **self._less(kw))
+
+    def limb(self, pts, ramp, **kw):
+        return super().limb([tuple(v * self.s for v in q) for q in pts], ramp, **self._less(kw))
+
+    def slab(self, pts, ramp, **kw):
+        return super().slab([tuple(v * self.s for v in q) for q in pts], ramp, **self._less(kw))
+
+    def cloth(self, rows, ramp, hem=None, **kw):
+        s = self.s
+        return super().cloth([tuple(v * s for v in q) for q in rows], ramp, hem=None if hem is None else lambda x: hem(x / s) * s, **self._less(kw))
+
+
 def joint(x0, y0, x1, y1, a, b, side):
     """The knee between a hip and a foot, for bones of length a and b, bent to one side (-1 or 1)."""
     dx, dy = x1 - x0, y1 - y0

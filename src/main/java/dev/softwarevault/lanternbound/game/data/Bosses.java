@@ -119,7 +119,7 @@ public final class Bosses {
 				stage(0.5f, 1.05f, 1.2f, "Stay inside the web, little ones. Stay safe.",
 						web(4, 10), leap(30, 14, "b_web"), wave(20, 4, 68, "b_web"), summon("webspitter", 2)));
 
-		add("cold_forge", "The Cold Forge", "Heart of Anvilheart", "anvilheart", 22, 20f, 1.05f, 1.3f, 16, 14, Style.HOVER, 'o', 'W', "boss",
+		add("cold_forge", "The Cold Forge", "Heart of Anvilheart", "anvilheart", 22, 18f, 1.08f, 1.3f, 16, 14, Style.HOVER, 'o', 'W', "boss",
 				stage(1f, 1.35f, 1f, "",
 						plates(1, 1.15f), slam(3, 28, 0.8f), fan(3, 20, 140, 3, "b_ember"), summon("rockmite", 4)),
 				stage(0.6f, 1.15f, 1f, "",
@@ -204,7 +204,7 @@ public final class Bosses {
 				stage(0.5f, 1.05f, 1f, "A GATE MUST BE A GATE.",
 						keys(5, 72, 1f, "b_key"), sweep(2, 4, 1.5f, "b_key"), rain(7, 22, 0.9f), summon("lampwisp", 2)));
 
-		add("gobbler", "The Gobbler", "It Lives Under the Table", "longtable", 49, 25f, 1.05f, 1.2f, 15, 34, Style.CHASE, 'p', 'H', "boss_night",
+		add("gobbler", "The Gobbler", "It Lives Under the Table", "longtable", 49, 23f, 1.08f, 1.2f, 15, 34, Style.CHASE, 'p', 'H', "boss_night",
 				stage(1f, 1.25f, 1f, "",
 						feast(3, "morsel"), charge(200, 2), fan(7, 70, 100, 2, "b_crumb"), leap(30, 14, "b_crumb")),
 				stage(0.5f, 1f, 1.2f, "MORE. MORE. MORE.",
@@ -236,7 +236,7 @@ public final class Bosses {
 				stage(0.3f, 0.95f, 1.1f, "SOMEBODY. PLEASE.",
 						sold(6, 6.5f, "b_coin"), spiral(6, 4, 2.6f, 98, "b_note"), rain(8, 22, 0.9f)));
 
-		add("gulp", "The Gulp", "Hunger at the Seventh Hour", "belly", 62, 28f, 1.05f, 1.2f, 18, 0, Style.ROOTED, 'u', 'W', "boss_night",
+		add("gulp", "The Gulp", "Hunger at the Seventh Hour", "belly", 62, 24f, 1.12f, 1.2f, 18, 0, Style.ROOTED, 'u', 'W', "boss_night",
 				stage(1f, 1.25f, 1f, "",
 						swallow(3, 60), ring(20, 70, "b_acid"), rain(8, 22, 0.95f), summon("gutworm", 2)),
 				stage(0.6f, 1.05f, 1f, "",
@@ -244,7 +244,7 @@ public final class Bosses {
 				stage(0.3f, 0.95f, 1f, "COLD. SO COLD.",
 						swallow(4, 82), curtain(13, 2, 82, "b_acid"), nova(76), dark(5)));
 
-		add("dawnmaker", "The Dawnmaker", "Engine of the Morning", "nightmill", 65, 28f, 1.05f, 1.4f, 16, 16, Style.HOVER, 'p', 'W', "boss_night",
+		add("dawnmaker", "The Dawnmaker", "Engine of the Morning", "nightmill", 65, 25f, 1.12f, 1.4f, 16, 16, Style.HOVER, 'p', 'W', "boss_night",
 				stage(1f, 1.25f, 1f, "",
 						cogs(2, 90, 7), sweep(3, 4, 1.5f, "b_gear"), fan(5, 50, 120, 3, "b_steam"), summon("cogbug", 4)),
 				stage(0.6f, 1.05f, 1f, "",
@@ -266,7 +266,7 @@ public final class Bosses {
 				stage(0.55f, 1.05f, 1.1f, "HUSH NOW. FREEZE.",
 						rime(3, 38, 11), spiral(6, 4, 2.5f, 96, "b_flake"), curtain(13, 2, 80, "b_flake"), summon("ice_moth", 3), nova(72)));
 
-		add("the_hush", "The Hush", "the Silence Before Dawn", "choir", 72, 24.5f, 1.1f, 1.25f, 14, 46, Style.ORBIT, 'o', 'W', "boss_night",
+		add("the_hush", "The Hush", "the Silence Before Dawn", "choir", 72, 21.5f, 1.14f, 1.25f, 14, 46, Style.ORBIT, 'o', 'W', "boss_night",
 				stage(1f, 1.2f, 1f, "",
 						silence(2.5f), wave(32, 4, 86, "b_hush"), fan(5, 40, 124, 3, "b_hush"), summon("mute_moth", 2), teleport()),
 				stage(0.6f, 1.05f, 1f, "",

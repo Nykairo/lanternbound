@@ -273,6 +273,7 @@ final class Hazards {
 		private void scorch(Boss boss, Level level, float m) {
 			for (Entity e : level.entities) {
 				if (e instanceof Hero h && !h.down() && floorDist(h.x - x, h.y - y) < r + h.radius * 0.5f) {
+					h.grazing = m < mult * 1.5f;
 					if (boss.hurtAt(level, h, x, y, m, 60)) {
 						h.ignite(Math.max(1, Math.round(boss.attack() * 0.08f)), 2f);
 					}
@@ -362,6 +363,7 @@ final class Hazards {
 			for (Entity e : level.entities) {
 				if (e instanceof Hero h && !h.down() && bite <= 0 && floorDist(h.x - x, h.y - y) < 6 + h.radius) {
 					bite = 0.7f;
+					h.grazing = true;
 					boss.hurtAt(level, h, x, y, mult, 140);
 				}
 			}
@@ -1294,6 +1296,7 @@ final class Hazards {
 				bite = 0.8f;
 				for (Entity e : level.entities) {
 					if (e instanceof Hero h && !h.down() && outside(h.x, h.y, 0)) {
+						h.grazing = true;
 						boss.hurtAt(level, h, h.x, h.y - 1, mult, 0);
 						level.fx.puff(h.x, h.y - 10, 0xFF2A2848);
 					}

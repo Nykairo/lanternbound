@@ -799,7 +799,7 @@ class UiTourTest {
 			waitFor(() -> bot.world().inArena(), 600);
 			bot.ticks(240);
 			snap("25-boss");
-			show(new DefeatScene(g, "Brother Sexton", () -> {
+			show(new DefeatScene(g, "Brother Sexton", dev.softwarevault.lanternbound.game.content.Lessons.about(dev.softwarevault.lanternbound.game.data.BossDef.Move.Kind.TOLL), () -> {
 			}, () -> {
 			}), "26-defeat", 40);
 			show(new ResultsScene(g, "Brother Sexton is at rest", "A good fight", 1234, Map.of("honey_bread", 3, "twig_sword", 1), true, () -> {

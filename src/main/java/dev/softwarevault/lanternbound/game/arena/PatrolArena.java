@@ -435,7 +435,7 @@ public final class PatrolArena extends Arena {
 		if (surprise != null && !surprise.done) {
 			surprise.render(g, alpha);
 		}
-		if (endClock >= 0) {
+		if (endClock >= 0 && !over) {
 			float a = Math.min(1, endClock / 0.6f);
 			String big = won ? "Cleared!" : "Knocked out";
 			int bw = f.bigWidth(big, 2);

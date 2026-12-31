@@ -292,7 +292,7 @@ class MouseTest {
 			assertFalse(bot.game.showing(menu), "the right button closes " + menu.getClass().getSimpleName());
 		}
 		boolean[] went = {false};
-		DefeatScene lost = new DefeatScene(bot.game, "a mirror", () -> went[0] = true, () -> went[0] = true);
+		DefeatScene lost = new DefeatScene(bot.game, "a mirror", "It does what you do.", () -> went[0] = true, () -> went[0] = true);
 		bot.game.push(lost);
 		bot.ticks(60);
 		bot.game.rightClick();

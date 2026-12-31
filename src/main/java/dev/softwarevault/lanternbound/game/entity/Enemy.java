@@ -241,6 +241,8 @@ public class Enemy extends Actor {
 		}
 		float rr = radius + t.radius + 2;
 		if (Math.abs(t.x - x) < rr && Math.abs(t.y - y) < rr && distTo(t) < rr && z < 10) {
+			// some of them hurt just by being there
+			t.grazing = def.ai() == Ai.WISP || def.ai() == Ai.SWARM;
 			hit(level, t, 1f, 120);
 			touchedThisAct = true;
 			if (def.ai() == Ai.WISP || def.ai() == Ai.SWARM) {

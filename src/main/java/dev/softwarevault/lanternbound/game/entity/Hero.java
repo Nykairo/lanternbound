@@ -157,6 +157,46 @@ public class Hero extends Actor {
 		return state == State.ATTACK || state == State.ROLL || state == State.CAST;
 	}
 
+	/** Seconds left in which the next swing gets something extra, for a dodge at the very last moment. */
+	private float counter;
+	/** The swing that is going on right now has it. */
+	private boolean countering;
+	/** This roll has had its praise already. */
+	private boolean praised;
+	/** Set by whatever hurts all the time, like fire on the ground: rolling through that is nothing to be proud of. */
+	boolean grazing;
+	private static final int CLEAN = 0xFFBEEBFF;
+	private static final String[] PRAISE = {"Close one!", "Too slow!", "Missed!", "Clean!"};
+
+	/** Whether a dodge has just gone well and the next swing will show it. */
+	public boolean ready() {
+		return counter > 0;
+	}
+
+	private void dodged(Level level) {
+		boolean nothing = grazing || praised;
+		grazing = false;
+		if (nothing) {
+			return;
+		}
+		praised = true;
+		counter = 1.8f;
+		spark = Math.min(stats.maxSpark, spark + 10);
+		SaveGame s = level.hero == this ? level.game.save() : null;
+		// the first few times it says what it is good for
+		boolean fresh = s != null && s.stats.get("dodges") < 4;
+		level.fx.text(x, y - 34, fresh ? "Close one! Hit back!" : PRAISE[level.rng.nextInt(PRAISE.length)], CLEAN, fresh ? 1.4f : 0.9f);
+		level.fx.ring(x, y - 6, 24, CLEAN);
+		level.fx.sparks(x, y - 10, 8, CLEAN);
+		level.game.audio().play("chime", 0.45f, 1.5f);
+		if (level.hero == this) {
+			level.slow = Math.max(level.slow, 0.24f);
+			if (s != null) {
+				s.stats.add("dodges", 1);
+			}
+		}
+	}
+
 	public boolean rolling() {
 		return state == State.ROLL;
 	}
@@ -205,6 +245,12 @@ public class Hero extends Actor {
 		tickEmote(dt);
 		sinceHurt += dt;
 		stateTime += dt;
+		if (counter > 0) {
+			counter -= dt;
+			if (level.rng.nextFloat() < dt * 16) {
+				level.fx.sparks(x + level.rng.range(-7f, 7f), y - level.rng.range(2f, 16f), 1, CLEAN);
+			}
+		}
 		rollCooldown -= dt;
 		itemCooldown -= dt;
 		namelessTime -= dt;
@@ -353,6 +399,8 @@ public class Hero extends Actor {
 		combo = step;
 		buffered = false;
 		hitThisSwing.clear();
+		countering = counter > 0;
+		counter = 0;
 		if (Math.abs(moveX) + Math.abs(moveY) > 0) {
 			facing = facingOf(moveX, moveY, facing);
 		}
@@ -363,7 +411,7 @@ public class Hero extends Actor {
 		}
 		noise++;
 		level.game.audio().play(step == 2 ? "swing_heavy" : "swing", 0.6f, 0.95f + step * 0.06f + level.rng.range(-0.04f, 0.04f));
-		level.fx.swoosh(this, facing, step, Mth.lerpColor(0xFF000000 | Blades.color(data.weapon), 0xFFFFFFFF, 0.45f));
+		level.fx.swoosh(this, facing, step, countering ? CLEAN : Mth.lerpColor(0xFF000000 | Blades.color(data.weapon), 0xFFFFFFFF, 0.45f));
 	}
 
 	/** Half the angle of a plain and of a heavy swing, and the time the blade takes for it; matches tools/art/sparks.py. */
@@ -445,18 +493,22 @@ public class Hero extends Actor {
 				continue;
 			}
 			hitThisSwing.add(e);
-			strike(level, e, combo == 2 ? 1.5f : 1f, combo == 2 ? 170 : 110);
+			strike(level, e, (combo == 2 ? 1.5f : 1f) * (countering ? 1.35f : 1), combo == 2 ? 170 : 110, countering ? 100 : stats.crit);
 		}
 	}
 
 	/** One blow against a foe: damage, knockback, effects and on-hit perks. */
 	public void strike(Level level, Enemy e, float mult, float knock) {
+		strike(level, e, mult, knock, stats.crit);
+	}
+
+	private void strike(Level level, Enemy e, float mult, float knock, int crit) {
 		float atk = stats.atk * (1 + (atkBuffTime > 0 ? atkBuff : 0));
 		SaveGame save = level.game.save();
 		if (save != null && !(e instanceof Boss)) {
 			mult *= Bestiary.edge(save, e.def.id());
 		}
-		Damage.Hit hit = Damage.roll(atk, mult, e.defense(), level(), stats.crit, level.rng);
+		Damage.Hit hit = Damage.roll(atk, mult, e.defense(), level(), crit, level.rng);
 		float dx = e.x - x;
 		float dy = e.y - y;
 		float d = Math.max(1, (float) Math.sqrt(dx * dx + dy * dy));
@@ -491,6 +543,7 @@ public class Hero extends Actor {
 		facing = facingOf(dx, dy, facing);
 		state = State.ROLL;
 		stateTime = 0;
+		praised = false;
 		noise++;
 		invulnerable = Math.max(invulnerable, 0.2f);
 		rollCooldown = 0.45f * (1 - stats.dodge) + ROLL_TIME;
@@ -760,9 +813,14 @@ public class Hero extends Actor {
 
 	@Override
 	public boolean hurt(Level level, int amount, float knockX, float knockY, boolean crit) {
-		if (state == State.DOWN || state == State.ROLL && stateTime < 0.2f) {
+		if (state == State.DOWN) {
 			return false;
 		}
+		if (state == State.ROLL && stateTime < 0.2f) {
+			dodged(level);
+			return false;
+		}
+		grazing = false;
 		boolean hit = super.hurt(level, amount, knockX, knockY, crit);
 		if (hit) {
 			invulnerable = 0.7f;

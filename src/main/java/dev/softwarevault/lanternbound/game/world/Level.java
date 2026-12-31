@@ -44,6 +44,8 @@ public final class Level {
 	public Hero hero;
 	public float time;
 	public int hitstop;
+	/** Seconds of everything going slowly, for a moment that deserves it. */
+	public float slow;
 	public int viewW = 320;
 	public int viewH = 180;
 
@@ -767,6 +769,10 @@ public final class Level {
 		if (!pending.isEmpty()) {
 			entities.addAll(pending);
 			pending.clear();
+		}
+		if (slow > 0) {
+			slow -= dt;
+			dt *= 0.35f;
 		}
 		time += dt;
 		camera.steady = !game.settings().screenShake || calm();

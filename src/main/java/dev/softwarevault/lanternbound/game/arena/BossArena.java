@@ -6,6 +6,7 @@ import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.content.Rematch;
+import dev.softwarevault.lanternbound.game.content.Lessons;
 import dev.softwarevault.lanternbound.game.data.BossDef;
 import dev.softwarevault.lanternbound.game.data.Bosses;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -143,6 +144,10 @@ public final class BossArena extends Arena {
 		if (boss.awake() && !stopped && endClock < 0) {
 			watch += dt;
 		}
+		if (level.hero.hp < healthy && boss.doing() != null) {
+			pain.merge(boss.doing(), healthy - level.hero.hp, Integer::sum);
+		}
+		healthy = level.hero.hp;
 		if (endClock >= 0) {
 			endClock += dt;
 			if (endClock > (won ? 2.2f : 1.6f) && !over) {
@@ -165,11 +170,19 @@ public final class BossArena extends Arena {
 		}
 	}
 
+	/** How often each boss has won in a row since the game was started, so nobody is told the same thing twice. */
+	private static final Map<String, Integer> LOST = new java.util.HashMap<>();
+	/** What the hero has lost so far, by what the boss was doing at the time. */
+	private final Map<BossDef.Move.Kind, Integer> pain = new java.util.EnumMap<>(
+			BossDef.Move.Kind.class);
+	private int healthy;
+
 	private void finish(WorldScene world) {
 		Game game = level.game;
 		SaveGame save = game.save();
 		if (!won) {
-			game.push(new DefeatScene(game, def.name(),
+			int lost = LOST.merge(bossId, 1, Integer::sum);
+			game.push(new DefeatScene(game, def.name(), Lessons.after(def, pain, lost),
 					() -> world.startArena(new BossArena(bossId, after, rematch)),
 					() -> {
 						world.leaveArena();
@@ -179,6 +192,7 @@ public final class BossArena extends Arena {
 					}));
 			return;
 		}
+		LOST.remove(bossId);
 		if (rematch) {
 			finishRematch(world, game, save);
 			return;
@@ -262,7 +276,7 @@ public final class BossArena extends Arena {
 		if (rematch && boss.awake()) {
 			stopwatch(g, f);
 		}
-		if (endClock >= 0) {
+		if (endClock >= 0 && !over) {
 			float a = Math.min(1, endClock / 0.8f);
 			String big = won ? "Victory" : "Fallen";
 			int bw = f.bigWidth(big, 3);

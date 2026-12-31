@@ -152,6 +152,7 @@ brin: You look like you've been in a scrap or two now. Good. Here's a patrol bad
 ! give honey_bread 2
 brin: The post beside me sends you out. Clear the waves, keep what drops. Garran turns materials into gear at his forge.
 brin(happy): A few lessons. {key:attack} swings, {key:dodge} rolls you right through a hit, and number keys use skills once you learn them.
+brin: Roll at the very last moment and they'll be so surprised that your next swing lands twice as well. I don't know why. It just does.
 brin: Red on the ground means something big is about to land there. Don't be standing in it. That's the whole lesson.
 brin: Harder patrols open once an area's big trouble is dealt with. Every isle has a patrol post like this one.
 

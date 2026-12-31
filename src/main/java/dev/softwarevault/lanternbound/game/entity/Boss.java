@@ -104,6 +104,12 @@ public final class Boss extends Enemy {
 	private float recoverFor = 0.45f;
 	private int stage;
 	private Move move;
+
+	/** What it is doing, or was doing last; shots go on flying after the move that sent them. */
+	public Move.Kind doing() {
+		return move == null ? null : move.kind();
+	}
+
 	private int lastMove = -1;
 	/** The first move of every stage is the boss's own. */
 	private boolean opener = true;

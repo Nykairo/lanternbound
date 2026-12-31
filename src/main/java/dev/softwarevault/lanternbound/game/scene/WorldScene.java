@@ -650,6 +650,9 @@ public final class WorldScene extends Scene {
 		};
 	}
 
+	/** People a scene has called for who wouldn't be here otherwise; they leave when it ends. */
+	public final Set<String> brought = new java.util.HashSet<>();
+
 	/** Re-evaluates which people are around and who has something to say. */
 	public void refreshNpcs() {
 		syncSun();
@@ -692,6 +695,7 @@ public final class WorldScene extends Scene {
 					npc.lift = Integer.parseInt(rule.substring(5));
 				}
 			}
+			present |= brought.contains(npc.def.id());
 			npc.hidden = !present;
 			npc.solid = present && (npc != pursuit.runner());
 			npc.main = !mark.isEmpty();
@@ -1071,6 +1075,10 @@ public final class WorldScene extends Scene {
 			camera = null;
 			cinema = false;
 			level.clearApparitions();
+			if (!brought.isEmpty()) {
+				brought.clear();
+				refreshNpcs();
+			}
 			if (arena == null) {
 				level.lookAt(level.hero.x, level.hero.y, 0);
 			}

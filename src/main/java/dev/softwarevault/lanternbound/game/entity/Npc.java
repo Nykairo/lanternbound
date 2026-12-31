@@ -58,10 +58,19 @@ public final class Npc extends Entity {
 		this.clock = (x * 0.13f + y * 0.07f) % 3f;
 	}
 
-	/** Scripts can walk people around; returns true while still on the way. */
+	/** Scripts can walk people around. */
 	public void walkTo(float x, float y) {
+		walkTo(x, y, STROLL);
+	}
+
+	private static final float STROLL = 52;
+	private float scriptSpeed = STROLL;
+
+	/** @param speed in pixels a second; from a certain haste on it raises dust */
+	public void walkTo(float x, float y, float speed) {
 		scriptTargetX = x;
 		scriptTargetY = y;
+		scriptSpeed = speed;
 	}
 
 	public boolean walking() {
@@ -170,7 +179,10 @@ public final class Npc extends Entity {
 				scriptTargetX = Float.NaN;
 				walking = false;
 			} else {
-				float step = Math.min(d, 52 * dt);
+				float step = Math.min(d, scriptSpeed * dt);
+				if (scriptSpeed > 100 && level.rng.nextFloat() < dt * 9) {
+					level.fx.dust(x, y);
+				}
 				x += dx / d * step;
 				y += dy / d * step;
 				facing = Actor.facingOf(dx, dy, facing);

@@ -537,7 +537,7 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				Npc npc = level.npc(a[0]);
 				if (npc != null) {
 					npc.hidden = false;
-					npc.walkTo(Integer.parseInt(a[1]) * Level.T + Level.T / 2f, Integer.parseInt(a[2]) * Level.T + Level.T - 2);
+					npc.walkTo(Integer.parseInt(a[1]) * Level.T + Level.T / 2f, Integer.parseInt(a[2]) * Level.T + Level.T - 2, a.length > 3 ? Float.parseFloat(a[3]) : 52);
 				}
 			}
 			case "feel" -> {
@@ -616,10 +616,13 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				});
 				return true;
 			}
-			case "put" -> {
-				// already standing there when the lights come up
+			case "put", "bring" -> {
+				// already standing there when the lights come up; somebody who is brought stays until the scene is over, whoever they are
 				Npc npc = level.npc(a[0]);
 				if (npc != null) {
+					if (cmd.name().equals("bring")) {
+						world.brought.add(a[0]);
+					}
 					npc.hidden = false;
 					npc.x = npc.prevX = Integer.parseInt(a[1]) * Level.T + Level.T / 2f;
 					npc.y = npc.prevY = Integer.parseInt(a[2]) * Level.T + Level.T - 2;
@@ -730,7 +733,10 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				game.push(new RetireScene.Confirm(game));
 				return false;
 			}
-			case "refresh" -> world.refreshNpcs();
+			case "refresh" -> {
+				world.brought.clear();
+				world.refreshNpcs();
+			}
 			case "banner" -> world.banner(a[0].replace('_', ' '), Script.rest(a, 1));
 			case "secret" -> game.findSecret(a[0]);
 			case "daily" -> s.world.marks.put("daily." + a[0], String.valueOf(game.day()));

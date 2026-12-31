@@ -121,7 +121,7 @@ class LocalsTest {
 				level.tick(1 / 60f);
 			}
 			for (Animal a : all) {
-				assertTrue(!a.gone() || level.hero.distTo(a) < 260, region + ": the " + a.kind.id() + " never came back");
+				assertTrue(!a.gone() || a.watched(level.hero), region + ": the " + a.kind.id() + " never came back");
 				assertTrue(a.gone() || a.fleeing() || level.pw > a.x && a.x > 0 && level.ph > a.y && a.y > 0, region + ": the " + a.kind.id() + " left the map");
 			}
 			for (Entity e : level.entities) {

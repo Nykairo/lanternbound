@@ -388,10 +388,18 @@ goose: Honk.
 ~: (Duchess is heading for the {gold}Seam{/}.)
 
 === goose_7_seam
+! bring linnet 38 20
+! stroll linnet 23 23 165
 ~: Somebody runs past you. Very fast, with one hand on her bag. She goes behind a mirror tree, and comes out from behind a different one, and runs past you again.
+! bring linnet 38 24
+! stroll linnet 23 20 165
 linnet(worried): Sorry! Can't stop! I'm late!
+! bring linnet 38 21
+! stroll linnet 23 24 165
 ~: And again. She hasn't noticed that it's the same tree. She hasn't noticed that it's the same you.
+! refresh
 ~: The Seam is sewn shut, but it's still full of mirrors. If you only ever run straight on in here, you never get anywhere at all.
+! face goose hero
 goose: Honk.
 ~: Duchess puts her head down. She's been trying this on her own for weeks. It takes two. ({gold}Get in the courier's way{/}. She'll go round you, at first.)
 ! flag goose.loop

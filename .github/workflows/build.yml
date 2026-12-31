@@ -38,7 +38,9 @@ jobs:
 
       - name: Build and test
         id: gradle
-        run: ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
+        run: |
+          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
+          test "${PIPESTATUS[0]}" -eq 0
         continue-on-error: true
 
       - name: Play it in a real client

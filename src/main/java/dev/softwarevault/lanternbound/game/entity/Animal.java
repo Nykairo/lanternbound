@@ -58,6 +58,11 @@ public final class Animal extends Entity {
 		return mood == Mood.AWAY;
 	}
 
+	/** Whether somebody stands too close to where it lives for it to come home. */
+	public boolean watched(Hero h) {
+		return h != null && h.distTo(homeX, homeY) <= Math.max(150, kind.shy() * 3);
+	}
+
 	/** Off it goes, away from (fx, fy). */
 	public void startle(Level level, float fx, float fy) {
 		if (mood == Mood.AWAY || mood == Mood.GONE) {
@@ -85,7 +90,7 @@ public final class Animal extends Entity {
 		if (mood == Mood.GONE) {
 			away -= dt;
 			// back home, but never under anybody's nose
-			if (away <= 0 && (h == null || h.distTo(homeX, homeY) > Math.max(150, kind.shy() * 3))) {
+			if (away <= 0 && !watched(h)) {
 				x = prevX = homeX;
 				y = prevY = homeY;
 				z = 0;

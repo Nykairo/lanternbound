@@ -39,7 +39,7 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll", "loom", "fade", "lift", "critter");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll", "bring", "loom", "fade", "lift", "critter");
 	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey", "moths", "notes", "leaves", "hunt");
 	private static final Set<String> WILD = new java.util.HashSet<>();
 
@@ -236,7 +236,7 @@ class ContentTest {
 			case "lift" -> check(a.length == 2 && Npcs.exists(a[0]) && a[1].matches("\\d+"), where + ": !lift WHO PIXELS");
 			case "fade" -> check(a.length >= 1 && Bosses.exists(a[0]) && (a.length == 1 || a.length == 2 && Set.of("up", "smoke").contains(a[1])), where + ": !fade BOSS [up|smoke]");
 			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");
-			case "put", "stroll" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !" + cmd.name() + " WHO X Y");
+			case "put", "stroll", "bring" -> check((a.length == 3 || a.length == 4 && cmd.name().equals("stroll") && a[3].matches("\\d+")) && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !" + cmd.name() + " WHO X Y");
 			case "colour" -> check(a.length == 2 && a[0].matches("\\d+") && a[1].matches("\\d+"), where + ": !colour X Y");
 			case "deed" -> check(a.length >= 1 && questWants(a[0]), where + ": !deed " + (a.length > 0 ? a[0] : "?") + " that no quest is waiting for");
 			case "travel" -> check(a.length >= 1 && Regions.exists(a[0]), where + ": !travel unknown region");

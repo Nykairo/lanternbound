@@ -25,7 +25,7 @@ NPC = {
     "rook": dict(skin="tan", hair=rgba("cfcdd6"), clothes=rgba("7c4a31"), legs=rgba("3a2a24"), extra=["beard", "cane"], hairstyle="bald", age=1),
     "sexton": dict(skin="pale", hair=rgba("3a3444"), clothes=rgba("2c2838"), legs=rgba("1c1a24"), extra=["hood"], hairstyle="hood"),
     "ashlo": dict(skin="tan", hair=rgba("5c596b"), clothes=rgba("807d8f"), legs=rgba("3d3a4a"), extra=["hood"], hairstyle="hood"),
-    "townsfolk_a": dict(skin="tan", hair=rgba("4a3424"), clothes=rgba("b25a17"), legs=rgba("3a2a24"), extra=["cap"], hairstyle="short"),
+    "townsfolk_a": dict(skin="tan", hair=rgba("a8a2a6"), clothes=rgba("b25a17"), legs=rgba("3a2a24"), extra=["cap", "beard_short"], hairstyle="short", age=1),
     "townsfolk_b": dict(skin="fair", hair=rgba("c78f55"), clothes=rgba("e4e2ee"), legs=rgba("6a5a5a"), extra=["chef", "apron"], hairstyle="short"),
     "townsfolk_c": dict(skin="brown", hair=rgba("2a1a16"), clothes=rgba("47445f"), legs=rgba("22243f"), extra=["helmet"], hairstyle="short"),
     "tuck": dict(skin="tan", hair=rgba("a2683e"), clothes=rgba("3389c2"), legs=rgba("3389c2"), extra=["strawhat", "beard_short"], hairstyle="short"),
@@ -588,6 +588,7 @@ def hero_extra_frames(sprites):
 def build(sprites, npcs):
     import nightfolk  # the Night Road folk live in their own file; it imports this one
     import isles  # and so do the crier and the mayor's stand-ins
+    import sagafolk  # and the people of the long stories
     for nid, (name, has_portrait) in npcs.items():
         if nid in SPECIAL:
             frames = special_frames(nid)
@@ -596,7 +597,7 @@ def build(sprites, npcs):
         elif nid in isles.LOOKS:
             frames = isles.frames(nid)
         else:
-            frames = nightfolk.specials(nid)
+            frames = sagafolk.frames(nid) or nightfolk.specials(nid)
             if frames is None:
                 raise KeyError("no look for npc " + nid)
         for key, pix in frames.items():
@@ -607,6 +608,7 @@ def build(sprites, npcs):
             for mood in faces.MOODS:
                 sprites["portrait.%s.%s" % (nid, mood)] = (faces.portrait(nid, mood).img, 0, 0)
     nightfolk.sun_stages(sprites)
+    sagafolk.variants(sprites)
     for layer, pix in faces.hero_layers().items():
         sprites["portrait.hero.%s" % layer] = (pix.img, 0, 0)
     hero_extra_frames(sprites)

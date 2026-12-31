@@ -56,6 +56,13 @@ exit 47 27 47 30 lanternvale from_haybarrow
 exit 2 0 4 0 whisperwood from_haybarrow
 trigger hb_arrive 41 26 45 30 hb_arrive if:!ch2.arrived
 use secret_hb_scarecrow 10 18 secret_hb_scarecrow Pockets if:!secret.hb_scarecrow
+use field_gate 20 21 field_gate Push
+use white_sign 24 23 white_sign Read
+npc hattie 12 19 left if:brass.burlap,!brass.coat
+npc ruth 26 24 left if:settle.family.haybarrow
+npc corin 28 9 down if:settle.family.haybarrow
+npc posy 22 26 right if:settle.family.haybarrow
+npc halden 38 24 down if:settle.halden.haybarrow
 prop wheat 5 15
 prop wheat 6 15
 prop wheat 7 15
@@ -304,3 +311,7 @@ prop flowers_c 37 5
 prop flowers_a 11 31
 prop grass_tuft 13 4
 prop flowers_a 29 22
+prop fence_h 18 21
+prop field_gate 20 21
+prop fence_h 22 21
+prop white_sign 24 23

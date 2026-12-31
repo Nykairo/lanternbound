@@ -64,6 +64,12 @@ exit 0 5 0 8 midnight from_gulf
 trigger gf_arrive 0 5 3 8 gf_arrive if:!h7.arrived
 trigger gf_maw 22 20 26 24 gf_maw if:done.st2_deep,!h7.swallowed
 use secret_gf_sock 27 24 secret_gf_sock Look if:!secret.gf_sock
+lamp brass1 9 8 brass if:brass.asked
+lamp brass2 10 19 brass if:brass.asked
+lamp brass3 17 24 brass if:brass.asked
+lamp brass4 25 22 brass if:brass.asked
+lamp brass5 31 15 brass if:brass.asked
+lamp brass6 38 26 brass if:brass.asked
 prop gulf_fang 3 17
 prop gulf_fang 18 10
 prop gulf_fang 23 16

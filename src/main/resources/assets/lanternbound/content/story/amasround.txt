@@ -1,0 +1,506 @@
+# Ama's Last Round: eleven letters she hid for somebody who never came for them.
+# The parts are listed in Sagas.java. Most of them begin by themselves, with the end of the letter before.
+
+# --- 1. The Round Without Her (Whisperwood) ---
+
+=== ama_1
+grandmother: Little one. Sit. There is a small memory, under the big one, and it has been itching.
+grandmother: The autumn before the sunset stuck, she came back. The one who loved evenings. She came without him.
+grandmother: She was tired, and she sat against me for a long time. Then she put something in my roots, and said: don't tell him. Let him find it.
+grandmother(sad): He never came. A thousand years I've had it, and I gave my word not to tell HIM.
+grandmother: I said nothing about telling you.
+! vision ama
+~: Between two roots there's a hollow just the size of a hand. In it is a letter, wrapped in oilcloth. The ribbon is still blue.
+! letter ama1
+grandmother: A round. She did the whole round, that autumn, and left him a crumb at every lamp. And nobody has ever walked it.
+* I'll walk it. -> ama_1_go
+* It isn't addressed to me. -> ama_1_word
+
+=== ama_1_word
+grandmother: No. But somebody should turn the lamps up when the lamplighter can't. That's what the word means.
+-> ama_1_go
+
+=== ama_1_go
+! give ama_ribbon
+grandmother(happy): Then start properly. Ask me how I slept.
+grandmother: And do a little work in the woods up there first. She always said you can't hear a forest until your arms ache.
+! quest t_ama_1
+
+=== ama_1_wait
+grandmother: You have the letter. It says what to do next. She was very good at saying what to do next.
+* About something else. -> talk_grandmother
+* I'll be back. -> end_talk
+
+=== ama_slept
+~: You lean your back against the bark, the way she must have, and you ask her how she slept.
+grandmother(surprised): ...
+! wait 1.6
+grandmother(surprised): Nobody has asked me that in a thousand years.
+grandmother(happy): Badly. There was an owl. And one of my roots has found a very cold stream, and can't keep away from it.
+grandmother: And I dreamed that I was an acorn, and somebody carried me up a hill in her pocket, and sang.
+~: She rustles all the way up to the top and down again.
+grandmother(happy): Thank you, little one. That was on my mind.
+! did ama.slept
+
+=== letter_ama1
+~: Vigil,
+~: If you've found this, then you're doing the round without me. Good. I was worried you wouldn't.
+~: I've hidden one of these at every stop. Don't rush. You always rush the woods.
+~: Say good evening to the Oak, and ask her how she slept. Nobody ever asks a tree.
+~: The next one is where something complains twice, always in the same way. Don't you dare fix it.
+~: A.
+
+# --- 2. Don't You Dare Fix It (Haybarrow) ---
+
+=== ama_2
+~: You take out the letter and read the end of it again. "Something that complains twice."
+~: You've heard that. You know you've heard that. It's somewhere among the fields, and you've walked past it a hundred times.
+! quest t_ama_2
+
+=== field_gate
+?errand t_ama_2 ama.gate -> ama_2_gate
+! sound gate_squeak
+~: Eee-urk, says the gate. Then it swings back, and says it again. Exactly the same.
+
+=== ama_2_gate
+! sound gate_squeak
+~: Eee-urk, says the gate. Then it swings back, and says it again. Exactly the same.
+~: The post it hangs on is hollow at the top. You put your hand in, and there's a mouse's nest, and under the nest there's a blue ribbon.
+! letter ama2
+~: Behind you, somebody coughs. It's Tuck. He's got a rag in one hand, and a can in the other. GREASE, it says.
+tuck: Don't mind me. Been meaning to do that hinge since my grandad was a boy. It's been driving us all mad for a thousand years.
+* Leave it, Tuck. Please. -> ama_2_leave
+* Somebody loves that squeak. -> ama_2_leave
+
+=== ama_2_leave
+~: You give him the letter. He reads it slowly, with his lips moving.
+tuck: "The day it stops, I'll know you've been, and you'll have spoiled it." ...Well, I'll be.
+~: He puts the can down. He gives the gate a little push with one finger, and listens.
+! sound gate_squeak
+tuck(happy): Eee-urk, eh? ...I suppose it's got a sort of tune to it. If you listen to it like that.
+! did ama.gate
+
+=== letter_ama2
+~: You didn't fix it. I knew you'd want to.
+~: The day we came through here in the rain, you said that gate was the worst sound in the sky. And I said it was somebody coming home, twice.
+~: The day it stops I'll know you've been, and you'll have spoiled it. So leave it.
+~: Next: where the water never sits still, and you fell asleep on my shoulder and dribbled. There's a bench.
+~: Sit on it until the lamps come on. Don't DO anything. Just sit.
+~: A.
+
+# --- 3. Just Sit (Lanternvale) ---
+
+=== ama_3
+~: "Where the water never sits still." That could be half the sky. But there's only one place with a bench, and lamps, and somebody coming round to light them.
+! quest t_ama_3
+
+=== ama_3_bench
+~: The letter is folded up small behind one of the slats. But she said to sit first. So you sit.
+! wait 2
+~: It's harder than it sounds. Your hands keep looking for something to carry.
+! wait 2.4
+~: The street lamplighter goes past with his ladder. He looks at you, and doesn't ask. He lights one lamp. Then he lights another.
+! wait 2.4
+~: The fountain says the same thing, over and over, and it's never once the same.
+! wait 2
+~: And then, without anybody having done anything about it, it's evening.
+! letter ama3
+! did ama.bench
+
+=== letter_ama3
+~: There. That's an evening. You've lit ten thousand lamps, and I don't think you've ever once sat under one.
+~: You were twenty-two. You'd been up since four. I didn't move for an hour, and my arm went dead, and I thought: oh. It's this one, then.
+~: Next: a weaver made me a scarf, and I never went to pick it up. I kept thinking I'd need it next winter.
+~: Say I'm sorry. Pay her.
+~: A.
+
+# --- 4. Half Paid (Silkthorn Hollow) ---
+
+=== ama_4
+~: "A weaver made me a scarf." You've met the weavers of Silkthorn. You don't like to think how old that bill is.
+! quest t_ama_4
+
+=== ama_scarf
+~: You ask Matron Vey about a scarf that somebody ordered, a thousand years ago, and never came for.
+vey: We get a great many forgotten orders. What name.
+* Ama. -> ama_scarf_name
+
+=== ama_scarf_name
+~: The Matron goes very still. When something with that many legs goes still, you notice.
+vey(surprised): Wait there.
+~: She goes up into the dark. She's gone for some time. She comes back with a parcel, and the paper is so old that it has turned to lace.
+vey: My mother's mother's mother took that order. It has been handed down ever since, along with the loom. "Paid half. Will call Thursday."
+vey: We have never thrown away a thing that was half paid. We have never sold it, either. There were good offers.
+~: It's the blue of the hour just after the sun goes. It's as soft as the day it was finished, and that was a day too late.
+vey(sad): So she isn't coming.
+! wait 1
+vey(sad): ...No. I suppose I knew that. One goes on listening for the door.
+* What's still owed? -> ama_scarf_owed
+
+=== ama_scarf_owed
+vey: The other half? It was never money. Read the slip.
+~: The slip says: OTHER HALF. TELL ME WHERE YOU WORE IT FIRST.
+vey: So. You will come back one day, and tell me. That is the bill.
+! give ama_scarf
+~: There's an envelope pinned to the lining. The pin is silver. It has never been taken out.
+! letter ama4
+! did ama.scarf
+
+=== letter_ama4
+~: TO GO IN WITH THE SCARF.
+~: Put it ON, you great fool. You never wear one, and you always catch cold.
+~: I told her I'd call on Thursday. I knew I wouldn't.
+~: Next: under the mountain they sang at our wedding, and somebody dropped a hammer, and we never heard the end. A hundred and eleven verses, and then CLANG.
+~: I've always wanted to know how it ended. Go and find out, and sing it to me.
+~: A.
+
+# --- 5. The Last Verse (Anvilheart) ---
+
+=== ama_5
+~: A hundred and eleven verses, and then CLANG. There's only one place in the sky where anybody would sit through a hundred and eleven verses.
+! quest t_ama_5
+
+=== ama_orrin
+orrin(happy): The Long Wedding? A hundred and twelve verses! We sing it at every wedding there is, and we've never once got past ninety. People get hungry.
+* How does the last one go? -> ama_orrin_last
+
+=== ama_orrin_last
+orrin: The last verse? Nobody living has ever... DELVA! What's the last verse of the Long Wedding?
+~: On the other side of the hall, somebody drops a spanner.
+orrin(happy): She knows it. Look at her ears! Go on. She won't tell ME. I laugh at the sad bits.
+! did ama.orrin
+
+=== ama_song
+delva(angry): No.
+! wait 0.8
+delva: ...My gran sang it when she thought there was nobody about. I'm not supposed to have heard.
+* It's for somebody who never got to hear the end. -> ama_song_yes
+
+=== ama_song_yes
+~: You tell her who. Delva wipes her hands on a rag for a lot longer than her hands need.
+delva(sad): It isn't sung. That's what nobody knows. It's struck. You do it on the anvils.
+delva: I'll show you once. ONCE. And if you tell the King that I cried, I'll have your boots.
+! melody wedding -> ama_5_sung
+
+=== ama_5_sung
+~: The last note hangs up in the roof for a long time. All over the forge, people have put down their tools.
+delva(sad): That's it. That's how it goes. A hundred and eleven verses about the bride, and the groom, and the goat. And then the last one's just... that. There aren't any words to it.
+~: She crouches down and reaches up inside the biggest anvil. When her hand comes out again there's something in it, black with soot, with a bit of blue ribbon.
+delva(surprised): That's been in there since before my gran. We thought it was a shim.
+! letter ama5
+! did ama.song
+
+=== letter_ama5
+~: You'll have it in your head for a week now. Good.
+~: I'll tell you what I said that night, when the hammer dropped and everybody was laughing. I said, I'd like to know how it ends.
+~: And you said, it doesn't, that's the point of it. You were so pleased with yourself.
+~: Next: there's a man who rows, and never says where he's going. Ask him how he is.
+~: And then WAIT, Vigil. He takes about a minute. You always talk into it.
+~: A.
+
+# --- 6. About a Minute (Mirefen) ---
+
+=== ama_6
+~: You've still got it in your head. Four anvils, and no words. "There's a man who rows," says the letter, "and never says where he's going."
+! quest t_ama_6
+
+=== ama_coil
+coil: Ferry's open. Where to?
+* How are you, Coil? -> ama_coil_wait
+
+=== ama_coil_wait
+coil: ...
+! wait 4
+~: A frog says something. Another frog disagrees.
+! wait 4
+~: You don't say anything. You want to. You don't.
+! wait 4
+coil(sad): ...My back's not good.
+! wait 1.6
+coil: And I had a brother. He rowed on Tuesdays. I row Tuesdays now. I don't mind it. But it's Tuesdays.
+! wait 1.6
+coil: People get in, and they say where to. And I say, there. And they get out. I don't think they know that I'm... it's a long time to look at somebody's back.
+~: That's the most anybody has ever heard him say. He looks as surprised about it as you do.
+coil: She asked me that. The lady. The same words. I was working out what to say. It takes me a bit. And then we were there, and she got out.
+coil(sad): I've had the answer ready ever since.
+~: He feels about under the seat. There's a tin there, and it's the only dry thing on the whole boat.
+coil: She left that. Said she had a husband, and he'd ask one day. He never did. You did. So.
+! letter ama6
+coil: ...Thanks. For asking.
+! wait 1.4
+coil: Ferry's open. Where to?
+! did ama.coil
+
+=== letter_ama6
+~: Was it a minute? I bet it was a minute.
+~: He told me it was a nice evening, once, and it took him from here to the island. Best conversation I had all year.
+~: You ask people things, and then you fix them. Some of us aren't broken, love. We're just slow.
+~: Next: two sorts of people shout at each other over a wall, where it's hot. They've forgotten what it was about.
+~: Make them laugh. Both lots. At the same time, if you can. You know the joke.
+~: A.
+
+# --- 7. You Know the Joke (Cinder Reach) ---
+
+=== ama_7
+~: "You know the joke." You don't. But Vigil did, and there's somebody at Hearthstead who had to sit through it for eleven years.
+! quest t_ama_7
+
+=== ama_joke
+odile(surprised): Vigil's joke? Who's been telling you about... oh, no. No. I'm not telling you that. It's TERRIBLE.
+~: She tells you. She has to stop twice.
+odile(happy): "Every light in the sky goes ON when it gets dark. Which one goes OUT?"
+* Which one? -> ama_joke_end
+
+=== ama_joke_end
+odile(happy): "The lamplighter."
+! wait 1.2
+~: It's awful. It's really very bad. Odile is holding on to the kettle.
+odile(sad): Every supper. Every single supper, for eleven years. I'd give anything.
+! did ama.joke
+
+=== old_wall
+?errand t_ama_7 ama.laugh -> ama_7_wall_try
+~: A bit of dry stone wall, halfway between the clans and the books. One side's black with soot. The other side is covered in very small handwriting.
+~: Nobody knows who built it, or what it was meant to keep in.
+
+=== ama_7_wall_try
+?flag ama.joke -> ama_7_wall
+~: This is it. Exactly halfway. Fires on that side, and books on this one.
+~: All you need now is the joke. (Odile would know it. She'd wish she didn't.)
+
+=== ama_7_wall
+~: You climb up on the wall. You take a deep breath. A hundred clansfolk look up from their fires. A hundred scholars look up from their books.
+~: "EVERY LIGHT IN THE SKY GOES ON WHEN IT GETS DARK! WHICH ONE GOES OUT?"
+! wait 1.4
+brakka: ...Which?
+sel: Well, technically...
+* THE LAMPLIGHTER! -> ama_7_laugh
+
+=== ama_7_laugh
+~: Nothing. A bit of lava goes plop.
+! wait 1.8
+! shake 3
+brakka(happy): HA!
+~: It bursts out of her like a door coming off. And then, on the other side, an Archivist snorts. It's the kind of snort you can't take back.
+~: And then it's all of them, both lots, holding on to each other across the stones. Every time it starts to stop, somebody says "the LAMPLIGHTER", and off it goes again.
+sel(happy): It's TERRIBLE! It doesn't even... it isn't even LOGICAL!
+~: Something drops out of a crack in the wall and lands on your boot. The ribbon is still blue.
+! letter ama7
+! did ama.laugh
+
+=== letter_ama7
+~: You did the joke! You did it, didn't you. Oh, I can hear them from here.
+~: I married you for that joke. I want that written down. Everybody thinks it was the lantern.
+~: I'm a bit tired today, so this one's short.
+~: Next: go and see the old ones, where the candles are. Tell them all the gossip. They get bored.
+~: And look at the window while you're there. I've picked my spot.
+~: A.
+
+# --- 8. The One With the Window (the Ossuary) ---
+
+=== ama_8
+~: The writing's smaller than it was. "Go and see the old ones, where the candles are." You know where that is. You hadn't known that there was a window.
+! quest t_ama_8
+
+=== crypt_window
+?errand t_ama_8 ama.window -> ama_8_window
+~: The only window in the Ossuary. From here you can see every isle there is, and every lamp, right down to a meadow at the bottom with a light on.
+?flag ama.window -> crypt_ledge
+~: Under it there's a ledge of plain stone. It's swept, and it's empty.
+
+=== crypt_ledge
+~: The ledge is swept, and empty. Somebody has put a small jar on it, with a few flowers in. Brother Ashlo is looking the other way.
+
+=== ama_8_window
+~: The only window in the Ossuary. Under it there's a ledge of plain stone. There's no name on it, and no lantern carved.
+~: She said to tell them the gossip first. It feels silly for about one sentence.
+* Pell's teaching a cat to fetch. -> ama_8_gossip
+* Garran writes poems. -> ama_8_gossip
+* King Orrin stands on his throne to read. -> ama_8_gossip
+
+=== ama_8_gossip
+~: All along the hall, the candles lean in. One of them pops, like somebody trying very hard not to laugh.
+~: You tell them all of it. It takes most of an hour. Then you look out of the window.
+! vision window
+~: The letter was on the window sill the whole time. It's gone the same grey as the stone.
+! letter ama8
+ashlo: "A. and V. The window." It's in the book. Paid for, a thousand years ago. Nobody ever came to use it.
+ashlo(sad): I sweep it on Fridays. I thought, in case.
+! did ama.window
+
+=== letter_ama8
+~: This is it. It's got the light in the mornings, and you can see the house.
+~: It isn't sad. Stop it. I can hear you being sad.
+~: I know what you'll do. You'll want to hold on to something with both hands. You're so strong, love, and it's the worst thing about you.
+~: So I'm telling you now, while I've got you on your own: you can put it down. Whatever it is. I won't be cross. I'd be cross if you didn't.
+~: Next: where you asked me.
+~: A.
+
+# --- 9. Where You Asked Me (Starfall Rim) ---
+
+=== ama_9
+~: "Next: where you asked me." The rest of the line is a small drawing. It's of a man going down on one knee, and something round going past him.
+~: It's going down a very long way. There's an edge to it, and stars.
+! quest t_ama_9
+
+=== ama_9_rim
+~: DO NOT LEAN ON THE EDGE OF THE WORLD, it says on the front. You go round and look at the back.
+~: Somebody has scratched an A into the wood, very small. Somebody else has scratched a V, rather larger, and then tried to make it smaller.
+~: The letter's under the post. You have to lean on the edge of the world to reach it.
+! letter ama9
+~: You drop a pebble over. You count. After a while you stop counting.
+~: Whatever goes over the edge up here has to come down somewhere.
+! did ama.rim
+
+=== letter_ama9
+~: You got down on one knee, and the ring went over the edge. Do you remember your FACE.
+~: You said, "Well. That's gone." And I said yes. I don't think you'd even asked yet.
+~: I never minded about the ring. But I've thought about it, going down and down, past everything with the light on it. I like to think somebody found it who needed one.
+~: There are only two more. One's at home. It isn't for you.
+~: A.
+
+# --- 10. Where It Landed (the Long Table) ---
+
+=== ama_10
+~: You keep thinking about that pebble. Straight down from the Rim there's sky, and more sky, and then there's the night. And in the night there's a very long table.
+~: If something fell out of the sky onto that table, somebody would have noticed. Somebody would have found a use for it.
+! quest t_ama_10
+
+=== ama_ring
+~: You've never looked closely at Sir Crumb's belt before. It's gold, and it's a bit big for him. That's because it isn't a belt.
+crumb(happy): Ah! You admire the Girdle of Valour! It fell from the HEAVENS, giant! Straight into the soup! I was very nearly killed!
+crumb: There are words on it. On the inside. A blessing, I've always thought. I've never been able to read them. I'm always wearing it.
+* It's a wedding ring, Sir Crumb. -> ama_ring_tell
+
+=== ama_ring_tell
+crumb(surprised): A... for a LADY?
+~: You tell him. The Rim, and the knee, and the two scratched letters. When you get to "well, that's gone", his whiskers start to tremble.
+crumb(sad): All this time. I've been wearing a lady's PROMISE, to hold my trousers up.
+~: He undoes it himself. He goes down on one knee, as far as a mouse can without letting go of his trousers.
+crumb: A knight returns what's lost. That's page one. That's most of page two.
+! give ama_ring
+~: You turn it to the light. EVERY EVENING, it says.
+crumb(worried): ...You wouldn't have a bit of string, would you. It's rather urgent.
+! did ama.ring
+
+# --- 11. It Isn't for You (Hearth House) ---
+
+=== ama_11
+~: Two letters left, she said. One's at home, and it isn't for Vigil.
+~: She had one home, and you know it quite well. It's got a kettle in it. And there's a brick by the hearth that Odile always tells you to mind.
+! quest t_ama_11
+
+=== ama_11_brick
+~: Third brick from the left. It's always been loose. Odile always says to mind it, and she's never once said why.
+odile: Mind that brick, {hero}, it's... what are you doing?
+~: You take it out. There's a hollow behind it, just the size of a hand.
+odile(surprised): Sixty years I've minded that brick. I don't know why. I've never looked.
+~: The envelope says ODILE. So you don't open it. You hold it out to her.
+~: She knows the ribbon. She sits down.
+! letter ama10
+odile(sad): She wrote this a month before. She was in that chair. I brought her tea in, and she put something under the cushion, and she said "recipes".
+~: She reads it again. Her lips move at one of the lines. You don't ask which.
+! wait 1.6
+odile(happy): Put the kettle on, {hero}. No. YOU do it. I want to sit down, and have somebody make ME a cup of tea.
+! did ama.home
+
+=== letter_ama10
+~: Odile, my bird,
+~: You'll be the one who looks after everybody, so nobody will think to look after you. I've thought of it. This is me doing it.
+~: He's going to do something stupid. I don't know what yet, but it'll be big, and he'll be very brave about it, and he won't listen to you. He doesn't listen to ME.
+~: It won't be your fault. I want you to read that line again. Go on.
+~: You're not his apprentice because you light lamps well. You light them terribly. It's because the day you came, he laughed at supper.
+~: Go and have a life. Keep bees, you talk to them anyway. And put the kettle on for anybody who knocks. That's all I ever knew about anything.
+~: Ama
+
+# --- 12. The Step (the Still Court) ---
+
+=== ama_12
+~: One more. She did the whole round, so the last one has to be at the end of it. And you know where the round ends. You've stood there.
+! quest t_ama_12
+
+=== court_step
+?errand t_ama_12 ama.step -> ama_12_step
+?flag ama.over -> court_step_over
+?flag ama.gone -> ama_end
+?flag ama.step -> court_step_given
+~: This is where he sat. Somebody has left a small bunch of flowers here, and two cups of tea. The tea's still warm. It has been for a while.
+
+=== court_step_given
+~: The scarf, and the ring, and eleven letters. It's a very good night for stars. You ought to leave them to it.
+
+=== ama_12_step
+~: Under the edge of the step there's a gap, just the size of a hand. He sat on it for a thousand years.
+! letter ama11
+~: You put everything down beside the two cups. The scarf, folded. The ring, on top. Eleven letters in a blue ribbon, and every one of them opened.
+! take ama_scarf
+! take ama_ring
+! take ama_ribbon
+! did ama.step
+~: Then you go and look at the view for a bit. It's a very good night for stars.
+
+=== letter_ama11
+~: Vigil,
+~: If you're reading this one, you've come all the way up. It's a good spot for a last one. You can see everything we lit.
+~: I expect you're tired. Sit down a minute.
+~: I don't need you to keep anything for me. I had it. I had all of it. Every one of them, with you in it.
+~: Now do something for me, and look UP. You never look up. You're always looking at the one that's going.
+~: I'll be the one on the left.
+~: A.
+
+=== ama_end
+~: The cups have been rinsed, and turned upside down to dry. The scarf's gone, and the ring, and the letters.
+~: There's one piece of paper left, under the left-hand cup. The writing is small and neat, and it gets bigger as it goes along.
+! letter vigil
+~: You look up. There they are, side by side.
+~: The one on the right is wearing something blue.
+! give blue_ribbon
+! flag ama.over
+
+=== letter_vigil
+~: Found them. All eleven. Somebody had already opened them. I'm glad. I'd only have saved them.
+~: You were right about the gate.
+~: I asked the ferryman. It was a minute and a half.
+~: She's laughing at me. Tell Odile the tea was perfect. It was always perfect. I should have said.
+~: Look after the lamps.
+~: V.
+
+=== court_step_over
+~: Two clean cups, upside down, and a few flowers. Somebody has polished the step.
+~: Up above, on the left, one of them winks. It's probably only the air.
+
+# --- the other half ---
+
+=== talk_vey_silkthorn
+?flag ama.paid -> talk_vey
+?flag ama.over -> ama_paid
+-> talk_vey
+
+=== ama_paid
+vey: You have come about the bill.
+* She wore it at the top of the sky. -> ama_paid_where
+
+=== ama_paid_where
+~: You tell her. The step, and the two cups. Something blue, up there, on the right.
+vey: On the right?
+* She gave it to him. He always caught cold. -> ama_paid_he
+
+=== ama_paid_he
+~: The Matron doesn't say anything for some time. All over the hollow, the looms have stopped.
+vey(happy): ...Then it was the right length.
+vey: Paid in full. I shall write it in the book. My mother's mother's mother would like to have written it.
+! flag ama.paid
+! glimmers 400
+~: She gives you change. You hadn't known that there was any.
+
+# --- a small memory, and what you can see from the window ---
+
+=== vision_ama
+! image ama_1
+~: It's autumn, and nearly dark. She's come up the hill on her own, and she's had to stop twice. She's holding eleven letters, and they're all tied up in blue.
+~: She puts one of them in under the roots. She pats the bark, the way you'd pat a horse. "Don't tell him," she says.
+
+=== vision_window
+! image window_1
+~: You can see every isle there is. Every lamp on every one of them. The town, and the fields, and the wood. The marsh, and the mountain, and the fire.
+~: And right down at the very bottom there's a meadow, with a light on.

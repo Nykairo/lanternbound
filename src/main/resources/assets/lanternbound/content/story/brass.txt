@@ -1,0 +1,463 @@
+# Names in the Brass: six lanterns out of the Gulp, and the people whose names are on the bottom.
+# The parts are listed in Sagas.java. The last rounds are walked on patrol, see Ghosts.java.
+
+# --- 1. Six Lanterns (Hearthstead and the Gulf) ---
+
+=== brass_1
+~: Hollis is rubbing something with his sleeve. There's nothing in his hands.
+hollis: Hm? Oh. Habit. ...Sit down a minute, lamplighter. It's about the lanterns.
+hollis: You saw them, in there. All down the sides, like coats in a hall. I used to sit with them. I knew every dent.
+hollis(sad): Nine of us set out, forty years ago. Odile turned round at the well. Rook dropped his on the stairs. I fell in.
+hollis(sad): The other six, the grey just... put out. And their lanterns went over the edge, and down, and that thing swallowed every one.
+* You kept them company. -> brass_1_names
+
+=== brass_1_names
+hollis: I read their names out loud, every morning, for forty years. So that somebody would.
+hollis(sad): And then you got me out of there. And I saw the light, and I RAN for it. And I left them lying there.
+~: He's rubbing with his sleeve again. He notices, and puts his hands under his knees.
+hollis: They ought to go home. There's a name on the bottom of each. They'll be on the stones, in the Gulf, wherever the Gulp let go of them.
+! flag brass.asked
+! quest t_brass_1
+
+=== brass_1_wait
+hollis: Six of them. On the stones, in the Gulf. They won't be lit. You'll have to look for the brass.
+* About something else. -> talk_hollis_hearthstead
+* I'll find them. -> end_talk
+
+=== lit_brass1
+~: You wipe it with your sleeve, and turn it over. "M. REED. MIREFEN. IF FOUND, RETURN TO THE INN."
+
+=== lit_brass2
+~: The handle's been bent and straightened a great many times. "SGT. M. BRIN. HANDS OFF."
+
+=== lit_brass3
+~: It weighs as much as the other two together. "DORRIN. NOT A PRINCE TODAY."
+
+=== lit_brass4
+~: There isn't a name on this one. There's only a handprint, pressed into the soot, with a crooked little finger.
+
+=== lit_brass5
+~: There's a bit of straw caught in the hinge. "HATTIE. IF THIS HAS GONE OUT, IT'S TUCK'S FAULT."
+
+=== lit_brass6
+~: This one hasn't a scratch on it. It wasn't dropped. Somebody put it down. "W.P.", it says, and underneath, in smaller letters: "SORRY."
+
+# --- 2. If Found, Return to the Inn (Mirefen) ---
+
+=== brass_2
+~: Six old lanterns, in a row, with their names facing you. They're cold, all of them. Brass goes very cold.
+~: Then you notice that one of them isn't. It's Reed's. And it gets warmer when you turn it towards the marsh.
+! quest t_brass_2
+
+=== brass_marigold
+~: You put the lantern on the bar. Marigold is drying a mug. She goes on drying it for quite some time.
+marigold(surprised): That's my dad's.
+~: By the door there's a hook. There's nothing on it. Now that you think of it, there's never been anything on it.
+marigold: I've never hung a thing on that hook. People ask. I say it's loose.
+marigold(sad): I was six. He said he was just nipping up to see what was the matter with the lights. He said, keep the stew warm.
+~: There's a pot on the stove. It's never not on the stove. You've eaten out of it yourself.
+marigold(sad): Forty years I've kept that stew on, sweetheart. People think it's for them.
+* Shall we light it? -> brass_marigold_light
+
+=== brass_marigold_light
+! sound relight
+~: It takes three goes. Then it catches. And there's a man in the doorway, with his cap in his hands. You can see the door through him.
+! flag brass.marigold
+! refresh
+! wait 0.8
+reed: Evening. Don't mind me, I'm only... is that stew?
+marigold(sad): ...
+reed(worried): I can't stop, love. I've the last bit of my round to do. It's been bothering me. You, lamplighter. You've got legs. Walk it with me?
+! did brass.marigold
+~: (Reed will come along on your next patrol in {gold}Mirefen{/}.)
+
+=== talk_reed
+?flag ghost.reed -> reed_after
+reed: Only the last bit. Out past the frogs and back. I'd got that far when the light went funny.
+~: (He'll walk with you on your next patrol here.)
+
+=== reed_after
+reed(happy): That's it done. Go on in. She'll never ask you to. She'll be polishing something.
+
+=== brass_stew
+~: He wipes his feet. They don't need it. He takes the lantern off his arm and hangs it on the hook by the door, and the hook isn't loose at all.
+marigold: You'll want to sit down.
+~: She puts a bowl in front of him. He can't eat it, and they both know that. He leans over it, and he breathes in for a very long time.
+reed(happy): That's it. That's the one. More pepper than your mother's.
+marigold(sad): You said you'd be back.
+reed(happy): And I was.
+! wait 1.6
+~: There's a bowl on the table, and only the steam.
+! did brass.stew
+! refresh
+~: The lantern by the door burns all night. Nobody at the Lily Pad ever asks about that hook again.
+
+# --- 3. Hands Off (Lanternvale) ---
+
+=== brass_3
+~: The next one hasn't so much gone warm as cleared its throat. "SGT. M. BRIN. HANDS OFF." You know a Brin. He seems to have got it from somewhere.
+! quest t_brass_3
+
+=== brass_brin
+brin: That's evidence. That's... where was it found. Time and place.
+~: He's got his notebook out. He isn't writing anything in it.
+brin: She commanded the north gate. I was nine. She said, mind the door, Brin, I'll be ten minutes. And I minded it.
+brin(sad): I'm still minding it. That's all a Captain is.
+~: You light the lantern. His moustache stands to attention.
+! sound relight
+! flag brass.brin
+! refresh
+! wait 0.6
+maud(angry): Who's that slouching? Is that a BEARD?
+brin(surprised): It's a moustache, Mother.
+maud: It's a caterpillar. Stand up straight. You, with the lantern. I've a gate to check, and I'm late. Fall in.
+! did brass.brin
+~: (Sergeant Maud will come along on your next patrol in {gold}Lanternvale{/}.)
+
+=== talk_maud
+?flag ghost.maud -> maud_after
+maud(angry): Well? We've gates to check. North, east, south, and that lane behind the library, whatever that's for. Chin up.
+~: (She'll inspect your next patrol here.)
+
+=== maud_after
+maud: Report to the Captain. I want to hear how he takes a report. ...Don't tell him I'm nervous.
+
+=== brass_relieved
+~: You give your report. You've never given one before. You're standing up very straight, and you don't know when you started.
+brin: North gate secure. East gate secure. South road, one bell ghoul, dealt with. Lane behind the library... guarded.
+maud: And you've kept this up every night? For how long?
+brin(sad): Forty years, Sergeant.
+maud: I said ten minutes.
+! wait 1.2
+~: She looks at him. She looks at the buttons, and the boots, and the notebook. Then she salutes. She does it first.
+maud(sad): Captain Brin. I relieve you of the door.
+! wait 1.2
+brin(sad): ...I stand relieved.
+~: He goes on standing there. It takes his knees a while to believe it.
+! did brass.relieved
+! refresh
+brin(worried): I'm taking the evening off, lamplighter. I've no idea how it's done. Do I need a form?
+
+# --- 4. Not a Prince Today (Anvilheart) ---
+
+=== brass_4
+~: "DORRIN. NOT A PRINCE TODAY." Whoever polished this one had a very large beard. There's a hair of it in the hinge, and it's red.
+! quest t_brass_4
+
+=== brass_orrin
+~: The King is in the middle of a shout. He sees what you're carrying, and it stops, like a dropped plate.
+orrin(surprised): Where. Did. You.
+orrin(sad): He was the eldest. He should have had the lot. He said, "You do the shouting, I'll do the lamps. I'll be back for supper, and then we'll swap."
+~: Beside the forge there's something with a cloth over it. You'd always thought it was a statue nobody liked.
+orrin(sad): I never took his chair away. I tell people it's a statue. I tell them it's my UNCLE.
+~: You light the lantern. You have to use both hands.
+! sound relight
+! flag brass.orrin
+! refresh
+! wait 0.6
+dorrin(happy): You got FAT, Orrin!
+~: The whole hall stops breathing.
+! wait 1.6
+orrin(angry): You got DEAD!
+! wait 1.6
+! shake 3
+~: And then they're both laughing, so hard that dust comes down out of the ceiling, and Delva has to go and stand somewhere else for a bit.
+dorrin(happy): One turn round the deep galleries, lamplighter? I never finished. And he'll only cry if I stand here.
+orrin(sad): I'm NOT crying. It's the SMELTING.
+! did brass.orrin
+~: (Dorrin will come along on your next patrol in {gold}Anvilheart{/}.)
+
+=== talk_dorrin
+?flag ghost.dorrin -> dorrin_after
+dorrin(happy): Bring something for hitting things. The deep galleries always did have an attitude.
+~: (He'll come along on your next patrol here.)
+
+=== dorrin_after
+dorrin: He's sent everybody out of the hall. He's practising something. Go and see, before he bursts.
+
+=== brass_swap
+~: The King has taken his crown off. You've never seen the top of his head before. It looks surprised to be there.
+orrin(sad): Right. We said we'd swap.
+~: He holds it out with both hands. Dorrin takes it. He turns it round, and he looks inside it for a while.
+dorrin: No.
+orrin(surprised): No?
+dorrin: It's got your head in it. Look, there's a dent. You kept them warm, and you kept them fed, and you kept my CHAIR, you soft lump.
+dorrin: You're a better king than I'd have been. I'd have been out looking at the lamps.
+orrin(sad): I'd have swapped.
+dorrin(happy): I know you would. Sit down, you daft beard. I'll have the chair. Just till it's dark.
+~: They pull the cloth off together. The chair has been polished. It's been polished every week for forty years, underneath, where nobody would see.
+! did brass.swap
+! refresh
+~: In the morning there's a lantern on the seat, and nobody would dream of moving it.
+
+=== second_throne
+?flag brass.swap -> second_throne_open
+~: A statue with a cloth over it. Nobody will say who it's of. The cloth has been washed quite recently.
+
+=== second_throne_open
+~: A second chair, right next to the first, and exactly as tall. There's a lantern on the seat. It's still warm.
+~: "NOT A PRINCE TODAY," it says underneath. Somebody has added, with a chisel: "ALWAYS MY BROTHER THOUGH."
+
+# --- 5. A Handprint in Soot (Cinder Reach) ---
+
+=== brass_5
+~: No name on this one, only a hand. It leaves soot on your fingers, and it's the good kind, that smells of somebody's camp.
+! quest t_brass_5
+
+=== name_wall
+?flag brass.wall -> name_wall_after
+~: The clan's wall. One stone for everybody who ever sat at this fire, with their name on it. You could warm your hands on it.
+~: One of the stones has been turned round. It has its back to everybody.
+
+=== name_wall_after
+~: The clan's wall. One stone for everybody who ever sat at this fire. All of them are facing the right way.
+~: "SKARN, WHO WAS WARM." That one's shinier than the rest. People touch it when they go past.
+
+=== brass_brakka
+~: Brakka doesn't take the lantern. She holds her hand up next to the print. It's bigger than hers. The little finger's crooked in just the same place.
+brakka(surprised): Skarn.
+brakka: We're not supposed to say that. He was my father's brother.
+brakka(angry): Clan fire stays with the clan. That's the law. And he gave it to ANYBODY. Cold people. Book people. He gave it to a GOAT once.
+brakka(sad): So they turned his name to the wall. And my father said, good. And then he sat outside every night, facing north.
+~: You light the lantern. It doesn't need asking twice.
+! sound relight
+! flag brass.brakka
+! refresh
+! wait 0.6
+skarn(happy): HA! Little Brak! You've got your grandmother's HORNS!
+brakka(worried): I'm not allowed to talk to you.
+skarn(happy): Then don't! Walk behind us, and DISAPPROVE! You, book-smelling one. One more round. I left a lot of cold people out there!
+! did brass.brakka
+~: (Skarn will come along on your next patrol in {gold}Cinder Reach{/}.)
+
+=== talk_skarn
+?flag ghost.skarn -> skarn_after
+skarn(happy): You're cold! I can hear your teeth from here! Come on, one more round, it warms the feet!
+~: (He'll come along on your next patrol here.)
+
+=== skarn_after
+skarn: She's been standing in front of that wall since we got back. Go on. I'd go myself, but I'm not allowed to be talked to. HA!
+
+=== brass_wall
+~: Brakka is standing in front of the wall. She's got both hands on the stone that faces the wrong way.
+brakka: It's the law. My father's law. And his father's.
+brakka: ...I'm the Chieftain. I can do what I like.
+~: It takes both of you to turn it. On the other side there are four words, and they aren't in the clan's hand. They're in her father's.
+~: SKARN, WHO WAS WARM.
+brakka(sad): He knew. All that time. He went out there and he carved it, and then he turned it back round again.
+skarn(happy): Fire's not a thing you keep, little Brak. You give it away, and you've STILL GOT IT. It's the only thing in the sky that works like that.
+skarn: ...That, and jokes.
+brakka(happy): I'm still not talking to you.
+skarn(happy): HA! That's my girl.
+! did brass.wall
+! refresh
+~: That night there are two extra places at the fire. By the end of the week there are nine. One of them's a goat.
+
+# --- 6. It's Tuck's Fault (Haybarrow) ---
+
+=== brass_6
+~: "HATTIE. IF THIS HAS GONE OUT, IT'S TUCK'S FAULT." There's a small thumbprint on the glass, about as high as a four-year-old can reach.
+! quest t_brass_6
+
+=== brass_tuck
+~: Tuck reads the bottom of the lantern. He takes his hat off. Then he doesn't seem to know what to do with it.
+tuck(sad): That's me. I was four. I blew it out, for a joke. Every time she lit it. And she'd light it again, and say, well, I wonder who THAT could have been.
+tuck: Dad's sister. She went up with the rest. And Grandad wouldn't have her coat in the house after that. He couldn't look at it.
+tuck(sad): He couldn't burn it, either. So he put it on a pole, in the north field, where she'd see it if she came home that way.
+~: You both look over at the north field. Somebody in a red coat waves at you with both arms.
+! wait 1.2
+tuck(worried): I've never told him. He's never asked.
+! did brass.tuck
+
+=== brass_burlap
+burlap(happy): Lamplighter! Is that for me? It's got straw in it. I've got straw in ME.
+~: You ask him about his coat. He looks down at it as if he'd never noticed that he had one on.
+burlap: I was wearing it when I started. It's got a pocket that's always warm. I thought it was a mouse.
+~: He turns the pocket out. String. Half a biscuit. And right at the bottom, stuck to the lining, a spark about the size of a pea.
+! wait 1.2
+burlap(surprised): Is that... is that ME?
+burlap(worried): Is that why I'm... am I HERS?
+~: The spark goes round your head once, and into the lantern, as if it had only popped out for some air.
+! sound relight
+! flag brass.burlap
+! refresh
+! wait 0.8
+hattie(happy): Oh, hello! You've got my coat on! It looks MUCH better on you.
+burlap(worried): Are you going to want it back?
+hattie(happy): Don't be silly, I've nothing to hang it on. Come along, both of you. I never did the north fields.
+! did brass.burlap
+~: (Hattie will come along on your next patrol in {gold}Haybarrow{/}. So will Burlap.)
+
+=== talk_hattie
+?flag ghost.hattie -> hattie_after
+hattie(happy): Ready when you are. I'll do the lamps, you do the hitting, and he can do the looming. Aren't his arms wonderful?
+~: (She'll come along on your next patrol here.)
+
+=== hattie_after
+hattie: Go and talk to him, will you? He's been standing up very straight ever since we got back. He'll have a crick in his pole.
+
+=== brass_coat
+hattie(happy): You did most of the looming.
+burlap(happy): I did ALL of the looming!
+hattie: You did. Now then. You'll look after Tuck, won't you? He blows things out when he's sad.
+burlap(worried): I stand in the field all night, though.
+hattie(happy): I know. I'll be able to see you, from where I'll be. That's rather the point.
+~: She does his top button up. She has to do it twice, because her fingers keep going through.
+~: And then there's only a scarecrow, and the wind in the wheat, and a small light that hops across the gap and goes back into the pocket.
+! did brass.coat
+! refresh
+burlap(surprised): ...She left it. She left it with ME.
+
+# --- 7. Sorry (the Ossuary, and somebody you've met) ---
+
+=== brass_7
+~: One left. You carry it about for days, and it never gets warm. Not in the town, not in the fields, not anywhere.
+~: "W.P. SORRY." The old lamplighters lie in the Ossuary. Somebody there must know whose it is.
+! quest t_brass_7
+
+=== brass_ashlo
+ashlo: Six candles, six tombs. I've swept them every day for thirty years.
+ashlo(worried): Five of them have somebody in.
+* Five? -> brass_ashlo_five
+
+=== brass_ashlo_five
+ashlo: I never liked to mention it. I thought perhaps it was a mistake in the book. One does the candle anyway.
+ashlo: You could ask your friend in Lanternvale. The old one. He was there. He never comes in, you know. He gets as far as the gate, and says good evening, and goes home.
+! did brass.ashlo
+
+=== brass_rook
+rook: W.P.? Wilf Penny. Youngest of us. Nineteen.
+~: He turns the lantern round in his hands. He knows where the dents ought to be. There aren't any.
+rook(sad): He didn't fall. He came past me on the stairs. Running. I was running too, mind. But I dropped mine. He put his down.
+* Is he still alive? -> brass_rook_alive
+
+=== brass_rook_alive
+rook(happy): Alive? He goes past my window every night! For forty years. He's got a ladder. He says, "lovely evening", and I say, "aye".
+rook: I've been waiting for him to say it. I thought it'd be rude to say it for him.
+~: A ladder. Small lamps. "The great ones aren't my job. Thank goodness."
+~: (You've been saying good evening to him since the day you came.)
+! did brass.rook
+
+=== brass_wilf
+townsfolk_a(happy): Lovely ev...
+~: He sees what you've got in your hand. He comes down the ladder one rung at a time, like a very old man. He was all right when he went up it.
+townsfolk_a(sad): I didn't drop it. I want you to know that. I put it down properly, on the step. And I wrote sorry on it. And then I ran.
+townsfolk_a(sad): The grey came up those stairs, and Hattie said, "steady, Wilf". And I looked at it, and I wasn't.
+~: He's holding on to the ladder.
+townsfolk_a: So I do the small lamps. I've never missed one. I thought, one day it'll be enough.
+* That's fourteen thousand nights. -> brass_wilf_lit
+* It's yours. -> brass_wilf_lit
+
+=== brass_wilf_lit
+~: You hold it out. He doesn't take it. He looks at the glass, and the glass looks at him.
+townsfolk_a(worried): ...Is it lit?
+* It's yours. You light it. -> brass_wilf_light
+
+=== brass_wilf_light
+~: His hands have lit fourteen thousand nights of lamps, and now they won't do it. He tries three matches. The fourth one, somebody holds for him.
+rook: Took you long enough.
+townsfolk_a(surprised): Rook? How long have you KNOWN?
+rook: You whistle. You've always whistled. Nobody else in the sky is that flat.
+! sound relight
+~: And it catches. It gets warm all at once, as if it had been saving it up.
+! flag brass.wilf
+! refresh
+wilf(sad): I'd like to go down them again. The stairs. I'd like to go down them walking. Would you... I don't think I can do it by myself.
+! did brass.wilf
+~: (Wilf will come along on your next patrol in the {gold}Ossuary{/}.)
+
+=== talk_wilf
+?flag ghost.wilf -> wilf_after
+wilf(worried): I've oiled my boots. I've oiled them twice. Whenever you're ready. No hurry. I've only been putting it off for forty years.
+~: (He'll come along on your next patrol in the Ossuary.)
+
+=== wilf_after
+?flag brass.over -> wilf_happy
+wilf: I counted the steps, going down. There are only sixty. I'd have said it was a thousand.
+wilf(happy): I took the ladder in with me, in case. Brother Ashlo says there's a lamp above the gate that nobody's ever been able to reach.
+
+=== wilf_happy
+wilf(happy): Lovely evening!
+wilf: Rook comes round with me now, Thursdays. He holds the ladder. He says it's so he can hear me being flat.
+wilf(happy): Hollis asked if I'd like a big one. A great lantern, all to myself. I said no, thank you. I like the small ones. You meet people.
+
+# --- 8. A Table for Nine (the Long Table) ---
+
+=== brass_8
+~: Hollis has got a list. It's got nine names on it. It's been folded so often that it's mostly folds.
+hollis: They've all been home, then. Every one of them. I heard about the chair. I heard about the GOAT.
+hollis: There's one more thing. It's stupid. We never had the supper.
+~: He smooths the list out on his knee.
+hollis(sad): We were going to. After. Hattie had made a pie. I've thought about that pie for forty years. You would, too, in there.
+hollis: There's only one table I ever heard of that keeps a place for people who are late. Would you ask her? The hare. Ask if she'd lay for nine.
+! quest t_brass_8
+
+=== brass_8_wait
+hollis: Nine. And if there's a duck, don't put me next to it. ...I'm nervous. Isn't that daft? I've known them forty years.
+* About something else. -> talk_hollis_hearthstead
+* I'll ask her. -> end_talk
+
+=== brass_ladle
+ladle: Nine? For when?
+* For forty years ago. -> brass_ladle_nine
+
+=== brass_ladle_nine
+~: Mother Ladle doesn't write that down. She only looks at you for a moment, over the top of her spoon.
+ladle(happy): Then it'll want keeping warm. The far end. By the gate, where it's quiet. I'll do the good spoons.
+ladle: You tell them to come as they are. We've had stranger. We've had the Moon.
+! did brass.ladle
+! refresh
+~: Down at the far end of the table there are nine candles that weren't there before.
+
+=== brass_table
+~: They've all sat down already. Five of them, you can see the chairs through. Nobody seems to be minding.
+hollis: Right. Well. We never did a roll call, coming back. There wasn't anybody to do it. So.
+~: He unfolds the list. He doesn't need it.
+hollis: Reed.
+reed: Here. Is that stew?
+hollis: Brin.
+maud: Present. Elbows, Penny.
+hollis: Dorrin.
+dorrin(happy): HERE!
+hollis: Skarn.
+skarn(happy): Warm!
+hollis: Hattie.
+hattie(happy): Here. I brought the pie.
+~: There is a pie. It's forty years late. It's perfect.
+hollis: Penny.
+! wait 1.6
+wilf(sad): ...Here.
+~: Hattie reaches over and squeezes his arm. Her hand goes most of the way through. He puts his own on top of it anyway.
+hollis: Rook.
+rook: Aye.
+hollis: Odile.
+odile(sad): I turned back at the well, Hollis. I don't think I...
+hollis: Odile.
+! wait 1.4
+odile(sad): ...Here.
+hollis(sad): And me. Hollis. Here.
+! wait 1.6
+~: And he folds up the list, and puts it into the nearest candle, and that's that done.
+hollis(happy): Well, go on. Somebody cut that pie.
+! vision nine
+! did brass.table
+! refresh
+~: You don't see any of them go. But by the time the candles are down there are four coats on the pegs, and there's a beam by the hedge with nine lanterns on it.
+
+=== brass_end
+~: Hollis isn't polishing anything. He's sitting in the sun with his hands in his lap, and they're keeping perfectly still.
+hollis(happy): I slept in this morning. I woke up, and it was quiet, and I didn't have any names to read. So I turned over.
+hollis: I made you something. It's only brass.
+~: It's a small plate, the kind that goes on the bottom of a lantern. It's got your name on it, and it's been polished with a sleeve.
+hollis: "IF FOUND, RETURN TO HEARTHSTEAD." I thought, she'd want it back. And if you ever do get lost up there...
+hollis(happy): I'll read it out. Every morning. Till you're back.
+! give name_plate
+! flag brass.over
+! refresh
+
+# --- the supper they never had ---
+
+=== vision_nine
+! image nine_1
+~: It goes on for hours. They all talk at once. Hattie's pie goes round twice. Maud tells Wilf to take his elbows off the table, and he's never been so happy in his life.
+~: Somebody tells the one about the lamplighter. Everybody's heard it. Everybody groans.

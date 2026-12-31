@@ -303,6 +303,49 @@ public final class Props {
 		add(solid("little_stone_c", -5, -4, 10, 4));
 		add(solid("birthday_table", -28, -12, 56, 12).lit(34, WARM).animated(2, 0.3f));
 		add(standing("balloons").animated(2, 0.7f));
+
+		// --- the long stories ---
+		// the Goose Post
+		add(solid("letterbox", -4, -3, 8, 3));
+		add(solid("letter_office", -30, -22, 60, 22).lit(44, WARM));
+		add(standing("loose_letter").lit(20, STAR).animated(4, 0.2f));
+		add(solid("anvil_plaque", -20, -5, 40, 5).lit(26, WARM));
+		// Ama's last round
+		add(solid("field_gate", -20, -5, 40, 5).animated(4, 0.6f));
+		add(solid("court_cups", -22, -8, 44, 8).animated(4, 0.35f));
+		add(solid("court_gifts", -22, -8, 44, 8).animated(4, 0.35f));
+		add(solid("court_clean", -22, -8, 44, 8));
+		add(solid("crypt_window", -22, -8, 44, 8).lit(52, DAWN));
+		add(solid("old_wall", -21, -5, 42, 5));
+		// Wickby, and the things around the hole where it used to be
+		add(solid("hive_house_a", -28, -26, 56, 26).lit(30, WARM));
+		add(solid("hive_house_b", -28, -26, 56, 26).lit(30, WARM));
+		add(solid("hive_house_c", -28, -26, 56, 26).lit(30, WARM));
+		add(solid("wickery", -46, -32, 92, 32).lit(40, WARM));
+		add(solid("wick_rack", -19, -4, 38, 4).animated(4, 0.4f));
+		add(solid("wax_vat", -11, -7, 22, 7).lit(46, EMBER).animated(4, 0.15f));
+		add(standing("washing_line").animated(4, 0.24f));
+		add(solid("hive_row", -27, -6, 54, 6));
+		add(solid("ferry", -28, -10, 56, 10).lit(40, WARM).animated(4, 0.5f));
+		add(solid("lantern_cold", -13, -11, 26, 11));
+		add(solid("lone_gate", -16, -4, 32, 4));
+		add(solid("white_sign", -4, -4, 8, 4));
+		add(solid("mooring_post", -14, -4, 28, 4));
+		add(solid("friday_crate", -13, -9, 26, 9));
+		add(standing("memory_sapling").lit(24, TEAL));
+		add(plant("tree_memory", -4, -5, 8, 5).lit(48, TEAL));
+		// the ones who stood still
+		add(decal("picnic"));
+		add(solid("easel", -11, -4, 22, 4));
+		add(solid("easel_done", -11, -4, 22, 4).lit(24, DAWN));
+		add(plant("oak_door", -17, -12, 34, 12));
+		add(standing("wall_painting"));
+		// names in the brass
+		add(standing("nine_lanterns").lit(84, WARM).animated(4, 0.2f));
+		add(solid("second_throne", -12, -8, 24, 8));
+		add(solid("dwarf_chair", -12, -8, 24, 8).lit(26, WARM));
+		add(solid("name_wall", -28, -5, 56, 5).lit(34, EMBER));
+		add(solid("name_wall_whole", -28, -5, 56, 5).lit(42, EMBER));
 	}
 
 	private Props() {

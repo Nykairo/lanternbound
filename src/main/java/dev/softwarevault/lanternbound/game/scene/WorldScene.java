@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
@@ -14,6 +15,7 @@ import dev.softwarevault.lanternbound.game.arena.Arena;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.content.Birthday;
 import dev.softwarevault.lanternbound.game.content.Mayors;
+import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
@@ -38,6 +40,7 @@ import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
 import dev.softwarevault.lanternbound.game.world.PropInstance;
 import dev.softwarevault.lanternbound.game.world.Props;
+import dev.softwarevault.lanternbound.game.world.Wash;
 
 /** Walking around a region: talking, reading signs, finding exits. Hosts patrols and bosses too. */
 public final class WorldScene extends Scene {
@@ -56,6 +59,7 @@ public final class WorldScene extends Scene {
 	private final StoryHost story;
 	private final Hud hud;
 	private final Sideshow side;
+	private final Pursuit pursuit;
 	private Arena arena;
 	private Level overworld;
 	private float bannerTime;
@@ -63,6 +67,7 @@ public final class WorldScene extends Scene {
 	private String bannerSub = "";
 	private Object focus;
 	private float markerClock;
+	private float sagaClock = 2;
 	private float exitCooldown;
 	private final Map<String, Integer> loot = new LinkedHashMap<>();
 	private Companion partner;
@@ -117,6 +122,7 @@ public final class WorldScene extends Scene {
 		this.story = new StoryHost(game, this);
 		this.hud = new Hud(game, this);
 		this.side = new Sideshow(game, this);
+		this.pursuit = new Pursuit(game, this);
 	}
 
 	/** The pet at the hero's heels, or null while none is out. */
@@ -168,7 +174,12 @@ public final class WorldScene extends Scene {
 		SaveGame save = game.save();
 		region = Regions.get(regionId);
 		MapData data = map(regionId);
+		if (regionId.equals("stillcourt") && save.world.flags.contains("ama.step")) {
+			// somebody has been by since, and fetched what was left on the step
+			save.world.flags.add("ama.gone");
+		}
 		side.leave();
+		pursuit.leave();
 		level = new Level(game, data, region, save.seed ^ regionId.hashCode());
 		spots.clear();
 		exits.clear();
@@ -215,7 +226,7 @@ public final class WorldScene extends Scene {
 					}
 				}
 				case "board" -> {
-					spots.add(new Spot("board", px, py, "", ""));
+					spots.add(new Spot("board", px, py, "", t.extra()));
 					level.addProp(game.atlas(), Props.get("notice_board"), px, py + 1);
 				}
 				case "patrol" -> {
@@ -367,6 +378,10 @@ public final class WorldScene extends Scene {
 				if (s.type().equals("use") && s.data().startsWith("secret_") && Math.hypot(s.x() - hero.x, s.y() - hero.y) < reach
 						&& (compass || level.rng.chance(0.45))) {
 					level.fx.sparks(s.x() + level.rng.range(-4f, 4f), s.y() - 10, 1, 0xFFFFF2B0);
+				} else if (s.type().equals("use") && !s.data().startsWith("secret_") && Math.hypot(s.x() - hero.x, s.y() - hero.y) < 130
+						&& story.hasNews(s.data().split(" ")[0])) {
+					// something a story is waiting for; it doesn't say so, but it does catch the light
+					level.fx.sparks(s.x() + level.rng.range(-7f, 7f), s.y() - level.rng.range(8f, 16f), 2, 0xFFFFD86A);
 				}
 			}
 		}
@@ -622,21 +637,84 @@ public final class WorldScene extends Scene {
 			syncSpots(home);
 			side.sync();
 		}
+		Set<String> wanted = home == null || game.save() == null ? Set.of() : Sagas.marks(game.save(), story, home.map.id);
 		for (Map.Entry<Npc, String[]> e : npcRules.entrySet()) {
 			Npc npc = e.getKey();
 			boolean present = !story.flag("hide." + npc.def.id());
 			String mark = "";
+			String look = "";
 			for (String rule : e.getValue()) {
 				if (rule.startsWith("if:")) {
 					present &= story.allFlags(rule.substring(3));
 				} else if (rule.startsWith("mark:") && story.allFlags(rule.substring(5))) {
 					mark = "!";
+				} else if (rule.startsWith("still:") && story.allFlags(rule.substring(6))) {
+					look = "npc." + npc.def.id() + "_still";
+				} else if (rule.startsWith("look:")) {
+					look = "npc." + rule.substring(5);
+				} else if (rule.startsWith("at:")) {
+					stand(npc, rule.split(":"));
 				}
 			}
 			npc.hidden = !present;
-			npc.solid = present;
-			npc.marker = present ? mark : "";
+			npc.solid = present && (npc != pursuit.runner());
+			npc.main = !mark.isEmpty();
+			npc.marker = present ? mark.isEmpty() && wanted.contains(npc.def.id()) ? "!" : mark : "";
+			npc.look = look;
 		}
+		if (home != null && home.map.id.equals("wickby")) {
+			colours(home);
+		}
+		pursuit.sync();
+	}
+
+	/** Somebody who stands somewhere else for a while: "at:X,Y:FLAGS". */
+	private void stand(Npc npc, String[] rule) {
+		if (!story.allFlags(rule[2])) {
+			return;
+		}
+		String[] at = rule[1].split(",");
+		float x = Integer.parseInt(at[0]) * Level.T + Level.T / 2f;
+		float y = Integer.parseInt(at[1]) * Level.T + Level.T - 2;
+		if (Math.hypot(npc.x - x, npc.y - y) > Level.T) {
+			npc.x = npc.prevX = x;
+			npc.y = npc.prevY = y;
+		}
+	}
+
+	/** Wickby has no colours until its lantern is lit, apart from a little round everybody who has been woken. */
+	private void colours(Level home) {
+		if (story.flag("wick.lit")) {
+			if (home.wash != null && !home.wash.flooding()) {
+				home.wash = null;
+			}
+		} else {
+			if (home.wash == null) {
+				home.wash = new Wash();
+			}
+			for (Map.Entry<Npc, String[]> e : npcRules.entrySet()) {
+				Npc npc = e.getKey();
+				if (!npc.hidden && npc.look.isEmpty() && String.join(" ", e.getValue()).contains("still:")) {
+					home.wash.wake(npc.def.id(), npc.x, npc.y - 4, 46, home.time < 0.1f);
+				}
+			}
+		}
+		home.held = story.flag("wick.home") ? Set.of() : Set.of("wickery");
+	}
+
+	/** Starts a race that somebody has called for. */
+	public void race(String id) {
+		pursuit.race(id);
+	}
+
+	/** Whoever is on the run here, for the bot and the pictures; null when nobody is. */
+	public Npc runner() {
+		return pursuit.runner();
+	}
+
+	/** The doors still to do in a race, for the bot. */
+	public List<float[]> raceDoors() {
+		return pursuit.open();
 	}
 
 	public void banner(String title, String sub) {
@@ -828,6 +906,12 @@ public final class WorldScene extends Scene {
 			cardTime = 3.4f;
 		}
 		side.tick(onTop && arena == null && pendingScript == null, dt);
+		if (onTop && arena == null && pendingScript == null) {
+			pursuit.tick(dt);
+			if (game.top() != this) {
+				return;
+			}
+		}
 		if (onTop && game.input().pressed(Button.PHOTO)) {
 			takePostcard();
 		}
@@ -862,6 +946,16 @@ public final class WorldScene extends Scene {
 		if (!game.save().pending.isEmpty()) {
 			game.push(new EchoRainScene(game));
 			return;
+		}
+		sagaClock -= dt;
+		if (sagaClock <= 0 && !pursuit.on() && !bannerUp()) {
+			// a part of a long story that nobody has to start, like reading the end of a letter again
+			sagaClock = 1;
+			String label = Sagas.byItself(game.save(), story);
+			if (label != null) {
+				runScript(label);
+				return;
+			}
 		}
 		focus = findFocus(hero);
 		Input in = game.input();
@@ -935,14 +1029,7 @@ public final class WorldScene extends Scene {
 			}
 			npc.talkLock = 0.4f;
 			game.audio().play("talk_open", 0.4f, 1f);
-			String label = "talk_" + npc.def.id();
-			if (game.script().has(label + "_" + level.map.id)) {
-				label = label + "_" + level.map.id;
-			}
-			if (!game.script().has(label)) {
-				label = "talk_generic";
-			}
-			runScript(label);
+			runScript(talk(npc));
 			return;
 		}
 		Spot s = (Spot) target;
@@ -958,7 +1045,13 @@ public final class WorldScene extends Scene {
 			case "lucky" -> openLucky(s);
 			case "lamp" -> lightLamp(s);
 			case "use" -> runScript(s.data().split(" ")[0]);
-			case "board" -> game.push(new BoardScene(game, this, region.id()));
+			case "board" -> {
+				if (story.allFlags(s.data())) {
+					game.push(new BoardScene(game, this, region.id()));
+				} else {
+					runScript("board_" + region.id());
+				}
+			}
 			case "patrol" -> {
 				if (game.save().hero.level < dev.softwarevault.lanternbound.game.combat.HeroStats.PATROL_LEVEL
 						|| !story.flag("patrols")) {
@@ -970,6 +1063,28 @@ public final class WorldScene extends Scene {
 			default -> {
 			}
 		}
+	}
+
+	/**
+	 * What somebody says when spoken to. The main story and their own tale come first, then whatever a
+	 * long story needs them for, then a word about the part they gave you; else it's just a chat.
+	 */
+	private String talk(Npc npc) {
+		String who = npc.def.id();
+		if (!npc.main) {
+			String scene = Sagas.scene(game.save(), story, level.map.id, who);
+			if (scene == null) {
+				scene = Sagas.reminder(game.save(), game.script(), level.map.id, who);
+			}
+			if (scene != null && game.script().has(scene)) {
+				return scene;
+			}
+		}
+		String label = "talk_" + who;
+		if (game.script().has(label + "_" + level.map.id)) {
+			label = label + "_" + level.map.id;
+		}
+		return game.script().has(label) ? label : "talk_generic";
 	}
 
 	private void openChest(Spot s) {
@@ -1075,6 +1190,8 @@ public final class WorldScene extends Scene {
 		if (onTop || !top.coversHud()) {
 			if (arena != null) {
 				arena.renderHud(this, g, alpha);
+			} else {
+				pursuit.render(g, alpha);
 			}
 			hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, onTop);
 		}

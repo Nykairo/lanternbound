@@ -59,6 +59,13 @@ exit 49 15 49 18 cinder from_anvilheart
 exit 43 35 46 35 prismdeep from_anvilheart
 trigger ah_arrive 2 15 6 20 ah_arrive if:!ch5.arrived
 use secret_ah_statue 31 5 secret_ah_statue Nose if:!secret.ah_statue
+propif anvil_plaque 29 5 goose.poem
+use goose_plaque 29 5 goose_plaque Read if:goose.poem
+propif second_throne 22 5 !brass.swap
+propif dwarf_chair 22 5 brass.swap
+use second_throne 22 5 second_throne Look
+npc dorrin 23 11 right if:brass.orrin,!brass.swap
+npc pottle 18 9 down if:settle.pottle.anvilheart
 prop forge 25 6
 prop anvil 22 8
 prop anvil 28 8

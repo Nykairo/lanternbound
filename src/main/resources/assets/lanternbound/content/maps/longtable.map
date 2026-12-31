@@ -57,6 +57,17 @@ spawn from_storybook 44 6
 exit 0 14 0 17 gloaming from_longtable
 trigger lt_arrive 1 13 5 18 lt_arrive if:!h2.arrived
 use secret_lt_soup 6 6 secret_lt_soup Taste if:!secret.lt_soup
+propif nine_lanterns 16 8 brass.table
+use brass_table 36 12 brass_table Sit_down if:brass.ladle,!brass.table
+npc reed 26 10 down if:brass.ladle,!brass.over
+npc maud 29 10 down if:brass.ladle,!brass.over
+npc dorrin 32 10 down if:brass.ladle,!brass.over
+npc skarn 35 10 down if:brass.ladle,!brass.over
+npc hattie 38 10 down if:brass.ladle,!brass.over
+npc wilf 28 13 up if:brass.ladle,!brass.over
+npc rook 31 13 up if:brass.ladle,!brass.over
+npc hollis 34 13 up if:brass.ladle,!brass.over
+npc odile 37 13 up if:brass.ladle,!brass.over
 prop long_table 9 12
 prop table_chair 8 10
 prop table_chair 10 13

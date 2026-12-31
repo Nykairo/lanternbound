@@ -1,0 +1,525 @@
+# The Goose Post: a long story about a mailbag, a goose, and a letter that was nine years late.
+# The parts are listed in Sagas.java; who runs where is in Chases.java.
+
+=== talk_goose
+?flag goose.over -> goose_perch
+goose: Honk.
+~: It isn't going to explain.
+
+=== goose_perch
+goose(happy): Honk.
+~: The Postmistress straightens her hat, by looking at it until it's straight. The post will come when it comes.
+
+# --- 1. Return to Sender (Lanternvale) ---
+
+=== goose_1
+tamsin(angry): My bag. My BAG. Lamplighter, somebody has stolen the post.
+~: You've never seen Tamsin stand still before. It doesn't suit her.
+tamsin: I put it down for one second. One. To tie my boot. And when I looked up it was walking away.
+* Walking away? -> goose_1_walk
+* Who steals the post? -> goose_1_walk
+
+=== goose_1_walk
+tamsin(angry): It was being CARRIED. By a goose.
+~: Over by the fountain a large white goose is sitting on a mailbag. It's looking straight at you. It has been looking at you for some time.
+tamsin: THAT goose. The one that beat me in the Founders' Day race. By a beak. Everybody saw.
+tamsin: Will you corner it for me? It runs if you go at it, so you have to think like a goose. It always ends up somewhere it can't turn round.
+tamsin(worried): And do something quick up in your world, to warm up. I've seen you run. You'll want to warm up.
+! quest t_goose_1
+
+=== goose_1_wait
+tamsin: It runs when you get close, and it always runs the same way. Round the town, and round again, and then up to the graveyard. Stay behind it.
+* About something else. -> talk_tamsin
+* I'm on it. -> end_talk
+
+=== goose_1_caught
+~: The goose backs into the corner of the graveyard. It looks left. It looks right. It looks at you, and you have never felt so thoroughly judged.
+goose(angry): Honk.
+~: Then it pulls one letter out of the bag with its beak, lays it across your boot, and goes straight up over the wall with all the rest.
+~: TUCK, HAYBARROW, it says on the front. Somebody has crossed that out, with a very wet foot, and printed BURLAP.
+! did goose.caught
+
+# --- 2. The Wrong Right Letters (Haybarrow) ---
+
+=== goose_2
+tamsin(happy): You got one! One out of sixty! That's... that's one more than I've got.
+~: She turns the letter over and reads the front. Then she reads it again, with her finger.
+tamsin(angry): BURLAP? It changed the ADDRESS? You can't just change an address! There's a system! Name, house, town! Civilisation is built on it!
+tamsin(worried): If it's been handing them out in Haybarrow, then the wrong people have got the wrong letters. They'll be so upset. Will you get them back? There'll be three. I know Haybarrow's post like my own feet.
+tamsin: And bring in something from the fields up there while you're at it. Tuck's easier to talk to after a harvest.
+! quest t_goose_2
+
+=== goose_2_wait
+tamsin: Burlap, Tuck and Fenn. Just ask nicely for them back. They'll be glad to be rid of them.
+* About something else. -> talk_tamsin
+* I'm going. -> end_talk
+
+=== goose_burlap
+~: Burlap is holding a letter in both gloves, very carefully, as if it might be asleep.
+burlap(happy): Lamplighter! I got POST! Me! I've never had post. I've read it forty times. Shall I read it to you?
+burlap: "To my brave boy. I think of you out there every night, standing your watch. I know it's cold. I know nobody says thank you. So I'm saying it."
+burlap(sad): ...It says it's for a Corporal Dunmore, on the east wall. The goose crossed him out.
+~: Lanternvale hasn't had an east wall for two hundred years.
+* It's a good letter, Burlap. -> goose_burlap_keep
+* It wasn't meant for you. -> goose_burlap_not
+
+=== goose_burlap_not
+burlap(sad): I know. I know it wasn't. But I stand my watch every night. And it IS cold. And nobody says thank you.
+-> goose_burlap_keep
+
+=== goose_burlap_keep
+burlap: Can I keep it? Only until somebody called Dunmore comes. I'll look after it. I'll keep it in my hat, where the crows can't read it.
+! did goose.burlap
+
+=== goose_tuck
+~: Tuck is sitting on an upturned bucket. There's a letter on his knee, and he's pretending that his eyes are just like that.
+tuck(sad): Hay fever. ...It's from somebody's brother. Not mine. I haven't got one. I've got a sister.
+tuck: It says, "I can't even remember what it was about any more. I only remember that I was right. What a stupid thing to be, all on your own."
+tuck: Eleven years since I spoke to our Peg. It was about a gate. THAT gate. The squeaky one.
+~: He pulls a folded page out of his hat. It's to a Peg, in Frostbell, in the handwriting of a man who mostly writes on seed packets.
+tuck(happy): So I've gone and answered it. Not him. Her. You'll have to tell Tamsin she can't have it back. I'm using it.
+! did goose.tuck
+
+=== goose_fenn
+fenn(happy): Look! LOOK! I got a BILL!
+~: It is a bill. It's for four barrels of lamp oil, delivered to a chandler's shop, in a hand so old it has forgotten how to be an S.
+fenn: It says "payment due" and everything! Only grown-ups get bills! I've put it on my wall, next to the chart!
+fenn(worried): I can't pay it, though. It's forty glimmers. I've got two, and a button.
+* Grown-ups sometimes pay late. -> goose_fenn_late
+* I'll lend you forty. -> goose_fenn_lend
+
+=== goose_fenn_late
+fenn(happy): Do they? How late? This one's nine hundred years late! I must be REALLY grown up!
+! did goose.fenn
+
+=== goose_fenn_lend
+?glimmers 40 -> goose_fenn_lent
+fenn: That's alright. You've only got as much as me. We can be late together.
+! did goose.fenn
+
+=== goose_fenn_lent
+! take glimmers 40
+fenn(surprised): Really? Then I'm going to write PAID on it. In INK!
+~: He writes PAID on it, in ink. It takes a while, because he does all the letters properly.
+! did goose.fenn
+
+# --- 3. Fastest Legs (Lanternvale) ---
+
+=== goose_3
+tamsin: Well? Did you get them back?
+* They'd like to keep them. -> goose_3_keep
+* Not exactly. -> goose_3_keep
+
+=== goose_3_keep
+tamsin(angry): KEEP them? But they're WRONG! Every one of them is...
+~: You tell her. The brave boy on a wall that isn't there. The brother who was right. The very late bill.
+tamsin(sad): ...Those aren't out of my bag. I'd have noticed. I know every letter in my bag.
+tamsin: It's got somebody else's post, lamplighter. OLD post. Where would a goose get old post?
+tamsin(angry): No. No, I am not going to start liking that goose. It's got my bag, and it'll be back for the evening round, it always is. And my ankle's gone, from falling over it.
+tamsin: So you'll run it for me. Five doors, five letters, before the goose gets to them. In my own town, on my own round, with everybody watching.
+tamsin(happy): Get your legs ready up there first. Chop something. Climb something. Then come and tell me you're set.
+! quest t_goose_3
+
+=== goose_raced
+tamsin: Pell, the Mayor, Garran, Quill and old Rook. Any order you like. The goose does them its own way, and it doesn't stop to chat.
+* Ready. -> goose_3_go
+* Which doors are whose? -> goose_3_doors
+* About something else. -> talk_tamsin
+* Not yet. -> end_talk
+
+=== goose_3_doors
+tamsin: Pell's the red roof, west. The Mayor's in the town hall, north. Garran's the smoke, north-east. Quill's got the green tower, south-west, and Rook's in the thatch right down in the corner.
+tamsin: Don't stop to knock. Just run past and post it. That's not cheating, that's technique.
+-> goose_raced
+
+=== goose_3_go
+~: The goose is already at the fountain. It stretches one leg out behind it, very slowly, and then the other.
+tamsin(happy): On your marks! Get set! Don't let it look you in the eye!
+! race goose_race
+
+=== goose_3_lost
+~: By the time you skid up to the last door, the goose is sitting on the step. It has done all five. It has also, somehow, found a hat.
+tamsin: Nearly! SO nearly! It cut behind the library, did you see? Try them the other way round. Again?
+* Again. -> goose_3_go
+* Let me catch my breath. -> end_talk
+
+=== goose_3_won
+~: You slap the last letter through the last door with the goose one wingbeat behind you. Somebody cheers. It's Pell. He had money on the goose. He's cheering anyway.
+tamsin(happy): YES! Oh, YES! Fastest legs in Lanternvale! After mine!
+~: The goose stands very still. Then it puts its head down, and opens its beak, and lets go of what it was carrying.
+goose: Honk.
+~: It isn't angry. It's looking at you the way Captain Brin looks at a good patrol. Then it's over the roofs and gone, east, with something white in its beak.
+~: What it left behind is an envelope. It's addressed to GARRAN. It's from GARRAN. It's empty.
+! did goose.raced
+
+=== goose_3_wait
+tamsin(happy): You WON! I've told everybody! I told the baker twice! Now go and chop something up there, before your legs go stiff.
+tamsin: And then come back, because I can't stop looking at that envelope. Who writes a letter to HIMSELF?
+* About something else. -> talk_tamsin
+* Back in a bit. -> end_talk
+
+# --- 4. Forty Lines About an Anvil (Anvilheart) ---
+
+=== goose_4
+~: You hold out the envelope. Garran looks at it the way other people look at a wasp.
+garran(surprised): Mm. Where did you get that.
+* The goose had it. -> goose_4_goose
+* There was nothing in it, Garran. -> goose_4_goose
+
+=== goose_4_goose
+garran(worried): It was a... document. I post them to myself. For safe keeping. Smith's business.
+garran: It's a poem. There. I've said it. Forty lines. About an anvil. And now it's out there with no envelope on.
+~: His ears have gone the colour of hot iron.
+garran: It flew east. East is the mountain. If the King's people have got it, they'll laugh for a hundred years. Dwarves can, you know. They take turns.
+garran: Get it back. And bring me something out of the deep mines up there, so I can say I sent you for ore.
+! quest t_goose_4
+
+=== goose_4_wait
+garran: Mm. Is it back? No. Don't say the word. Say "the document".
+* About something else. -> talk_garran
+* I'll get the document. -> end_talk
+
+=== goose_poem
+~: King Orrin isn't on his throne. He's standing on it, with a sheet of paper in one hand, and the whole shift has stopped work to listen.
+orrin: "And though I strike you every day, you never once have struck me back. I think, old friend, if I could pray, I'd pray to something flat and black."
+~: Two hundred dwarves are crying into their beards. Somebody blows his nose. It echoes.
+orrin(sad): It came by goose. No name on it. Forty lines, lamplighter, and every one of them about an ANVIL. A thousand years we've been singing about gold, like fools.
+orrin: I'm having it cut into the stone by the forge. Letters as tall as me. Well. As tall as Delva. Who wrote it? I want to shake him by the hand until it comes off.
+* His name is Garran. -> goose_4_name
+* He'd rather not say. -> goose_4_secret
+
+=== goose_4_name
+! choice goose.poet named
+orrin(happy): GARRAN! A smith! Of COURSE it's a smith! Put it underneath, lads, twice as big!
+-> goose_4_cut
+
+=== goose_4_secret
+! choice goose.poet secret
+orrin: Hm. A shy one. The good ones are. Then put this underneath, lads: BY ONE WHO KNOWS. And leave a gap, in case he changes his mind.
+-> goose_4_cut
+
+=== goose_4_cut
+~: The chisels start before he's finished speaking. He folds the page up small, and gives it back to you with both hands, like a crown.
+! did goose.poem
+
+=== goose_garran
+garran: Mm. Well. Go on. Did they laugh.
+?choice goose.poet named -> goose_garran_named
+~: You tell him about the crying, and the nose, and the letters as tall as Delva. You tell him about the gap.
+garran(sad): ...A gap.
+~: He turns round and hits something with a hammer. There's nothing on the anvil. He just needed to hit something.
+garran(happy): Mm. I might walk over there. Some time. With a chisel.
+! did goose.garran
+
+=== goose_garran_named
+~: You tell him about the crying, and the nose, and his own name, cut twice as big as the poem.
+garran(surprised): My NAME? On the... where everybody can...
+~: He turns round and hits something with a hammer. There's nothing on the anvil. He just needed to hit something.
+garran(happy): ...Twice as big? Mm. How big is that, would you say. Roughly.
+! did goose.garran
+
+=== goose_plaque
+! letter anvil
+
+=== letter_anvil
+~: TO AN ANVIL
+~: You were here before the door was hung, before the roof, before the bell. You've heard the songs I've never sung, and never told. You never tell.
+~: I've brought you iron, red and loud. I've brought you brass, and broken spoons. You took them all, and never bowed, and gave back hinges, hooks and moons.
+~: And though I strike you every day, you never once have struck me back. I think, old friend, if I could pray, I'd pray to something flat and black.
+~: (There are twenty-eight more lines. The dwarves know them all.)
+
+# --- 5. The Dead Letter Office (the Midnight Market) ---
+
+=== letter_office
+~: A small green door between two stalls, with a brass slot in it that has been polished by a lot of thumbs. DEAD LETTER OFFICE, it says. OPENS PAST MIDNIGHT.
+~: It's never past midnight here. That seems to be the trouble with it.
+
+=== talk_crawley
+?flag goose.over -> crawley_late
+crawley: Good... evening. If you'd like to... take a number.
+~: There's only one number. It's been taken since last Thursday.
+
+=== crawley_late
+crawley(happy): Ah. The lamplighter. We've had to... take on staff. The Postmistress insists. He's called Hoot. He does the... evenings.
+crawley: I went for a walk on Tuesday. To the end of the counter. The view is... quite different from there.
+
+=== goose_5
+~: There's a door here you'd swear wasn't here before. The sign says DEAD LETTER OFFICE. PLEASE QUEUE. There's nobody in the queue.
+~: Behind the counter sits a snail in a waistcoat, stamping an envelope. You wait for him to finish the stamp. It takes a minute and a half.
+crawley: Good... evening. Mister Crawley. Postmaster. How may I... be of service.
+* Is this snail mail? -> goose_5_joke
+* What is this place? -> goose_5_place
+
+=== goose_5_joke
+crawley: ...
+crawley: I have been Postmaster here for nine hundred years. And you are the first person... ever... to say that.
+~: You can't tell if he's joking. You don't think he can, either.
+-> goose_5_place
+
+=== goose_5_place
+crawley: Every letter that is never delivered comes here. Wrong door. No door. Nobody left to... open the door. I look after them.
+~: Behind him the pigeonholes go up, and up, and up, until they're only a colour.
+crawley(sad): Most of them came in at once. When the sunset stuck. A whole sky of people, in the middle of... writing to each other.
+* Does a goose ever come in here? -> goose_5_goose
+
+=== goose_5_goose
+crawley(happy): Ah. Our... night carrier. Thursdays. She takes a bag. She signs for it. She goes.
+crawley: I told her once. Madam, I said, there is nobody left at these addresses. She looked at me. She took my pen. She wrote... new ones.
+~: So that's where a goose gets old post. That's why the names on the envelopes are always wrong, and the letters never are.
+crawley(worried): But somebody left the door open, and there was a draught. Five of my letters are loose in the Market. And there are... thieves about.
+crawley: I would go after them myself. I set off this morning. I am nearly at the end of the counter.
+! flag goose.loose
+! quest t_goose_5
+
+=== goose_5_wait
+crawley: Five letters. Loose in the Market. I can hear them... flapping.
+* About something else. -> talk_crawley
+* I'll catch them. -> end_talk
+
+=== lit_dead1
+~: "Dear Sir. Your cow is in my kitchen again. She says you don't listen."
+
+=== lit_dead2
+~: "I've left the light on. I'll leave it on tomorrow as well. I'm not waiting up, I just like it on."
+
+=== lit_dead3
+~: "...and P.S., I'm not angry about the boat."
+
+=== lit_dead4
+~: "Dear Moon. Are you lonely up there? I could come on Saturday. I'm six. I can bring my own cup."
+
+=== lit_dead5
+~: This one has blown right under a stall. It's small, and it has been folded and unfolded a great many times. On the front, in quick slanting writing:
+~: "TAMSIN. LANTERNVALE. For when she can read."
+
+=== lit_midnight_letter
+~: You catch it by one corner. It flutters a bit, and then it seems to be glad to be held.
+
+# --- 6. One for Tamsin ---
+
+=== goose_6
+crawley: Five. All five. And in... excellent time. You should think about the service.
+~: He looks at the small one for longer than the others. His eyes go right out to the ends of their stalks.
+crawley(sad): That one came in nine years ago. The goose has tried to sign for it every Thursday since. I always said no, madam. Rules. That one has to be fetched by a... person.
+~: He turns the big book round. There are nine years of Thursdays in it. Next to every one of them is a muddy footprint.
+crawley: You're a lamplighter. You go where people are... waiting. Sign here. And here. And... here.
+! give tamsin_letter
+! quest t_goose_6
+
+=== goose_6_wait
+crawley: It isn't delivered yet. I'd know. There would be... a gap on the shelf.
+* About something else. -> talk_crawley
+* I'm on my way. -> end_talk
+
+=== goose_letter
+tamsin(happy): Lamplighter! You look like you've got...
+~: You hold it out. She sees the writing before she sees anything else.
+tamsin(surprised): That's my... no. I carry four hundred letters a week. None of them are ever for ME.
+~: She sits down on the edge of the fountain. She doesn't look where she's sitting. A bit of her goes in.
+! letter tamsin
+! take tamsin_letter
+tamsin(sad): She was a courier. Did I ever say? She used to put me in the bag, when I was small. I'd fall asleep on the post.
+tamsin: Nobody would ever tell me where she went. Brin looks at his boots. The Mayor talks about bunting.
+goose: Honk.
+~: The goose is standing behind you. It isn't running anywhere. It's looking at the letter.
+tamsin(surprised): "Look after Duchess. She'll pretend she doesn't need it." ...Duchess? Who's...
+~: She looks at the goose. The goose looks at her. It takes Tamsin about as long as it takes to fall off a fountain.
+tamsin(sad): You're my mum's GOOSE. You raced me every year. I thought you were showing OFF.
+tamsin: "The top of the sky." Lamplighter. You've been there. Were there... people?
+* There were people. They were standing still. -> goose_6_still
+* They all woke up, Tamsin. -> goose_6_still
+
+=== goose_6_still
+~: You tell her about the golden path. The child, and the man, and his hat. How they stood. How they all breathed in again when the sun went down.
+tamsin(surprised): Woke UP?
+~: She's standing. You didn't see her stand. Fastest legs in Lanternvale.
+tamsin(worried): Then why isn't she HOME?
+tamsin: And who sends a letter to the top of the sky? Somebody asked her to go up there. Find out who. I'd go myself, but my legs have stopped, and they've never stopped before.
+! did goose.letter
+
+=== letter_tamsin
+~: Tamsin, my quick one,
+~: One more to deliver and then I'm done for the week. It's a long way up, so don't wait supper.
+~: If you're reading this by yourself, then I'm later than I said, and you've got big. I bet you're fast.
+~: Don't let anybody carry your bag for you. Eat something green. Look after Duchess. She'll pretend she doesn't need it.
+~: Back by Tuesday.
+~: Mum
+
+=== goose_odile
+~: You ask her who would send a letter to the top of the sky. Odile puts the teapot down very gently, the way you put down something that's about to break.
+odile(sad): I did.
+odile: Every year, on the day I left him. "The kettle's on. Come home." I'd pay a courier, and the courier would go up, and come down, and say that nobody had answered. And I'd say thank you.
+odile: Nine years ago there was a new one. Linnet. Quick as anything, with a goose on a bit of string. She didn't come down.
+odile(sad): She had a little girl, {hero}. She had a little girl, and I sent her up there with a LETTER.
+~: For the first time since you've known it, the kettle boils and nobody takes it off.
+odile: I knitted that child a scarf every winter. I told Brin to say it was from the town. I never once had the courage to say why.
+* You couldn't have known. -> goose_odile_known
+* You should tell her now. -> goose_odile_tell
+
+=== goose_odile_known
+odile(sad): I knew HE was up there. That should have been enough. I wanted an answer so badly that I didn't look at who was carrying the question.
+-> goose_odile_goose
+
+=== goose_odile_tell
+odile(sad): Yes. I should. I will. I'll put my coat on, and I'll walk down there, and I'll say it to her face. I'm eighty years old. It's time I did something brave.
+-> goose_odile_goose
+
+=== goose_odile_goose
+~: Something white goes past the window. It honks once, crossly, and looks in at you. Then it walks to the end of the garden, and stops, and looks back.
+odile(surprised): Well, I never. {hero}... I think that goose wants you to follow it.
+! did goose.odile
+
+# --- 7. Follow That Goose (Hearthstead and the Seam) ---
+
+=== goose_7
+goose: Honk.
+~: It isn't a loud one. It's the kind you'd use in a library.
+* Lead on, Duchess. -> goose_7_go
+* You know where she is, don't you. -> goose_7_go
+
+=== goose_7_go
+~: She stands up very straight. It's nine years since anybody called her by her name.
+! flag goose.named
+! quest t_goose_7
+! walk goose 42 14
+~: And she's off, neck out, feet slapping, looking back every few steps to make sure that you're coming.
+! refresh
+~: (Duchess is heading for the {gold}Seam{/}.)
+
+=== goose_7_seam
+~: Somebody runs past you. Very fast, with one hand on her bag. She goes behind a mirror tree, and comes out from behind a different one, and runs past you again.
+linnet(worried): Sorry! Can't stop! I'm late!
+~: And again. She hasn't noticed that it's the same tree. She hasn't noticed that it's the same you.
+~: The Seam is sewn shut, but it's still full of mirrors. If you only ever run straight on in here, you never get anywhere at all.
+goose: Honk.
+~: Duchess puts her head down. She's been trying this on her own for weeks. It takes two. ({gold}Get in the courier's way{/}. She'll go round you, at first.)
+! flag goose.loop
+
+=== goose_7_caught
+~: She runs straight into you. The bag goes one way and she goes the other, and a goose lands in the middle of all of it, shouting.
+goose(angry): HONK! HONK HONK! HONK!
+linnet(surprised): DUCHESS? What are you doing up here? You're supposed to be at home with...
+~: She stops. She looks at the goose. The goose is nine years older than it was this morning.
+linnet(worried): ...I only sat down for a minute. There was a man on a step, holding the sun. I said, letter for you, sir. And then it was dark, and everybody was yawning. I've been running ever since. I'm so late. It's TUESDAY.
+* It's been nine years, Linnet. -> goose_7_nine
+* She's learned to read. -> goose_7_read
+
+=== goose_7_read
+linnet(happy): Has she? She was only on her letters when I... she'd got as far as...
+linnet(sad): ...How long does it take, to learn to read?
+-> goose_7_nine
+
+=== goose_7_nine
+~: She counts on her fingers. She gets to nine, and she looks at the last finger for a while.
+linnet(sad): She'll be taller than the letterbox. Does she... she used to fall asleep on the post. In the bag. She'd have a stamp on her cheek.
+* She carries the bag now. Fastest legs in Lanternvale. -> goose_7_fast
+
+=== goose_7_fast
+linnet(surprised): Fastest legs in... since when? I'm the...
+linnet(happy): ...Oh. Oh, that's my GIRL.
+goose(happy): Honk.
+~: It sounds a lot like somebody who has waited nine years to say "I told you so".
+~: There's still a letter in Linnet's hand. It's been there the whole time. VIGIL, it says. TOP OF THE SKY.
+linnet(worried): I never gave it to him. I've never not delivered one.
+* I told him what it said. He heard. -> goose_7_told
+
+=== goose_7_told
+linnet: Did you? What did he do?
+~: You tell her that he put the sun down.
+linnet(happy): ...Then it got there. It was late. But it got there. That counts, you know. That's in the rules.
+linnet: Which way's home? I keep going straight on.
+! did goose.linnet
+
+# --- 8. Tuesday (Lanternvale) ---
+
+=== goose_8
+! face tamsin hero
+~: You don't have to say anything. She hears the feet first.
+~: Nobody in Lanternvale has heard anybody run like that for nine years. Except that they have, every day. It's exactly how Tamsin runs.
+! flag goose.home
+! refresh
+! face linnet left
+linnet(worried): Excuse me. I'm looking for a little girl. About so high, with a...
+! wait 0.8
+tamsin(sad): You said TUESDAY.
+linnet(sad): ...I know. I'm sorry. There was a man with a...
+tamsin(sad): You said TUESDAY! I waited up! I waited up for every single Tuesday!
+~: And then nobody says anything for a while. The goose walks round and round the two of them in a circle, very slowly, with its chest out, so that nobody can get past.
+tamsin(happy): ...It's my MUM! EVERYBODY! IT'S MY MUM! She's LATE!
+~: All round the square, shutters fly open. The baker cries onto a loaf. Captain Brin salutes the wrong way round.
+linnet(happy): Is that the Founders' bell? What day is it? It isn't the RACE, is it?
+~: It isn't. But everybody looks at everybody else, and then it is.
+tamsin(happy): Two couriers, one lamplighter, one goose. Five doors. Last one home does the washing-up.
+! quest t_goose_8
+
+=== goose_finish
+tamsin(happy): Ready? Mum's stretching. Duchess says she doesn't need to stretch.
+* On your marks. -> goose_8_go
+* About something else. -> talk_tamsin
+* Not yet. -> end_talk
+
+=== goose_8_go
+linnet: I've been running for weeks, you know. Without stopping. I feel MARVELLOUS.
+bramble(happy): By order of the Committee! Ready! Steady! ...I've lost my whistle. JUST GO!
+! race goose_final
+
+=== goose_8_won
+~: You throw yourself at the last door. Behind you there's a thump, and another thump, and an extremely angry honk.
+linnet(happy): Second!
+tamsin(happy): THIRD! No! Joint second! I had her by the SLEEVE!
+~: Duchess is last. She walks over the line, very slowly, looking somewhere else, as if she'd only come out for some air.
+~: Nobody does the washing-up. They all sit on the edge of the fountain and talk at the same time until it's far too late, and one of them falls asleep on the mailbag. It isn't the one you'd think.
+! did goose.finish
+
+=== goose_8_lost
+~: Duchess, by a neck. It's a very long neck. Then Linnet and Tamsin, holding on to each other's sleeves. And then you.
+linnet(happy): Washing-up!
+tamsin(happy): WASHING-UP!
+~: You do the washing-up. There are nine years of supper in it. They all help. The goose supervises.
+! did goose.finish
+
+=== goose_8_wait
+tamsin(happy): Shh. Mum's asleep on the mailbag. I'm not to wake her. I've been standing here not waking her for an HOUR.
+tamsin: You've still got people waiting up there, haven't you? Off you go. Never keep people waiting. ...I'm allowed to say that now.
+* About something else. -> talk_tamsin
+* I'm going, I'm going. -> end_talk
+
+=== goose_end
+bramble(happy): Lamplighter! You're just in time. By order of the Committee, which is me: this town needs a Postmistress. Somebody who knows the rounds, and reads the letters, and can't be argued with.
+~: He puts a very small hat on the goose. The goose lets him. It's the most dignified thing you've ever seen.
+bramble(worried): The vote was unanimous. I was frightened.
+~: POSTMISTRESS, it says on the hat, in gold thread. Duchess looks up at it with one eye, and then with the other. Then she takes an envelope out of her bag, and puts it across your boot.
+~: It has your name on it. Nobody has crossed anything out.
+goose(happy): Honk.
+! give post_badge
+! flag goose.over
+! refresh
+tamsin(happy): She'll bring you one whenever there's one worth bringing! She doesn't do bills. She says life's too short.
+
+# --- afterwards ---
+
+=== tamsin_post
+tamsin(happy): Mum does the mornings and I do the evenings, and Duchess does whatever she thinks is best. We've had two complaints. She delivered them to the people who wrote them.
+* Any gossip? -> tamsin_gossip
+* Shall we race? -> tamsin_race
+* Just saying hi. -> end_talk
+
+=== tamsin_race
+tamsin(happy): NOW you're talking! Duchess! DUCHESS! Somebody's asking for it!
+! race goose_again
+
+=== goose_again_won
+goose(angry): Honk.
+~: She'll be thinking about this for days.
+
+=== goose_again_lost
+goose(happy): Honk.
+~: She doesn't gloat. She just happens to be standing on the step when you get there, preening, for as long as it takes you to look.
+
+=== talk_linnet
+linnet(worried): Sorry! Can't stop! Late!
+
+=== talk_linnet_lanternvale
+linnet(happy): She does it better than I did, you know. The round. She cuts through behind the library. In nine years on the job I never thought of going behind the library.
+linnet: Odile came down to see us. She'd got it all written out on a bit of paper, what she wanted to say, and then she couldn't read it. I said, you put a kettle on for him. I'd have carried that anywhere.
+linnet(happy): I've got the scarves. All nine. I wear them all at once.

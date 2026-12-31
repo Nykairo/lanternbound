@@ -55,6 +55,13 @@ spawn from_gulf 46 17
 exit 0 12 0 18 owlwood from_midnight
 trigger mm_arrive 0 12 4 18 mm_arrive if:!h6.arrived
 use secret_mm_tent 12 22 secret_mm_tent Peek_in if:!secret.mm_tent
+use letter_office 21 8 letter_office Look if:!h6.done
+npc crawley 19 9 down if:h6.done
+lamp dead1 3 13 letter if:goose.loose
+lamp dead2 27 9 letter if:goose.loose
+lamp dead3 10 24 letter if:goose.loose
+lamp dead4 45 13 letter if:goose.loose
+lamp dead5 22 20 letter if:goose.loose
 prop auction_stage 25 6
 prop night_stall 5 12
 prop night_stall 13 12
@@ -79,3 +86,4 @@ prop lantern_ground 6 18
 prop lantern_ground 39 18
 prop lantern_ground 13 17
 prop barrel 26 20
+prop letter_office 20 8

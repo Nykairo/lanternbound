@@ -401,6 +401,7 @@ public final class Boss extends Enemy {
 			case FOOTSTEPS -> !has(Hazards.Footsteps.class);
 			case SILENCE -> !has(Hazards.Silence.class);
 			case SUNSPOT -> !has(Hazards.Sunspot.class);
+			case FORGET -> !has(Hazards.Forget.class);
 			default -> true;
 		};
 	}
@@ -445,7 +446,7 @@ public final class Boss extends Enemy {
 			case CHARGE, SWEEP -> 0.8f;
 			case TELEPORT, SUMMON, LAMPS, FEAST, SHARDS, WEB, FOOTSTEPS -> 0.4f;
 			case NOVA -> 0.3f;
-			case TOLL, GUARD, HOWL, SILENCE, SUNSPOT, MIDNIGHT, SWALLOW -> 0.7f;
+			case TOLL, GUARD, HOWL, SILENCE, SUNSPOT, MIDNIGHT, SWALLOW, FORGET -> 0.7f;
 			default -> 0.55f;
 		};
 	}
@@ -725,6 +726,13 @@ public final class Boss extends Enemy {
 				finish();
 			}
 			case MIDNIGHT -> midnight(level, tx, ty);
+			case FORGET -> {
+				if (target != null) {
+					hazards.add(new Hazards.Forget(level, target, move.count(), move.time(), move.mult(), move.radius()));
+				}
+				level.game.audio().play("forget", 0.9f, 1f);
+				finish();
+			}
 			default -> clock = 0;
 		}
 	}

@@ -5,6 +5,8 @@ so a glance at a bullet tells you who fired it. Frames: 0 and 1, swapped twelve 
 """
 import math
 
+import sagafoes
+
 from px import Pix, rgba, darker
 import palette as P
 
@@ -251,7 +253,7 @@ BULLETS = {
     "b_page": (b_page, 10), "b_dream": (b_dream, 10), "b_feather": (b_feather, 10), "b_note": (b_note, 10),
     "b_coin": (b_coin, 10), "b_acid": (b_acid, 10), "b_gear": (b_gear, 10), "b_steam": (b_steam, 10),
     "b_worry": (b_worry, 10), "b_flake": (b_flake, 10), "b_hush": (b_hush, 10), "b_night": (b_night, 10),
-    "b_prism": (b_prism, 12),
+    "b_prism": (b_prism, 12), "b_grey": (sagafoes.b_grey, 10),
     "p_tea": (p_tea, 10), "p_ink": (p_ink, 10), "p_coin": (p_coin, 10), "p_steam": (p_steam, 10),
 }
 

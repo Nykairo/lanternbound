@@ -12,6 +12,7 @@ import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.content.Festivities;
 import dev.softwarevault.lanternbound.game.content.Mayors;
+import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Actor;
@@ -21,6 +22,8 @@ import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
 import dev.softwarevault.lanternbound.game.scene.HatScene;
+import dev.softwarevault.lanternbound.game.scene.LetterScene;
+import dev.softwarevault.lanternbound.game.scene.MelodyScene;
 import dev.softwarevault.lanternbound.game.scene.MenuScene;
 import dev.softwarevault.lanternbound.game.scene.PatrolMenuScene;
 import dev.softwarevault.lanternbound.game.scene.RematchScene;
@@ -36,7 +39,7 @@ import dev.softwarevault.lanternbound.game.skyblock.SkyCalendar;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /** Carries out story commands and answers story conditions against the current save. */
-public final class StoryHost implements ScriptRunner.Host {
+public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 	private final Game game;
 	private final WorldScene world;
 	private BooleanSupplier waitUntil;
@@ -134,6 +137,7 @@ public final class StoryHost implements ScriptRunner.Host {
 	}
 
 	/** "a,!b,c" style lists: every entry must hold. "quest.ID" holds while that quest is open. */
+	@Override
 	public boolean allFlags(String list) {
 		for (String part : list.split(",")) {
 			if (part.isEmpty()) {
@@ -187,7 +191,7 @@ public final class StoryHost implements ScriptRunner.Host {
 
 	/** Commands that move a story along. A talk that reaches one of them is worth a '!'. */
 	private static final Set<String> NEWS = Set.of("quest", "flag", "unflag", "give", "take", "unlock", "boss", "chapter",
-			"deed", "choice", "travel", "slots", "glimmers", "hide", "fest", "daily", "secret", "greet", "allowance");
+			"deed", "did", "choice", "travel", "slots", "glimmers", "hide", "fest", "daily", "secret", "greet", "allowance");
 
 	/**
 	 * Whether talking from this label on would move anything along. It follows the script's
@@ -397,7 +401,28 @@ public final class StoryHost implements ScriptRunner.Host {
 			}
 			case "slots" -> s.quests.slots = Math.max(s.quests.slots, Integer.parseInt(a[0]));
 			case "deed" -> game.core.deed(a.length > 1 ? Integer.parseInt(a[1]) : 1, a[0]);
+			case "did" -> {
+				// a part of a long story: remembered as a flag, and reported to whichever quest waits for it
+				setFlag(a[0]);
+				game.core.deed(1, a[0].replaceFirst("\\.", ":"));
+			}
 			case "choice" -> s.world.choices.put(a[0], a[1]);
+			case "letter" -> {
+				game.push(new LetterScene(game, a[0]));
+				waitFor(() -> game.find(LetterScene.class) == null, 900f, null);
+				return true;
+			}
+			case "melody" -> {
+				String then = cmd.target();
+				runner.stop();
+				game.push(new MelodyScene(game, () -> world.afterTravel(then)));
+				return false;
+			}
+			case "race" -> {
+				runner.stop();
+				world.race(a[0]);
+				return false;
+			}
 			case "travel" -> {
 				String after = cmd.target();
 				runner.stop();
@@ -471,6 +496,23 @@ public final class StoryHost implements ScriptRunner.Host {
 					h.y = h.prevY = ty;
 				});
 				return true;
+			}
+			case "put" -> {
+				// already standing there when the lights come up
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					npc.hidden = false;
+					npc.x = npc.prevX = Integer.parseInt(a[1]) * Level.T + Level.T / 2f;
+					npc.y = npc.prevY = Integer.parseInt(a[2]) * Level.T + Level.T - 2;
+				}
+			}
+			case "colour" -> {
+				// from this tile outwards, until there is nothing grey left
+				if (level.wash != null) {
+					level.wash.flood((Integer.parseInt(a[0]) + 0.5f) * Level.T, (Integer.parseInt(a[1]) + 0.5f) * Level.T,
+							(float) Math.hypot(level.pw, level.ph));
+				}
+				game.audio().play("colour", 0.9f, 1f);
 			}
 			case "hide" -> {
 				setFlag("hide." + a[0]);

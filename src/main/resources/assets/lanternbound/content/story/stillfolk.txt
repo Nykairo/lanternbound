@@ -1,0 +1,664 @@
+# The Ones Who Stood Still: seven people who came up for a sunset, and stayed for a thousand years.
+# The parts are listed in Sagas.java.
+
+# --- while the evening is still held ---
+
+=== talk_halden_stillcourt
+?flag ending -> halden_awake
+~: A guard in the middle of a shout. His arm's in the air. He's pointing at something a little way above everybody's heads.
+
+=== talk_tamber_stillcourt
+?flag ending -> tamber_awake
+~: An old man, looking down at a watch. You look at it too. Eight minutes past six.
+
+=== talk_ines_stillcourt
+?flag ending -> ines_awake
+~: She's holding a paintbrush out in front of her. There's a drop on the end of it, about to fall. It's orange.
+
+=== talk_pottle_stillcourt
+?flag ending -> pottle_awake
+~: He's reaching up with both hands, on the tips of his toes, for something that isn't quite there. A bowler hat would fit.
+
+=== talk_ruth_stillcourt
+?flag ending -> ruth_awake
+~: She's got her collar up. She's saying something to somebody, and she's smiling, and she's a bit cross.
+
+=== talk_corin_stillcourt
+?flag ending -> corin_awake
+~: He's holding up one hand with all the fingers spread. Five. Five of something. "Please," says the rest of him.
+
+=== talk_posy_stillcourt
+?flag ending -> posy_awake
+~: She's laughing. She's laughing so hard that both her feet have left the ground. You could put your hand under them. You do.
+
+# --- once they're awake, before anybody has asked how they are ---
+
+=== halden_awake
+halden: All present and correct. I count them every hour. It gives me something to do with my face.
+
+=== tamber_awake
+tamber: Don't mind me. I'm waiting for it to be nine minutes past.
+
+=== ines_awake
+?flag done.t_still_5 -> ines_finished
+ines(worried): Don't stand in the light! Oh. No. You're not. There isn't any.
+
+=== ines_finished
+ines(happy): Look at it as long as you like. I've been looking at it since Tuesday. I keep thinking I can hear her.
+
+=== pottle_awake
+pottle(worried): I'd shake your hand, only I'd have to let go.
+
+=== ruth_awake
+ruth: We're perfectly all right. We've got a wall on one side and a view on the other. You'd pay for that.
+
+=== corin_awake
+corin: You haven't got a sandwich on you, have you? No. Of course not. Sorry. It's been a thousand years.
+
+=== posy_awake
+posy(happy): I can hold my breath for a THOUSAND YEARS. I've done it.
+
+# --- 1. Sandwiches ---
+
+=== still_1
+halden: HALT! Who goes... oh. It's you. You're the one who was here when it went dark. Do you happen to know what time it is?
+~: There are seven of them. They're wrapped in a tablecloth, more or less. There's a picnic basket, and it has been emptied very thoroughly.
+halden: We only came up for the sunset. It's the best view in the sky. We brought sandwiches.
+pottle(worried): They were a thousand years old. We've worked it out.
+ruth: They were perfectly all right.
+corin: The egg ones were a bit much.
+halden(worried): We did try to go home. When we could move. My street's a wood now. There's a very old tree where my front door was. I knocked on it.
+~: Nobody says anything. The little girl is asleep across three people's laps.
+halden: So we came back here. It's the only thing up here that hasn't moved.
+halden(worried): You wouldn't know where a person could get a blanket.
+! quest t_still_1
+
+=== still_1_wait
+halden: No hurry. We've got the tablecloth. We take turns with the corner that isn't damp.
+* About something else. -> halden_awake
+* I'll be back. -> end_talk
+
+=== still_blankets
+~: You tell her about the seven people on the golden path. You've hardly started, and she's already taking the blankets off the beds.
+odile: How many?
+* Seven. -> still_blankets_seven
+
+=== still_blankets_seven
+odile: Seven. Take the woolly one for the little girl. She'll want to hold it by the corner.
+odile(sad): ...And they went home. And it wasn't there.
+~: She folds the last one very small. It's off her own bed. You know, because it's got a tea stain on it the shape of a duck.
+odile(sad): Tell them that somebody knows what that's like. You needn't say who.
+! did still.blankets
+
+# --- 2. What Was So Funny? ---
+
+=== still_2
+posy(happy): I like the blanket. It smells of bees. Are you going to give us a house?
+posy(worried): I've lost something. I was laughing. When it all went stop. It was the funniest thing that's EVER HAPPENED. And then it was dark, and I'd still got the laugh in me, so I did it. But I can't remember what it was ABOUT.
+~: She pulls the blanket up to her nose.
+posy(sad): It's horrible. It's like a sneeze that doesn't come.
+* What if we found something else that's funny? -> still_2_find
+
+=== still_2_find
+posy(happy): It'd have to be REALLY funny. It'd have to be as funny as THAT was. It might go off by itself, if it heard another one.
+posy: Ask three people. Three's a proper amount.
+! quest t_still_2
+
+=== still_2_wait
+posy: Is it three yet? You have to get three. I'm keeping my face straight till then, so it's ready.
+* About something else. -> posy_awake
+* Nearly. -> end_talk
+
+=== still_marigold
+marigold(happy): Funny? Oh, sweetheart. Coil fell in once.
+* Off the ferry? -> still_marigold_coil
+
+=== still_marigold_coil
+marigold: Off his own ferry! Straight over the side! And he didn't say a word. He just kept rowing. With his hands. Alongside.
+marigold(happy): And the passenger said, "are we nearly there?" And Coil said, "...yep."
+~: She's crying into her apron. You write it down: COIL. YEP.
+! did still.marigold
+
+=== still_pell
+pell(happy): The funniest thing I know? That's easy. I'm teaching the cat to fetch.
+* And does it? -> still_pell_cat
+
+=== still_pell_cat
+pell: I throw the stick. She looks at it. She looks at me. And then she goes and gets the postman.
+pell(worried): She's got him three times now. She's very proud. He's stopped coming round the front.
+~: You write it down: CAT. POSTMAN.
+! did still.pell
+
+=== still_burlap
+burlap(happy): Something funny? I know one! I know one! Are you ready? You have to be ready.
+* I'm ready. -> still_burlap_boo
+
+=== still_burlap_boo
+! wait 1.4
+burlap(happy): BOO.
+! wait 1.4
+burlap(happy): ...That's it! That's the joke! I told it to a crow, and it fell OFF something!
+~: You write it down: BOO. You underline it, because he's watching.
+! did still.burlap
+
+# --- 3. Mister Pottle's Hat ---
+
+=== still_3
+~: Posy has been waiting for you on one leg. You read her all three. You do the voices.
+posy(happy): YEP! He said YEP! And she got the POSTMAN!
+~: She laughs until she has to lie down. Then she stops, and listens, like somebody waiting for a sneeze.
+posy(sad): ...None of them's it, though.
+posy(surprised): There was a HAT in mine. I remember now! There was something on somebody's HEAD, and it wasn't meant to be there!
+~: Everybody looks at Mister Pottle. Mister Pottle takes a tighter hold of his hat.
+pottle(worried): I caught it! You all saw me catch it! A thousand years it took me, and I caught it, and I'm NOT letting go of it again.
+* Are your arms tired? -> still_3_arms
+
+=== still_3_arms
+pottle(sad): You've no idea. I've been eating with my feet.
+pottle(worried): It isn't the wind, you understand. There isn't any wind. It's that there was. And I never heard it stop.
+~: What the man needs is a hatpin. You happen to know a lady who has four hundred of them.
+! quest t_still_3
+
+=== still_3_wait
+pottle(worried): I'm perfectly comfortable. Would you scratch my nose? A bit left. Thank you.
+* About something else. -> pottle_awake
+* Hold on. -> end_talk
+
+=== still_pin
+toque(happy): A hatpin? For a BOWLER? Oh, you've come to the right... whose bowler?
+~: You tell her that it's a thousand years old. She sits down on her own stall.
+toque(surprised): Describe it. Slowly. Don't leave out the ribbon.
+~: You've borrowed it for five minutes. Mister Pottle is on the path with a saucepan on his head, and Ruth is holding his hand. You put the hat on the counter.
+toque: Black felt, violet band, hand-blocked. Oh, it's beautiful. It's been held very tight. And there's a dent at the back, look, where it's landed on something.
+toque(surprised): ...And that isn't his.
+~: She's drawn a hair out of the lining. It's long, and it's red. Mister Pottle's are short, and grey, and he hasn't many.
+toque: Somebody else has had this on. Only for a moment. A lady. It didn't fit her at all.
+! give hatpin
+! did still.pin
+
+# --- 4. Five More Minutes ---
+
+=== still_4
+~: The pin goes in. Mister Pottle takes one hand away. Then he takes away the other. He stands there with his arms out, like somebody on a rope.
+! take hatpin
+pottle(happy): ...It's staying. It's STAYING! Look at that! I've got ELBOWS!
+~: Behind him, somebody's having an argument, quite quietly. It has the sound of one that's been going on for a while.
+ruth: I only said that I'd said it.
+corin: And I only said that I'd heard you.
+ruth: You didn't, though.
+corin: What did I not hear?
+ruth(sad): ...I don't know. That's what's so annoying. I was right about something, Corin. I was RIGHT, and I can't remember what it was.
+~: They both look at you as if you might have it written down.
+corin(sad): If we were at home, it'd come back to her. She always remembers things on the doorstep. She stands there with the key.
+~: There's a wood where their street was. But a front door's a stubborn sort of thing. Something might be left of it.
+! quest t_still_4
+
+=== still_4_wait
+corin: It's green. Our door. It had a brass knocker, and you had to knock three times, because it stuck.
+* About something else. -> corin_awake
+* I'll find it. -> end_talk
+
+=== oak_door
+?errand t_still_4 still.knocker -> still_knocker
+~: An enormous oak. There's a front door in it. The door was here first. The tree has grown right round it, like a hand round a cup.
+?flag still.knocker -> oak_door_after
+~: There's a knocker, gone green. You don't knock. It feels as if somebody might be asleep.
+
+=== oak_door_after
+~: There's a pale ring in the wood where the knocker used to be. Somebody has hung a small wreath on it.
+
+=== still_knocker
+~: You nearly walk past it. An oak as wide as a house, and in the middle of it, a front door. The door was here first. The tree has grown right round it, like a hand round a cup.
+~: It's green. You can only just tell. The knocker comes off in your hand, very politely, as if it had been waiting to be asked.
+~: You try it on the wood, to see.
+! sound knocker
+! wait 1.6
+~: Nobody's in. But all through the forest, for a moment, it's extremely quiet.
+! give knocker
+! did still.knocker
+
+# --- 5. The Last Colour ---
+
+=== still_5
+~: You put the knocker in Ruth's hand. She doesn't look at it. She closes her eyes, and knocks on the air, three times, because it stuck.
+! sound knocker
+! take knocker
+! wait 1.6
+ruth(surprised): "The wind's getting up."
+ruth(happy): That's what I SAID! I said, the wind's getting up, let's go down! And you said...
+corin(sad): ...Five more minutes.
+~: He's still holding up the hand. He looks at his fingers, one after the other.
+corin(sad): Oh, Ruth. I said five more minutes.
+ruth(happy): You did. You daft man. Look at us. It was the longest five minutes in the WORLD.
+~: They don't argue any more after that. Well. Not about that.
+~: Ines hasn't heard a word of it. She's standing in front of her easel with an empty tube of paint in each hand.
+ines(worried): It went! I'd nearly GOT it, and it WENT! There's a corner missing. It's only this big. But I can't put just anything in it. It has to be THAT one.
+* What colours do you need? -> still_5_need
+
+=== still_5_need
+ines: Gold, but the kind that's lying down. Red, but not an angry one. And the blue that comes just after. You only get about a minute of that.
+ines: People have them. They don't always know. Ask somebody who looks at the ground a lot, and somebody who looks at fires, and somebody who looks up.
+! quest t_still_5
+
+=== still_5_wait
+ines: Gold that's lying down. A red that isn't angry. And the blue that comes just after. I'm keeping the brush wet.
+* About something else. -> ines_awake
+* I'm looking. -> end_talk
+
+=== still_gold
+~: You ask Fenn if he knows of any gold. The kind that's lying down.
+fenn(happy): That's EASY! That's the wheat! When it's nearly bedtime, and the sun gets in underneath! I know exactly where!
+~: He comes back with a jam jar. It's got a lid on. There's nothing in it that you could point at, but it lights up his whole chin.
+fenn: You have to be quick with the lid. Will I get it back? ...That's alright. There's more tomorrow. I always check.
+! did still.gold
+
+=== still_red
+sel: A red that isn't angry. What an extremely interesting request. Do you know that we have forty-one words for red in the Archive? Thirty-nine of them are complaints.
+~: She goes along the shelves with one finger, and stops at a bottle no bigger than a thumb.
+sel(happy): This. It's ember ink. The clans gave it to us, after the Accord. You mix it from a fire that somebody has been telling stories round.
+sel: We've never dared to write with it. It seemed a waste to use it for facts.
+! did still.red
+
+=== still_blue
+quenna: The blue that comes just after. Yes. I know the one. You only see it if you're looking the other way.
+~: She holds her hands out over the edge of the world, close together, as if she were waiting for somebody to pour something into them.
+quenna(sad): When he held the sunset, that was the colour we lost. Not the red, nor the gold. We had plenty of those. We had a thousand years without anything after.
+quenna(happy): There. Mind, it's a little bit cold.
+! did still.blue
+
+# --- 6. Eight Minutes Past Six ---
+
+=== still_6
+~: Ines does it with three strokes. Then she puts the brush down, and steps back, and doesn't say anything at all.
+! vision painting
+ines(surprised): I painted what was there. I always do. I wasn't looking at them, I was looking at the LIGHT.
+~: One of them's a man with a lantern. The other's a woman with red hair, down to here. She's got a bowler hat on. It's much too big for her.
+~: She's laughing.
+! wait 1.6
+pottle(surprised): ...That's MY hat.
+tamber: So. We've all got a bit of it, then.
+~: Old Tamber hasn't said much until now. He's got a watch in each hand and one on a string. They've all stopped at eight minutes past six.
+tamber: I keep clocks. A clock's only a way of putting things in order. Everybody here has a piece of that last minute, and not one of us knows where it goes.
+tamber(sad): I'd like it back. It's the only one I ever lost. Would you help me put it together?
+! quest t_still_6
+
+=== still_order
+tamber: One thing at a time. Then the next thing. That's all it is. What happened first?
+* The wind got up. -> still_order_2
+* Somebody laughed. -> still_order_no1
+* Halden shouted. -> still_order_no1
+
+=== still_order_no1
+~: He turns one of the watches back, and holds it to his ear, and shakes his head.
+tamber: No. What made them do it? Go back a bit.
+-> still_order
+
+=== still_order_2
+ruth: That was me! "The wind's getting up," I said.
+corin(sad): And I said five more minutes.
+tamber(happy): Tick. And then?
+* The sun went down. -> still_order_no2
+* The hat came off. -> still_order_3
+* Posy laughed. -> still_order_no2
+
+=== still_order_no2
+tamber: Not yet it didn't. You're ahead of yourself. The wind got up. What does wind do?
+-> still_order_2b
+
+=== still_order_2b
+tamber: And then?
+* The hat came off. -> still_order_3
+* Everybody went home. -> still_order_no2
+
+=== still_order_3
+pottle(sad): Straight up! I felt it go! I reached for it, and I missed!
+tamber: Tick. And then?
+* She laughed. -> still_order_no3
+* "Your HAT, sir!" -> still_order_4
+* It stopped. -> still_order_no3
+
+=== still_order_no3
+tamber: Hm. No. Somebody's got his arm in the air, look. What's he got his arm in the air for?
+-> still_order_3b
+
+=== still_order_3b
+tamber: The hat's off. And then?
+* "Your HAT, sir!" -> still_order_4
+* She laughed. -> still_order_no3
+
+=== still_order_4
+halden(happy): "Your HAT, sir!" That was me! I pointed! I've been pointing for a THOUSAND YEARS!
+tamber: Tick. And where did it come down?
+* Over the edge. -> still_order_no4
+* On her head. -> still_order_5
+* In the picnic. -> still_order_no4
+
+=== still_order_no4
+tamber: There was a hair in the lining. A long one. Red.
+-> still_order_4b
+
+=== still_order_4b
+tamber: So where did it come down?
+* On her head. -> still_order_5
+* On Halden's. -> still_order_no4
+
+=== still_order_5
+~: On the step at the end of the path. On a woman whose husband had carried her all the way up, because she was very ill, and she wanted to see one more evening.
+tamber: Tick. And then?
+* She laughed. -> still_order_6
+
+=== still_order_6
+~: Nobody says anything. They're all looking at the step.
+posy(happy): She went HAAAA! She went like THIS! She had it right down over her NOSE!
+posy(surprised): ...That's IT! THAT'S what it was!
+~: And it comes. It's been waiting for a thousand years. She laughs until both her feet leave the ground.
+tamber(sad): ...And that's when it stopped.
+! wait 2
+! vision minute
+! sound gust
+! shake 2
+~: Something goes past your ear. It's a gust of wind, and it's a thousand years late. It gets under Mister Pottle's hat, pin and all, and takes it straight up.
+halden(happy): YOUR HAT, SIR!
+~: It comes down on Halden. It's much too big for him. And for the first time since you've known them, all seven of them are laughing at the same time.
+~: Old Tamber isn't looking. He's holding all three watches up to his ear.
+! sound tick
+tamber(happy): ...Nine minutes past.
+! did still.order
+
+=== still_6_wait
+tamber(happy): Listen to that. Three watches, and they all agree. Do you know how rare that is?
+tamber: Have you shown Odile the painting? She was up here for nine days, looking at that minute. She ought to know what was in it.
+* About something else. -> tamber_awake
+* I'll see to it. -> end_talk
+
+=== still_shown
+~: Ines has wrapped the painting in the woolly blanket. Odile takes a corner of the blanket off, and stops.
+odile(surprised): That's the step. That's where he... that's HER. That's her HAIR. What on earth has she got on her head?
+~: You tell her about the wind, and the hat, and the shout. You tell her which second it was.
+! wait 1.6
+odile(sad): She's laughing.
+odile(sad): I was up there for nine days, {hero}. I looked at that sunset for nine days, and I hated it. I thought he'd stopped it because it was the end of her.
+odile(happy): He stopped it because she'd been LAUGHING. The silly man. The silly, silly man. Who wouldn't?
+~: She puts the corner of the blanket back, very carefully. Then she takes it off again, for another look.
+! did still.shown
+
+# --- 7. Somewhere to Be ---
+
+=== still_7
+halden: I've been thinking. About the path. It's a very good path. But it's a path, isn't it. You're meant to go somewhere on it.
+halden(worried): Only we've nowhere to go BACK to. I've been round everybody. It's a hard thing to ask people, "where would you like to be?" They all said, "home".
+* It doesn't have to be the same one. -> still_7_other
+
+=== still_7_other
+halden(surprised): Doesn't it?
+~: You tell him about a woman who sat down in a meadow, sixty years ago, and bought a kettle.
+halden: ...Hm. You'd better ask them, then. You know what's down there. Do me last. I'll see everybody off. That's what I'm for.
+! quest t_still_7
+
+=== still_7_wait
+halden: Ask them one by one. It's easier to say it to one person. I'll be here. I'm always here. That's rather the trouble.
+* About something else. -> halden_awake
+* I'll talk to them. -> end_talk
+
+=== still_home1
+ruth: You're going to ask us where we want to live.
+corin: It needs a door.
+ruth: It needs neighbours. And somewhere for Posy to run about, and a kettle in earshot. What's going?
+* Hearthstead. The meadow by the pond. -> still_home1_a
+* Haybarrow. They need hands for the harvest. -> still_home1_b
+* Mirefen. There's a house on legs. -> still_home1_c
+
+=== still_home1_a
+posy(happy): Is that where the BEES are? Is that where the BLANKET lives?
+ruth(happy): It is, love. Get your shoes.
+! flag settle.family.hearthstead
+-> still_home1_go
+
+=== still_home1_b
+corin(happy): Wheat? I know about wheat! I mean, I did. Does it still go in the ground?
+ruth: It'll come back to you. Things do, if you stand in front of them long enough.
+! flag settle.family.haybarrow
+-> still_home1_go
+
+=== still_home1_c
+posy(surprised): The house has got LEGS? Does it WALK?
+corin: No, love.
+posy: Has anybody ASKED it?
+! flag settle.family.mirefen
+-> still_home1_go
+
+=== still_home1_go
+~: They fold the tablecloth between them, corner to corner, the way you do when you've done it a thousand times. Corin carries the basket. Posy carries the knocker.
+! flag settle.family
+! flag still.home1
+! deed still:home
+! refresh
+
+=== still_home2
+pottle: I shan't be any trouble. I'm a retired umbrella salesman. I'd like somewhere quiet. And, if it's all the same to you, with not too much in the way of wind.
+* Lanternvale. There's a lady there who knows hats. -> still_home2_a
+* Frostbell. It's wind, but it's honest wind. -> still_home2_b
+* Anvilheart. It's under a mountain. -> still_home2_c
+
+=== still_home2_a
+pottle(happy): The lady with the PIN? She said it was hand-blocked, you know. Nobody's noticed that in a thousand years.
+! flag settle.pottle.lanternvale
+-> still_home2_go
+
+=== still_home2_b
+pottle(worried): Wind? Well. I suppose one can't run away from it for ever. And I DO have the pin.
+! flag settle.pottle.frostbell
+-> still_home2_go
+
+=== still_home2_c
+pottle(happy): UNDER a mountain? You mean there's a LID on it?
+! flag settle.pottle.anvilheart
+-> still_home2_go
+
+=== still_home2_go
+~: He raises his hat to you. He takes it right off, and holds it out at arm's length, for a whole second. Then he puts it back, and pats it, and goes.
+! flag settle.pottle
+! flag still.home2
+! deed still:home
+! refresh
+
+=== still_home3
+ines: I don't need a house. I need a window. Or a hill. What's the light like?
+* Prismdeep. It comes in colours nobody's named. -> still_home3_a
+* Starfall Rim. You can see it all at once. -> still_home3_b
+* Whisperwood. It's green, and it moves. -> still_home3_c
+
+=== still_home3_a
+ines(happy): Unnamed ones? Really? Then I'll have to name them! Oh, I'll need so much PAPER!
+! flag settle.ines.prismdeep
+-> still_home3_go
+
+=== still_home3_b
+ines(surprised): ALL at once? But where do you start? ...No. Don't tell me. I'll start in a corner.
+! flag settle.ines.starfall
+-> still_home3_go
+
+=== still_home3_c
+ines(happy): I've never got a green right in my life. I'm going to be so ANNOYED. When do we leave?
+! flag settle.ines.whisperwood
+-> still_home3_go
+
+=== still_home3_go
+~: She takes the easel under one arm. She leaves the painting. "That one's finished," she says. "It wants a wall. You'll know which."
+! flag settle.ines
+! flag still.home3
+! deed still:home
+! refresh
+
+=== still_home4
+tamber: At my age you don't ask for much. I'd like to hear something tick. Something that isn't me.
+* Lanternvale. The town hall clock's been wrong for years. -> still_home4_a
+* Frostbell. There's a bell nobody winds. -> still_home4_b
+* The Seam. All the clocks up there disagree. -> still_home4_c
+
+=== still_home4_a
+tamber(happy): How wrong? ...A quarter of an HOUR? And nobody's SAID anything? Fetch my coat.
+! flag settle.tamber.lanternvale
+-> still_home4_go
+
+=== still_home4_b
+tamber(happy): A big one? With a long rope? I always wanted a big one. You can feel it in your teeth.
+! flag settle.tamber.frostbell
+-> still_home4_go
+
+=== still_home4_c
+tamber(surprised): All of them? How many? Oh, the poor things. They'll need somebody to sit with them.
+! flag settle.tamber.seam
+-> still_home4_go
+
+=== still_home4_go
+~: He gives you one of the watches. He takes it back, and winds it, and gives it to you again. Then he takes it back. "No," he says. "Sorry. I can't. But you can ask me the time, whenever you like."
+! flag settle.tamber
+! flag still.home4
+! deed still:home
+! refresh
+
+=== still_home5
+~: The path's empty. Halden has swept it. He's standing exactly where he's always stood, next to nobody at all.
+halden: All seen off. All accounted for. That's the job done, then.
+halden(sad): I wasn't on the picnic, you know. I was on DUTY. I only said "nice evening", and they gave me a sandwich.
+* There are other places that need somebody to stand there. -> still_home5_where
+
+=== still_home5_where
+halden(surprised): Are there? ...Where?
+* Lanternvale. The Captain could do with a hand. -> still_home5_a
+* The Ossuary. There's a gate, and one very quiet monk. -> still_home5_b
+* Haybarrow. There's a scarecrow who'd like the company. -> still_home5_c
+
+=== still_home5_a
+halden(happy): Seven guards on six roads, is it? He'll want an eighth. You always want one spare. In case of hats.
+! flag settle.halden.lanternvale
+-> still_home5_go
+
+=== still_home5_b
+halden: Lamplighters' Rest. HE'S there, isn't he. Near enough. ...I'd like that. I'd like to stand near him when I'm not frightened.
+! flag settle.halden.ossuary
+-> still_home5_go
+
+=== still_home5_c
+halden(happy): A scarecrow who does nights? On his OWN? Out in all weathers? We'll have a great deal to talk about.
+! flag settle.halden.haybarrow
+-> still_home5_go
+
+=== still_home5_go
+~: He takes one step off the path. He looks down at his boot, as if it had surprised him. Then he takes another one.
+! flag settle.halden
+! flag still.home5
+! deed still:home
+! refresh
+
+=== still_end
+~: Odile has got a hammer in one hand and a nail in her mouth. The painting's leaning against the hearth.
+odile: Mmf mm mmf. ...I said, hold the other end. Up a bit. Left. No, YOUR left.
+~: It takes four goes. Then she climbs down off the chair, and you both stand there with your heads on one side.
+odile(happy): There. You have to come quite close to see them. I like that. You have to want to.
+odile: Good evening, Ama. Good evening, you silly man.
+~: She waits, for a moment, the way you do. Then she puts the kettle on.
+odile: Oh! And she sent this. Your painter. It came by goose. She says not to make a fuss.
+~: It's the lid of a tea tin. She's done it again, the whole thing, the size of a stamp. The path, the sun, the step. She's even got the hat in.
+! give little_sunset
+! flag still.over
+! refresh
+
+=== home_painting
+~: You have to come quite close. The path, and the light. And right at the end, very small, two people on a step. One of them's got a bowler hat on.
+~: She's laughing. You always end up smiling back.
+
+# --- where they've ended up ---
+
+=== talk_ruth_hearthstead
+ruth(happy): Odile came round with a loaf the first morning. And the second. I said, you'll have to stop, we're FULL. She came round with a pie.
+ruth: The wind gets up here in the evenings. We say, five more minutes, and then we go in.
+
+=== talk_corin_hearthstead
+corin(happy): I've built us a door. It hasn't got a house on it yet. But you'd be surprised how much it helps.
+
+=== talk_posy_hearthstead
+posy(happy): I've got a hive! It's a very small hive! There's only one bee in it, and he's called Colin!
+posy: He's not very busy. He's more of a sitting bee.
+
+=== talk_ruth_haybarrow
+ruth(happy): Fenn brings us a jar of sunset every night, with the lid on. We've got a whole shelf. You can read by it.
+
+=== talk_corin_haybarrow
+corin(happy): It DOES still go in the ground! Tuck was very patient about it. He only laughed for the first hour.
+
+=== talk_posy_haybarrow
+posy(happy): Burlap's teaching me to loom! You put your arms out and you think of something BIG!
+~: She looms at you. You fall over. It seems only polite.
+
+=== talk_ruth_mirefen
+ruth(happy): Marigold sends the stew over in a bucket, on a rope. I've never been so well looked after by somebody I can't see.
+
+=== talk_corin_mirefen
+corin: The house hasn't walked. I want to make that clear. It's just that the doorstep isn't always where I left it.
+
+=== talk_posy_mirefen
+posy(happy): I asked it! I asked the house if it could walk! And it said CREAK! That means "not while you're watching"!
+
+=== talk_pottle
+pottle(happy): Still on. Thank you for asking.
+
+=== talk_pottle_lanternvale
+pottle(happy): I help out on the stall. I do the brims. She says I've got the thumbs for it.
+pottle: A lady came by with a hat that blew off. I said, madam, sit down. I've got ALL day.
+
+=== talk_pottle_frostbell
+pottle(happy): It howled all night! It rattled the shutters! And in the morning, there it was, on its peg. I bowed to it. The wind, I mean. One professional to another.
+
+=== talk_pottle_anvilheart
+pottle(happy): There's no weather here AT ALL. I asked what it was doing outside, and the King said, "outside WHAT?"
+pottle: I took it off, yesterday. For a whole hour. My head was cold. It was wonderful.
+
+=== talk_ines
+ines(worried): Don't move. No, do. Move about. I'm trying to get you moving.
+
+=== talk_ines_prismdeep
+ines(happy): That one's called Tuesday. That one's Aunt. And that one, just there, before it goes, I'm calling it "nearly".
+
+=== talk_ines_starfall
+ines: I started in the corner. I've done a star. One. It's a very good one. There seem to be some more.
+
+=== talk_ines_whisperwood
+ines(angry): It's GREEN! It's green on GREEN on green! Every time I've got it, it moves!
+ines(happy): I've never been so happy in my life.
+
+=== talk_tamber
+tamber: You'd like the time. It's later than it was. Isn't that marvellous?
+
+=== talk_tamber_lanternvale
+tamber(happy): I've put the town hall right. Everybody's been a quarter of an hour late since the day I did it. The Mayor says it's my fault.
+
+=== talk_tamber_frostbell
+tamber(happy): You can feel it in your teeth! I was right! I ring it at nine minutes past six. Nobody's asked me why. The Gaffer just takes his hat off.
+
+=== talk_tamber_seam
+tamber: Hush. They're nearly asleep. That one thinks it's Wednesday. We don't correct her.
+
+=== talk_halden_lanternvale
+halden(happy): Captain says I can stand anywhere I like, as long as I shout at hats. Eighth guard! He had to make me a badge!
+
+=== talk_halden_ossuary
+halden: It's very quiet. I said "nice evening" to them, the first night, all down the row. And the candles went like THAT.
+halden(happy): So now I say it every night. I'm bringing sandwiches on Friday.
+
+=== talk_halden_haybarrow
+halden(happy): He does the looming and I do the pointing. There hasn't been a crow in a week. We're thinking of taking on an apprentice.
+
+# --- what Ines painted, and what she painted without noticing ---
+
+=== vision_painting
+! image minute_1
+~: It's the golden path, and the light, and seven people and a hat. She's got all of it. She's even got the sandwiches.
+~: And right at the end, on the step, there are two more, very small. You'd never have noticed them.
+
+=== vision_minute
+! image minute_2
+~: She'd come up there wrapped in a blanket, to see one more evening. And a hat fell out of the sky, right down over her nose. And she laughed. And that was the last thing she did.
+~: He'd looked round, because somebody was laughing. He looked at her, and then he looked at the sun. And he thought: not one second after this one.
+~: It was never the end that he was holding on to. It was the best bit.

@@ -8,6 +8,7 @@ import static dev.softwarevault.lanternbound.game.data.BossDef.Move.dive;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.fan;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.feast;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.footsteps;
+import static dev.softwarevault.lanternbound.game.data.BossDef.Move.forget;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.gale;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.gaze;
 import static dev.softwarevault.lanternbound.game.data.BossDef.Move.guard;
@@ -186,6 +187,15 @@ public final class Bosses {
 						shards(5, "b_ice"), howl(26, "b_ice"), charge(220, 3), fan(5, 45, 118, 2, "b_ice"), summon("snowling", 3)),
 				stage(0.5f, 1f, 1.15f, "",
 						shards(7, "b_ice"), howl(30, "b_ice"), leap(30, 14, "b_ice"), spiral(4, 3, 2.2f, 94, "b_ice")));
+
+		// Wickby's: it grows with whoever comes for it, because that's all it has to go by
+		add("last_grey", "The Last of the Grey", "Nobody Ever Told It to Leave", "wickby", 0, 17f, 1f, 1.15f, 15, 30, Style.HOVER, '.', 'H', "last_grey",
+				stage(1f, 1.25f, 1f, "",
+						forget(4, 9), fan(5, 46, 104, 3, "b_grey"), wave(24, 4, 72, "b_grey"), teleport()),
+				stage(0.62f, 1.1f, 1.1f, "Who are you?",
+						forget(5, 9), curtain(12, 2, 78, "b_grey"), sweep(3, 4, 1.5f, "b_grey"), rain(7, 22, 0.95f), teleport()),
+				stage(0.3f, 1f, 1.2f, "Nobody lives here.",
+						forget(6, 9), spiral(5, 3.5f, 2.4f, 94, "b_grey"), nova(66), dark(4), fan(7, 70, 116, 2, "b_grey"), teleport()));
 
 		// --- the Night Road: one keeper or one trouble for every hour ---
 		add("old_hinge", "The Old Hinge", "Gate of the First Hour", "gloaming", 46, 24f, 1f, 1.4f, 15, 0, Style.ROOTED, 'o', 'W', "boss_night",

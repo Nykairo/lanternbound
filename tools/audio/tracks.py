@@ -227,3 +227,7 @@ TRACKS = [
 from tracks_night import NIGHT_TRACKS  # noqa: E402
 
 TRACKS += NIGHT_TRACKS
+
+from tracks_saga import SAGA_TRACKS  # noqa: E402
+
+TRACKS += SAGA_TRACKS

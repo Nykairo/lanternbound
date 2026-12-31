@@ -49,7 +49,9 @@ IRIS = {
     "vigil": "c8902a", "ama": "4a8ad0", "gloam": "8a6ad8", "hollis": "6a8a4a", "nan": "8a6aa8", "moon": "7a9ae0", "dauntless": "6a6a5a",
     "wenna": "7a6a4a", "nocturne": "e8c84a", "fizzle": "d8a030", "gizzle": "d8a030", "crier": "3a6aa8", "vask": "a87a30", "hobb": "7a5a2a", "briar": "4a9a5a",
     "ledger": "7a4ab8", "gus": "5a8a4a", "twirl": "c85a8a", "kelp": "3a8ac8", "dunn": "a8702a", "bumble": "3aa8a0", "jem": "4a9a4a",
-    "sting": "a83a3a", "aurel": "e0b040", "toque": "8a4a2a", "newcomer": "6a7a9a", "nix": "b84a6a",
+    "linnet": "3f9a4a", "hester": "4a78b8", "barnaby": "4a78b8", "ambrose": "6a8a4a", "hettie": "5a8a5a", "lottie": "5a8a5a", "thimble": "7a5a3a",
+    "dunstan": "6a6a4a", "dobbin": "4a9ad8", "halden": "4a6a8a", "pottle": "5a6a5a", "posy": "4a9ad8", "ruth": "8a5a2a", "corin": "4a8a7a", "ines": "8a6a2a", "tamber": "6a7a9a",
+    "reed": "6a8a9a", "maud": "3a6aa8", "dorrin": "a85a1a", "skarn": "d87a20", "hattie": "3a8ac8", "wilf": "7a6a4a", "townsfolk_a": "7a6a4a", "townsfolk_b": "4a8a5a", "townsfolk_c": "6a4a2a", "sting": "a83a3a", "aurel": "e0b040", "toque": "8a4a2a", "newcomer": "6a7a9a", "nix": "b84a6a",
 }
 
 
@@ -369,6 +371,12 @@ def _circlet(c, look, col):
     c.ball(20, 12.4, 2.1, 2.3, GLOWING, z=22, mid=3.6)
 
 
+def _beret(c, look, col):
+    c.ball(17.4, 8.4, 11.6, 5.0, RED, z=15, rz=6, turn=-0.12, mid=2.8, look=rough(0.3, 3, 2))
+    c.limb([(9.6, 12.2, 1.4), (20, 10.4, 1.7), (30, 12.0, 1.4)], RED, z=17, mid=2.0)
+    c.limb([(16, 3.6, 1.0), (15.4, 2.0, 0.8)], RED, z=17)
+
+
 def _hatstack(c, look, col):
     for (y, w, h, r) in ((11.6, 14, 5, hues(P.TEAL[3])), (6.0, 11, 4.6, STRAW), (0.8, 8, 5, RED)):
         c.cloth([(y - h, 20 - w * 0.56, 20 + w * 0.56), (y, 20 - w * 0.62, 20 + w * 0.62)], r, z=15, mid=2.8)
@@ -397,7 +405,7 @@ SCULPTED = {
     "braids": _braids, "fur": _fur, "lantern_staff": _staff, "cane": _cane, "bow": _bow, "nightcap": _nightcap, "pencil": _pencil, "fez": _fez,
     "ears": _goblin_ears, "tricorn": _tricorn, "handbell": _handbell, "pickaxe": _pickaxe, "feather": _feather, "pitchfork": _pitchfork,
     "partyhat": _partyhat, "captain": _captain, "rod": _rod, "candlehelm": _candlehelm, "propeller": _propeller, "jester": _jester,
-    "bowler": _bowler, "circlet": _circlet, "hatstack": _hatstack, "tape": _tape, "pack": _pack, "chain": _chain,
+    "bowler": _bowler, "circlet": _circlet, "hatstack": _hatstack, "tape": _tape, "beret": _beret, "pack": _pack, "chain": _chain,
 }
 
 
@@ -585,6 +593,10 @@ def by_hand(p, look, skin, y=18):
                     p.set(x0 + x, yy0 + yy, tone(r, 3.0 - x * 0.2 - yy * 0.15))
                     if (x in (0, 4) or yy in (0, 4)) and (x + yy) % 2 == 0:
                         p.set(x0 + x, yy0 + yy, INK)
+    if "paint" in ex:
+        for (x, yy, col) in ((11, 24, P.TEAL[3]), (12, 24, P.TEAL[3]), (12, 25, P.TEAL[2]), (28, 22, P.LANTERN[3]), (9, 35, P.RED[3]), (10, 35, P.RED[3]), (10, 36, P.RED[2]),
+                             (29, 34, P.TEAL[3]), (30, 35, P.TEAL[2]), (26, 37, P.LANTERN[4]), (25, 37, P.LANTERN[3])):
+            p.set(x, yy, col)
     if "partyhat" in ex:
         streamers(p)
     if "candlehelm" in ex:
@@ -1674,11 +1686,15 @@ def portrait(nid, mood):
     import isles
     import nightfolk
     import people
+    import sagafolk
     if nid in SPECIAL:
         return SPECIAL[nid](mood)
+    by_hand_ = sagafolk.portrait(nid, mood)
+    if by_hand_ is not None:
+        return by_hand_
     if nid in nightfolk.BEASTS:
         return beast(nid, nightfolk.BEASTS[nid], mood)
-    look = people.NPC.get(nid) or isles.LOOKS.get(nid) or nightfolk.HUMANS.get(nid)
+    look = people.NPC.get(nid) or isles.LOOKS.get(nid) or nightfolk.HUMANS.get(nid) or sagafolk.HUMANS.get(nid)
     if look is None:
         raise KeyError("no portrait for npc " + nid)
     if nid == "nocturne":

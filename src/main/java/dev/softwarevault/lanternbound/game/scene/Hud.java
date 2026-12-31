@@ -156,7 +156,7 @@ public final class Hud {
 		String health = hero.hp + "/" + hero.maxHp;
 		int w = Math.max(118, 81 + f.width(hero.maxHp + "/" + hero.maxHp) + 6);
 		ui.panel(g, x, y, w, 40, Ui.Style.DARK);
-		f.shadow(g, save.hero.name, x + 6, y + 4, Colors.TEXT);
+		f.shadow(g, hero.knownName(save.hero.name), x + 6, y + 4, Colors.TEXT);
 		String lv = "Lv " + save.hero.level;
 		f.shadow(g, lv, x + w - 6 - f.width(lv), y + 4, Colors.GOLD_LIGHT);
 

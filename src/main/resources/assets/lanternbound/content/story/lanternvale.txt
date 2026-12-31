@@ -20,6 +20,7 @@ tamsin(happy): I'll be in the square by the fountain. Go and say hello to the Ma
 
 === talk_tamsin
 ?errand t_nix_1 nix.pc.tamsin -> tamsin_postcard
+?flag goose.over -> tamsin_post
 ?flag ending -> tamsin_end
 ?flag ch1.tamsin_after -> tamsin_idle
 ?flag boss.sexton -> tamsin_after
@@ -355,10 +356,12 @@ sexton(sad): My brother Ashlo keeps a much older resting place, far north. The l
 
 === talk_townsfolk_a_lanternvale
 ?flag boss.sexton -> lv_a_after
-townsfolk_a: I'm a lamplighter. Small lamps, mind you. Street lamps. They keep going out on their own lately.
+townsfolk_a: Lovely evening! Lamplighter, me. Small lamps, mind you. Street lamps. They keep going out on their own lately.
+townsfolk_a(worried): The great ones aren't my job. Thank goodness.
 
 === lv_a_after
-townsfolk_a(happy): Every street lamp in town lit itself when the great one came back. Put me right out of a job. Best day ever.
+townsfolk_a(happy): Lovely evening! Every street lamp in town lit itself when the great one came back. Put me right out of a job. Best day ever.
+townsfolk_a: I still do the round. Somebody ought to say good evening to them.
 
 === talk_townsfolk_b_lanternvale
 ?flag boss.sexton -> lv_b_after

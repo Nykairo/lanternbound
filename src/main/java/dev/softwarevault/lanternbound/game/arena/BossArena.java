@@ -22,6 +22,7 @@ import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
+import dev.softwarevault.lanternbound.game.world.Wash;
 
 /**
  * A boss fight. Winning sets "boss.ID" and carries on with the story label it was given. A
@@ -87,6 +88,10 @@ public final class BossArena extends Arena {
 				def.id().equals("vigil") ? "dusk" : place.sky, Math.min(0.6f, place.dark),
 				28, 20, def.floor(), def.wall(), region.arenaProps(), water, seed);
 		level = new Level(game, map, region, seed);
+		if (def.id().equals("last_grey")) {
+			// nothing here has a colour but the hero, and wherever somebody has called them by name
+			level.wash = new Wash();
+		}
 		int[] s = map.spawn("start");
 		float[] start = level.nearestFree(s[0] * Level.T + Level.T / 2f, s[1] * Level.T + Level.T - 2, 6);
 		Hero hero = new Hero(save.hero, start[0], start[1]);
@@ -122,6 +127,10 @@ public final class BossArena extends Arena {
 		watchBoss();
 		barShown = Mth.approach(barShown, boss.hp / (float) boss.maxHp, dt * 0.6f);
 		stopped |= boss.dying() || boss.finished;
+		if (boss.dying() && level.wash != null && !level.wash.flooding()) {
+			level.wash.flood(boss.x, boss.y - 10, (float) Math.hypot(level.pw, level.ph));
+			level.game.audio().play("colour", 0.7f, 1f);
+		}
 		if (boss.awake() && !stopped && endClock < 0) {
 			watch += dt;
 		}

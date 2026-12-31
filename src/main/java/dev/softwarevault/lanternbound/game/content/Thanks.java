@@ -106,7 +106,28 @@ final class Thanks {
 					"Splendid! I'll ring a bell for that. I'll ring several."}),
 			Map.entry("ama", new String[] {
 					"Thank you. It's beautiful, all of it.",
-					"I felt that. Like the light through a window."}));
+					"I felt that. Like the light through a window."}),
+			Map.entry("hester", new String[] {
+					"There's a good soul. Sit down, you're letting the tea go cold.",
+					"Look at that. And not a scratch on you. Eat something anyway."}),
+			Map.entry("barnaby", new String[] {
+					"I saw it from the LANTERN! I saw it FIRST!",
+					"YES! That's going in my LOG! I've got a log now!"}),
+			Map.entry("ambrose", new String[] {
+					"The bees told me before you got here. They're very pleased.",
+					"Listen to that. That's the happy one."}),
+			Map.entry("hettie", new String[] {
+					"Lottie said you wouldn't. She owes me a wick.",
+					"That's the lot! Until tomorrow. It's always until tomorrow."}),
+			Map.entry("lottie", new String[] {
+					"Finally. Somebody who finishes things.",
+					"Hettie says thank you. I say it was about time. We mean the same."}),
+			Map.entry("thimble", new String[] {
+					"Full marks. I don't give those out.",
+					"Very neat work. I've pinned it up where the children can see it."}),
+			Map.entry("dunstan", new String[] {
+					"Wha? Oh. That's grand, that is. Put it in the boat.",
+					"Much obliged. I'd have done it myself, only I was busy lying down."}));
 
 	private Thanks() {
 	}

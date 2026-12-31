@@ -51,6 +51,22 @@ exit 0 5 0 8 stillcourt from_seam
 trigger sm_arrive 19 26 24 30 sm_arrive if:!ch10.arrived
 trigger sm_tear 9 5 12 7 sm_tear if:done.st_stitch,!boss.unwound
 use secret_sm_mirror 28 10 secret_sm_mirror Look if:!secret.sm_mirror
+npc goose 21 25 down if:goose.named,!goose.linnet look:goose_bag
+npc linnet 27 22 left if:goose.loop,!goose.linnet
+place goose_c1 21 25
+place goose_c2 23 14
+place goose_c3 16 9
+place goose_c4 10 16
+place goose_c5 17 25
+place goose_c6 32 22
+place goose_d1 27 22
+place goose_d2 37 21
+place goose_d3 37 13
+place goose_d4 30 13
+place goose_d5 23 13
+place goose_d6 23 21
+use wick_coat 27 10 wick_5_coat Look_in if:quest.t_wick_5,!wick.coat
+npc tamber 15 16 down if:settle.tamber.seam
 prop mirror_house 28 10
 prop rift_tear 10 4
 prop clock_shard 18 22

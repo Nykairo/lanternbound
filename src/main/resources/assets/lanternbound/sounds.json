@@ -4,9 +4,19 @@
    "lanternbound:sfx/anvil"
   ]
  },
+ "anvil_note": {
+  "sounds": [
+   "lanternbound:sfx/anvil_note"
+  ]
+ },
  "back": {
   "sounds": [
    "lanternbound:sfx/back"
+  ]
+ },
+ "bees": {
+  "sounds": [
+   "lanternbound:sfx/bees"
   ]
  },
  "begin": {
@@ -42,6 +52,11 @@
  "blip_firm": {
   "sounds": [
    "lanternbound:sfx/blip_firm"
+  ]
+ },
+ "blip_goose": {
+  "sounds": [
+   "lanternbound:sfx/blip_goose"
   ]
  },
  "blip_hero": {
@@ -109,6 +124,11 @@
    "lanternbound:sfx/boss_wind"
   ]
  },
+ "bump": {
+  "sounds": [
+   "lanternbound:sfx/bump"
+  ]
+ },
  "buy": {
   "sounds": [
    "lanternbound:sfx/buy"
@@ -152,6 +172,11 @@
  "coin": {
   "sounds": [
    "lanternbound:sfx/coin"
+  ]
+ },
+ "colour": {
+  "sounds": [
+   "lanternbound:sfx/colour"
   ]
  },
  "crate": {
@@ -254,14 +279,29 @@
    "lanternbound:sfx/forge_wake"
   ]
  },
+ "forget": {
+  "sounds": [
+   "lanternbound:sfx/forget"
+  ]
+ },
  "gale": {
   "sounds": [
    "lanternbound:sfx/gale"
   ]
  },
+ "gate_squeak": {
+  "sounds": [
+   "lanternbound:sfx/gate_squeak"
+  ]
+ },
  "gavel": {
   "sounds": [
    "lanternbound:sfx/gavel"
+  ]
+ },
+ "gust": {
+  "sounds": [
+   "lanternbound:sfx/gust"
   ]
  },
  "hammer": {
@@ -294,6 +334,11 @@
    "lanternbound:sfx/hollow_roar"
   ]
  },
+ "honk": {
+  "sounds": [
+   "lanternbound:sfx/honk"
+  ]
+ },
  "hop": {
   "sounds": [
    "lanternbound:sfx/hop"
@@ -302,6 +347,11 @@
  "hurt": {
   "sounds": [
    "lanternbound:sfx/hurt"
+  ]
+ },
+ "kettle": {
+  "sounds": [
+   "lanternbound:sfx/kettle"
   ]
  },
  "key_turn": {
@@ -314,14 +364,34 @@
    "lanternbound:sfx/keys"
   ]
  },
+ "knocker": {
+  "sounds": [
+   "lanternbound:sfx/knocker"
+  ]
+ },
  "lantern_fall": {
   "sounds": [
    "lanternbound:sfx/lantern_fall"
   ]
  },
+ "last_grey_wake": {
+  "sounds": [
+   "lanternbound:sfx/last_grey_wake"
+  ]
+ },
  "leap": {
   "sounds": [
    "lanternbound:sfx/leap"
+  ]
+ },
+ "letter_open": {
+  "sounds": [
+   "lanternbound:sfx/letter_open"
+  ]
+ },
+ "letterbox": {
+  "sounds": [
+   "lanternbound:sfx/letterbox"
   ]
  },
  "level_up": {
@@ -484,6 +554,14 @@
    }
   ]
  },
+ "music.goose": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/goose",
+    "stream": true
+   }
+  ]
+ },
  "music.gulf": {
   "sounds": [
    {
@@ -504,6 +582,22 @@
   "sounds": [
    {
     "name": "lanternbound:music/hunt",
+    "stream": true
+   }
+  ]
+ },
+ "music.last_grey": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/last_grey",
+    "stream": true
+   }
+  ]
+ },
+ "music.letters": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/letters",
     "stream": true
    }
   ]
@@ -628,12 +722,33 @@
    }
   ]
  },
+ "music.wickby": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/wickby",
+    "stream": true
+   }
+  ]
+ },
+ "music.wickby_grey": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/wickby_grey",
+    "stream": true
+   }
+  ]
+ },
  "music.worry": {
   "sounds": [
    {
     "name": "lanternbound:music/worry",
     "stream": true
    }
+  ]
+ },
+ "name_called": {
+  "sounds": [
+   "lanternbound:sfx/name_called"
   ]
  },
  "note": {
@@ -761,6 +876,11 @@
    "lanternbound:sfx/roots"
   ]
  },
+ "row": {
+  "sounds": [
+   "lanternbound:sfx/row"
+  ]
+ },
  "screech": {
   "sounds": [
    "lanternbound:sfx/screech"
@@ -819,6 +939,11 @@
  "slurp": {
   "sounds": [
    "lanternbound:sfx/slurp"
+  ]
+ },
+ "snore": {
+  "sounds": [
+   "lanternbound:sfx/snore"
   ]
  },
  "split": {

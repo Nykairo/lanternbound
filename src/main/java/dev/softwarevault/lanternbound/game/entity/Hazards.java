@@ -1074,6 +1074,171 @@ final class Hazards {
 		}
 	}
 
+	// --- the last of the grey -----------------------------------------------------------
+
+	/**
+	 * Your name comes apart, and its letters come down all over the grass. Until every one of them has
+	 * been picked up again, skills are only something you used to know. Then a whole village shouts it.
+	 */
+	static final class Forget extends Hazard {
+		static final float WARN = 0.8f;
+		private final Hero who;
+		private final String name;
+		private final float life;
+		private final float mult;
+		private final float blast;
+		/** Where in the name each lost letter belongs, what it is and where it came down. */
+		private final int[] place;
+		private final String[] letter;
+		private final float[] lx;
+		private final float[] ly;
+		private final boolean[] got;
+		private int left;
+
+		Forget(Level level, Hero who, int count, float life, float mult, float blast) {
+			this.who = who;
+			this.life = life;
+			this.mult = mult;
+			this.blast = blast;
+			this.name = who.data.name == null || who.data.name.isBlank() ? "Lamplighter" : who.data.name;
+			int[] cps = name.codePoints().toArray();
+			int n = 0;
+			for (int c : cps) {
+				n += Character.isWhitespace(c) ? 0 : 1;
+			}
+			left = Math.min(count, n);
+			place = new int[left];
+			letter = new String[left];
+			lx = new float[left];
+			ly = new float[left];
+			got = new boolean[left];
+			double turn = level.rng.range(0f, (float) Math.PI * 2);
+			int k = 0;
+			for (int i = 0; i < cps.length && k < left; i++) {
+				if (Character.isWhitespace(cps[i])) {
+					continue;
+				}
+				place[k] = i;
+				letter[k] = Character.toString(cps[i]);
+				double a = turn + k * 2.4;
+				float d = 46 + k * 23 % 50;
+				float[] p = level.nearestFree(who.x + (float) Math.cos(a) * d * 1.2f, who.y + (float) Math.sin(a) * d * 0.8f, 6);
+				lx[k] = p[0];
+				ly[k] = p[1];
+				k++;
+			}
+		}
+
+		/** What is left of the name, with a gap for every letter that is still lying about. */
+		private String remains() {
+			int[] cps = name.codePoints().toArray();
+			for (int i = 0; i < place.length; i++) {
+				if (!got[i]) {
+					cps[place[i]] = '_';
+				}
+			}
+			return new String(cps, 0, cps.length);
+		}
+
+		@Override
+		void tick(Boss boss, Level level, float dt) {
+			t += dt;
+			if (boss.dying() || who.down() || who.removed) {
+				done = true;
+				return;
+			}
+			who.forget(remains());
+			if (t < WARN) {
+				return;
+			}
+			for (Entity e : level.entities) {
+				if (!(e instanceof Hero h) || h.down()) {
+					continue;
+				}
+				for (int i = 0; i < letter.length; i++) {
+					if (!got[i] && Math.hypot(h.x - lx[i], (h.y - ly[i]) * 1.2) < 14) {
+						got[i] = true;
+						left--;
+						level.fx.sparks(lx[i], ly[i] - 6, 8, 0xFFFFE07A);
+						level.game.audio().play("pickup", 0.7f, 0.85f + 0.09f * (letter.length - left));
+					}
+				}
+			}
+			if (left <= 0) {
+				done = true;
+				who.forget(null);
+				who.spark = Math.min(who.stats.maxSpark, who.spark + 25);
+				level.fx.text(who.x, who.y - 40, name.toUpperCase(java.util.Locale.ROOT) + "!", 0xFFFFE07A, 1.8f);
+				level.fx.ring(who.x, who.y - 6, 58, 0xFFFFE07A);
+				level.camera.shake(3);
+				level.game.audio().play("name_called", 0.9f, 1f);
+				if (level.wash != null) {
+					level.wash.wake("called" + Math.round(level.time * 10), who.x, who.y, 58, false);
+				}
+				boss.stagger(level, 2.4f);
+			} else if (t >= WARN + life) {
+				done = true;
+				who.forget(null);
+				boss.circle(who.x, who.y, blast, 0.6f, mult, 12, "b_grey");
+				level.fx.text(who.x, who.y - 36, "...who?", 0xFFD6D4DE, 1.6f);
+			}
+		}
+
+		@Override
+		Boss.Advice advice(Boss boss, Hero h) {
+			int near = -1;
+			double best = Double.MAX_VALUE;
+			for (int i = 0; i < letter.length; i++) {
+				double d = Math.hypot(h.x - lx[i], h.y - ly[i]);
+				if (!got[i] && d < best) {
+					best = d;
+					near = i;
+				}
+			}
+			return near < 0 ? null : new Boss.Advice(lx[near] - h.x, ly[near] - h.y, false, false, Boss.Advice.Focus.ANY);
+		}
+
+		@Override
+		void lit(Canvas g, Level level, float cx, float cy, float alpha) {
+			Font f = level.game.font();
+			float hx = who.lerpX(alpha) - cx;
+			float hy = who.lerpY(alpha) - cy;
+			float fly = Math.min(1, t / WARN);
+			float ease = 1 - (1 - fly) * (1 - fly);
+			boolean late = t > WARN + life - 2.6f;
+			for (int i = 0; i < letter.length; i++) {
+				if (got[i]) {
+					continue;
+				}
+				float tx = lx[i] - cx;
+				float ty = ly[i] - cy;
+				float px = g.snap(hx + (tx - hx) * ease);
+				float py = g.snap(hy - 30 + (ty - 8 - hy + 30) * ease - (float) Math.sin(fly * Math.PI) * 24 + (float) Math.sin(t * 3 + i) * 1.5f);
+				if (fly >= 1) {
+					Boss.ellipse(g, tx, ty, 10 + (float) Math.sin(t * 5 + i), alpha(0xFFE07A, 0.75f));
+				}
+				if (late && ((int) (t * 8) & 1) == 0) {
+					continue;
+				}
+				int w = Math.max(6, f.width(letter[i])) + 6;
+				g.rect(px - w / 2f - 1, py - 7, w + 2, 15, 0xFF1B1426);
+				g.rect(px - w / 2f, py - 6, w, 13, 0xFFFFE9B0);
+				g.rect(px - w / 2f, py + 6, w, 1, 0xFFD8A860);
+				f.draw(g, letter[i], px - f.width(letter[i]) / 2f, py - 4, 0xFF5A2E10);
+			}
+			String mask = remains();
+			f.outline(g, mask, g.snap(hx - f.width(mask) / 2f), g.snap(hy - 44), 0xFFECEBF2, 0xFF3C3A4C);
+			float frac = Math.max(0, 1 - Math.max(0, t - WARN) / life);
+			g.rect(g.snap(hx - 16), g.snap(hy - 33), 32, 1, 0xFF3C3A4C);
+			g.rect(g.snap(hx - 16), g.snap(hy - 33), Math.round(32 * frac), 1, late ? 0xFFFF6050 : 0xFFFFE07A);
+			if (t < 2.6f) {
+				String hint = "Pick up your name!";
+				float a = Math.min(1, (2.6f - t) * 2);
+				f.outline(g, hint, g.snap(hx - f.width(hint) / 2f), g.snap(hy + 14), alpha(0xFFE6B0, a), alpha(0x1B1426, a));
+			}
+		}
+	}
+
 	// --- Nocturne -----------------------------------------------------------------------
 
 	/** The last circle of sunlight, wandering about. Outside it the night bites. */

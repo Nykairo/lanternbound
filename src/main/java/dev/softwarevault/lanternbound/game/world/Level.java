@@ -3,6 +3,7 @@ package dev.softwarevault.lanternbound.game.world;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
@@ -63,6 +64,11 @@ public final class Level {
 	public String festExtra = "";
 	/** True while a postcard is being taken: markers and speech bubbles step out of the picture. */
 	public boolean posing;
+	/** Set while this place is still without its colours, and says where they have come back already. */
+	public Wash wash;
+	/** Props that stay grey whatever happens around them, by name. */
+	public Set<String> held = Set.of();
+	private boolean washing;
 	private static final float NIGHT_DARK = 0.66f;
 	/** Something besides the hero that the camera should keep in view, and how much of its attention it gets. */
 	private float lookX;
@@ -508,6 +514,18 @@ public final class Level {
 		return new float[] {(best % tw) * T + T / 2f - fx, (best / tw) * T + T / 2f - fy};
 	}
 
+	/** About how far it is to walk from one place to another, in pixels, around whatever is in the way. */
+	public float walk(float fx, float fy, float tx, float ty, float r) {
+		float straight = (float) Math.hypot(tx - fx, ty - fy);
+		if (clearPath(fx, fy, tx, ty, r)) {
+			return straight;
+		}
+		wayTo(fx, fy, tx, ty, r);
+		int start = Math.max(0, Math.min(th - 1, (int) (fy / T))) * tw + Math.max(0, Math.min(tw - 1, (int) (fx / T)));
+		// steps are counted from tile to tile; whoever walks it cuts the corners
+		return pathDist[start] < 0 ? straight * 1.5f : Math.max(straight, pathDist[start] * T * 0.86f);
+	}
+
 	/**
 	 * The way out of a nook that whole tiles are too coarse to see: feels around in steps of two pixels until it
 	 * reaches ground the search from the goal has been to. Null if there is none nearby.
@@ -640,6 +658,7 @@ public final class Level {
 		for (PropInstance p : props) {
 			p.tick(this, dt);
 		}
+		tickWash(dt);
 		fx.tick(this, dt);
 		if (hero != null) {
 			if (firstTick) {
@@ -655,6 +674,25 @@ public final class Level {
 				camera.follow(toX, toY, viewW, viewH, pw, ph, dt);
 			}
 		}
+	}
+
+	private void tickWash(float dt) {
+		if (wash != null) {
+			wash.tick(dt);
+			if (wash.over()) {
+				wash = null;
+			}
+		}
+		boolean now = wash != null || !held.isEmpty();
+		if (now || washing) {
+			for (PropInstance p : props) {
+				p.washed(this);
+			}
+			for (PropInstance p : decals) {
+				p.washed(this);
+			}
+		}
+		washing = now;
 	}
 
 	/**
@@ -715,9 +753,9 @@ public final class Level {
 
 		if (groundPicture.skyShows) {
 			boolean dark = nightShown > 0.5f && (map.sky.equals("day") || map.sky.equals("dusk"));
-			Sky.draw(g, game.atlas(), dark ? "night" : map.sky, time, cx, cy);
+			Sky.draw(g, game.atlas(), wash != null && !wash.flooding() ? "mist" : dark ? "night" : map.sky, time, cx, cy);
 		}
-		groundPicture.draw(g, cx, cy, time);
+		groundPicture.draw(g, cx, cy, time, wash);
 
 		int left = (int) cx - 48;
 		int right = (int) cx + viewW + 48;
@@ -775,7 +813,7 @@ public final class Level {
 			}
 			lighting.draw(g);
 			for (PropInstance p : props) {
-				if (p.def.light() > 0 && p.x > left - 60 && p.x < right + 60) {
+				if (p.def.light() > 0 && !p.grey && p.x > left - 60 && p.x < right + 60) {
 					lighting.glow(g, p.x - cx, p.y - cy - 12, p.def.light(), p.def.lightColor(), glowTime, p.phase);
 				}
 			}
@@ -804,7 +842,7 @@ public final class Level {
 		for (Entity e : entities) {
 			e.renderLit(g, this, cx, cy, alpha);
 		}
-		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : region.ambience();
+		String air = !festAir.isEmpty() ? festAir : region == null ? "none" : wash != null ? "motes" : region.ambience();
 		Ambience.draw(g, game.atlas(), air, time, cx, cy, dark);
 		if (!festExtra.isEmpty() && (!festExtra.equals("fireworks") || nightShown > 0.5f || dark > 0.2f)) {
 			Ambience.draw(g, game.atlas(), calm() && festExtra.equals("fireworks") ? "calm_fireworks" : festExtra, time, cx, cy, dark);

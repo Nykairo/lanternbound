@@ -64,7 +64,7 @@ npc quill 14 30 down mark:boss.sexton,!ch1.quill
 npc rook 8 33 right mark:ch1.done,!unlock.frostbell mark:ending,!epi.rook mark:ch8.done,!tale.rook mark:done.t_rook_1,!tale.rook2 mark:done.t_rook_2,!tale.rook_done
 npc sexton 46 34 down if:!boss.sexton mark:done.st_bell,!boss.sexton
 npc sexton 44 33 down if:boss.sexton
-npc townsfolk_a 31 24 left
+npc townsfolk_a 31 24 left if:!brass.wilf
 npc townsfolk_b 19 18 down
 npc townsfolk_c 26 31 down
 spawn start 4 19
@@ -103,6 +103,37 @@ place statue 33 12
 use hat_stall 17 22 hat_stall Hats
 npc toque 19 23 down mark:!met.toque
 use rematch_bell 51 17 rematch_bell Ring
+npc goose 24 17 left if:quest.t_goose_1,!goose.caught look:goose_bag
+npc goose 28 22 left if:quest.t_goose_3,!goose.raced look:goose_bag
+npc goose 28 22 left if:quest.t_goose_8,!goose.finish look:goose_bag
+npc goose 24 22 right if:quest.t_goose_6,!goose.letter look:goose_bag
+npc goose 24 20 down if:goose.over look:goose_hat
+npc linnet 27 22 left if:goose.home
+place goose_a1 24 17
+place goose_a2 42 14
+place goose_a3 44 20
+place goose_a4 30 30
+place goose_a5 12 31
+place goose_a6 22 36
+place goose_a7 54 30
+place goose_b1 28 22
+place goose_b2 23 11
+place goose_b3 39 11
+place goose_b4 16 29
+place goose_b5 6 33
+place goose_b6 12 16
+place goose_door1 12 16
+place goose_door2 39 11
+place goose_door3 16 29
+place goose_door4 23 11
+place goose_door5 6 33
+use ama_bench 22 15 ama_3_bench Sit_down if:quest.t_ama_3,!ama.bench
+npc dobbin 10 26 left
+npc maud 44 19 right if:brass.brin,!brass.relieved
+npc wilf 31 24 left if:brass.wilf
+npc pottle 36 14 left if:settle.pottle.lanternvale
+npc tamber 19 10 down if:settle.tamber.lanternvale
+npc halden 40 23 right if:settle.halden.lanternvale
 prop great_lantern 28 13
 prop fountain 28 18
 prop town_hall 21 8
@@ -204,3 +235,8 @@ prop leaves 45 7
 prop mayor_board 25 9
 prop stall_hats 17 22
 prop rematch_bell 51 17
+prop letterbox 11 15
+prop letterbox 40 10
+prop letterbox 17 28
+prop letterbox 23 9
+prop letterbox 5 32

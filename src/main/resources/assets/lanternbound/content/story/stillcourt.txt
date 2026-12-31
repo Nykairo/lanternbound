@@ -9,8 +9,8 @@
 ~: At the far end of the court, beside a lantern brighter than any you have seen, someone sits with his back to you.
 
 === talk_ama
-?flag ending -> ama_end
-?flag boss.vigil -> ama_end
+?flag ending -> ama_gone
+?flag boss.vigil -> ama_gone
 ?flag ch11.sunset_given -> ama_wait
 ama(happy): Oh! You can see me. Nobody's seen me in such a long time. Hello, lamplighter.
 ama: My name is Ama. Or it was. I'm not quite here, you understand. I'm what he remembers of me. He remembers me very well.
@@ -67,9 +67,26 @@ vigil(sad): Every evening I'd come home late and the kettle would be on. She'd p
 -> vigil_choice
 
 === vigil_choice
+?item ama_ribbon -> vigil_choice_letters
 vigil(sad): So. What will it be, lamplighter?
 * Ama wants to see the stars. -> vigil_stars
 * The whole world is going dark, Vigil. -> vigil_dark
+
+=== vigil_choice_letters
+vigil(sad): So. What will it be, lamplighter?
+* Ama wants to see the stars. -> vigil_stars
+* The whole world is going dark, Vigil. -> vigil_dark
+* She left you letters, Vigil. -> vigil_letters
+
+=== vigil_letters
+vigil(surprised): ...Letters.
+~: You tell him. One at every lamp, the whole way round, tied up in blue. A gate that squeaks. A bench by a fountain. "Don't you dare fix it."
+vigil(sad): She'd have told me. She'd have said. ...She did say. "Do the round, love," she said. I thought she meant the lamps.
+~: His hands open. It's only by a finger's width. All over the sky, something holds its breath.
+! wait 1.6
+~: Then he looks at the sun again, and they close.
+vigil(angry): No. It's too late. Don't you see? If I go down there and read them, then that's the last of her. That's all there'll ever be.
+-> vigil_fight
 
 === vigil_dark
 vigil(angry): Then let it! Let it all go dark! As long as this one evening stays.
@@ -125,5 +142,5 @@ vigil: Child. Take my ember. It's the last of the light I held. Carry it a while
 ~: Odile is standing in the doorway. The kettle is on.
 ~: (Talk to Odile. Everyone in the isles has something to say to you now.)
 
-=== ama_end
-~: The golden path is empty. On the step where Vigil sat, someone has left a small bunch of flowers, and two cups of tea.
+=== ama_gone
+~: There's nobody here any more. On the step where Vigil sat, someone has left a small bunch of flowers, and two cups of tea.

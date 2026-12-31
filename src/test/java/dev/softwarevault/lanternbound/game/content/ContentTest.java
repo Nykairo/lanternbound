@@ -38,12 +38,12 @@ class ContentTest {
 			"unlock", "slots", "choice", "travel", "boss", "sound", "music", "bark", "wait", "face", "heroface", "emote", "walk",
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
-			"hats", "rematch", "menu");
+			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
 	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
 	private static final List<String> ENGINE_DEEDS = List.of("kill:", "kill@", "elite@", "bounty:", "patrol@", "patrol+1@", "patrol+2@",
-			"boss:", "loot:", "lamp@", "lamp:");
+			"boss:", "loot:", "lamp@", "lamp:", "ghost:");
 
 	private final Script script = Script.loadAll();
 	private final Quests quests = QuestTable.build();
@@ -178,6 +178,13 @@ class ContentTest {
 				check(d == null || d.type == QuestDef.Type.STORY || d.type == QuestDef.Type.TALE, where + ": !quest should give story quests or tales only");
 			}
 			case "unlock" -> check(a.length == 1 && Regions.exists(a[0]), where + ": !unlock unknown region");
+			case "did" -> check(a.length == 1 && a[0].contains(".") && questWants(a[0].replaceFirst("\\.", ":")),
+					where + ": !did " + (a.length > 0 ? a[0] : "?") + " that no quest is waiting for");
+			case "letter" -> check(a.length == 1 && script.has("letter_" + a[0]), where + ": !letter without a letter_ label");
+			case "melody" -> check(a.length == 1 && !cmd.target().isEmpty(), where + ": !melody TUNE -> LABEL");
+			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");
+			case "put" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !put WHO X Y");
+			case "colour" -> check(a.length == 2 && a[0].matches("\\d+") && a[1].matches("\\d+"), where + ": !colour X Y");
 			case "deed" -> check(a.length >= 1 && questWants(a[0]), where + ": !deed " + (a.length > 0 ? a[0] : "?") + " that no quest is waiting for");
 			case "travel" -> check(a.length >= 1 && Regions.exists(a[0]), where + ": !travel unknown region");
 			case "boss" -> check(a.length == 1 && Bosses.exists(a[0]), where + ": !boss unknown boss");
@@ -244,6 +251,19 @@ class ContentTest {
 		for (int i = 1; i <= Birthday.MAX_GUESTS; i++) {
 			wanted.add("guest" + i);
 		}
+		for (Chases.Chase c : Chases.all()) {
+			MapData m = MapData.load(c.region());
+			for (String path : c.doors().isEmpty() ? List.of(c.path()) : List.of(c.path(), c.doors())) {
+				int n = 1;
+				while (hasPlace(m, path + n)) {
+					wanted.add(path + n++);
+				}
+				check(n > 2, c.id() + ": " + path + " has fewer than two places in " + c.region());
+			}
+			check(script.has(c.label()), c.id() + ": missing label " + c.label());
+			check(c.kind() != Chases.Kind.RACE || script.has(c.lost()), c.id() + ": missing label " + c.lost());
+			check(m.things.stream().anyMatch(t -> t.type().equals("npc") && t.id().equals(c.who())), c.id() + ": " + c.who() + " isn't in " + c.region());
+		}
 		Set<String> places = new HashSet<>();
 		for (String id : regions) {
 			MapData m = MapData.load(id);
@@ -267,6 +287,7 @@ class ContentTest {
 							check(script.has("locked_" + t.target()), id + ": no locked_" + t.target() + " label");
 						}
 					}
+					case "board" -> check(t.extra().isEmpty() || script.has("board_" + id), id + ": nobody wrote what the board looks like before it can be read");
 					case "trigger" -> check(script.has(t.target()), id + ": trigger " + t.id() + " runs missing label " + t.target());
 					case "use" -> check(script.has(t.target()), id + ": " + t.id() + " runs missing label " + t.target());
 					case "lamp" -> check(dev.softwarevault.lanternbound.game.world.Lamps.exists(t.target()), id + ": lamp " + t.id() + " of unknown kind " + t.target());
@@ -279,6 +300,125 @@ class ContentTest {
 		}
 		for (String p : wanted) {
 			check(places.contains(p), "no map has a place for " + p);
+		}
+		finish();
+	}
+
+	private static boolean hasPlace(MapData m, String place) {
+		return m.things.stream().anyMatch(t -> t.type().equals("place") && t.id().equals(place));
+	}
+
+	/** Every long story can be started, followed and finished: somebody is there for each part, and has words for it. */
+	@Test
+	void everyLongStoryHangsTogether() {
+		Set<String> set = new HashSet<>();
+		for (List<Script.Line> lines : script.all().values()) {
+			for (Script.Line l : lines) {
+				if (l instanceof Script.Cmd c && (c.name().equals("flag") || c.name().equals("did")) && c.args().length > 0) {
+					set.add(c.args()[0]);
+				}
+			}
+		}
+		Set<String> parts = new HashSet<>();
+		Set<String> flags = new HashSet<>();
+		for (Sagas.Saga saga : Sagas.all()) {
+			check(!saga.parts.isEmpty(), saga.id + ": a story without parts");
+			check(!saga.title.isBlank() && !saga.teaser.isBlank() && !saga.ending.isBlank(), saga.id + ": something isn't written");
+			check(!saga.big || saga.parts.size() >= 7, saga.id + ": that isn't a long story");
+			for (Sagas.Part p : saga.parts) {
+				check(quests.get(p.quest()) != null, saga.id + ": unknown quest " + p.quest());
+				check(parts.add(p.quest()), saga.id + ": " + p.quest() + " is in two stories");
+				check(!p.recap().isBlank(), saga.id + ": no recap for " + p.quest());
+				if (saga.big) {
+					check(script.has(p.label()), saga.id + ": no scene " + p.label() + " to start " + p.quest());
+					check(starts(p.label(), p.quest()), saga.id + ": " + p.label() + " never hands out " + p.quest());
+					standsIn(saga.id + "/" + p.quest(), p.region(), p.who());
+					// the goose is off as soon as she has asked, so there is nobody to ask again
+					check(p.who().isEmpty() || p.who().equals("goose") || script.has(p.label() + "_wait"), saga.id + ": no " + p.label() + "_wait for asking again");
+					check(p.who().isEmpty() || !p.lead().isBlank(), saga.id + ": nobody says how to start " + p.quest());
+					flags.addAll(List.of(p.when().split(",")));
+				}
+			}
+			for (Sagas.Ask a : saga.asks) {
+				check(saga.parts.stream().anyMatch(p -> p.quest().equals(a.quest())), saga.id + ": asks during " + a.quest() + ", which isn't one of its parts");
+				check(script.has(a.label()), saga.id + ": no scene " + a.label());
+				check(set.contains(a.flag()), saga.id + ": nothing ever sets " + a.flag());
+				standsIn(saga.id + "/" + a.flag(), a.region(), a.who());
+				flags.addAll(List.of(a.needs().split(",")));
+			}
+			check(set.contains(saga.over), saga.id + ": nothing ever sets " + saga.over);
+			if (saga.big) {
+				check(script.has(saga.endLabel()), saga.id + ": no last scene");
+				check(Regions.exists(saga.endRegion), saga.id + ": ends nowhere");
+				standsIn(saga.id + "/end", saga.endRegion, saga.endWho);
+			}
+		}
+		for (String f : flags) {
+			// ghosts report by themselves, and the chapters and the ending are set by the main story
+			check(f.isEmpty() || set.contains(f) || f.startsWith("ghost.") || f.startsWith("done."), "a story waits for " + f + ", which nothing sets");
+		}
+		for (QuestDef q : quests.all()) {
+			check(q.type != QuestDef.Type.TALE || parts.contains(q.id), q.id + ": a tale that isn't in any story");
+		}
+		finish();
+	}
+
+	private void standsIn(String where, String region, String who) {
+		if (region.isEmpty() || who.isEmpty()) {
+			return;
+		}
+		check(Regions.exists(region), where + ": unknown region " + region);
+		check(MapData.load(region).things.stream().anyMatch(t -> t.type().equals("npc") && t.id().equals(who)), where + ": " + who + " isn't in " + region);
+	}
+
+	/** Whether a quest is handed out somewhere along the way from a label. */
+	private boolean starts(String label, String quest) {
+		Set<String> been = new HashSet<>();
+		List<String> todo = new ArrayList<>(List.of(label));
+		while (!todo.isEmpty()) {
+			String at = todo.remove(todo.size() - 1);
+			if (!script.has(at) || !been.add(at)) {
+				continue;
+			}
+			for (Script.Line l : script.all().get(at)) {
+				switch (l) {
+					case Script.Cmd c -> {
+						if (c.name().equals("quest") && c.args()[0].equals(quest)) {
+							return true;
+						}
+						todo.add(c.target());
+					}
+					case Script.Jump go -> todo.add(go.target());
+					case Script.Cond c -> todo.add(c.target());
+					case Script.Say say -> say.options().forEach(o -> todo.add(o.target()));
+				}
+			}
+		}
+		return false;
+	}
+
+	/** Whatever stands in Wickby has to have a grey side, or it would give the game away. */
+	@Test
+	void everythingInWickbyCanBeGrey() {
+		MapData m = MapData.load("wickby");
+		var atlas = dev.softwarevault.lanternbound.game.gfx.Atlas.load();
+		Set<String> props = new HashSet<>();
+		m.props.forEach(p -> props.add(p.prop()));
+		for (MapData.Thing t : m.things) {
+			switch (t.type()) {
+				case "propif" -> props.add(t.id());
+				case "sign" -> props.add("sign");
+				case "board" -> props.add("notice_board");
+				case "npc" -> check(!t.target().contains("still:") || atlas.find("npc." + t.id() + "_still") != null || atlas.find("npc." + t.id() + "_still.d0") != null,
+						"nobody has drawn " + t.id() + " in grey");
+				default -> {
+				}
+			}
+		}
+		// the one is lit from the moment it stands there, and the other came with us
+		props.removeAll(Set.of("great_lantern", "ferry"));
+		for (String p : props) {
+			check(atlas.find("p." + p + ".grey") != null || atlas.find("p." + p + ".grey.0") != null, "nobody has drawn the prop " + p + " in grey");
 		}
 		finish();
 	}
@@ -378,6 +518,8 @@ class ContentTest {
 				for (Script.Line l : lines) {
 					if (l instanceof Script.Cmd c && c.name().equals("deed") && c.args().length > 0) {
 						storyDeeds.add(c.args()[0]);
+					} else if (l instanceof Script.Cmd c && c.name().equals("did") && c.args().length > 0) {
+						storyDeeds.add(c.args()[0].replaceFirst("\\.", ":"));
 					}
 				}
 			}

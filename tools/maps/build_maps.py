@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import mapkit
 import isle_extras
 import night_maps
+import story_extras
 from mapkit import Map
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -714,7 +715,7 @@ def main():
     mapkit.load_looks(ATLAS)
     os.makedirs(OUT, exist_ok=True)
     builders = [hearthstead, lanternvale, haybarrow, whisperwood, lunewild, silkthorn, anvilheart, prismdeep,
-                mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt] + night_maps.NIGHT + [home]
+                mirefen, cinder, ossuary, starfall, seam, frostbell, stillcourt] + night_maps.NIGHT + [home, story_extras.wickby]
     bad = False
     maps = []
     for b in builders:
@@ -722,6 +723,7 @@ def main():
         for line in m.tidy():
             print(f"{m.id}: {line}")
         isle_extras.apply(m)
+        story_extras.apply(m)
         for pair in m.overlaps():
             print(f"{m.id}: overlap: {pair}")
         problems = m.check()

@@ -21,6 +21,9 @@ public final class PropInstance {
 	boolean grounded;
 	/** How far it has faded because the hero stands right behind it, from 0 to 1. */
 	private float veil;
+	/** What it looks like without its colours, for the few things that ever have to stand there like that. */
+	private final Sprite drained;
+	boolean grey;
 
 	PropInstance(PropDef def, Atlas atlas, float x, float y, float phase) {
 		this.def = def;
@@ -35,10 +38,14 @@ public final class PropInstance {
 			case "house_inn" -> new float[][] {{22.5f, -69}, {-23.5f, -67}};
 			case "dwarf_house" -> new float[][] {{16, -51}};
 			case "snow_house" -> new float[][] {{15.5f, -54}};
+			case "hive_house_a", "hive_house_c" -> new float[][] {{14.5f, -57}};
+			case "hive_house_b" -> new float[][] {{-12.5f, -57}};
+			case "wickery" -> new float[][] {{24, -69}};
 			default -> null;
 		};
 		puffs = chimneys == null ? null
 				: new Sprite[] {atlas.get("fx.puff.0"), atlas.get("fx.puff.1"), atlas.get("fx.puff.2"), atlas.get("fx.puff.3")};
+		drained = atlas.find("p." + def.name() + ".grey");
 		String shape = shape(def.name(), atlas, x, y);
 		sways = def.sway() && def.frames() <= 1 && atlas.find("p." + shape + ".1") != null;
 		int n = sways ? 3 : Math.max(1, def.frames());
@@ -71,6 +78,11 @@ public final class PropInstance {
 		return frames[0].h();
 	}
 
+	/** Without its colours for as long as nobody has thought of the place it stands in. */
+	void washed(Level level) {
+		grey = drained != null && (level.held.contains(def.name()) || level.wash != null && !level.wash.covers(x, y - 5));
+	}
+
 	/** Nobody should lose their hero behind a tree: whatever stands in front of them turns half clear. */
 	void tick(Level level, float dt) {
 		Sprite s = frames[0];
@@ -90,7 +102,9 @@ public final class PropInstance {
 
 	public void render(Canvas g, float sx, float sy, float time) {
 		Sprite s;
-		if (frames.length == 1) {
+		if (grey) {
+			s = drained;
+		} else if (frames.length == 1) {
 			s = frames[0];
 		} else if (sways) {
 			// the wind comes from the left and goes over a field in waves
@@ -101,7 +115,7 @@ public final class PropInstance {
 			s = frames[f];
 		}
 		g.sprite(s, g.snap(sx) - s.ox(), g.snap(sy) - s.oy(), 1, veil <= 0 ? tint : Math.round((tint >>> 24) * (1 - 0.5f * veil)) << 24 | tint & 0xFFFFFF);
-		if (chimneys != null) {
+		if (chimneys != null && !grey) {
 			smoke(g, sx, sy, time);
 		}
 	}

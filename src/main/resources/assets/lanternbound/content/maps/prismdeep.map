@@ -46,6 +46,8 @@ spawn from_anvilheart 3 4
 exit 1 0 4 0 anvilheart from_prismdeep
 trigger pd_heart 18 5 22 7 pd_heart if:done.st_prism,!boss.prism_heart
 use secret_pd_crystal 18 12 secret_pd_crystal Hum if:!secret.pd_crystal
+npc ines 24 14 right if:settle.ines.prismdeep
+propif easel_done 26 13 settle.ines.prismdeep
 prop crystal_violet 18 12
 prop tree_crystal 12 4
 prop tree_crystal 13 16

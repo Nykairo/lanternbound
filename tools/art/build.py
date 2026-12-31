@@ -22,6 +22,9 @@ import pack
 import people
 import pets
 import props
+import sagafolk
+import sagaitems
+import sagaprops
 import scenes
 import skies
 import standing
@@ -50,6 +53,7 @@ def main():
     scenes.build(sprites)
     skies.build(sprites)
     standing.build(sprites)
+    sagaitems.build(sprites)
     missing = check(sprites)
     if missing:
         sys.exit("missing sprites:\n  " + "\n  ".join(missing))
@@ -109,6 +113,10 @@ def check(sprites):
     need += ["retire." + n for n in ("house", "house_snow", "glow", "glow_snow", "planks", "bench", "bed", "quilt", "lantern", "stone",
                                      "crop0", "crop1", "crop2", "crop3", "road", "hill0", "hill1", "hill2", "hill3", "dusk", "night",
                                      "room", "shade", "patch", "soil")]
+    need += ["ui.letter", "ui.seal_bird", "ui.seal_goose", "ui.tab.tales"] + ["ui.arrow.%d" % i for i in range(8)]
+    need += ["npc.%s_still.%s%d" % (n, d, f) for n in sagafolk.STILL for d in "dulr" for f in (0, 1)]
+    need += ["npc.%s.%s%d" % (n, d, f) for n in ("goose_bag", "goose_hat") for d in "dulr" for f in range(6)]
+    need += ["p.%s.grey" % n for n in sagaprops.GREYED]
     for v in memories.VISIONS:
         need.append("vision." + v)
     return [n for n in need if n not in sprites]

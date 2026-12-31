@@ -148,6 +148,11 @@ public class Hero extends Actor {
 		return 78 + (data.charm1.equals("lantern_charm") || data.charm2.equals("lantern_charm") ? 14 : 0);
 	}
 
+	/** How fast these legs are, in pixels a second. */
+	public float pace() {
+		return SPEED * (1 + stats.speed / 100f + (speedBuffTime > 0 ? speedBuff : 0));
+	}
+
 	public boolean busy() {
 		return state == State.ATTACK || state == State.ROLL || state == State.CAST;
 	}
@@ -201,6 +206,10 @@ public class Hero extends Actor {
 		stateTime += dt;
 		rollCooldown -= dt;
 		itemCooldown -= dt;
+		namelessTime -= dt;
+		if (namelessTime <= 0) {
+			nameless = null;
+		}
 		for (int i = 0; i < 4; i++) {
 			skillCooldown[i] -= dt;
 		}
@@ -515,12 +524,34 @@ public class Hero extends Actor {
 	public static final int[] SKILL_COST = {30, 14, 40, 100};
 	public static final float[] SKILL_COOLDOWN = {4f, 0.7f, 18f, 30f};
 
+	/** What is left of the hero's name while something is making them forget it, or null. */
+	private String nameless;
+	private float namelessTime;
+
+	/** Holds for a moment only, so whoever takes a name away has to keep at it. */
+	void forget(String remains) {
+		nameless = remains;
+		namelessTime = 0.2f;
+	}
+
+	/** The name to put on the plate: all of it, or as much as they can remember. */
+	public String knownName(String name) {
+		return nameless == null ? name : nameless;
+	}
+
 	public boolean skillReady(int i) {
-		return HeroStats.hasSkill(level(), i) && skillCooldown[i] <= 0 && spark >= SKILL_COST[i];
+		return nameless == null && HeroStats.hasSkill(level(), i) && skillCooldown[i] <= 0 && spark >= SKILL_COST[i];
 	}
 
 	void useSkill(Level level, int i) {
 		if (!HeroStats.hasSkill(level(), i)) {
+			return;
+		}
+		if (nameless != null) {
+			if (this.getClass() == Hero.class) {
+				level.fx.text(x, y - 30, "What was it called?", 0xFFECEBF2, 1f);
+				level.game.audio().play("deny", 0.5f, 0.8f);
+			}
 			return;
 		}
 		if (skillCooldown[i] > 0 || spark < SKILL_COST[i]) {

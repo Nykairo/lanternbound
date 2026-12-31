@@ -257,8 +257,9 @@ def items(sprites, table):
     import home
     import isles
     import nightitems
+    import sagaitems
     for iid, (kind, effect) in table.items():
-        night = home.icon(iid) or isles.icon(iid, kind)
+        night = home.icon(iid) or isles.icon(iid, kind) or sagaitems.icon(iid)
         if night is None:
             night = nightitems.icon(iid, kind)
         if night is not None:

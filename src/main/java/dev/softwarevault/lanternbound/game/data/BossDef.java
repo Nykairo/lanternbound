@@ -32,7 +32,7 @@ public record BossDef(
 			RING, SPIRAL, FAN, SLAM, RAIN, CHARGE, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, WAVE, CURTAIN, DARK,
 			// signature moves: each one belongs to a single boss
 			TOLL, REAP, ROOTS, WEB, PLATES, DIVE, MAGMA, GUARD, GALE, REWIND, LAMPS, MIRAGE, REFRACT, SHARDS, HOWL,
-			KEYS, FEAST, SCRIBBLE, STAMPEDE, GAZE, SOLD, SWALLOW, COGS, FOOTSTEPS, RIME, SILENCE, SUNSPOT, MIDNIGHT;
+			KEYS, FEAST, SCRIBBLE, STAMPEDE, GAZE, SOLD, SWALLOW, COGS, FOOTSTEPS, RIME, SILENCE, SUNSPOT, MIDNIGHT, FORGET;
 
 			/** True for the moves that make one boss different from all the others. */
 			public boolean signature() {
@@ -243,6 +243,11 @@ public record BossDef(
 		/** Nocturne: the dark eats everything but one wandering circle of sunlight. */
 		public static Move sunspot(float seconds, float radius, float drift) {
 			return new Move(Kind.SUNSPOT, 0, drift, 0, radius, seconds, 0.45f, "", "");
+		}
+
+		/** The last of the grey: your own name falls apart. Pick up this many of its letters before they fade. */
+		public static Move forget(int letters, float seconds) {
+			return new Move(Kind.FORGET, letters, 0, 0, 34, seconds, 1.5f, "b_grey", "");
 		}
 
 		/** Nocturne: twelve strokes round a clock face, one after another, then the middle. */

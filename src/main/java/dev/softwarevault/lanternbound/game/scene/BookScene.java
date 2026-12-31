@@ -1,0 +1,186 @@
+package dev.softwarevault.lanternbound.game.scene;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.softwarevault.lanternbound.game.Game;
+import dev.softwarevault.lanternbound.game.Scene;
+import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.input.Input;
+import dev.softwarevault.lanternbound.game.input.Input.Button;
+
+/**
+ * An open book: a story as far as it has been told, a chapter to a page, to be leafed through.
+ * It opens at the latest page.
+ */
+public final class BookScene extends Scene {
+	/** @param now true for the page that is still being written */
+	public record Page(String heading, String text, boolean now) {
+	}
+
+	/** Half an open book: a heading (on the first half of a chapter only) and the lines that fit. */
+	private record Leaf(String heading, List<String> lines, boolean now, boolean first) {
+	}
+
+	private final String title;
+	private final List<Page> pages;
+	private List<Leaf> leaves;
+	private int builtFor = -1;
+	private int scale = 1;
+	private int spread;
+	private float turning;
+	private int turnWay;
+
+	public BookScene(Game game, String title, List<Page> pages) {
+		super(game);
+		this.title = title;
+		this.pages = List.copyOf(pages);
+	}
+
+	@Override
+	public void enter() {
+		game.audio().play("page", 0.5f, 0.9f);
+	}
+
+	private int[] rect() {
+		int w = Math.min(404, game.viewWidth() - 12);
+		int h = Math.min(228, game.viewHeight() - 16);
+		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};
+	}
+
+	private void build() {
+		int key = game.viewWidth() * 10_000 + game.viewHeight() + (game.settings().bigText ? 50_000_000 : 0);
+		if (leaves != null && builtFor == key) {
+			return;
+		}
+		boolean opened = leaves != null;
+		builtFor = key;
+		scale = game.settings().bigText ? 2 : 1;
+		Font f = game.font();
+		int[] r = rect();
+		int w = (r[2] / 2 - 30) / scale;
+		leaves = new ArrayList<>();
+		for (Page p : pages) {
+			List<String> lines = f.wrap(p.text(), w);
+			int head = f.wrap(p.heading(), r[2] / 2 - 30).size() * Font.LINE + 10;
+			boolean first = true;
+			while (first || !lines.isEmpty()) {
+				int fits = Math.max(1, (r[3] - 44 - (first ? head : 0)) / (Font.LINE * scale));
+				int n = Math.min(fits, lines.size());
+				leaves.add(new Leaf(p.heading(), new ArrayList<>(lines.subList(0, n)), p.now(), first));
+				lines = lines.subList(n, lines.size());
+				first = false;
+			}
+		}
+		if (!opened) {
+			spread = (leaves.size() - 1) / 2;
+		}
+		spread = Math.min(spread, (leaves.size() - 1) / 2);
+	}
+
+	@Override
+	public void tick(float dt) {
+		super.tick(dt);
+		build();
+		turning = Math.max(0, turning - dt * 3.4f);
+		Input in = game.input();
+		if (age > 0.15f && (in.pressed(Button.BACK) || in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT))) {
+			game.audio().play("back", 0.4f, 1f);
+			close();
+			return;
+		}
+		int[] r = rect();
+		boolean inside = in.mouseIn(r[0], r[1], r[2], r[3]);
+		if (in.clicked() && !inside) {
+			close();
+			return;
+		}
+		boolean right = in.mouseX() > r[0] + r[2] / 2f;
+		int last = (leaves.size() - 1) / 2;
+		if ((in.repeat(Button.RIGHT) || in.repeat(Button.DOWN) || in.scrolled() > 0 || in.clicked() && right) && spread < last) {
+			turn(1);
+		} else if ((in.repeat(Button.LEFT) || in.repeat(Button.UP) || in.scrolled() < 0 || in.clicked() && !right) && spread > 0) {
+			turn(-1);
+		}
+	}
+
+	private void turn(int way) {
+		spread += way;
+		turning = 1;
+		turnWay = way;
+		game.audio().play("page", 0.4f, way > 0 ? 1.05f : 0.95f);
+	}
+
+	@Override
+	public void render(Canvas g, float alpha) {
+		build();
+		Font f = game.font();
+		int[] r = rect();
+		int x = r[0];
+		int y = r[1];
+		int w = r[2];
+		int h = r[3];
+		int mid = x + w / 2;
+		g.rect(0, 0, g.width(), g.height(), 0x99080612);
+		// the cover, the stack of pages, and the two that lie open
+		g.rect(x + 3, y + 4, w, h, 0x60000000);
+		g.rect(x, y, w, h, 0xFF4A2436);
+		g.frame(x, y, w, h, 0xFF24101C);
+		g.rect(x + 1, y + 1, w - 2, 1, 0xFF7A4058);
+		for (int i = 3; i > 0; i--) {
+			g.rect(x + 5 - i, y + 5, w - 10 + i * 2, h - 9 + i, i % 2 == 0 ? 0xFFC8B48E : 0xFFDDCBA6);
+		}
+		g.rect(x + 5, y + 5, w - 10, h - 10, 0xFFF0E2C4);
+		g.rect(x + 5, y + 5, w - 10, 1, 0xFFFFF6DE);
+		// it dips into the spine
+		for (int i = 0; i < 9; i++) {
+			int a = 70 - i * 8;
+			g.rect(mid - 1 - i, y + 5, 1, h - 10, a << 24 | 0x6A4A30);
+			g.rect(mid + i, y + 5, 1, h - 10, (a + 10) << 24 | 0x6A4A30);
+		}
+		leaf(g, spread * 2, x + 18, y + 14, w / 2 - 30, true);
+		leaf(g, spread * 2 + 1, mid + 13, y + 14, w / 2 - 30, false);
+		int foot = y + h - 17;
+		f.draw(g, title, x + 18, foot, 0xFF8A6A50);
+		String count = (spread + 1) + " / " + ((leaves.size() - 1) / 2 + 1);
+		f.draw(g, count, x + w - 18 - f.width(count), foot, 0xFF8A6A50);
+		if (turning > 0) {
+			// the leaf that is just going over
+			float t = 1 - turning;
+			float open = (float) Math.cos(t * Math.PI) * turnWay;
+			int lw = Math.round(Math.abs(open) * (w / 2f - 6));
+			int lx = open > 0 ? mid : mid - lw;
+			int shade = Math.round(40 + 70 * (1 - Math.abs(open)));
+			g.rect(lx, y + 5, lw, h - 10, 0xFFE8D8B6);
+			g.rect(lx, y + 5, lw, h - 10, shade << 24 | 0x6A4A30);
+		}
+	}
+
+	private void leaf(Canvas g, int i, int x, int y, int w, boolean left) {
+		if (i >= leaves.size()) {
+			return;
+		}
+		Font f = game.font();
+		Leaf leaf = leaves.get(i);
+		if (leaf.first()) {
+			for (String l : f.wrap(leaf.heading(), w)) {
+				f.draw(g, l, x, y, 0xFF8C5A10);
+				y += Font.LINE;
+			}
+			g.rect(x, y + 1, Math.min(w, 70), 1, 0xFFC89A50);
+			g.rect(x + 2, y + 3, Math.min(w - 4, 46), 1, 0x80C89A50);
+			y += 10;
+		}
+		int ink = leaf.now() ? 0xFF6A3A18 : 0xFF3A2618;
+		for (String l : leaf.lines()) {
+			f.rich(g, l, x, y, scale, ink, Integer.MAX_VALUE, game.time(), false);
+			y += Font.LINE * scale;
+		}
+	}
+
+	@Override
+	public boolean coversHud() {
+		return true;
+	}
+}

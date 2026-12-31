@@ -177,6 +177,12 @@ public final class Items {
 		charm("naturalist_lens", "Naturalist's Lens", 18, 12, 0, 8, 0, 0, Effect.NONE, 0, 0, "Everything looks smaller through it, except you. Attack +18, Defense +12, crit +8%.");
 		charm("story_candle", "Story Candle", 0, 0, 60, 0, 0, 30, Effect.REGEN, 2f, 0, "Off your own birthday cake. Burns a year at a time. Max HP +60, Spark +30, mends you.");
 		charm("small_lantern", "Lantern of Small Things", 0, 0, 100, 0, 0, 50, Effect.REGEN, 3f, 0, "Lit by everything you found that nobody asked you to. Max HP +100, Spark +50, mends you.");
+		// for hearing one of the long stories out to the end
+		charm("post_badge", "Goose Post Badge", 0, 0, 0, 8, 16, 0, Effect.NONE, 0, 0, "Honorary courier, by order of a goose. Speed +16%, crit +8%.");
+		charm("blue_ribbon", "The Blue Ribbon", 0, 12, 120, 0, 0, 30, Effect.REGEN, 4f, 0, "It held eleven letters together for a thousand years. Defense +12, Max HP +120, Spark +30, mends you.");
+		charm("little_sunset", "The Last Second", 18, 0, 0, 14, 0, 0, Effect.COOLDOWN, 0.15f, 0, "Ines painted it on the lid of a tea tin. Attack +18, crit +14%, skills a little faster.");
+		charm("bee_lantern", "The Sixteenth Lantern", 14, 14, 80, 0, 0, 50, Effect.BURN, 0.15f, 0, "Wickby's own, the travelling size. The wick doesn't burn down. Attack and Defense +14, Max HP +80, Spark +50, hits burn.");
+		charm("name_plate", "Your Name in Brass", 16, 20, 100, 6, 4, 0, Effect.NONE, 0, 0, "Hollis polished it with his sleeve. Attack +16, Defense +20, Max HP +100, crit +6%, speed +4%.");
 
 		consumable("honey_bread", "Honey Bread", Effect.HEAL, 0.35f, 0, 30, "Restores 35% HP. Still warm from Hearthstead.");
 		consumable("hearty_stew", "Hearty Stew", Effect.HEAL, 0.7f, 0, 95, "Restores 70% HP. Mostly potatoes, mostly love.");
@@ -233,6 +239,14 @@ public final class Items {
 		key("star_pole", "Star Pole", "Gloam's spare lighting pole. It knows which posts want lighting.");
 		key("midnight_key", "Lot Twelve's Key", "Won at auction. It opens something that has been waiting a thousand years.");
 		key("music_box", "The Music Box", "Lot Thirteen. Its little tin knight bows whenever you open it.");
+		key("tamsin_letter", "A Letter for Tamsin", "Nine years late. \"To be delivered when she can read,\" it says.");
+		key("ama_ribbon", "Ama's Letters", "One for every lamp on the round, tied up in blue ribbon.");
+		key("ama_scarf", "Ama's Scarf", "The blue of the hour just after the sun goes. Half paid.");
+		key("ama_ring", "A Ring With Words In", "Very small, on the inside: EVERY EVENING.");
+		key("wick_drawing", "A Crayon Drawing", "A house, a very large bee, and three people. MUM. ME. ODIE.");
+		key("odile_coat", "A Small Blue Coat", "There's a label in the collar. You've read it. You're sure you've read it.");
+		key("hatpin", "A Good Hatpin", "Toque's best. Nothing has ever blown off anybody it was holding on to.");
+		key("knocker", "A Door Knocker", "Brass, and a thousand years of tree. It still knocks.");
 
 		recipe("copper_blade", 60, "wisp_dust", 3);
 		recipe("padded_vest", 50, "wisp_dust", 2, "straw_twine", 2);

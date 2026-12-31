@@ -36,6 +36,12 @@ RAMPS = {
 
 # tile set flavours: (terrain, set) -> ramp override
 SET_RAMPS = {
+    # water that nobody has looked at for a thousand years
+    ("water", "grey"): ramp("5c5a68", "6e6c7a", "82808e", "9896a4", "b4b2be", "d6d4de"),
+    ("deep", "grey"): ramp("504e5c", "605e6c", "72707e", "868492", "9e9caa"),
+    ("grass", "wickby"): ramp("33502a", "476c30", "64903c", "8eb24c", "bcd06a"),
+    ("path", "wickby"): ramp("8c6a32", "ae8842", "ceac5e", "e8cc84", "faeab8"),
+    ("sand", "wickby"): ramp("a88650", "c8a868", "e2c888", "f4e2ac", "fdf4d4"),
     ("grass", "town"): ramp("1f4636", "2d5c3e", "3e7546", "568c4c", "79a85a"),
     ("grass", "forest"): ramp("16352c", "1f4a34", "2b603b", "3e7a42", "5c9a4c"),
     ("grass", "lune"): ramp("14283c", "1c3a4c", "26505c", "34686a", "4c8a7c"),

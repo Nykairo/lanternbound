@@ -72,6 +72,8 @@ place grave9 11 7
 place grave10 13 7
 place grave11 15 7
 place grave12 17 7
+use crypt_window 28 3 crypt_window Look_out
+npc halden 37 13 down if:settle.halden.ossuary
 prop crypt_gate 22 5
 prop pillar 18 10
 prop pillar 26 10
@@ -139,3 +141,4 @@ prop pebbles 13 23
 prop pebbles 39 23
 prop pebbles 30 28
 prop pebbles 37 6
+prop crypt_window 28 3

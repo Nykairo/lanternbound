@@ -22,6 +22,7 @@ public final class Sky {
 		VOID(true, 0xE0FFFFFF, 0xFF4A3670, 0xFF06040E, 0xFF100A22, 0xFF1D1238, 0xFF2E1B52, 0xFF46286C),
 		DEEP(true, 0xB0B0A8D8, 0xFF2C2A54, 0xFF03020A, 0xFF070618, 0xFF0D0B28, 0xFF15123A, 0xFF1F1B4C),
 		DAWN(true, 0xE0E8A8B0, 0xFF9A6A94, 0xFF14163A, 0xFF33306A, 0xFF7A4C84, 0xFFCC7E84, 0xFFFBC48C),
+		MIST(false, 0xD0D6D4DE, 0xFF9A98AA, 0xFF77768A, 0xFF8F8EA1, 0xFFA8A7B6, 0xFFC0BFCA, 0xFFB2B1BE, 0xFF9C9BAC, 0xFF8A899B),
 		TITLE(true, 0, 0, 0xFF090719, 0xFF100C28, 0xFF1C1440, 0xFF371D50, 0xFF6E3658, 0xFFBC6A5C, 0xFF6E3658);
 
 		final boolean stars;
@@ -51,6 +52,7 @@ public final class Sky {
 			case "void" -> Kind.VOID;
 			case "deep" -> Kind.DEEP;
 			case "dawn" -> Kind.DAWN;
+			case "mist" -> Kind.MIST;
 			default -> null;
 		};
 		if (kind == null || !g.seen()) {

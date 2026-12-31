@@ -90,7 +90,8 @@ public final class QuestTable {
 	private QuestTable() {
 	}
 
-	public static Quests build() {
+	/** One at a time: the tables fill a shared list while they are read. */
+	public static synchronized Quests build() {
 		q = new Quests();
 		story();
 		hearthstead();
@@ -111,6 +112,7 @@ public final class QuestTable {
 		coop();
 		OddJobs.build();
 		NightQuests.build();
+		SagaQuests.build();
 		Festivities.build();
 		Quests done = q;
 		q = null;

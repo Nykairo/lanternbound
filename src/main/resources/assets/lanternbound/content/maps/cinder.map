@@ -55,6 +55,11 @@ exit 2 0 5 0 mirefen from_cinder
 trigger cr_arrive 2 22 6 27 cr_arrive if:!ch7.arrived
 trigger cr_pit 23 9 27 11 cr_pit if:done.st_flame,!boss.qorrath
 use secret_cr_banner 16 15 secret_cr_banner Look_closer if:!secret.cr_banner
+use old_wall 28 12 old_wall Look
+propif name_wall 22 13 !brass.wall
+propif name_wall_whole 22 13 brass.wall
+use name_wall 22 13 name_wall Read
+npc skarn 13 20 left if:brass.brakka,!brass.wall
 prop tent_red 8 13
 prop tent_red 14 12
 prop campfire 11 16
@@ -115,3 +120,4 @@ prop pebbles 43 21
 prop pebbles 31 31
 prop pebbles 46 7
 prop pebbles 46 20
+prop old_wall 28 12

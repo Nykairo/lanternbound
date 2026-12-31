@@ -49,6 +49,20 @@ spawn from_seam 40 26
 exit 43 25 43 28 seam from_stillcourt
 trigger sc_arrive 37 24 41 29 sc_arrive if:!ch11.arrived
 use secret_sc_tick 36 14 secret_sc_tick Listen if:!secret.sc_tick
+npc halden 36 24 down if:!settle.halden still:!ending
+npc tamber 26 24 right if:!settle.tamber still:!ending
+npc ines 30 24 left if:!settle.ines still:!ending
+npc pottle 27 28 up if:!settle.pottle still:!ending
+npc ruth 22 29 right if:!settle.family still:!ending
+npc corin 27 30 left if:!settle.family still:!ending
+npc posy 24 28 down if:!settle.family still:!ending
+propif picnic 24 31 ending,!settle.family
+propif easel 31 23 ending,!done.t_still_5
+propif easel_done 31 23 done.t_still_5,!settle.ines
+propif court_cups 22 9 ending,!ama.step
+propif court_gifts 22 9 ama.step,!ama.gone
+propif court_clean 22 9 ama.gone
+use court_step 22 9 court_step Look if:ending
 prop still_gate 22 21
 prop great_lantern 22 5
 prop pillar 16 5

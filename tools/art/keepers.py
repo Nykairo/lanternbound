@@ -2200,6 +2200,8 @@ def nocturne(pose):
 BOSSES = {f.__name__: f for f in (sexton, thresher, vey, cold_forge, drowned_bell, qorrath, warden, seraph, vigil, moonhart, prism_heart,
                                   winterjaw, ink_wolf, night_mare, hoarwing, the_hush, wolf_at_three, hollowbark, unwound, old_hinge, gobbler,
                                   lady_talon, lot_thirteen, gulp, dawnmaker, nocturne)}
+import sagafoes  # noqa: E402
+BOSSES["last_grey"] = sagafoes.last_grey
 # who has a stride of their own, and who is only ever seen from the side
 WALKERS = {"winterjaw", "ink_wolf", "night_mare", "moonhart", "thresher", "vey", "warden", "gobbler"}
 SIDEWAYS = {"winterjaw", "ink_wolf", "night_mare", "moonhart"}

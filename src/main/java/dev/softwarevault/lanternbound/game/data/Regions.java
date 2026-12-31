@@ -123,6 +123,9 @@ public final class Regions {
 		add("stillcourt", "The Still Court", "One sunset, held for a thousand years", EnumSet.noneOf(Island.class),
 				43, List.of("still_sentinel", "stilled_shade"), "still_sentinel", "still", "motes", 156, 8,
 				'o', 'W', List.of("still_statue", "pillar", "clock_shard"), "still", false);
+		// not on any map until somebody says its name, and nothing in it wants to fight you
+		add("wickby", "Wickby", "The sixteenth lantern, and the best wicks in the sky", EnumSet.noneOf(Island.class),
+				0, List.of(), "", "wickby", "petals", 22, 118, '.', 'H', List.of("rock_s", "bush_berry"), "wickby", true);
 
 		// --- the Night Road: twelve hours under the world, in the order the sun walks them ---
 		hour(1, "gloaming", "The Gloaming Stair", "Where evening steps down into night", EnumSet.of(Island.HUB, Island.PRIVATE_ISLAND),

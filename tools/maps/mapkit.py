@@ -262,8 +262,9 @@ class Map:
         self.things.append(f"chest {cid} {x} {y} {item} {count}")
         self.reserve(x, y, 1)
 
-    def board(self, x, y):
-        self.things.append(f"board {x} {y}")
+    def board(self, x, y, cond=None):
+        """A notice board; with a condition, nobody can read it until the flags hold."""
+        self.things.append(f"board {x} {y}" + (f" if:{cond}" if cond else ""))
         self.reserve(x, y, 1)
 
     def patrol(self, x, y):

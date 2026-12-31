@@ -71,7 +71,9 @@ public final class Script {
 			// the sky's festivals and mayors, and the secrets hidden all over
 			"isles", "secrets",
 			// the house, the hat stall and the rematch bell
-			"keepsakes"};
+			"keepsakes",
+			// the long stories, told alongside all of it
+			"goosepost", "amasround", "wickby", "brass", "stillfolk"};
 
 	public static Script loadAll() {
 		Script s = new Script();

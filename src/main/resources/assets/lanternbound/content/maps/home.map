@@ -40,6 +40,10 @@ use bed 2 11 home_bed Rest
 place basket 9 7
 spawn start 12 12
 exit 11 14 13 14 hearthstead from_home
+use ama_brick 11 5 ama_11_brick Loose_brick if:quest.t_ama_11,!ama.home
+npc odile 15 7 left if:quest.t_ama_11
+propif wall_painting 12 5 still.over
+use painting 13 5 home_painting Look_closer if:still.over
 prop home_wall 0 4
 prop wall_postcards 22 4
 prop rug_home 12 9

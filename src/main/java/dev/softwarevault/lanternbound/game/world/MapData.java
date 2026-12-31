@@ -243,7 +243,8 @@ public final class MapData {
 			case "sign" -> things.add(new Thing("sign", "", i(p[1]), i(p[2]), 0, 0, "", line.split("\\s+", 4)[3]));
 			case "exit" -> things.add(new Thing("exit", p[5], i(p[1]), i(p[2]), i(p[3]), i(p[4]), p[5], p[6]));
 			case "chest" -> things.add(new Thing("chest", p[1], i(p[2]), i(p[3]), 0, 0, p[4], p.length > 5 ? p[5] : "1"));
-			case "board" -> things.add(new Thing("board", "", i(p[1]), i(p[2]), 0, 0, "", ""));
+			// optional if:FLAG: until then the board is there, but nobody can read it (label board_REGION)
+			case "board" -> things.add(new Thing("board", "", i(p[1]), i(p[2]), 0, 0, "", p.length > 3 ? p[3].substring(3) : ""));
 			case "patrol" -> things.add(new Thing("patrol", "", i(p[1]), i(p[2]), 0, 0, "", ""));
 			case "trigger" -> things.add(new Thing("trigger", p[1], i(p[2]), i(p[3]), i(p[4]), i(p[5]), p[6],
 					p.length > 7 && p[7].startsWith("if:") ? p[7].substring(3) : ""));

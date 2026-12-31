@@ -52,9 +52,9 @@ public final class Npcs {
 		add("quill", "Quill", true, "blip_soft", 1.2f, 2, false);
 		add("rook", "Old Rook", true, "blip_low", 0.8f, 3, false);
 		add("sexton", "Brother Sexton", true, "blip_low", 0.75f, 0, false);
-		add("townsfolk_a", "Lamplighter", false, "blip_soft", 1.0f, 0, true);
-		add("townsfolk_b", "Baker", false, "blip_round", 1.05f, 0, true);
-		add("townsfolk_c", "Watch Guard", false, "blip_firm", 0.95f, 0, false);
+		add("townsfolk_a", "Lamplighter", true, "blip_soft", 1.0f, 0, true);
+		add("townsfolk_b", "Baker", true, "blip_round", 1.05f, 0, true);
+		add("townsfolk_c", "Watch Guard", true, "blip_firm", 0.95f, 0, false);
 		// only out while a festival is on
 		add("crier", "Crier Pomfrey", true, "blip_bright", 1.0f, 0, false);
 		// whoever SkyBlock elects, one of these stands in for them by the town hall
@@ -93,7 +93,7 @@ public final class Npcs {
 		add("lumen", "Lumen", true, "blip_tiny", 0.9f, 0, false);
 		// Mirefen
 		add("marigold", "Marigold", true, "blip_round", 1.2f, 3, false);
-		add("coil", "Ferryman Coil", false, "blip_low", 0.85f, 0, false);
+		add("coil", "Ferryman Coil", true, "blip_low", 0.85f, 0, false);
 		// Cinder Reach
 		add("brakka", "Chieftain Brakka", true, "blip_firm", 0.75f, 2, false);
 		add("sel", "Archivist Sel", true, "blip_soft", 1.05f, 2, false);
@@ -159,6 +159,36 @@ public final class Npcs {
 		add("cawdor", "Cawdor", true, "blip_low", 0.7f, 0, false);
 		// XII. Daybreak Rim
 		add("nocturne", "Nocturne", true, "blip_low", 0.7f, 3, false);
+
+		// --- the long stories ---
+		// the Goose Post; DialogScene gives the goose her name once you've heard it
+		add("goose", "A goose", true, "blip_goose", 1.0f, 0, false);
+		add("crawley", "Mister Crawley", true, "blip_low", 0.6f, 0, false);
+		add("linnet", "Linnet", true, "blip_bright", 1.2f, 0, false);
+		// Wickby, and the man who has been guarding the way there without knowing it
+		add("dobbin", "Dobbin", true, "blip_round", 0.8f, 0, false);
+		add("hester", "Hester", true, "blip_soft", 0.9f, 0, false);
+		add("barnaby", "Barnaby", true, "blip_tiny", 1.35f, 0, false);
+		add("ambrose", "Ambrose", true, "blip_low", 0.8f, 0, false);
+		add("hettie", "Hettie", true, "blip_bright", 1.15f, 0, false);
+		add("lottie", "Lottie", true, "blip_bright", 1.05f, 0, false);
+		add("thimble", "Miss Thimble", true, "blip_firm", 1.1f, 0, false);
+		add("dunstan", "Dunstan", true, "blip_low", 0.75f, 0, false);
+		// the ones who stood still
+		add("halden", "Guard Halden", true, "blip_firm", 0.85f, 0, false);
+		add("pottle", "Mister Pottle", true, "blip_round", 0.95f, 0, false);
+		add("posy", "Posy", true, "blip_tiny", 1.5f, 0, false);
+		add("ruth", "Ruth", true, "blip_soft", 1.0f, 0, false);
+		add("corin", "Corin", true, "blip_round", 0.85f, 0, false);
+		add("ines", "Ines", true, "blip_bright", 1.05f, 0, false);
+		add("tamber", "Old Tamber", true, "blip_low", 0.9f, 0, false);
+		// the names in the brass
+		add("reed", "Reed", true, "blip_low", 0.85f, 0, false);
+		add("maud", "Sergeant Maud", true, "blip_firm", 1.0f, 0, false);
+		add("dorrin", "Dorrin", true, "blip_low", 0.75f, 0, false);
+		add("skarn", "Skarn", true, "blip_firm", 0.65f, 0, false);
+		add("hattie", "Hattie", true, "blip_bright", 1.2f, 0, false);
+		add("wilf", "Wilf Penny", true, "blip_soft", 0.9f, 0, false);
 	}
 
 	private Npcs() {

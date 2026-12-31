@@ -46,6 +46,8 @@ spawn from_hearthstead 38 4
 exit 41 1 41 4 hearthstead from_frostbell
 trigger fb_hill 7 4 10 6 fb_hill if:done.st_frost,!boss.winterjaw
 use secret_fb_gift 22 14 secret_fb_gift Look if:!secret.fb_gift
+npc pottle 26 16 left if:settle.pottle.frostbell
+npc tamber 23 10 left if:settle.tamber.frostbell
 prop bell_tower 21 8
 prop snow_house 12 14
 prop snow_house 30 15

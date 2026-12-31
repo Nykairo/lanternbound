@@ -18,16 +18,18 @@ public final class Lamps {
 	public record Kind(String waiting, String done, String verb, String sound, String prompt) {
 	}
 
-	private static final Map<String, Kind> KINDS = Map.of(
-			"star", new Kind("star_post", "star_post_lit", "A star!", "relight", "Light"),
-			"brazier", new Kind("brazier_cold", "brazier", "Warm!", "relight", "Light"),
-			"dream", new Kind("dream_bubble", "", "A dream...", "pop", "Peek"),
-			"lever", new Kind("mill_lever", "mill_lever_on", "Clunk!", "lever", "Pull"),
-			"note", new Kind("note_stone", "note_stone_lit", "A note!", "note", "Listen"),
-			"candle", new Kind("candle_cold", "candles", "Lit", "relight", "Light"),
-			"minute", new Kind("minute_shard", "", "A lost minute!", "pickup", "Take"),
-			"spark", new Kind("spark_glint", "", "A spark!", "relight", "Catch"),
-			"page", new Kind("lost_page", "", "A page!", "page", "Take"));
+	private static final Map<String, Kind> KINDS = Map.ofEntries(
+			Map.entry("star", new Kind("star_post", "star_post_lit", "A star!", "relight", "Light")),
+			Map.entry("brazier", new Kind("brazier_cold", "brazier", "Warm!", "relight", "Light")),
+			Map.entry("dream", new Kind("dream_bubble", "", "A dream...", "pop", "Peek")),
+			Map.entry("lever", new Kind("mill_lever", "mill_lever_on", "Clunk!", "lever", "Pull")),
+			Map.entry("note", new Kind("note_stone", "note_stone_lit", "A note!", "note", "Listen")),
+			Map.entry("candle", new Kind("candle_cold", "candles", "Lit", "relight", "Light")),
+			Map.entry("minute", new Kind("minute_shard", "", "A lost minute!", "pickup", "Take")),
+			Map.entry("spark", new Kind("spark_glint", "", "A spark!", "relight", "Catch")),
+			Map.entry("page", new Kind("lost_page", "", "A page!", "page", "Take")),
+			Map.entry("letter", new Kind("loose_letter", "", "Got it!", "page", "Catch")),
+			Map.entry("brass", new Kind("lantern_lost", "", "A lantern", "pickup", "Pick up")));
 
 	private Lamps() {
 	}

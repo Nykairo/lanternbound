@@ -478,6 +478,7 @@ def build(sprites, wanted, swaying=()):
     import houses
     import isles
     import nightprops
+    import sagaprops
     import things
     made = {}
     trees = {"tree_oak": "oak", "tree_pine": "pine", "tree_birch": "birch", "tree_fruit": "fruit", "tree_big": "big",
@@ -499,9 +500,9 @@ def build(sprites, wanted, swaying=()):
     made["gift_pile"] = gift_pile()
     made["cocoon"] = cocoon()
     animated = {"candles": candles, "obelisk": obelisk, "rift_tear": rift_tear, "windmill": houses.windmill}
-    for part in (things.made(), houses.made(), nightprops.made(), isles.props_made(), home.props_made()):
+    for part in (things.made(), houses.made(), nightprops.made(), isles.props_made(), home.props_made(), sagaprops.made()):
         made.update(part)
-    for part in (things.animated(), nightprops.animated(), isles.props_animated(), home.props_animated()):
+    for part in (things.animated(), nightprops.animated(), isles.props_animated(), home.props_animated(), sagaprops.animated()):
         animated.update(part)
     for name, frames in wanted.items():
         if name in animated:
@@ -519,3 +520,4 @@ def build(sprites, wanted, swaying=()):
             if name in swaying:
                 for f, push in enumerate((0, 1, -1)):
                     sprites["p.%s.%d" % (shape, f)] = (leaning(img, push).img, ox + 1, oy)
+    sagaprops.greyed(sprites)

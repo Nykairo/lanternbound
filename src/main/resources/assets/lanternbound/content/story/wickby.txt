@@ -1,0 +1,887 @@
+# The Isle Nobody Remembers: how to look at something you can't look at, and what it was called.
+# The parts are listed in Sagas.java.
+
+# --- 1. Sixteen (Lanternvale) ---
+
+=== wick_1
+quill(worried): Lamplighter. Quietly. Can you count?
+~: She's got the oldest book open in front of her, and a pin stuck in it, and fourteen more pins in her mouth.
+quill: "And they lit a lantern for every isle, so that nobody would ever be lost in the dark. Sixteen lanterns." It's the first line of the first book.
+quill(worried): So I counted them. For a chart. Fifteen. I did it again. Fifteen. I did it with pins. I counted the CAT.
+* There's a list. What does it say? -> wick_1_list
+
+=== wick_1_list
+~: She turns the page round. It's a list of isles, one to a line. You go down it with your eyes. You look at line fifteen. Then you look at the next one down.
+~: You're looking at line fifteen.
+* Put your finger on it. -> wick_1_finger
+
+=== wick_1_finger
+~: You put your finger on line sixteen. You look at your finger. Your finger is on line fifteen. You don't remember moving it.
+quill(worried): It isn't torn. It isn't smudged. There's a line there, with words in it. And every time you look at it, it turns out that you've been looking at something else.
+quill: I thought it was my glasses.
+quill: I went to ask Captain Brin about it. I got as far as his door, and I said good morning, and I went home. I've found three notes in my pocket. They all say ASK BRIN.
+quill: So YOU ask. Ask the people who'd know. Who looks after lanterns? Who looks after roads? And go and see as much of the sky up there as you can. I want to know what it looks like when nothing's missing.
+! quest t_wick_1
+
+=== wick_1_wait
+quill(worried): Good, you're back. What did I send you for? Don't tell me. I wrote it down. ...It says LISTEN.
+* About something else. -> talk_quill
+* I'm still asking. -> end_talk
+
+=== wick_pell
+pell(happy): Lamplighter! String! Rope! Twine! Wicks! I've got anything that's longer than it's wide!
+* Where do the wicks come from, Pell? -> wick_pell_1
+
+=== wick_pell_1
+pell(happy): From the supplier!
+* Who's the supplier? -> wick_pell_2
+
+=== wick_pell_2
+pell: It's... ah. It's... they come in a box. The box is always there.
+~: He gets the box out. It's nearly empty. When he lifts it off the shelf, it leaves a clean shape in dust as thick as a slice of bread.
+pell(worried): When did I last order wicks? I've never ordered wicks. My FATHER never ordered wicks.
+~: You both look at the box. There's something stamped on the lid. You both look at the box.
+! wait 1.4
+pell(happy): Now then! What can I get you?
+~: You write it on your hand. BOX. NOBODY ORDERED IT.
+! did wick.pell
+
+=== wick_lamps
+townsfolk_a(happy): Lovely evening! Wicks? I've got my own. I got them from my old master, and he got them from his.
+~: It's a flat tin, worn shiny at the corners. There are eleven left in it.
+townsfolk_a: He said there'd be no more, when these were gone. He didn't say why. I didn't ask. It's funny, I never thought about that until you...
+! wait 1
+townsfolk_a(happy): Thought about what? Lovely evening!
+~: There's a stamp on the tin. It might be a flower. It might have wings. You draw it on the back of your hand, quickly, before you can stop.
+~: You look at your hand. You've drawn a perfectly good picture of a tin.
+! did wick.lamps
+
+=== wick_brin
+brin: Roads? I know my roads. Six roads out of this town, and a guard on each. Seven guards.
+* Seven guards? -> wick_brin_seven
+
+=== wick_brin_seven
+brin: Seven. There's Dobbin. He stands at the end of the lane behind the library. Every night. His father stood there, too.
+* What's he guarding? -> wick_brin_what
+
+=== wick_brin_what
+brin: He's guarding the...
+! wait 1.4
+~: His moustache moves. Nothing comes out from under it.
+brin(worried): He's guarding the...
+! wait 1.4
+brin(worried): I'll tell you what, lamplighter. I'm going to sit down.
+! did wick.brin
+
+=== talk_dobbin
+?flag wick.named -> dobbin_after
+dobbin: Evening. ...No, I don't know, either. Dad stood here. He said, it's an important one, this. He said somebody'd tell me.
+~: Behind him there's a lane. It goes on for about twenty steps, and then there's a hedge.
+
+=== dobbin_after
+dobbin(happy): It's the WICKBY ROAD! I'm guarding the Wickby road! I've been guarding it all my LIFE!
+dobbin: Captain sent me a chair. I don't like to sit in it. I just like to know that it's there.
+
+# --- 2. A Bee on a Tin (Lanternvale and Hearthstead) ---
+
+=== wick_2
+quill: Wait. Say it again. Slowly. I'm writing it on the WALL.
+~: You read it off your hand. She writes it on the wall. BOX. TIN. SEVEN GUARDS. When she turns round, she's surprised to see it there.
+quill(worried): So somebody used to make wicks. And they stopped. And nobody noticed. Not "nobody knows". Nobody NOTICED.
+quill: When you forget something, there's a hole. You know that you've forgotten it. This hasn't even got a hole.
+~: She stops. She's looking at the back of your hand.
+quill: That tin you've drawn. It's got a tin on it. And the tin on the tin has got... what has wings, and makes WAX?
+quill(happy): BEES! Who keeps bees? ...Lamplighter. Who do we know that keeps bees?
+! quest t_wick_2
+
+=== wick_2_wait
+quill: Bees. It's on the wall. It says BEES. Go on, before I paint over it.
+* About something else. -> talk_quill
+* I'm going. -> end_talk
+
+=== wick_odile
+~: You kept your thumb on the stamp all the way home, so that it would still be there. You hold the tin out, and take your thumb away.
+~: The cup doesn't fall. She puts it down, very carefully, next to the table.
+odile(surprised): Where did you get that?
+odile(sad): No. No, I don't... it's a bee. It's only a bee.
+~: She's crying. She touches her cheek, and looks at her fingers, as if somebody else had left it there.
+odile(worried): How odd. I'm not even sad. ...{hero}, why do I keep bees?
+* I thought you liked them. -> wick_odile_bees
+* When did you start? -> wick_odile_bees
+
+=== wick_odile_bees
+odile: I bought the hives the week I came here. I knew how. I'd never been shown, and I knew how. I've never once been stung.
+odile(worried): Sixty years. And I never thought: now, where did I learn that?
+~: The kettle has started to sing. Neither of you gets up.
+odile(sad): I had a mother. I must have had. People do. I can hear a kettle. It's a different kettle.
+odile(sad): I think I've lost something very big, {hero}. I think I've been walking round it for sixty years, so as not to trip.
+odile: Find out what it is. And don't tell me. Not until you're sure.
+! did wick.odile
+
+# --- 3. The Shape of a Hole (Hearthstead, Haybarrow, Mirefen) ---
+
+=== wick_3
+quill(happy): I've got it! I've worked out how to look at it! You DON'T!
+quill: You look at everything NEXT to it. A path wears down when people walk on it. A post leans when people tie things to it. A road sign has an arm for every road.
+quill: You can make people forget a place, but nobody ever thinks to make them forget the EDGES. Find me three edges. A path that goes nowhere. A sign that points at nothing. Something to do with boats, that Coil said, about Fridays...
+~: She stops, and looks at the wall.
+quill(worried): I don't know why I said Fridays. Start near Odile.
+! quest t_wick_3
+
+=== wick_3_wait
+quill: Edges. A path, a signpost, and something with a boat. If you find that you're thinking about lunch, you're getting close.
+* About something else. -> talk_quill
+* I'm looking. -> end_talk
+
+=== lone_gate
+?errand t_wick_3 wick.edge1 -> wick_edge1
+?flag wick.over -> lone_gate_after
+?flag wick.named -> lone_gate_named
+~: A garden gate, right at the edge of the meadow. There isn't a fence. You've walked past it every day.
+?flag wick.planted -> lone_gate_planted
+~: You're thinking about lunch.
+
+=== lone_gate_planted
+~: The little tree next to it is taller than it was. It might only be the light.
+
+=== lone_gate_named
+~: Behind the gate there's a hill now, and a few roofs, a little way off across the sky. Nobody's lit the lamps yet.
+
+=== lone_gate_after
+~: Behind the gate there's a hill, and a few round roofs, and a light on in every window. If the wind's right, you can hear somebody being called in for supper.
+
+=== wick_edge1
+~: A garden gate, right at the edge of the meadow. There isn't a fence. There's nothing behind it but sky. You've walked past it every day.
+~: This time you look at the ground instead. There's a path. It's worn right down to the earth, and it's narrow, and it's been made by very small feet.
+~: They ran up to this gate, thousands of times. And then they went through it.
+! flag wick.edge1
+! deed wick:edge
+~: You write PATH on your hand. Underneath, you write NOT LUNCH.
+
+=== white_sign
+?errand t_wick_3 wick.edge2 -> wick_edge2
+?flag wick.named -> white_sign_named
+~: LANTERNVALE, it says. WHISPERWOOD. MIND THE BULL. And one more arm, painted white, that doesn't say anything.
+
+=== white_sign_named
+~: LANTERNVALE. WHISPERWOOD. MIND THE BULL. And on the fourth arm, in fresh letters that are still a bit wet: WICKBY.
+
+=== wick_edge2
+~: LANTERNVALE, it says. WHISPERWOOD. MIND THE BULL. The fourth arm is pointing out over the hedge, at nothing whatever, and it's been painted white.
+~: It's been painted white every few years, by somebody tidy. You can feel the letters under the paint. You count them with your thumb. There are six.
+~: ...You've stopped being able to count. What comes after five?
+! flag wick.edge2
+! deed wick:edge
+~: You write SIX LETTERS on your hand. It takes you three goes to spell "six".
+
+=== mooring_post
+?errand t_wick_3 wick.edge3 -> wick_edge3
+~: Two mooring posts. One of them's for the ferry. The other one has a groove round it, as deep as your wrist. There's no rope on it.
+
+=== wick_edge3
+~: Two mooring posts. One of them's for the ferry. The other one has a groove worn round it, as deep as your wrist. You don't get that with one boat. You get it with one boat, every week, for hundreds of years.
+coil: That's for the Friday boat.
+* Where did it go? -> wick_edge3_where
+
+=== wick_edge3_where
+coil: ...
+! wait 2.4
+coil(surprised): ...Huh.
+~: He starts to untie his boat. He looks at his hands. He ties it up again.
+coil(worried): I always do that. Fridays.
+! flag wick.edge3
+! deed wick:edge
+~: You write FRIDAY on your hand. You're running out of hand.
+
+# --- 4. The Friday Boat (Mirefen) ---
+
+=== wick_4
+coil: I looked in the boathouse. There's a crate. I've sat on it. I've had my lunch on it. I never saw it till you asked about Fridays.
+~: It's standing on the bank. It's a good big crate. There's a bee burned into the wood.
+coil(worried): I don't want to open it on my own.
+* We'll open it together. -> wick_4_fish
+
+=== wick_4_fish
+coil: Catch me something first. I want something normal to look at. After.
+! quest t_wick_4
+
+=== wick_4_wait
+coil: Did you catch one?
+* About something else. -> talk_coil
+* Not yet. -> end_talk
+
+=== friday_crate
+?flag wick.crate -> friday_crate_after
+~: A good big crate, with a bee burned into the wood. The lid's nailed down. There's a flat place on top of it, just the size of somebody's lunch.
+
+=== friday_crate_after
+~: Candles, and coil after coil of white wick. Coil has put the lid back on. He's stopped having his lunch on it.
+
+=== wick_crate
+~: He's got the fish next to him, in a bucket. He keeps a hand on the bucket. You both take hold of the lid.
+! sound chest
+~: Candles. Hundreds of them, packed in straw. And coil after coil of wick, as white as the day it was twisted. It smells of honey, and it's so strong that for a moment you can hear it.
+~: Right on top there's a piece of paper. It's a picture, in crayon, by somebody very small. There's a house, with a bee on it. The bee's a good deal bigger than the house.
+~: There are three people, holding hands. Somebody has written underneath, so that there'd be no mistake. MUM. ME. ODIE.
+! give wick_drawing
+! wait 1.4
+coil(sad): ...I rowed a girl once. On the Friday boat. One way.
+coil(sad): She had a lantern that was too big for her. She waved until she couldn't see them any more. And then she turned round, and looked at where she was going.
+coil: I said, "Where to?" She said, "Up."
+! did wick.crate
+
+# --- 5. Nine Days (Hearthstead and the Seam) ---
+
+=== wick_5
+~: You put the picture on the table in front of her. She doesn't pick it up.
+odile(sad): He's given me six fingers. He always did. He said that five didn't look like enough.
+odile(worried): I don't know who "he" is. I can tell you that he bit his nails. And I can't tell you his name.
+~: She turns the kettle round so that the spout points at the wall, and then she turns it back again.
+odile: I'll tell you something I've never told anybody. When Vigil took hold of that sunset, I stayed. You know that I went. I never said how long I stayed.
+odile: It was nine days. I had nine biscuits. Eight of them I ate at the bottom of the path, because my feet wouldn't go. On the ninth I went up and asked him. And then I came home.
+odile(worried): And there was grass on the road, as high as my waist. And in the middle of it there was a tree. It was an OAK, {hero}. An oak doesn't grow like that in nine days.
+* How long had it been? -> wick_5_long
+
+=== wick_5_long
+odile(sad): Time doesn't go by, up there. It piles up. He was holding one evening. Down here they'd had nine hundred and forty years, and never a morning.
+~: The clock on the shelf sounds embarrassed about it.
+odile(sad): So I walked home. Right to the end of the meadow. And there was the gate, and there was nothing behind it. Not a ruin. Not a hole. Nothing, and a nice view.
+odile(sad): I asked people. They were ever so kind. They said, "Which village, dear?" And I opened my mouth to tell them...
+! wait 1.6
+odile: The grey doesn't take things. Things, it only stops. What it takes is the place where you keep them.
+odile: So I sat down, as near as I could get to it. I bought a kettle. And I kept a light on.
+* We could look for the name. -> wick_5_name
+
+=== wick_5_name
+odile(sad): You can't look for a place that hasn't got a name. But SHE might know it. The one up in the Seam. She'd only just left.
+odile(surprised): I had my good coat on! Mum sewed a label in it! "So that you can always be sent home," she said.
+odile(happy): It'll be on the peg, {hero}. I never could remember where I'd left that coat.
+! quest t_wick_5
+
+=== wick_5_wait
+odile: It's blue. It'll be on the lowest peg. I always used the lowest peg, even when I could reach the others.
+* About something else. -> talk_odile
+* I'll find it. -> end_talk
+
+=== wick_5_coat
+~: The door of the mirror cottage opens inwards, and outwards, and then it makes up its mind. Inside it's Hearth House, backwards.
+~: On the lowest peg there's a small blue coat. There's a label in the collar, in tiny neat stitches. ODILE, it says. OF.
+~: And then there's a word. You read it.
+! sound forget
+! wait 1.2
+~: You're standing outside. You've got a coat over your arm. You read the word. You know you did.
+* Go back and read it again. -> wick_5_again
+
+=== wick_5_again
+~: ODILE, OF, and then a word. You say it out loud. It's a nice word. It's got a...
+! sound forget
+! wait 1.2
+~: You're standing outside.
+~: It isn't the label's fault. It's you. There's nowhere in your head for it to land. There's nowhere to plant it.
+~: Something small in your bag has gone warm.
+! give odile_coat
+! did wick.coat
+
+# --- 6. Planting a Memory (Hearthstead) ---
+
+=== wick_6
+~: You've put the coat on the table, and next to it something the size of an acorn. It's been warm ever since the Seam.
+odile(surprised): That's off the Grandmother. That's a memory seed. She gave you one of THOSE? What did she say?
+* "Plant it wherever you think somebody needs to remember something." -> wick_6_old
+
+=== wick_6_old
+odile(happy): The old show-off. She KNEW.
+~: She gets up. She puts her boots on. She doesn't take the trowel.
+odile: Well, come on, then. I know where. I've been sitting next to it for sixty years.
+! travel hearthstead by_gate -> wick_6_dig
+
+=== wick_6_dig
+! put odile 13 5
+! face odile left
+! heroface right
+~: You dig together, by the gate that doesn't go anywhere. She does it with her hands.
+~: She unpicks the label from the collar, one stitch at a time. She doesn't try to read it. It goes in first. The seed goes in on top.
+! take memory_seed
+! take odile_coat
+! flag wick.planted
+! refresh
+! sound step_grass
+~: She pats the earth down twice, the way you'd put somebody to bed.
+odile: It'll want echoes. Growing ones. You'll have to do that bit.
+odile(sad): I'm not going to look at it. I'll look at it if I can't help it. I'm not going to HOPE at it, or it'll come up crooked.
+! quest t_wick_6
+
+=== wick_6_wait
+odile: I looked at it this morning. I wasn't hoping. I was only in the garden.
+* About something else. -> talk_odile
+* It'll come up. -> end_talk
+
+# --- 7. Where To? (Hearthstead, Mirefen, and one more) ---
+
+=== wick_7
+~: The little tree isn't little. It's as tall as somebody standing at a gate, waiting for you to come home. There are lights in the leaves, and a small door, and a kettle.
+odile: Shh. Listen.
+~: She's got her head on one side. You can't hear anything. The sun went down over the whole sky, and everybody woke up. And out here there's only the wind.
+odile(surprised): She's calling us in.
+! wait 1.6
+odile(surprised): ...Wickby.
+~: Nothing happens. A bee goes past.
+odile(happy): WICKBY! It's called WICKBY! I'm Odile, of Wickby, and my mother makes the best wicks in the sky, and my brother's called Barnaby, and he BITES HIS NAILS!
+! vision wickby
+! sound colour
+! shake 4
+~: And you've got it. It's in your head, and it's staying there. And all over the sky, everybody else has got it, too.
+pell(surprised): ...WICKBY! The WICKS! I've got to ORDER some!
+quill(happy): Line SIXTEEN! I can READ it! I can read it, I can read it, I can...
+brin(surprised): The WICKBY ROAD! He's guarding the WICKBY ROAD! Somebody take that man a CHAIR!
+! wait 1.2
+coil(surprised): ...Fridays.
+~: Behind the gate, a little way off across the sky, there's a hill. There are a few round roofs on it. There aren't any lights.
+odile(worried): Everybody woke up, {hero}. When the sun went down. Everybody that anybody remembered.
+odile(sad): Nobody knew that there was anyone here to wake.
+~: For a thousand years, Coil has been asking everybody where to. It's about time that somebody told him.
+! flag wick.named
+! quest t_wick_7
+
+=== wick_7_wait
+odile(worried): I can't come. Not yet. What if I get there, and she... you go. You go and see. You're good at doors.
+* About something else. -> talk_odile
+* I'll go. -> end_talk
+
+=== wick_coil
+coil: Ferry's open. Where to?
+* Wickby. -> wick_coil_wickby
+
+=== wick_coil_wickby
+~: It's the longest time that he has ever not said anything. Two frogs come up to see what's wrong.
+! wait 4
+coil: ...Fourteen strokes out. Keep the lamp on your left. Mind the sandbar.
+~: He puts both his hands on the oars, and then he looks up at you.
+coil(worried): It isn't a Friday. ...I'll tell them I was early.
+! did wick.coil
+! unlock wickby
+! sound row
+! travel wickby from_mirefen -> wick_arrive
+
+=== talk_coil_mirefen
+?flag wick.arrived -> coil_where
+-> talk_coil
+
+=== coil_where
+coil: Ferry's open. Where to?
+* Wickby. -> coil_to_wickby
+* Nowhere. Just saying hello. -> coil_hello
+
+=== coil_hello
+! wait 1.6
+coil(happy): ...Hello.
+
+=== coil_to_wickby
+coil(happy): Fourteen strokes.
+! sound row
+! travel wickby from_mirefen
+
+=== talk_coil_wickby
+?flag wick.over -> coil_wickby_after
+coil: I'll wait. I'm good at it.
+
+=== coil_wickby_after
+coil(happy): They gave me a candle. A big one. It's for the boat. It smells nice.
+! wait 1.6
+coil(happy): ...It's Friday tomorrow.
+
+=== wick_ferry
+~: The boat's rocking gently. It knows the way.
+* Back to Mirefen. -> wick_ferry_go
+* Not yet. -> end_talk
+
+=== wick_ferry_go
+! sound row
+! travel mirefen from_wickby
+
+=== wick_arrive
+! flag wick.arrived
+! title The_Sixteenth_Isle Wickby
+~: Fourteen strokes, and mind the sandbar. And then there's a pier under your feet that nobody has stood on for a thousand years.
+~: Everything's the colour of a pencil drawing. The houses look like beehives. There's washing on the line, and it's blowing sideways, and it's been blowing sideways ever since.
+~: There are people. A boy, halfway over a wall. Two women with a rope of wick between them. A man asleep on a cart, who may have been asleep anyway.
+~: And in the middle of it, the great lantern. It isn't broken. It hasn't got a wick in it. In WICKBY. Of all the places.
+
+# --- 8. Six Names (Wickby) ---
+
+=== wick_8
+~: You try a shout. You try clapping. You try shaking the boy by the shoulder, gently. He's cold, and he's as smooth as a plate.
+~: Then you think about a label in a coat. The grey didn't take these people. It only stopped them. What it took was their NAMES.
+~: So somebody will have to give them back. There are six of them here on the green, and it's the sort of village where people write their names on things. ({gold}Look round for clues, then call each of them by name.{/})
+! quest t_wick_8
+
+=== wick_mug
+~: A mug, on a crate, next to where the two women are working. "L + H. BEST TWISTERS IN THE SKY. THREE YEARS RUNNING."
+~: Beside it there's a pair of scissors. Somebody has written on them in ink: "LEFT-HANDED. HANDS OFF, LOTTIE."
+
+=== wick_hives
+~: Nine hives, and a sign, in careful capitals. "PROPERTY OF AMBROSE. THE BEES KNOW."
+
+=== wick_wall
+~: Somebody has scratched a message into the wall, low down, with a nail. "BARNABY WOZ HERE." And underneath: "SO WAS BARNABY."
+
+=== wick_lunchbox
+~: There's a lunchbox next to the cart. There's a label on it. "IF FOUND, RETURN TO DUNSTAN. IF ASLEEP, DO NOT."
+
+=== board_wickby
+~: A notice board. There are eleven notices on it, and they've all gone the same grey as the board. You can make out the word "string".
+
+=== wick_blackboard
+~: A blackboard, in front of the schoolhouse. "MISS THIMBLE SAYS: NO BEES INDOORS." Somebody has drawn a bee underneath. The bee looks sorry.
+
+=== wick_doorpost
+?flag wick.over -> wick_doorpost_after
+~: There are little lines cut into the doorpost, one above the other, with names next to them. ODIE. BARNABY. ODIE. BARNABY. One of them's much higher up than the rest, and that one says MUM.
+~: It doesn't say what anybody else called her.
+
+=== wick_doorpost_after
+~: ODIE. BARNABY. ODIE. BARNABY. MUM. There's a new line now, right next to Mum's, and it's a bit lower. "ODIE, AGED 80," it says. "STOP GROWING."
+
+=== wick_wrong
+~: Nothing. The name goes past them like somebody else's bus. A long way off, a clock doesn't tick.
+
+=== talk_barnaby
+?flag wick.barnaby -> barnaby_awake
+~: A boy, halfway over the wall, with one knee up and his tongue between his teeth.
+?!quest t_wick_8 -> end_talk
+-> wick_barnaby
+
+=== wick_barnaby
+~: A boy, halfway over the wall, with one knee up and his tongue between his teeth. What do you call him?
+* Dunstan. -> wick_wrong
+* Barnaby. -> wick_barnaby_yes
+* Ambrose. -> wick_wrong
+* Lottie. -> wick_wrong
+
+=== wick_barnaby_yes
+! flag wick.barnaby
+! refresh
+! sound relight
+barnaby(happy): ...and THEN I'm going to jump off the...
+~: He jumps. He lands on you. The colour comes up through him from the boots, all at once, like somebody filling a jug.
+barnaby(surprised): Who are YOU? Is it supper? Why's it all GREY? Did somebody not wash it?
+barnaby(worried): Where's Odie? She went up with a lantern. She said she'd be back by Friday.
+~: You don't know what to say. You say that she's very well, and that she's kept the kettle on.
+barnaby(happy): Good. She OWES me a biscuit.
+! deed wick:name
+
+=== talk_ambrose
+?flag wick.ambrose -> ambrose_awake
+~: An old man, holding a smoker over a hive. The smoke's stopped halfway out of it, like a question.
+?!quest t_wick_8 -> end_talk
+-> wick_ambrose
+
+=== wick_ambrose
+~: An old man in a straw hat, holding a smoker over a hive. There's a bee sitting on his thumb. What do you call him?
+* Dunstan. -> wick_wrong
+* Mister Wickby. -> wick_wrong
+* Barnaby. -> wick_wrong
+* Ambrose. -> wick_ambrose_yes
+
+=== wick_ambrose_yes
+! flag wick.ambrose
+! refresh
+! sound relight
+ambrose(happy): ...so you've got to TELL them, see. Births, deaths, and who's cross with who. They like to be told.
+~: The bee on his thumb stretches one wing, and then the other. It looks at you. It looks at him.
+ambrose(surprised): Well, now. You weren't here a minute ago. And it was June.
+ambrose: Give us a second, lamplighter. I'll have to tell the bees.
+~: He bends down to the hive, and whispers. He whispers for quite a long time. When he stands up again he's got tears in his beard.
+ambrose(sad): They knew.
+! deed wick:name
+
+=== talk_hettie
+?flag wick.hettie -> hettie_awake
+~: A woman with a rope of wick in her hands, twisting. She's holding her end in her left hand.
+?!quest t_wick_8 -> end_talk
+-> wick_hettie
+
+=== wick_hettie
+~: Two women, as alike as two candles, with a rope of wick between them. This one's holding her end in her left hand. What do you call her?
+* Lottie. -> wick_twin_wrong
+* Hettie. -> wick_hettie_yes
+* Miss Thimble. -> wick_wrong
+
+=== wick_twin_wrong
+~: Nothing. But at the other end of the rope, you'd swear, somebody's mouth goes up at the corner. A thousand years, and people are still getting it wrong.
+
+=== wick_hettie_yes
+! flag wick.hettie
+! refresh
+! sound relight
+hettie(angry): ...and it is NOT my turn to do the hives, because I did them on...
+~: She looks at the rope. She looks along the rope, to the other end. She looks at you.
+hettie(surprised): You got it right. NOBODY gets it right. Our own FATHER didn't get it right.
+?flag wick.lottie -> wick_hettie_both
+hettie(worried): Lottie? Lottie, you've gone all... stop messing about.
+! deed wick:name
+
+=== wick_hettie_both
+lottie(happy): It's the scissors, isn't it.
+hettie(happy): It's ALWAYS the scissors.
+! deed wick:name
+
+=== talk_lottie
+?flag wick.lottie -> lottie_awake
+~: A woman with a rope of wick in her hands, twisting. She's holding her end in her right hand.
+?!quest t_wick_8 -> end_talk
+-> wick_lottie
+
+=== wick_lottie
+~: Two women, as alike as two candles, with a rope of wick between them. This one's holding her end in her right hand. What do you call her?
+* Hettie. -> wick_twin_wrong
+* Miss Thimble. -> wick_wrong
+* Lottie. -> wick_lottie_yes
+
+=== wick_lottie_yes
+! flag wick.lottie
+! refresh
+! sound relight
+lottie(angry): ...it's your turn because I did them on TUESDAY, and you were...
+~: She stops. She gives the rope a tug.
+lottie(surprised): How did you know that I wasn't her?
+?flag wick.hettie -> wick_lottie_both
+lottie(worried): Het? You've stopped twisting. You never stop twisting. HET?
+! deed wick:name
+
+=== wick_lottie_both
+hettie(happy): It's the scissors, isn't it.
+lottie(happy): It's ALWAYS the scissors.
+! deed wick:name
+
+=== talk_thimble
+?flag wick.thimble -> thimble_awake
+~: A woman with a bell in one hand. She's looking hard at something that isn't there any more. It'll have been a child.
+?!quest t_wick_8 -> end_talk
+-> wick_thimble
+
+=== wick_thimble
+~: A woman with glasses, and a bell in one hand, and an expression that makes you want to stand up straight. What do you call her?
+* Miss Thimble. -> wick_thimble_yes
+* Hettie. -> wick_wrong
+* Mum. -> wick_thimble_mum
+* Lottie. -> wick_wrong
+
+=== wick_thimble_mum
+~: Nothing. But you've gone bright red. You're fairly sure that she'd have remembered it for the rest of your life.
+
+=== wick_thimble_yes
+! flag wick.thimble
+! refresh
+! sound relight
+thimble(angry): ...and if I find ONE more bee in ONE more desk...
+~: She sees you. She looks at your boots. You look at your boots.
+thimble: You're late.
+! wait 1.2
+thimble(surprised): ...I seem to be late, too. How late am I?
+* About a thousand years. -> wick_thimble_late
+
+=== wick_thimble_late
+thimble(worried): A thousand years. I see. ...They'll have forgotten their seven times table.
+! deed wick:name
+
+=== talk_dunstan
+?flag wick.dunstan -> dunstan_awake
+~: A man, asleep on his feet, against a cart.
+?!quest t_wick_8 -> end_talk
+-> wick_dunstan
+
+=== wick_dunstan
+~: A man, leaning on a cart, with his cap down over his eyes. It's hard to tell how grey he is. He looks like this anyway. What do you call him?
+* Ambrose. -> wick_wrong
+* Barnaby. -> wick_wrong
+* Dunstan. -> wick_dunstan_yes
+* Sir. -> wick_wrong
+
+=== wick_dunstan_yes
+! flag wick.dunstan
+! refresh
+! sound snore
+~: The colour comes back into him from the cap down. He goes on sleeping. You wait. You say it again, a bit louder.
+dunstan(surprised): Wha? Is it Friday?
+* It's been a thousand years. -> wick_dunstan_years
+
+=== wick_dunstan_years
+dunstan(happy): ...THOUGHT I felt rested.
+! deed wick:name
+
+=== talk_hester
+?flag wick.over -> hester_after
+?flag wick.home -> hester_home
+~: A woman in a doorway, with a kettle in her hand. She's got her head up, as if she'd heard somebody at the gate.
+?flag wick.lit -> hester_still
+~: You look all round the door for a name. On the mug, on the peg, on the doorpost. It only ever says MUM.
+
+=== hester_still
+~: All of Wickby has got its colours back, right up to her doorstep. And there they stop.
+~: You've tried everything. "Mum," it says, everywhere. That's not a name that just anybody can use.
+
+# --- 9. Wick, Wax and Fire ---
+
+=== wick_9
+~: Barnaby's hanging upside down from the great lantern, looking in through its little door.
+barnaby(happy): It's not BROKEN. It just hasn't got a wick in it. In WICKBY. Mum'll be so embarrassed.
+hettie: We can twist one. We've got the hands for it. We haven't got the thread. It has to be hollow silk, or it won't draw.
+lottie: And wax. Ambrose's lot haven't made any for a thousand years. They'll need to borrow a cup.
+ambrose: It'd be a cousin's. You ask the lamplighter's girl. She'll have taken some of mine with her, or I don't know Odie.
+barnaby: And then you need FIRE. But not just any. It's got to be off another big one. That's what they're FOR. You light one from one.
+! quest t_wick_9
+
+=== wick_9_wait
+barnaby: Thread, wax, fire. Thread, wax, fire. I've made a song of it. Do you want to hear it? It goes thread, wax, fire.
+* About something else. -> barnaby_awake
+* I'm on it. -> end_talk
+
+=== wick_thread
+nix(surprised): For a WICK? A big one? For a whole village?
+~: She goes and stands at the bottom of the stairs for a moment. Then she comes back with a hank of silk as thick as her arm.
+nix: It's from the middle of the web. That's where we keep the good stuff. Vey says I'm not allowed to give it away.
+nix(happy): So it's a loan. I'll come and visit it. I'm getting VERY good at outside.
+! did wick.thread
+
+=== wick_wax
+~: You tell her that Ambrose needs to borrow a cup of wax. She's got the lid off the first hive before you've finished.
+odile(surprised): AMBROSE. With the hat! He used to let me hold the smoker! He said the bees liked my voice!
+odile(happy): I took a queen with me. When I left. In my POCKET. He never said a word, he only looked at the pocket. These are HIS, {hero}. These are his great-great-great...
+~: She counts on her fingers for a bit, and then gives up, and fills the biggest bowl she's got.
+odile(worried): Are they... is everybody...
+* Barnaby says that you owe him a biscuit. -> wick_wax_biscuit
+
+=== wick_wax_biscuit
+~: She has to sit down on a hive. The bees don't seem to mind.
+odile(sad): He's nine. He's still NINE.
+odile(happy): It was ginger. I ate it on the boat. ...Take him the whole tin.
+! did wick.wax
+
+=== wick_fire
+~: The great lantern of Hearthstead. The one that never went out. You hold your own lantern up to it, and it leans across, and touches.
+! sound relight
+~: You've got two lights now, and the first one isn't any smaller. You think of something that somebody told you about fires.
+! did wick.fire
+
+# --- 10. The Last of the Grey ---
+
+=== wick_10
+~: The wick's in. It's a beautiful wick. It's as thick as your wrist, and it doesn't lean.
+ambrose(worried): Hold on a minute, lad. Lass. Lamplighter. Listen to that.
+~: You can't hear anything.
+ambrose: That's what I mean. They've gone quiet. They only do that for one thing. They did it that June, just before.
+ambrose: It's still here, see. The last of it. It's been let go of everywhere else. But nobody ever told it to leave HERE. Nobody knew there WAS a here.
+ambrose: You get some light in you first. Something bright, up there where you come from. And then you light that lantern, and don't you let it tell you who you are.
+! quest t_wick_10
+
+=== wick_10_wait
+ambrose: Still quiet. You'll want to be sharp. When you're ready, you light it, and we'll all be right here. We're not going anywhere. We've tried that.
+* About something else. -> ambrose_awake
+* I'll be ready. -> end_talk
+
+=== wick_lantern
+?flag wick.lit -> wick_lantern_lit
+?done t_wick_9 -> wick_light
+~: The great lantern of Wickby. The little door's standing open. There's no wick in it. There hasn't been, since the day it was taken out to be trimmed.
+
+=== wick_lantern_lit
+~: The sixteenth lantern. It burns very straight, and it smells of honey. If you stand close enough, you can hear it humming.
+
+=== wick_light
+?!quest t_wick_10 -> wick_light_wait
+~: The wick's in, and it's white, and it's waiting. Your own lantern is leaning towards it.
+* Light it. -> wick_light_go
+* Not yet. -> end_talk
+
+=== wick_light_wait
+~: The wick's in, and it's white, and it's waiting. There isn't a sound anywhere. Somebody by the hives is waving at you to come over.
+
+=== wick_light_go
+~: You reach in. The flame touches the wick, and the wick takes it.
+! music none
+! wait 1.2
+~: And every bit of grey in Wickby lifts its head.
+! sound last_grey_wake
+! shake 6
+~: It comes up off the grass, and out from under the doors, and down off the washing. There isn't much of it left. It's very old. And it's between you and the light.
+~: It hasn't got a face. It leans in close, all the same, and you can feel it looking for yours.
+! boss last_grey -> last_grey_after
+
+=== last_grey_retreat
+~: You're sitting on the grass. You know your name. You check it twice.
+barnaby(worried): You went all BLANK! It was HORRIBLE! We had to shout for AGES! ...Are you going to do it again?
+
+=== last_grey_after
+! music none
+~: There's hardly any of it now. It's about as big as a coat. It pulls itself together, there on the grass, and it doesn't come any nearer.
+~: You think it's frightened. It's never been anywhere that anybody could see it.
+* It's over. You can go. -> last_grey_go
+* What were YOU called? -> last_grey_name
+
+=== last_grey_name
+! wait 2
+~: It's quiet for such a long time that you think it hasn't heard. Then it lets go of something it's been holding. It's only a sound. It might once have been a word.
+~: It doesn't seem to need an answer. You think that perhaps nobody had ever asked.
+-> last_grey_go
+
+=== last_grey_go
+~: It goes up past the roofs, thin as breath, and out over the edge, and it's gone. And behind it, the lantern catches.
+! colour 25 17
+! flag wick.lit
+! music wickby
+! wait 3.4
+barnaby(happy): It's GREEN! The grass is GREEN! I'd forgotten it did that!
+~: It goes out over the houses like a tide coming in. Yellow straw. Red doors. The washing turns out to be mostly blue. And then, all at once, from every hive there is:
+! sound bees
+! wait 1.6
+~: Right up to one doorstep. And there it stops.
+
+# --- 11. You're Late ---
+
+=== wick_11
+odile: I saw it. I was in the garden. I wasn't hoping. A light came on.
+odile(happy): There's SIXTEEN, {hero}. I counted them.
+* They're awake, Odile. All but one. -> wick_11_one
+
+=== wick_11_one
+odile(happy): All but...
+! wait 1.6
+odile(sad): ...Oh.
+~: She takes her apron off. She puts it back on. She looks at the kettle, as if it might have a suggestion.
+odile(worried): I'm older than she is. I worked it out on the stairs. I'm EIGHTY, and my mother's forty-four. What do I SAY?
+* Say you're home. -> wick_11_home
+
+=== wick_11_home
+odile(sad): ...Yes. Well. That's what you say.
+odile(worried): I'll need my good coat.
+~: It's on a peg in the hall. You'd thought that it was buried. She only ever buried the label.
+! quest t_wick_11
+
+=== wick_11_wait
+odile(worried): I'm coming. I'm only looking for my other shoe. ...I'm holding my other shoe.
+* About something else. -> talk_odile
+* I'll see you there. -> end_talk
+
+=== talk_odile_wickby
+?flag wick.over -> odile_wickby_after
+?flag wick.home -> odile_wickby_home
+-> wick_home
+
+=== wick_home
+~: She's standing on the path. The coat doesn't fit. It didn't go on at all, so she's put it round her shoulders, and she's holding it shut at the front.
+odile(worried): It's got smaller. No, it hasn't, has it. The gate used to be up to here.
+~: In the open door there's a woman with a kettle in her hand. She's the only thing in Wickby that's still grey.
+odile(sad): I don't know what to call her, {hero}. I've been trying all the way up the hill. What was her NAME? I never... she was only ever...
+* You do know. -> wick_home_know
+
+=== wick_home_know
+! wait 1.6
+~: It isn't very loud. It's the kind of voice you'd use if you'd come in with mud on your boots.
+odile(worried): ...Mum?
+! wait 2
+! sound kettle
+! did wick.home
+! refresh
+! music home
+~: The kettle starts to sing.
+! wait 2.2
+~: The colour starts at her hands, and goes up. Her apron. Her sleeves. She blinks. She looks at the old woman on the path, with the white hair, and the coat that's much too small for her.
+~: She doesn't ask. Mothers don't.
+hester: You're late.
+odile(sad): I know, Mum.
+hester: I said home by dark.
+odile(sad): I know. It got... it took a while to get dark.
+! wait 1.6
+~: Hester puts down the kettle. She comes down off the step, and she does up the top button of the coat. It's the only one that reaches.
+hester(happy): Well. Don't stand there letting the bees in. It's only just boiled.
+barnaby(surprised): She's OLD!
+hester: Barnaby.
+barnaby(worried): She's only got FIVE FINGERS!
+odile(happy): I grew out of it.
+~: You wait outside for a bit. Somebody ought to look after the hives.
+
+=== hester_home
+hester: Forty-four, and I've a daughter of eighty who won't let me carry the coal. There's nothing about THAT in the almanac.
+?flag done.t_wick_11 -> wick_end
+hester(happy): There's a cup for you. Finish what you're doing first. It'll keep.
+
+=== odile_wickby_home
+odile(happy): She made me wash behind my EARS, {hero}.
+
+=== wick_end
+hester(happy): There you are. Sit. That's your cup. It's had your name on it since Tuesday. I do them with a nail.
+~: It does have your name on it. It's between BARNABY and ODIE.
+hester: Odie's told me. Not all of it. She stops at some of the bits. I'll get them out of her. I've got time, now.
+hester(sad): Sixty years. She sat down by that gate, and she put a light on, and she WAITED. And she didn't even know what for.
+~: She looks into her tea for a while.
+hester: That's how you do it, you know. That's all a lantern is. It isn't so you can see. It's so they can see where you ARE.
+~: She reaches up behind her, and takes something down off a hook. It's a small lantern, the travelling kind. There's a bee on the handle.
+hester(happy): It's number sixteen. The little one. The wick won't burn down, I twisted it myself. You bring it back whenever you like. You bring YOU back.
+! give bee_lantern
+! flag wick.over
+! refresh
+barnaby(happy): And BISCUITS!
+
+# --- afterwards, in Wickby ---
+
+=== hester_after
+hester(happy): Kettle's on. You needn't knock.
+hester: Odie comes over on the Friday boat. She brings her own cup. I tell her to be home by dark, and she says, yes, Mum. And she IS.
+
+=== odile_wickby_after
+odile(happy): I've got a bedtime, {hero}. I'm eighty years old, and I've got a BEDTIME.
+odile: I still keep the light on, down there. It's a habit. But it's nice to know what it's for.
+
+=== barnaby_awake
+?flag wick.over -> barnaby_after
+barnaby(happy): I'm nine! I'm a THOUSAND and nine!
+barnaby(worried): Mum's gone all quiet. She doesn't do quiet.
+
+=== barnaby_after
+barnaby(happy): Odie says that I'm older than her, because I've been nine for a thousand years. So she has to do what I say.
+barnaby: I said, "bring biscuits". It WORKS.
+
+=== ambrose_awake
+?flag wick.over -> ambrose_after
+ambrose: I've told them about you. They want to know if you've got any brothers or sisters. They like to have the whole picture.
+
+=== ambrose_after
+ambrose(happy): Hear that? That's bees, that is. They've been over to the meadow, and met the cousins. There's been a certain amount of dancing.
+
+=== hettie_awake
+?flag wick.over -> hettie_after
+hettie: It isn't my turn to do the hives. I want that written down somewhere.
+
+=== hettie_after
+hettie(happy): Your Mister Pell has ordered four hundred. FOUR HUNDRED. He cried on the order form. We had to dry it on the rack.
+
+=== lottie_awake
+?flag wick.over -> lottie_after
+lottie: It IS her turn to do the hives. I did them on Tuesday. All right, it was a long time ago. It still counts.
+
+=== lottie_after
+lottie(happy): There's a lad in Lanternvale with a ladder, he only had eleven left. We sent him a crate. He sent us a card. It says "lovely evening".
+
+=== thimble_awake
+?flag wick.over -> thimble_after
+thimble: Stand up straight. ...That's better. Now, how do you spell "Wickby"? Good. Don't you EVER let me hear that you've forgotten it.
+
+=== thimble_after
+thimble(happy): Attendance is excellent. I had ONE pupil, and now I have one pupil and his sister. She's eighty. She's catching up nicely. Her sevens are a DISGRACE.
+
+=== dunstan_awake
+?flag wick.over -> dunstan_after
+dunstan: 'S all right. 'M only resting my eyes. Been a long day.
+
+=== dunstan_after
+dunstan(happy): I was meant to drive the cart down to the Friday boat, see. That was my job. I only sat down for a minute.
+! sound snore
+~: He's off again.
+
+# --- what she couldn't remember ---
+
+=== vision_wickby
+! image wickby_1
+~: Houses like beehives. Washing on the line. Bees over everything. And in the middle of it, on a Friday, a girl with a lantern that was much too big for her.
+~: "Home by dark," said her mother. "Bring me something back," said her brother. And she waved until she couldn't see them any more.

@@ -55,6 +55,14 @@ exit 0 25 0 28 lanternvale from_mirefen
 exit 47 21 47 24 cinder from_mirefen
 trigger mf_arrive 2 24 6 29 mf_arrive if:!ch6.arrived
 use secret_mf_frog 27 14 secret_mf_frog Stare if:!secret.mf_frog
+use mooring_post 20 12 mooring_post Look
+propif friday_crate 29 12 done.t_wick_3
+use friday_crate 29 12 friday_crate Look if:done.t_wick_3
+spawn from_wickby 24 15
+npc reed 16 21 left if:brass.marigold,!brass.stew
+npc ruth 37 13 down if:settle.family.mirefen
+npc corin 39 14 left if:settle.family.mirefen
+npc posy 36 15 right if:settle.family.mirefen
 prop house_inn 13 19
 prop stilt_house 33 27
 prop stilt_house 40 12
@@ -113,3 +121,5 @@ prop cattail 6 6
 prop cattail 27 13
 prop fern 43 28
 prop cattail 11 6
+prop ferry 26 9
+prop mooring_post 20 12

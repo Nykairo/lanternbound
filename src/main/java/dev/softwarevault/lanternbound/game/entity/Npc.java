@@ -19,6 +19,8 @@ public final class Npc extends Entity {
 	public boolean hidden;
 	/** "!" when they have story for you, "?" for an open quest, empty for nothing. */
 	public String marker = "";
+	/** The '!' is for the main story or a tale of their own, which come before anything else they have to say. */
+	public boolean main;
 	private String emote = "";
 	private float emoteTime;
 	/** How long the bubble has been up; it hops into view. */
@@ -46,6 +48,10 @@ public final class Npc extends Entity {
 	private float saidTime;
 	private float saidAge;
 	private static final int BUBBLE_W = 118;
+	/** Somebody a chase is steering: it goes this way this tick, in pixels a second, and thinks of nothing else. */
+	private boolean driven;
+	private float driveX;
+	private float driveY;
 
 	public Npc(Npcs.NpcDef def, float x, float y, int facing) {
 		super(x, y);
@@ -68,6 +74,13 @@ public final class Npc extends Entity {
 
 	public boolean walking() {
 		return !Float.isNaN(scriptTargetX);
+	}
+
+	/** Runs this way for one tick, for somebody in a chase or a race; zero for standing still and looking round. */
+	public void drive(float vx, float vy) {
+		driven = true;
+		driveX = vx;
+		driveY = vy;
 	}
 
 	public void face(Entity other) {
@@ -111,6 +124,15 @@ public final class Npc extends Entity {
 		if (talkLock > 0) {
 			talkLock -= dt;
 			walking = false;
+			return;
+		}
+		if (driven) {
+			driven = false;
+			walking = Math.abs(driveX) + Math.abs(driveY) > 0.5f;
+			if (walking) {
+				facing = Actor.facingOf(driveX, driveY, facing);
+				level.move(this, driveX * dt, driveY * dt, false);
+			}
 			return;
 		}
 		if (follow != null && Float.isNaN(scriptTargetX)) {

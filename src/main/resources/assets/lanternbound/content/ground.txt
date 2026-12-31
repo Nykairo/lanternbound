@@ -23,6 +23,11 @@ ramp lava - 6a1410 a32514 d9481a f5862a ffc25a fff0a0
 ramp cliff - 3a2422 5a3428 7c4a31 a2683e c78f55 e6bf86
 ramp rockwall - 2f2b45 47445f 64627d 8a8aa3 b6b8c9 e3e5ee
 ramp hedge - 173027 214a34 2f6a3b 478c41 6fae4a a6d064
+ramp water grey 5c5a68 6e6c7a 82808e 9896a4 b4b2be d6d4de
+ramp deep grey 504e5c 605e6c 72707e 868492 9e9caa
+ramp grass wickby 33502a 476c30 64903c 8eb24c bcd06a
+ramp path wickby 8c6a32 ae8842 ceac5e e8cc84 faeab8
+ramp sand wickby a88650 c8a868 e2c888 f4e2ac fdf4d4
 ramp grass town 1f4636 2d5c3e 3e7546 568c4c 79a85a
 ramp grass forest 16352c 1f4a34 2b603b 3e7a42 5c9a4c
 ramp grass lune 14283c 1c3a4c 26505c 34686a 4c8a7c

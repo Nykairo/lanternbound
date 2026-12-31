@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import air
 import doll
+import finish
 import font
 import foes
 import ground
@@ -34,6 +35,7 @@ import skies
 import standing
 import storypictures
 import ui
+import wares
 import wildlife
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -63,8 +65,10 @@ def main():
     skies.build(sprites)
     standing.build(sprites)
     sagaitems.build(sprites)
+    wares.build(sprites)
     chapters.build(sprites)
     air.build(sprites)
+    finished(sprites)
     missing = check(sprites)
     if missing:
         sys.exit("missing sprites:\n  " + "\n  ".join(missing))
@@ -75,6 +79,20 @@ def main():
     count, heights = pack.pack(sprites, PAGES, INDEX, meta)
     ground.write(GROUND)
     print("%d sprites on %d page(s) %s in %.1fs" % (len(sprites), count, heights, time.time() - start))
+
+
+# where lines take the colour of what they run round: everything that stands in the world or lies in a bag
+OUTDOORS = ("npc.", "e.", "boss.", "p.", "crit.", "i.", "trophy.")
+
+
+def finished(sprites):
+    done = {}
+    for name, entry in sprites.items():
+        if name.startswith(OUTDOORS) and not name.endswith(".flash"):
+            img = entry[0]
+            if id(img) not in done:
+                done[id(img)] = finish.soften(img)
+            sprites[name] = (done[id(img)],) + tuple(entry[1:])
 
 
 def check(sprites):

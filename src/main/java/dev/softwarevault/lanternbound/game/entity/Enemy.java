@@ -3,6 +3,7 @@ package dev.softwarevault.lanternbound.game.entity;
 import dev.softwarevault.lanternbound.game.combat.Damage;
 import dev.softwarevault.lanternbound.game.data.EnemyDef;
 import dev.softwarevault.lanternbound.game.data.EnemyDef.Ai;
+import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
 import dev.softwarevault.lanternbound.game.world.Level;
@@ -37,6 +38,12 @@ public class Enemy extends Actor {
 	boolean touchedThisAct;
 	int summoned;
 	private float animClock;
+	/** On its way somewhere, how far it has come and how fast it is: what the legs go by. */
+	private boolean going;
+	private float walked;
+	private float pace;
+	private float wasX;
+	private float wasY;
 	/** Set by patrols so a whole wave can be counted. */
 	public int wave;
 	/** Boss minions don't drop loot or count toward patrol rewards. */
@@ -163,6 +170,7 @@ public class Enemy extends Actor {
 		phaseTime += dt;
 		animClock += dt;
 		cooldown -= dt;
+		stride(dt);
 		if (phase == Phase.DYING) {
 			if (phaseTime > 0.3f) {
 				removed = true;
@@ -723,14 +731,31 @@ public class Enemy extends Actor {
 
 	// --- drawing --------------------------------------------------------------------
 
-	private String frame() {
-		String side = facing == LEFT ? "l" : "r";
-		String f = switch (phase) {
-			case WINDUP -> "wind";
-			case ACT -> "act";
-			default -> Integer.toString((int) (animClock / 0.22f) % 2);
+	/** Looks at how far the last moment brought it; a jump out of nowhere is not a step. */
+	private void stride(float dt) {
+		float moved = (float) Math.hypot(x - wasX, y - wasY);
+		wasX = x;
+		wasY = y;
+		if (moved > 24 || dt <= 0) {
+			return;
+		}
+		walked += moved;
+		pace += (moved / dt - pace) * Math.min(1, dt * 14);
+		going = pace > 6;
+	}
+
+	private String frame(Atlas atlas) {
+		String base = def.sprite() + (facing == LEFT ? ".l." : ".r.");
+		return switch (phase) {
+			case WINDUP -> base + "wind";
+			case ACT -> base + "act";
+			default -> {
+				// whoever has legs uses them: six pictures for two of them, four for more
+				int many = !going ? 0 : atlas.find(base + "w5") != null ? 6 : atlas.find(base + "w3") != null ? 4 : 0;
+				yield many > 0 ? base + "w" + (int) (walked / (many == 6 ? 4.5f : 6.5f)) % many
+						: base + (int) (animClock / (going ? 0.22f : 0.45f)) % 2;
+			}
 		};
-		return def.sprite() + "." + side + "." + f;
 	}
 
 	@Override
@@ -773,7 +798,7 @@ public class Enemy extends Actor {
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
-		String name = frame();
+		String name = frame(level.game.atlas());
 		Sprite s = level.game.atlas().get(name);
 		int alpha = 255;
 		float sink = 0;

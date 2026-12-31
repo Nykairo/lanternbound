@@ -91,11 +91,24 @@ FOES = {
 def build(sprites, enemies, bosses):
     import nightfoes  # the Night Road's foes live in their own file; it borrows the body plans here
     import keepers    # and the bosses are sculpted in theirs
+    import fiends     # whoever has two legs and hands
+    import golems     # whoever is made of something heavy
+    import vermin     # hounds, beetles, wisps and blobs
     FOES.update(nightfoes.FOES)
+    # these can walk: pictures w0 and on, between one stand and the next
+    steps = {}
+    for eid in fiends.LOOKS:
+        FOES[eid] = lambda pose, n=eid: fiends.picture(n, pose)
+        steps[eid] = [p for p in fiends.POSES if str(p)[1:].isdigit()]
+    for made, walkers in ((golems, golems.KINDS), (vermin, vermin.WALKERS)):
+        for eid in made.KINDS:
+            FOES[eid] = lambda pose, n=eid, m=made: m.picture(n, pose).flipped()
+            if eid in walkers:
+                steps[eid] = [p for p in made.POSES if str(p)[1:].isdigit()]
     for eid in list(enemies) + ["glimmermoth"]:
         if eid not in FOES:
             raise KeyError("no art for foe " + eid)
-        for pose in (0, 1, "wind", "act"):
+        for pose in [0, 1, "wind", "act"] + steps.get(eid, []):
             right = FOES[eid](pose)
             left = right.flipped()
             for side, img in (("r", right), ("l", left)):

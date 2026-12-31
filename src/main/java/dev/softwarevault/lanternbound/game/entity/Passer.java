@@ -119,7 +119,7 @@ public final class Passer extends Entity {
 	public void render(Canvas g, Level level, float ix, float iy) {
 		Atlas atlas = level.game.atlas();
 		String d = Actor.DIR[facing];
-		Sprite s = walking ? atlas.find(sprite + d + (2 + (int) (clock * speed / 5.2f) % 4)) : null;
+		Sprite s = walking ? Npc.step(atlas, sprite + d, clock * speed / 5.2f) : null;
 		if (s == null) {
 			// whoever has no legs to speak of just beats faster
 			s = atlas.get(sprite + d + (int) (clock / (walking ? 0.16f : 0.7f)) % 2);

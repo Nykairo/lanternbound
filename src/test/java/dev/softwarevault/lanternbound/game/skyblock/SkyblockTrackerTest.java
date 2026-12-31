@@ -88,6 +88,18 @@ class SkyblockTrackerTest {
 	}
 
 	@Test
+	void slayerBossCanBeReadFromChatAlone() {
+		tracker.onChat("SLAYER BOSS! The Revenant Horror I spawned!", 1000);
+		tracker.onChat("Your Slayer Kill gave you 40 HP healing for 7 seconds!", 1900);
+		tracker.onChat("  NICE! SLAYER BOSS SLAIN!", 2000);
+		tracker.onChat("   \u00BB Talk to Maddox to claim your Zombie Slayer XP!", 2100);
+		assertEquals(1, events.size());
+		SbEvent.SlayerKill kill = (SbEvent.SlayerKill) events.get(0);
+		assertEquals("Revenant Horror", kill.boss());
+		assertEquals(1, kill.tier());
+	}
+
+	@Test
 	void slayerKillUsesScoreboardTierAndDedupes() {
 		tracker.onScoreboard("SKYBLOCK", List.of("Slayer Quest", "Revenant Horror IV", "Slay the boss!"), 1000);
 		tracker.onChat("  NICE! SLAYER BOSS SLAIN!", 2000);

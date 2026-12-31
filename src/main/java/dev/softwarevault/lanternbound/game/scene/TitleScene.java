@@ -307,7 +307,7 @@ public final class TitleScene extends Scene {
 			}
 			default -> {
 				SaveGame s = l.save();
-				String frame = sel ? "walkd" + ((int) (game.time() * 6) % 4) : "idled0";
+				String frame = sel ? "walkd" + ((int) (game.time() * 9) % Hero.WALK) : "idled0";
 				Hero.paint(g, game, s.hero.look, frame, r[0] + 16, r[1] + 25, 1, s.retired ? 140 : 255, s.retired ? 1 : 0);
 				String name = s.hero.name + (s.coop != null && !s.coop.partnerName.isEmpty() ? " & " + s.coop.partnerName : "");
 				f.shadow(g, Hud.clip(f, name, r[2] - 70), r[0] + 30, r[1] + 5, sel ? Colors.GOLD_LIGHT : Colors.TEXT);

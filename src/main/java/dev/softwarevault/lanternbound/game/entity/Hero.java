@@ -37,6 +37,9 @@ public class Hero extends Actor {
 	private static final float SPEED = 74;
 	private static final float SWING_TIME = 0.30f;
 	private static final float ROLL_TIME = 0.26f;
+	/** Pictures in a walk (two steps of three each), and how far the hero gets on each of them. */
+	public static final int WALK = 6;
+	private static final float STRIDE = 6;
 	private static final float ROLL_SPEED = 182;
 
 	enum State {
@@ -883,11 +886,11 @@ public class Hero extends Actor {
 		String d = DIR[facing];
 		return switch (state) {
 			case ATTACK -> "atk" + d + Math.min(2, (int) (stateTime / swingTime() * 3));
-			case ROLL -> "roll" + d + Math.min(1, (int) (stateTime / ROLL_TIME * 2));
+			case ROLL -> "roll" + d + Math.min(3, (int) (stateTime / ROLL_TIME * 4));
 			case HURT, DOWN -> "hurt" + d + "0";
 			case CAST -> "atk" + d + "2";
 			default -> pose != null && walkClock <= 0 ? pose : walkClock > 0
-					? "walk" + d + ((int) (walkClock / 9) % 4)
+					? "walk" + d + ((int) (walkClock / STRIDE) % WALK)
 					: "idle" + d + ((int) (idleClock / 0.55f) % 2);
 		};
 	}
@@ -1082,18 +1085,23 @@ public class Hero extends Actor {
 		}
 		char view = name.charAt(name.length() - 2);
 		int n = name.charAt(name.length() - 1) - '0';
+		if (name.startsWith("roll") && (n == 1 || n == 2)) {
+			// heels over head, and the hat held on to with both hands
+			return new Frame(layers, (char) 0, 0, 0);
+		}
 		int dy = switch (name.substring(0, name.length() - 2)) {
 			case "idle" -> n;
-			case "walk" -> n % 2;
-			case "atk" -> n == 0 ? 1 : 0;
+			case "walk" -> n % 3 == 2 ? 0 : 1;
+			case "atk" -> n < 2 ? 1 : 0;
 			case "hurt" -> 1;
-			case "roll" -> 2 + n;
+			case "roll" -> n == 0 ? 4 : 3;
 			case "yawn" -> -n;
 			case "sit" -> 4 + n;
 			case "doze" -> 5 + n;
 			default -> 0;
 		};
-		int dx = name.startsWith("hurt") ? view == 'l' ? -1 : 1 : 0;
+		int dx = name.startsWith("hurt") ? 1 : view != 'l' && view != 'r' ? 0 : name.startsWith("roll") ? n == 0 ? 2 : 1 : name.startsWith("atk") && n == 1 ? 1 : 0;
+		dx = view == 'l' ? -dx : dx;
 		return new Frame(layers, view, dx, dy);
 	}
 }

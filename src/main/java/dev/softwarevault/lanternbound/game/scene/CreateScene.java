@@ -340,7 +340,7 @@ public final class CreateScene extends Scene {
 		// the same hero the size they walk the isles, going round
 		Sprite dark = game.atlas().get("fx.shadow");
 		g.sprite(dark, x + 236 - dark.w() / 2f, y + 117 - dark.h() / 2f, 1, 0x60000000);
-		Hero.paint(g, game, l, "walk" + dir + ((int) (game.time() * 6) % 4), x + 236, y + 117, 1, 255, 0);
+		Hero.paint(g, game, l, "walk" + dir + ((int) (game.time() * 9) % Hero.WALK), x + 236, y + 117, 1, 255, 0);
 		boolean known = game.skinTones() != null;
 		String[] labels = {"Wear", "Skin", "Hair", "Cloak", "Done"};
 		String[] values = {l.ownSkin ? known ? "Your skin" : "Your skin..." : "Chosen", (l.skin + 1) + " / " + Hero.SKIN.length,

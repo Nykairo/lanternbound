@@ -4,10 +4,10 @@ same way as in people.py; the goose and the snail are drawn by hand.
 """
 import math
 
-from px import Pix, rgba, mix, darker
+from px import Pix, rgba
 import palette as P
 from clay import Clay, fur, rough
-from houses import ramp, tone
+from houses import ramp
 
 INK = P.INK
 
@@ -47,28 +47,6 @@ WHITE = [rgba("ffffff"), rgba("e8e4f0"), rgba("bdb6d0"), rgba("8f86ac")]
 BEAK = [rgba("f8a03a"), rgba("d8701e"), rgba("a84a16")]
 BAG = [rgba("b07a44"), rgba("8a5830"), rgba("5e3820")]
 CAP = [rgba("4a6cac"), rgba("2c4680"), rgba("f0c850")]
-
-
-# --- extra things to wear, on the little figures -------------------------------------------------------------
-
-def extras(p, look, d):
-    import isles
-    isles.extras(p, look, d)
-    ex = look.get("extra", [])
-    flip = d == "r"
-
-    def put(x, y, c):
-        p.set(15 - x if flip else x, y, c)
-    if "beret" in ex:
-        for (x0, x1, y, c) in ((3, 10, 1, P.RED[3]), (3, 12, 2, P.RED[2]), (4, 12, 3, P.RED[1])):
-            for x in range(x0, x1 + 1):
-                put(x, y, c)
-        put(6, 0, P.RED[2])
-    if "paint" in ex and d != "u":
-        put(5 if d == "d" else 3, 11, P.TEAL[3])
-        put(9 if d == "d" else 6, 17, P.LANTERN[3])
-        put(6 if d == "d" else 5, 19, P.RED[3])
-        put(8 if d == "d" else 7, 15, P.TEAL[3])
 
 
 # --- the goose ---------------------------------------------------------------------------------------------------
@@ -287,7 +265,7 @@ def frames(nid):
         return {d + str(f): snail_frame(d, f) for d in "dulr" for f in (0, 1)}
     if nid in HUMANS:
         import people
-        return people.human_frames(HUMANS[nid], extras)
+        return people.human_frames(nid, HUMANS[nid])
     return None
 
 

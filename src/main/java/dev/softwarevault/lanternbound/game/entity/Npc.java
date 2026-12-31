@@ -261,13 +261,22 @@ public final class Npc extends Entity {
 		g.sprite(shadow, g.snap(ix) - shadow.w() / 2f, g.snap(iy) - shadow.h() / 2f, 1, def.ghost() ? 0x309FD8FF : 0x55000000);
 	}
 
-	/** The picture for this moment: two breaths while standing around, four steps on the way somewhere. */
+	/**
+	 * The picture of somebody on the way somewhere, {@code steps} quarters of a stride into it: six pictures for
+	 * whoever walks on two legs, four for the rest, none for those who have nothing to walk on.
+	 */
+	static Sprite step(Atlas atlas, String way, float steps) {
+		int many = atlas.find(way + 7) != null ? 6 : 4;
+		return atlas.find(way + (2 + (int) (steps * many / 4) % many));
+	}
+
+	/** The picture for this moment: two breaths while standing around, the steps of a walk on the way somewhere. */
 	private Sprite pose(Atlas atlas) {
 		String base = (look.isEmpty() ? def.sprite() : look) + ".";
 		String d = Actor.DIR[facing];
 		if (walking) {
 			// whoever has no legs to speak of just beats faster
-			Sprite step = atlas.find(base + d + (2 + (int) (clock / (walking() ? 0.11f : 0.17f)) % 4));
+			Sprite step = step(atlas, base + d, clock / (walking() ? 0.11f : 0.17f));
 			if (step != null) {
 				return step;
 			}

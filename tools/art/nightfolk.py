@@ -1,12 +1,12 @@
 """The people of the Night Road: badgers and mice and owls and moths, a few humans, the sun itself.
 
-Animal folk are drawn from one recipe with a few switches (ears, snout, eyes, what they wear), so
-a badger cook and a mouse knight stand together like they belong in the same world. Humans use
-the same recipe as the people up in the isles, with a few new hats.
+Animal folk stand on the same shoulders as the humans (beasts.py), so a badger cook and a mouse knight
+belong in the same world. The sun and whoever else has no shoulders are in oddfolk.py. Here is who they are.
 """
-import math
-
-from px import Pix, rgba, mix, darker
+from px import rgba, mix
+import beasts
+import figure as F
+import oddfolk
 import palette as P
 import people
 
@@ -48,55 +48,8 @@ HUMANS = {
 }
 
 
-def human_extras(p, look, d):
-    """New hats and faces, drawn over a finished 16x24 human frame."""
-    ex = look.get("extra", [])
-    flip = d == "r"
-
-    def put(x, y, c):
-        p.set(15 - x if flip else x, y, c)
-
-    if "nightcap" in ex:
-        for i, x in enumerate(range(4, 12)):
-            put(x, 2, P.VIOLET[4] if i % 2 else P.SILK[4])
-        for k in range(4):
-            put(11 + k // 2, 1 - k // 3 + k, P.VIOLET[4])
-        put(14, 4, P.WHITE)
-    if "clockface" in ex and d != "u":
-        for y in range(5, 12):
-            for x in range(4, 12):
-                if (x - 7.5) ** 2 / 16 + (y - 8) ** 2 / 12 <= 1:
-                    put(x, y, P.WHITE)
-        put(7, 6, INK)
-        put(7, 7, INK)
-        put(8, 6, INK)
-        put(8, 7, INK)
-    if "veil" in ex:
-        for y in range(3, 16):
-            for x in range(3, 13):
-                c = p.get(15 - x if flip else x, y)
-                if c[3]:
-                    put(x, y, mix(c, rgba("1a1628"), 0.65))
-        if d != "u":
-            put(6, 8, P.LANTERN[5])
-            put(9, 8, P.LANTERN[5])
-    if "fez" in ex:
-        red = [rgba("7a1c22"), rgba("b02a2e"), rgba("d8443c")]
-        for y in range(0, 4):
-            inset = 1 if y == 0 else 0
-            for x in range(5 + inset, 11 - inset):
-                put(x, y, red[0] if y == 0 else red[2] if x < 7 else red[1])
-        put(10, 1, INK)
-        put(11, 2, INK)
-        put(11, 3, P.GOLD[3])
-    if "pencil" in ex and d != "u":
-        for y in range(12, 21):
-            put(13, y, P.LANTERN[3] if y < 19 else P.STONE[2])
-        put(13, 11, P.PINK[3])
-
-
 def human_frames(nid):
-    return people.human_frames(HUMANS[nid], human_extras)
+    return people.human_frames(nid, HUMANS[nid])
 
 
 # --- animal folk ---------------------------------------------------------------------------
@@ -145,437 +98,19 @@ BEASTS = {
 }
 
 
-def _put_factory(p, flip, w):
-    def put(x, y, c):
-        p.set(w - 1 - x if flip else x, y, c)
-    return put
-
-
-def beast_frame(look, d, f):
-    big = look.get("big")
-    small = look.get("small")
-    W, H = (20, 26) if big else (16, 24)
-    p = Pix(W, H)
-    flip = d == "r"
-    side = d in ("l", "r")
-    put = _put_factory(p, flip, W)
-    fur = look["fur"]
-    kind = look["kind"]
-    cl = look.get("clothes")
-    ex = look.get("extra", [])
-    cx = W // 2
-    ground = H - 2
-    shrink = 3 if small else 0
-    body_y = ground - 6 + (0 if not small else 1)
-    rx_body = (6 if big else 4.6) - (0.8 if small else 0)
-    ry_body = (6.5 if big else 5.2) - (1 if small else 0)
-    head_y = body_y - (9 if big else 8) + shrink
-    rx_head = 5.6 if big else 4.8
-    ry_head = 4.8 if big else 4.3
-    if kind in ("owl", "bird", "crow"):
-        head_y += 1
-    step = 1 if f else 0
-
-    def ell(cx_, cy_, rx, ry, c):
-        for y in range(int(cy_ - ry - 1), int(cy_ + ry + 2)):
-            for x in range(int(cx_ - rx - 1), int(cx_ + rx + 2)):
-                if ((x + 0.5 - cx_) / rx) ** 2 + ((y + 0.5 - cy_) / ry) ** 2 <= 1:
-                    put(x, y, c)
-
-    # wings behind moths, legs behind spiders
-    if kind == "moth":
-        wing = mix(fur[2], P.WHITE, 0.2)
-        for s in (-1, 1):
-            ell(cx + s * (rx_body + 2.5), body_y - 4, 4, 6.5 - step * 0.5, wing)
-            ell(cx + s * (rx_body + 2.5), body_y - 4, 2, 3, fur[3])
-    if kind == "spider":
-        for s in (-1, 1):
-            for i in range(4):
-                y0 = body_y - 3 + i * 2
-                x1 = cx + s * (rx_body + 4)
-                y1 = y0 + 3 + ((i + f) % 2)
-                for t in range(6):
-                    xx = int(round(cx + s * rx_body * 0.8 + (x1 - cx - s * rx_body * 0.8) * t / 5))
-                    yy = int(round(y0 - 2 * math.sin(t / 5 * math.pi) + (y1 - y0) * t / 5))
-                    put(xx, yy, fur[0])
-    # feet
-    if kind not in ("spider",):
-        for s in (-1, 1):
-            fx = cx + s * 2 - (1 if s < 0 else 0)
-            lift = 1 if (s > 0) == bool(f) and side else 0
-            for x in range(fx - 1, fx + 2):
-                put(x, ground - lift, fur[0])
-                put(x, ground - 1 - lift, fur[1])
-    # body
-    body_col = cl if cl is not None else fur[1]
-    ell(cx, body_y, rx_body, ry_body, body_col)
-    for y in range(int(body_y - ry_body), int(body_y + ry_body + 1)):
-        for x in range(cx + 1, int(cx + rx_body + 1)):
-            c = p.get(W - 1 - x if flip else x, y)
-            if c[:3] == body_col[:3]:
-                put(x, y, darker(body_col, 0.12))
-    if cl is None and kind not in ("spider",):
-        ell(cx, body_y + 1, rx_body * 0.55, ry_body * 0.6, fur[3])
-    if kind == "hedgehog" or "spines" in ex:
-        for i in range(9):
-            a = math.pi * (0.1 + i * 0.1)
-            x = int(cx - math.cos(a) * (rx_body + 1.5))
-            y = int(body_y - 3 - math.sin(a) * (ry_body + 4))
-            put(x, y, fur[0])
-            put(x, y + 1, fur[1])
-    # arms
-    if kind not in ("spider",):
-        arm = fur[1] if cl is None or kind in ("owl", "bird", "crow") else body_col
-        for s in (-1, 1):
-            ax = cx + s * (rx_body + (0.5 if side else 0.2))
-            ell(ax, body_y - 1 + (step if s > 0 else 0) * 0.5, 1.5, 2.6, darker(arm, 0.08))
-    # clothes details
-    if "apron_full" in ex:
-        for y in range(int(body_y - 2), int(body_y + ry_body)):
-            for x in range(cx - 3, cx + 3):
-                put(x, y, P.WHITE if y > body_y - 2 else P.SILK[3])
-    if "waistcoat" in ex and d != "u":
-        for y in range(int(body_y - 3), int(body_y + 3)):
-            put(cx, y, P.GOLD[3] if y % 2 else darker(cl, 0.3))
-    if "gown" in ex:
-        put(cx - 3, body_y + 1, P.SILK[4])
-        for x in range(cx - 3, cx + 4):
-            put(x, int(body_y + 1), P.SILK[3])
-    if "tailcoat" in ex and d != "u":
-        for y in range(int(body_y - 3), int(body_y + 2)):
-            put(cx, y, P.WHITE)
-        put(cx, int(body_y - 4), P.RED[3])
-    if "shawl" in ex:
-        for x in range(int(cx - rx_body), int(cx + rx_body + 1)):
-            put(x, int(body_y - ry_body + 1), mix(cl, P.WHITE, 0.3))
-            put(x, int(body_y - ry_body + 2), cl)
-    if "bandana" in ex:
-        for x in range(cx - 3, cx + 4):
-            put(x, int(head_y + ry_head), P.RED[3])
-        put(cx, int(head_y + ry_head + 1), P.RED[2])
-    if "bowtie" in ex and d != "u":
-        y = int(head_y + ry_head + 1)
-        for x in (cx - 2, cx - 1, cx + 1, cx + 2):
-            put(x, y, P.RED[3])
-        put(cx, y, P.RED[2])
-    # head
-    face = fur[2]
-    ell(cx, head_y, rx_head, ry_head, face)
-    for y in range(int(head_y - ry_head), int(head_y + ry_head + 1)):
-        for x in range(cx + 2, int(cx + rx_head + 1)):
-            c = p.get(W - 1 - x if flip else x, y)
-            if c[:3] == face[:3]:
-                put(x, y, fur[1])
-    ex_side = -1 if d == "l" else 1
-    # ears and crests by kind
-    top = int(head_y - ry_head)
-    if kind in ("mouse",):
-        for s in (-1, 1):
-            ell(cx + s * 4, top + 0.5, 2.4, 2.4, fur[2])
-            ell(cx + s * 4, top + 0.8, 1.2, 1.2, P.PINK[3])
-    elif kind in ("badger", "bear", "otter"):
-        for s in (-1, 1):
-            ell(cx + s * 3.6, top + 0.8, 1.5, 1.4, fur[1])
-    elif kind in ("cat", "fox"):
-        for s in (-1, 1):
-            for k in range(4):
-                for x in range(-2 + k // 2, 2 - k // 2):
-                    put(cx + s * 3 + x, top + 1 - k, fur[2] if k < 3 else fur[0])
-    elif kind == "hare":
-        for s in (-1, 1):
-            for y in range(top - 6, top + 1):
-                put(cx + s * 2, y, fur[2])
-                put(cx + s * 2 + (1 if s > 0 else -1), y, fur[1])
-            put(cx + s * 2, top - 3, P.PINK[3])
-    elif kind == "hedgehog":
-        for i in range(7):
-            x = cx - 5 + i * 2
-            put(x, top - 1, fur[0])
-            put(x + 1, top, fur[0])
-    elif kind == "moth":
-        for s in (-1, 1):
-            put(cx + s * 2, top - 1, fur[3])
-            put(cx + s * 3, top - 2, fur[3])
-            put(cx + s * 4, top - 3, fur[3])
-            put(cx + s * 4, top - 2, fur[3])
-    if "crest" in ex:
-        put(cx, top - 1, fur[1])
-        put(cx + 1, top - 2, fur[1])
-    if "mask_face" in ex and d != "u":
-        ell(cx, head_y + 0.5, rx_head - 1.2, ry_head - 0.8, fur[3])
-    if kind == "badger" and d != "u":
-        for y in range(top, int(head_y + 2)):
-            put(cx, y, P.WHITE)
-        for s in (-1, 1):
-            for y in range(top + 1, int(head_y + 2)):
-                put(cx + s * 2, y, fur[0])
-    if kind == "hedgehog" and d != "u":
-        ell(cx + (ex_side * 1 if side else 0), head_y + 1, 3, 2.5, rgba("e8d6bc"))
-    # face
-    if d != "u":
-        eye = INK
-        if kind in ("owl",):
-            ys = int(head_y)
-            for s in (-1, 1) if not side else (ex_side,):
-                ex0 = cx + s * 2 - (1 if s < 0 else 0) + (ex_side if side else 0)
-                ell(ex0 + 0.5, ys + 0.5, 1.7, 1.7, P.WHITE)
-                put(ex0, ys, P.LANTERN[3] if "mask_face" in ex else INK)
-                if "mask_face" in ex:
-                    put(ex0, ys + 1, INK)
-            put(cx + (ex_side * 2 if side else 0), ys + 2, P.GOLD[3])
-            put(cx + (ex_side * 2 if side else 0), ys + 3, P.GOLD[2])
-        elif kind in ("bird", "crow"):
-            ys = int(head_y - 0.5)
-            if side:
-                put(cx + ex_side * 2, ys, eye)
-                for k in range(3):
-                    put(cx + ex_side * (5 + k), ys + 1, P.GOLD[3] if kind == "bird" else P.STONE[2])
-            else:
-                put(cx - 2, ys, eye)
-                put(cx + 2, ys, eye)
-                put(cx, ys + 1, P.GOLD[3] if kind == "bird" else P.STONE[2])
-                put(cx, ys + 2, P.GOLD[2] if kind == "bird" else P.STONE[1])
-        elif kind == "spider":
-            ys = int(head_y - 1)
-            for (x, y) in ((-2, 0), (1, 0), (-3, -1), (2, -1), (-1, 1), (0, 1)):
-                put(cx + x + (ex_side if side else 0), ys + y, P.RED[4] if look["fur"][0][0] < 80 else INK)
-        elif kind == "mole":
-            ys = int(head_y)
-            if side:
-                put(cx + ex_side * 2, ys, eye)
-                put(cx + ex_side * 5, ys + 1, P.PINK[3])
-            else:
-                put(cx - 2, ys, eye)
-                put(cx + 2, ys, eye)
-                put(cx, ys + 2, P.PINK[3])
-                put(cx - 1, ys + 2, P.PINK[4])
-        elif kind == "toad":
-            ys = top
-            for s in (-1, 1) if not side else (ex_side,):
-                ell(cx + s * 3, ys, 1.8, 1.8, look["fur"][3])
-                put(cx + s * 3, ys, INK)
-            for x in range(cx - 3, cx + 4):
-                put(x, int(head_y + 2), darker(face, 0.4))
-        else:
-            ys = int(head_y)
-            snout = {"badger": 1, "otter": 1, "fox": 2, "cat": 0, "mouse": 1, "bear": 1, "hare": 0, "hedgehog": 1,
-                     "moth": 0}.get(kind, 0)
-            if side:
-                put(cx + ex_side * 2, ys, eye)
-                for k in range(snout):
-                    put(cx + ex_side * (5 + k), ys + 1, face)
-                put(cx + ex_side * (5 + snout), ys + 1, INK if kind != "mouse" else P.PINK[3])
-            else:
-                eye_c = P.GREEN_EYE if kind == "cat" and hasattr(P, "GREEN_EYE") else eye
-                if kind == "cat":
-                    eye_c = P.GRASS[5]
-                put(cx - 2, ys, eye_c)
-                put(cx + 2, ys, eye_c)
-                if kind in ("fox", "otter", "bear"):
-                    ell(cx, ys + 2, 1.8, 1.2, fur[3])
-                put(cx, ys + 1 + (1 if snout else 0), INK if kind != "mouse" else P.PINK[3])
-    # hats and things held
-    if "hardhat" in ex:
-        for x in range(cx - 4, cx + 5):
-            put(x, top, P.GOLD[3])
-        for x in range(cx - 5, cx + 6):
-            put(x, top + 1, P.GOLD[2])
-        put(cx, top - 1, P.LANTERN[5])
-    if "chef" in ex:
-        for y in range(top - 4, top + 1):
-            for x in range(cx - 3, cx + 4):
-                put(x, y, P.WHITE if y > top - 4 else P.SILK[3])
-    if "thimble" in ex:
-        for y in range(top - 2, top + 2):
-            for x in range(cx - 3 + (1 if y < top else 0), cx + 4 - (1 if y < top else 0)):
-                put(x, y, P.STONE[4] if (x + y) % 3 else P.STONE[3])
-    if "tophat" in ex:
-        for y in range(top - 5, top):
-            for x in range(cx - 2, cx + 3):
-                put(x, y, rgba("2a2440"))
-        for x in range(cx - 4, cx + 5):
-            put(x, top, rgba("2a2440"))
-        for x in range(cx - 2, cx + 3):
-            put(x, top - 1, P.RED[2])
-    if "glasses" in ex and d != "u":
-        ys = int(head_y)
-        if side:
-            put(cx + ex_side * 2, ys - 1, INK)
-            put(cx + ex_side * 3, ys - 1, INK)
-        else:
-            for x in (cx - 3, cx - 2, cx + 2, cx + 3):
-                put(x, ys - 1, INK)
-    hand = int(body_y)
-    hx = cx + (rx_body + 1.5 if not side else ex_side * (rx_body + 1))
-    if "ladle" in ex:
-        for y in range(hand - 6, hand + 2):
-            put(int(hx), y, P.STONE[3])
-        put(int(hx) - 1, hand - 7, P.STONE[4])
-        put(int(hx), hand - 7, P.STONE[4])
-    if "toothpick" in ex:
-        for y in range(hand - 5, hand + 1):
-            put(int(hx), y, P.SAND[3])
-        put(int(hx), hand - 6, P.WHITE)
-    if "oar" in ex:
-        for y in range(hand - 9, hand + 4):
-            put(int(hx), y, P.WOOD[2])
-        for y in range(hand + 2, hand + 5):
-            put(int(hx) + 1, y, P.WOOD[3])
-    if "paddle" in ex:
-        for y in range(hand - 2, hand + 3):
-            put(int(hx), y, P.WOOD[2])
-        for y in range(hand - 6, hand - 2):
-            for x in range(int(hx) - 1, int(hx) + 2):
-                put(x, y, P.WHITE)
-    if "baton" in ex:
-        for k in range(4):
-            put(int(hx) + k // 2, hand - 3 - k, P.WHITE)
-    if "watch" in ex and d != "u":
-        put(cx - 1, int(body_y), P.GOLD[3])
-        put(cx, int(body_y), P.GOLD[4])
-        put(cx, int(body_y) - 1, P.GOLD[2])
-    if "cards" in ex and d != "u":
-        for k in range(3):
-            put(cx - 1 + k, int(body_y) - 1 - (k % 2), P.WHITE)
-    if "bow_long" in ex:
-        for y in range(hand - 7, hand + 4):
-            put(int(hx) + (1 if abs(y - hand + 2) < 4 else 0), y, P.WOOD[2])
-    if "quiver" in ex and d == "u":
-        for y in range(int(body_y) - 5, int(body_y) + 2):
-            put(cx + 2, y, P.WOOD[1])
-        put(cx + 2, int(body_y) - 6, P.RED[3])
-    if "brushes" in ex:
-        for k in range(4):
-            put(int(hx) + k - 1, hand - 4 + (k % 2), P.WOOD[3])
-            put(int(hx) + k - 1, hand - 5 + (k % 2), P.WHITE)
-    if "thread" in ex:
-        for y in range(0, int(head_y - ry_head)):
-            put(cx, y, P.SILK[3])
-    if "napkin" in ex:
-        for y in range(hand - 1, hand + 3):
-            put(int(hx), y, P.WHITE)
-    p.outline(INK)
-    return p
-
-
 def beast_frames(nid):
-    look = BEASTS[nid]
-    return {d + str(f): beast_frame(look, d, f) for d in "dulr" for f in (0, 1)}
+    if nid in oddfolk.ALL:
+        return F.trimmed(oddfolk.frames(nid))
+    return beasts.frames(nid, BEASTS[nid])
 
 
-# --- specials: the sun, Mote, the Gulpling, a cage, a shadow ------------------------------------
-
-SUN = [rgba("b25a17"), rgba("e08a22"), rgba("f6b93b"), rgba("ffe07a"), rgba("fff6d2")]
-
-
-def sun_frame(stage, d, f):
-    size = 9 + stage * 2
-    W = H = size * 2 + 6
-    p = Pix(W, H + 4)
-    cx, cy = W // 2, H // 2
-    r = size * 0.62 + f * 0.3
-    for k in range(10):
-        a = k / 10 * math.pi * 2 + f * 0.15
-        p.line(int(cx + math.cos(a) * (r + 1)), int(cy + math.sin(a) * (r + 1)),
-               int(cx + math.cos(a) * (r + 2 + stage * 0.6)), int(cy + math.sin(a) * (r + 2 + stage * 0.6)), SUN[2])
-    p.ellipse(cx, cy, r, r, SUN[1])
-    p.ellipse(cx - 0.5, cy - 0.5, r - 1.2, r - 1.2, SUN[2])
-    p.ellipse(cx - 1.5, cy - 1.5, r * 0.55, r * 0.55, SUN[3])
-    p.set(int(cx - r * 0.4), int(cy - r * 0.4), SUN[4])
-    if d != "u":
-        ox = 0 if d == "d" else (-2 if d == "l" else 2)
-        for s in (-1, 1):
-            p.set(cx + s * 2 + ox, cy, INK)
-        p.set(cx + ox - 1, cy + 2, darker(SUN[1], 0.3))
-        p.set(cx + ox, cy + 3, darker(SUN[1], 0.3))
-        p.set(cx + ox + 1, cy + 2, darker(SUN[1], 0.3))
-    p.outline(rgba("7a3410"))
-    return p
-
-
-def sleeping_sun(f):
-    """Curled up on the last step like a dog, with its rays tucked in, about as bright as the last coal in a fire."""
-    p = Pix(26, 20)
-    dim = ramp("5a2c18", "844418", "ac6420", "cc8838", "e4ac5c")
-    cx, cy = 13, 12
-    up = f * 0.5
-    for k in range(9):
-        a = math.pi + k / 8 * math.pi
-        x, y = cx + math.cos(a) * 8.6, cy + 1 - up + math.sin(a) * 7.0
-        p.line(int(cx + math.cos(a) * 7), int(cy + 1 - up + math.sin(a) * 5.6), int(x), int(y), dim[1])
-    p.ellipse(cx, cy + 0.6 - up * 0.5, 8.4, 6.2 + up, dim[1])
-    p.ellipse(cx - 0.6, cy - up * 0.5, 7.2, 5.1 + up, dim[2])
-    p.ellipse(cx - 2, cy - 1.6 - up, 4.2, 2.8, dim[3])
-    p.set(cx - 5, int(cy - 3 - up), dim[4])
-    p.set(cx - 4, int(cy - 4 - up), dim[4])
-    # two shut eyes and a tail of light round its nose
-    for x in (cx - 4, cx + 1):
-        p.set(x, cy + 1, INK)
-        p.set(x + 1, cy + 2, INK)
-        p.set(x + 2, cy + 1, INK)
-    p.set(cx - 1, cy + 4, darker(dim[1], 0.3))
-    for k in range(8):
-        p.set(cx + 7 - k, cy + 5 + (k < 3) * -1, dim[3])
-    p.outline(rgba("3a1a14"))
-    return p
-
-
-def caged_sun_frame(d, f):
-    p = Pix(24, 28)
-    cx, cy = 12, 14
-    p.ellipse(cx, cy, 6.5, 6.5, SUN[1])
-    p.ellipse(cx - 0.5, cy - 0.5, 5.5, 5.5, SUN[2])
-    p.ellipse(cx - 1.5, cy - 1.5, 3, 3, SUN[3])
-    p.set(cx - 2, cy, INK)
-    p.set(cx + 2, cy, INK)
-    p.set(cx, cy + 2 + f, darker(SUN[1], 0.3))
-    # a cage of living branches
-    for x in range(3, 22, 3):
-        for y in range(4, 26):
-            if (x + y) % 5 != 0:
-                p.set(x + (1 if y % 7 == 0 else 0), y, P.WOOD[1] if x % 2 else P.WOOD[2])
-    for y in (4, 25):
-        p.hline(2, 21, y, P.WOOD[2])
-    for (x, y) in ((4, 8), (19, 12), (9, 22), (16, 5)):
-        p.set(x, y, P.LEAF[4])
-    p.outline(INK)
-    return p
-
-
-def mote_frame(d, f):
-    p = Pix(16, 22)
-    cy = 11 - f
-    import nightprops
-    nightprops.star_shape(p, 8, cy, 6.6, P.LANTERN[3])
-    nightprops.star_shape(p, 7.6, cy - 0.4, 4.2, P.LANTERN[4])
-    if d != "u":
-        ox = 0 if d == "d" else (-1 if d == "l" else 1)
-        p.set(6 + ox, cy, INK)
-        p.set(9 + ox, cy, INK)
-        p.set(7 + ox, cy + 2, darker(P.LANTERN[2], 0.3))
-        p.set(8 + ox, cy + 2, darker(P.LANTERN[2], 0.3))
-    p.outline(rgba("7a3410"))
-    return p
-
-
-def gulpling_frame(d, f):
-    p = Pix(16, 16)
-    blob = ramp("06060a", "0e0e16", "1a1a26", "2a2a3a")
-    p.ellipse(8, 10 - f * 0.5, 6.5, 5 + f * 0.5, blob[1])
-    p.ellipse(7, 8, 3.5, 2.5, blob[2])
-    if d != "u":
-        ox = 0 if d == "d" else (-2 if d == "l" else 2)
-        p.set(6 + ox, 8, P.WHITE)
-        p.set(10 + ox, 8, P.WHITE)
-        p.ellipse(8 + ox, 12, 2.4, 1.4 + f * 0.4, rgba("3a1a2a"))
-    p.outline(rgba("2a2a3a"))
-    return p
+# --- specials: a shadow, and somebody with wings ------------------------------------------------------------
 
 
 def shadow_frames():
     """Only a stand-in: the game draws the hero's own shape, darkened, in its place."""
-    look = dict(skin="dusk", hair=rgba("1e1a30"), clothes=rgba("2a2440"), legs=rgba("1a1628"), extra=[], hairstyle="short")
-    frames = people.human_frames(look)
+    look = dict(skin="dusk", hair=rgba("1e1a30"), clothes=rgba("2a2440"), legs=rgba("1a1628"))
+    frames = people.human_frames("shadow", look)
     for p in frames.values():
         px = p.p
         for y in range(p.h):
@@ -587,37 +122,16 @@ def shadow_frames():
 
 
 def nocturne_frames():
-    frames = human_frames("nocturne")
-    out = {}
-    for key, p in frames.items():
-        q = Pix(32, 29)
-        wing = ramp("2a2840", "3e3c5a", "565474", "7a7898")
-        beat = people.POSES[key[1]][1]
-        if key[0] != "u":
-            for s in (-1, 1):
-                q.ellipse(16 + s * 9, 12, 8, 10 - beat * 0.5, wing[1])
-                q.ellipse(16 + s * 9, 11, 5, 7, wing[2])
-                q.set(16 + s * 10, 9, P.LANTERN[5])
-                q.set(16 + s * 7, 14, P.LANTERN[5])
-        q.paste(p, 6, 0)
-        if key[0] == "u":
-            for s in (-1, 1):
-                q.ellipse(16 + s * 6, 14, 6, 9, wing[2])
-        q.outline(INK)
-        out[key] = q
-    return out
+    """Under the evening dress: the wings of a night moth, with a star in the eye of each."""
+    dusk = F.hues("12345", ramp("8a88b4", "66648e", "4e4c72", "383658", "16142a"))
+    dusk.update(F.hues("abcd", ramp("fff2c0", "ffd98a", "2a2848", "16142a")))
+    return people.human_frames("nocturne", HUMANS["nocturne"], parts=beasts.wings(dusk))
 
 
 def specials(nid):
     """Frames for a special, or None if it isn't one of ours."""
-    if nid == "sun":
-        return {d + str(f): sun_frame(1, d, f) for d in "dulr" for f in (0, 1)}
-    if nid == "caged_sun":
-        return {d + str(f): caged_sun_frame(d, f) for d in "dulr" for f in (0, 1)}
-    if nid == "mote":
-        return {d + str(f): mote_frame(d, f) for d in "dulr" for f in (0, 1)}
-    if nid == "gulpling":
-        return {d + str(f): gulpling_frame(d, f) for d in "dulr" for f in (0, 1)}
+    if nid in oddfolk.ALL:
+        return beast_frames(nid)
     if nid == "shadow":
         return shadow_frames()
     if nid == "nocturne":
@@ -634,9 +148,9 @@ def sun_stages(sprites):
     for stage in range(1, 5):
         for d in "dulr":
             for f in (0, 1):
-                p = sun_frame(stage, d, f)
+                p = oddfolk.sun_frame(stage, d, f)
                 sprites["npc.sun%d.%s%d" % (stage, d, f)] = (p.img, p.w // 2, p.h - 2)
     for d in "dulr":
         for f in (0, 1):
-            p = sleeping_sun(f)
+            p = oddfolk.sleeping_sun(f)
             sprites["npc.sun_still.%s%d" % (d, f)] = (p.img, p.w // 2, p.h - 2)

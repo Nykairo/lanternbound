@@ -241,6 +241,12 @@ public final class SkyblockTracker {
 			emit(new SbEvent.Death(island, m.group("cause").trim()));
 			return;
 		}
+		if (text.startsWith("SLAYER BOSS! The ") && (m = SLAYER_LINE.matcher(text)).find()) {
+			// "SLAYER BOSS! The Revenant Horror I spawned!": the board says it too, but not always in time
+			slayerBoss = m.group("boss");
+			slayerTier = m.group("tier") == null ? 0 : parseLevel(m.group("tier"));
+			return;
+		}
 		if (text.equals("NICE! SLAYER BOSS SLAIN!") || text.equals("SLAYER QUEST COMPLETE!")) {
 			if (now - lastSlayerKill > SLAYER_DEDUPE_MS) {
 				lastSlayerKill = now;

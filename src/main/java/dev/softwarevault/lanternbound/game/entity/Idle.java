@@ -74,7 +74,7 @@ public final class Idle {
 		float gap = want - h.poseX;
 		if (Math.abs(gap) > 1) {
 			h.poseX += Math.signum(gap) * Math.min(Math.abs(gap), 34 * dt);
-			h.pose = (gap < 0 ? "walkl" : "walkr") + (int) (t / 0.12f) % 4;
+			h.pose = (gap < 0 ? "walkl" : "walkr") + (int) (t / 0.09f) % Hero.WALK;
 		} else {
 			// close enough to look at it, or to jump for it
 			h.pose = Math.abs(fly.x - h.x - h.poseX) < 7 ? "idleu0" : fly.x < h.x + h.poseX ? "idlel0" : "idler0";

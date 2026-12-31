@@ -277,7 +277,7 @@ public final class RetireScene extends Scene {
 		boolean walking = lt < 9.5f;
 		float x = Mth.lerp(-20, 158, Math.min(1, lt / 9.5f));
 		s.shadow(x, FEET, 0.3f);
-		hero(s, walking ? "walkr" + ((int) (lt * 7) % 4) : "idlel" + ((int) (lt * 2) % 2), x, FEET, 0, 255);
+		hero(s, walking ? "walkr" + ((int) (lt * 10) % Hero.WALK) : "idlel" + ((int) (lt * 2) % 2), x, FEET, 0, 255);
 		// Pip, the little lantern spark, bobbing along
 		float px = x - 17;
 		float py = FEET - 6 + (float) Math.sin(lt * 4) * 2;
@@ -379,7 +379,7 @@ public final class RetireScene extends Scene {
 			case 2 -> {
 				float x = 126 + (float) Math.sin(lt * 0.6f) * 12;
 				s.shadow(x, FEET + 4, 0.3f);
-				hero(s, (Math.cos(lt * 0.6f) > 0 ? "walkr" : "walkl") + ((int) (lt * 4) % 4), x, FEET + 4, age, 255);
+				hero(s, (Math.cos(lt * 0.6f) > 0 ? "walkr" : "walkl") + ((int) (lt * 6) % Hero.WALK), x, FEET + 4, age, 255);
 				falling(s, lt, "fx.leaf", 0xFFE08A2C);
 			}
 			default -> {

@@ -184,12 +184,7 @@ public final class BossArena extends Arena {
 			int lost = LOST.merge(bossId, 1, Integer::sum);
 			game.push(new DefeatScene(game, def.name(), Lessons.after(def, pain, lost),
 					() -> world.startArena(new BossArena(bossId, after, rematch)),
-					() -> {
-						world.leaveArena();
-						if (!rematch && game.script().has(bossId + "_retreat")) {
-							world.afterTravel(bossId + "_retreat");
-						}
-					}));
+					() -> retreat(world)));
 			return;
 		}
 		LOST.remove(bossId);
@@ -243,7 +238,15 @@ public final class BossArena extends Arena {
 	@Override
 	public void forfeit(WorldScene world) {
 		over = true;
+		retreat(world);
+	}
+
+	/** Out of the fight without having won it, with a word about how that went. */
+	private void retreat(WorldScene world) {
 		world.leaveArena();
+		if (!rematch && level.game.script().has(bossId + "_retreat")) {
+			world.afterTravel(bossId + "_retreat");
+		}
 	}
 
 	@Override

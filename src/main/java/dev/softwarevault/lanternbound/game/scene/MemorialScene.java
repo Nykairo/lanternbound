@@ -67,7 +67,7 @@ public final class MemorialScene extends Scene {
 		f.big(g, save.hero.name, cx - f.bigWidth(save.hero.name, 2) / 2f, 14, 2, Colors.GOLD_LIGHT, 0xFF120D1C);
 		String ep = save.epitaph == null || save.epitaph.isEmpty() ? "Lamplighter of Hearthstead." : save.epitaph;
 		int y = 36;
-		for (String l : f.wrap(ep, 260)) {
+		for (String l : f.balance(ep, 260)) {
 			f.shadow(g, l, cx - f.width(l) / 2f, y, Colors.TEXT);
 			y += 10;
 		}

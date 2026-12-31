@@ -37,7 +37,7 @@ ground
                                              ===  
                                              ===  
 things
-npc twelve 25 8 down mark:h6.arrived,!h6.met mark:done.st2_paddle,!h6.auction mark:boss.lot_thirteen,!h6.after_given mark:done.st2_after,!h6.done
+npc twelve 25 8 down mark:h6.arrived,!h6.met mark:done.st2_paddle,!boss.lot_thirteen mark:boss.lot_thirteen,!h6.after_given mark:done.st2_after,!h6.done
 npc vesper 30 9 left if:!h6.key
 npc fizzle 20 11 down
 npc sly 40 23 left mark:h6.met,!h6.sly mark:h6.done,!tale.sly mark:done.t_sly_1,!tale.sly2 mark:done.t_sly_2,!tale.sly_done

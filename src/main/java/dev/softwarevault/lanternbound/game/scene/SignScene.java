@@ -37,7 +37,7 @@ public final class SignScene extends Scene {
 		if (lines == null) {
 			// large letters from the settings, as long as the whole sign still fits
 			for (scale = game.settings().bigText ? 2 : 1; scale > 0; scale--) {
-				lines = f.wrap(text, scale > 1 ? Math.min(196, (g.width() - 40) / 2) : 196);
+				lines = f.balance(text, scale > 1 ? Math.min(196, (g.width() - 40) / 2) : 196);
 				if (scale == 1 || 24 + lines.size() * Font.LINE * scale <= g.height() - 30) {
 					break;
 				}

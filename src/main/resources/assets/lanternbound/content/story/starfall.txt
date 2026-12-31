@@ -43,7 +43,20 @@ quenna: The cracks are holding. For now. The seraph waits at the far edge, north
 ~: (Reach {gold}level 36{/} before you face the guardian of the Rim.)
 ! unflag trig.sf_rim
 
+=== seraph_again
+! cam 38 5 0.7
+! shake 3
+! glow 1.4 E8E4FF
+! loom seraph 38 5
+~: The white wings come up over the Rim before you get there. It has been circling ever since. It hasn't got anywhere else to go.
+! loom seraph act
+! sound seraph_cry
+! shake 6
+! wait 1
+! boss seraph -> seraph_after
+
 === sf_rim_fight
+?flag seen.seraph -> seraph_again
 ! cam 38 5 0.7
 ! shake 3
 ! glow 1.4 E8E4FF

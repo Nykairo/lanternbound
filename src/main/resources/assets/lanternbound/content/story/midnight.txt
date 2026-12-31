@@ -51,7 +51,22 @@ vesper: I speak for the Night, lamplighter. She has waited a thousand years for 
 twelve: A paddle! Splendid. Only, the lot after this one is... lively. Come back a little sturdier, my friend. I'd hate to lose a bidder.
 ~: (A hard fight is close. Reach {gold}level 59{/} first.)
 
+=== lot_thirteen_again
+twelve(worried): Ah, my friend! The key is yours, sold is sold. But Thirteen is still up on my stage, and it has started bidding on the audience.
+! loom lot_thirteen 25 7
+! cam lot_thirteen 0.7
+~: "LOT. THIRTEEN," says the tin knight, and its key begins to turn. "ANY. ADVANCE. ON NOTHING?"
+! loom lot_thirteen act
+! sound boss_roar
+! shake 5
+! wait 1
+! boss lot_thirteen -> lot_thirteen_after
+
+=== lot_thirteen_retreat
+~: The tin knight puts you down behind the last row, as carefully as something nobody wanted to buy. "NEXT," it says. There isn't a next. It waits for you.
+
 === twelve_auction_go
+?flag seen.lot_thirteen -> lot_thirteen_again
 ! flag h6.auction
 twelve(happy): A paddle! A real paddle! Oh, I've been waiting all night for this. Places, everyone!
 ! face vesper left

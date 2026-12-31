@@ -234,7 +234,7 @@ public final class RetireScene extends Scene {
 		float into = sc == 2 && line == 3 ? lt - length(2) / 2 : sc == 4 && line == 6 ? lt - length(4) * 0.55f : lt;
 		float a = Mth.clamp((into - 0.8f) / 1.2f, 0, 1);
 		Font f = game.font();
-		var lines = f.wrap(captions[line], 280);
+		var lines = f.balance(captions[line], 280);
 		int y = H - 7 - lines.size() * 10;
 		s.rect(0, y - 4, W, lines.size() * 10 + 8, Mth.withAlpha(0xFF000000, 0.45f * a));
 		for (String l : lines) {
@@ -512,7 +512,7 @@ public final class RetireScene extends Scene {
 		Font f = game.font();
 		String name = save.hero.name;
 		s.big(name, (W - f.bigWidth(name, 2)) / 2, 28, Colors.GOLD_LIGHT);
-		var lines = f.wrap(epitaph(), 260);
+		var lines = f.balance(epitaph(), 260);
 		int y = 52;
 		for (String l : lines) {
 			s.text(l, (W - f.width(l)) / 2, y, Colors.TEXT);

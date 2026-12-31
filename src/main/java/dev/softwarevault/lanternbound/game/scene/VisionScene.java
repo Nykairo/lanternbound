@@ -72,10 +72,10 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		}
 		// large letters from the settings, unless the words need more than four lines that way
 		scale = game.settings().bigText ? 2 : 1;
-		lines = game.font().wrap(line.text(), scale > 1 ? (game.viewWidth() - 24) / 2 : Math.min(280, game.viewWidth() - 40));
+		lines = game.font().balance(line.text(), scale > 1 ? (game.viewWidth() - 40) / 2 : Math.min(340, game.viewWidth() - 40));
 		if (scale > 1 && lines.size() > 4) {
 			scale = 1;
-			lines = game.font().wrap(line.text(), Math.min(280, game.viewWidth() - 40));
+			lines = game.font().balance(line.text(), Math.min(340, game.viewWidth() - 40));
 		}
 		reveal = 0;
 		length = 0;
@@ -212,8 +212,10 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 				left -= Font.visibleLength(l);
 				y += Font.LINE * this.scale;
 			}
-			if (reveal >= length) {
-				g.sprite(game.atlas().get("ui.next"), cx - 3, y + 2 + Math.round(Math.sin(game.time() * 5)), 1, Mth.withAlpha(0xFFFFFFFF, a));
+			if (reveal >= length && !lines.isEmpty()) {
+				// behind the last word, where there is always room for it
+				float end = cx + f.width(lines.get(lines.size() - 1)) * this.scale / 2f;
+				g.sprite(game.atlas().get("ui.next"), end + 5, y - Font.LINE * this.scale + (Font.CAP * this.scale - 5) / 2f + Math.round(Math.sin(game.time() * 5)), 1, Mth.withAlpha(0xFFFFFFFF, a));
 			}
 		}
 		if (age < 3 && !now) {

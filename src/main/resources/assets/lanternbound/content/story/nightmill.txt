@@ -110,7 +110,22 @@ grist: Not yet! She's running hot and she's full of something. I'm not sending y
 ~: (A hard fight is close. Reach {gold}level 64{/} first.)
 ! unflag trig.nm_engine
 
+=== dawnmaker_again
+! cam 25 23 0.9
+! loom dawnmaker 25 26
+grist(angry): It's had my clipboard! I had the whole of four o'clock on that clipboard!
+! loom dawnmaker act
+! sound boss_roar
+! shake 6
+! fx moths 24 25
+! wait 0.8
+! boss dawnmaker -> dawnmaker_after
+
+=== dawnmaker_retreat
+~: Two moles pull you out of the shed by the boots. Grist looks at the smoke coming off you, and then at the clock. "Tea break," he says. "Union rules."
+
 === nm_engine_go
+?flag seen.dawnmaker -> dawnmaker_again
 ! cam 25 23 0.9
 ! wait 0.8
 ~: The shed at the bottom of the yard is taller than the mill. Inside it, the Dawnmaker: a machine the size of a house, all brass pipes and iron wheels and glass tubes waiting to glow.

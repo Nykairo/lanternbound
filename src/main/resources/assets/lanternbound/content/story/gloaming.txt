@@ -178,7 +178,20 @@ gloam(worried): If he says anything about a password... just smile.
 ~: (A hard fight is close. Reach {gold}level 45{/} first.)
 ! unflag trig.gl_gate
 
+=== old_hinge_again
+! cam 37 29 0.7
+! shake 3
+! sound boss_roar
+~: "YOU," says the gate, before you've so much as lifted a hand. "HAVE. ALREADY. KNOCKED."
+! shake 5
+! wait 0.6
+! boss old_hinge -> old_hinge_after
+
+=== old_hinge_retreat
+~: The gate doesn't open to throw you out. It only shuts a little harder. From up the stair, Gloam calls down to ask whether that was the gate or you.
+
 === gl_gate_go
+?flag seen.old_hinge -> old_hinge_again
 ~: The gate at the bottom of the stair is twice your height, black iron, with a big Roman one at the top. As you get close, the numeral blinks.
 ! cam 37 29 0.7
 ! shake 3

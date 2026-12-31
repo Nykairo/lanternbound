@@ -64,7 +64,12 @@ vigil(sad): Go home, child. Whatever you came for, the answer is no.
 vigil(sad): Go home, child. You can feel how heavy this light is. It would crush you.
 ~: (This is the last fight. Reach {gold}level 42{/} before you face Vigil.)
 
+=== vigil_again
+vigil(sad): You came back. I sent Odile home once, and she went. I don't seem to be able to send you.
+-> vigil_fight
+
 === vigil_talk
+?flag seen.vigil -> vigil_again
 vigil: You carry a spark. One of mine. They fell, one by one, all these years. I didn't have the hands to catch them.
 vigil(sad): I know why you're here. To make me let go. Everyone who ever climbed up here wanted that. I sent them all home. Or I didn't.
 ?flag ch10.odile -> vigil_odile

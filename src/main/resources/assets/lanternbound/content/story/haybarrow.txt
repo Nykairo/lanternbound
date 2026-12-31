@@ -45,7 +45,14 @@ tuck: It's working. Go and talk to Burlap. He's been moping in the north field. 
 tuck: Something keeps thrashing about in the barn at night. I won't send you in there until you're tougher.
 ~: (Reach {gold}level 8{/} before you go into Tuck's barn.)
 
+=== thresher_again
+tuck(worried): It's still in there. It's had the door handle, and half of the door.
+tuck: Grandpa always said, you don't get out of its way, you get into its rhythm. I never knew what he meant. Maybe you do.
+* I'll go back in. -> tuck_barn_go
+* Give me a minute. -> end_talk
+
 === tuck_barn
+?flag seen.thresher -> thresher_again
 ! face tuck right
 ! cam 21 10 0.8
 ! sound thud

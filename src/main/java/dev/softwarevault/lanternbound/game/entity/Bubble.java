@@ -53,7 +53,7 @@ final class Bubble {
 		Font f = level.game.font();
 		boolean fresh = lines == null;
 		if (fresh) {
-			lines = f.wrap(said, WIDE);
+			lines = f.balance(said, WIDE);
 			scale = level.game.settings().bigText ? 2 : 1;
 		}
 		int k = scale;

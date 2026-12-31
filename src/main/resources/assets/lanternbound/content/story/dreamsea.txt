@@ -120,7 +120,25 @@ nell(happy): And if you meet that horse in there, give her one from me.
 ~: (A hard fight is close. Reach {gold}level 54{/} first.)
 ! unflag trig.ds_sleep
 
+=== night_mare_again
+~: You lie down on the sand beside the whale again. {sun} gets under your arm. It has stopped asking whether you're sure.
+! emote sun dots
+! music none
+! glow 6 FFB8D8
+! sound stampede
+! loom night_mare 38 17
+! shake 4
+~: Your eyes close. This time you hear the hooves before you see the sky.
+! loom night_mare act
+! sound boss_roar
+! wait 0.8
+! boss night_mare -> night_mare_after
+
+=== night_mare_retreat
+~: You wake up on the sand with your heart galloping. It's the only thing here that is. Nell has put her coat over you, and she doesn't ask.
+
 === ds_sleep_go
+?flag seen.night_mare -> night_mare_again
 ~: You lie down on the warm sand beside the whale. {sun} curls up against your side. Lull's breathing is slow and enormous, like the sea breathing.
 ! emote sun dots
 ~: Your eyes close. The sound of the water goes far away.

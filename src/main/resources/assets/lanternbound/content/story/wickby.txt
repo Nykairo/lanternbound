@@ -704,7 +704,16 @@ ambrose: Still quiet. You'll want to be sharp. When you're ready, you light it, 
 === wick_light_wait
 ~: The wick's in, and it's white, and it's waiting. There isn't a sound anywhere. Somebody by the hives is waving at you to come over.
 
+=== last_grey_again
+~: You reach in once more. It's quicker to get up, this time.
+! music none
+! sound last_grey_wake
+! shake 6
+~: It hasn't got a face. But it remembers that you had one, and it would like to have another look.
+! boss last_grey -> last_grey_after
+
 === wick_light_go
+?flag seen.last_grey -> last_grey_again
 ~: You reach in. The flame touches the wick, and the wick takes it.
 ! music none
 ! wait 1.2

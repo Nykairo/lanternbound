@@ -90,7 +90,22 @@ lark: Places, everyone! From the top! And-a one... and-a two...
 ~: (A hard fight is close. Reach {gold}level 71{/} first.)
 ! unflag trig.ch_hush
 
+=== the_hush_again
+! music none
+! loom the_hush 24 9
+! cam the_hush 0.8
+~: You only have to set foot here. The song goes out like a candle, and there it is, white and beakless and patient.
+lark(angry): There! THERE! From the top, lamplighter! Fortissimo!
+! loom the_hush act
+! sound shh
+! wait 1
+! boss the_hush -> the_hush_after
+
+=== the_hush_retreat
+~: For a while there's nothing at all. Then there's a very small bird standing on your chest, and one by one the sounds come back. "Da capo," whispers Maestro Lark. "That means again. It doesn't mean now."
+
 === ch_hush_go
+?flag seen.the_hush -> the_hush_again
 ! fx notes 24 11
 ~: The choir draws one great breath together, every bird at once.
 ! music none

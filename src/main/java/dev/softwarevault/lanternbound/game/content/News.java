@@ -27,7 +27,7 @@ public final class News {
 							+ "Every isle has an air and a sound of its own. The second half of the story has been built again from the ground up.",
 					"bramble"),
 			new Item("Out on patrol",
-					"There are sixty-six places to fight in now, and you never get the same one twice running. Foes walk round a pond instead of against it.\n\n"
+					"There are sixty-five places to fight in now, and you never get the same one twice running. Foes walk round a pond instead of against it.\n\n"
 							+ "And halfway through, something may turn up that nobody planned for. If it honks, let it.",
 					"brin"),
 			new Item("Close one!",
@@ -36,6 +36,6 @@ public final class News {
 					"garran"),
 			new Item("Small comforts",
 					"Hold the talk key to hurry through what you have heard before. Pin a quest in the log to keep it on the screen. Turn music and sounds up and down in the settings.\n\n"
-							+ "And look into your letterbox once a day. People write to you now.",
+							+ "And once somebody has put the post in order, a letter comes for you every day.",
 					"posy"));
 }

@@ -130,7 +130,21 @@ brakka: It's time. Walk to the pit, north of the camps. Qorrath will come up to 
 ~: (Reach {gold}level 28{/} before you face Qorrath.)
 ! unflag trig.cr_pit
 
+=== qorrath_again
+! cam 25 6 0.7
+! fx embers 25 7
+! shake 3
+! loom qorrath 25 8
+~: The lava is bulging before you've even got to the edge. Qorrath hasn't gone back to sleep. It's much too angry to sleep.
+! loom qorrath act
+! fx embers 25 7
+! sound qorrath_roar
+! shake 7
+! wait 1
+! boss qorrath -> qorrath_after
+
 === cr_pit_fight
+?flag seen.qorrath -> qorrath_again
 ! cam 25 6 0.7
 ! fx embers 25 7
 ! shake 3

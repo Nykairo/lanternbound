@@ -130,6 +130,8 @@ final class GameBot {
 	private int pagesRead;
 	/** How often it was closed in the middle of something. */
 	int timesLeft;
+	/** Closed the way it was before 1.6, when a save didn't know what it was in the middle of. */
+	boolean forgetful;
 
 	/** True when the player has just left and come back, so everything that was on the screen is gone. */
 	private boolean leaves(int weight) {
@@ -142,8 +144,68 @@ final class GameBot {
 		}
 		pagesRead = 0;
 		timesLeft++;
+		String at = System.getenv("LB_TRACE") == null ? null : region() + (world().inArena() ? " (arena)" : "") + " on " + top().getClass().getSimpleName();
 		restart();
-		game.continueGame(core.store().load(0).save());
+		SaveGame s = core.store().load(0).save();
+		if (at != null) {
+			System.out.println("    left " + at + ", in the middle of '" + s.world.telling + "', quests " + s.quests.active.stream().map(q -> q.id).toList());
+		}
+		if (forgetful) {
+			s.world.telling = "";
+			// a little more patience every time, or the longest scenes would never come to an end
+			restless = timesLeft % 12 == 0 ? 9 : restless + 5;
+		}
+		game.continueGame(s);
+		return true;
+	}
+
+	/** Where the game was closed in the middle of a patrol, a race or a chase; only once at each point of the story. */
+	private final Set<String> leftRunning = new HashSet<>();
+
+	private boolean leavesRunning() {
+		return restless > 0 && ticks % 150 == 149 && leftRunning.add(progressKey()) && leaves(restless);
+	}
+
+	/** Doesn't win a great fight the first time, but gets out of it: knocked out, by the pause menu, to the title, or by closing Minecraft. */
+	boolean timid;
+	/** The great foes that have seen the hero's back, and how. */
+	final Map<String, String> fled = new LinkedHashMap<>();
+	private static final String[] WAYS_OUT = {"knocked out", "left", "to the title", "closed"};
+
+	/** True when the hero has just got out of a great fight, or is about to be knocked out of it. */
+	private boolean flees(WorldScene w) {
+		if (!timid || !(w.arena() instanceof dev.softwarevault.lanternbound.game.arena.BossArena a)) {
+			return false;
+		}
+		Boss boss = (Boss) w.level().enemies().stream().filter(e -> e instanceof Boss).findFirst().orElse(null);
+		if (boss == null || !boss.awake()) {
+			return false;
+		}
+		String foe = boss.bd.id();
+		if (WAYS_OUT[0].equals(fled.get(foe)) && w.level().hero.hp <= 0) {
+			tick();
+			return true;
+		}
+		if (fled.containsKey(foe)) {
+			return false;
+		}
+		String way = WAYS_OUT[fled.size() % WAYS_OUT.length];
+		fled.put(foe, way);
+		switch (way) {
+			case "knocked out" -> w.level().hero.hp = 0;
+			case "left" -> a.forfeit(w);
+			case "to the title" -> {
+				a.forfeit(w);
+				game.toTitle();
+				game.tick();
+				game.continueGame(core.store().load(0).save());
+			}
+			default -> {
+				restart();
+				game.continueGame(core.store().load(0).save());
+			}
+		}
+		tick();
 		return true;
 	}
 
@@ -284,7 +346,9 @@ final class GameBot {
 			}
 			if (top instanceof WorldScene w) {
 				if (w.inArena()) {
-					fight(w);
+					if (!flees(w) && !leavesRunning()) {
+						fight(w);
+					}
 					continue;
 				}
 				if (w.scriptQueued() || !save().pending.isEmpty()) {
@@ -295,16 +359,34 @@ final class GameBot {
 					// a race: to the next door, whichever it is
 					float[] door = w.raceDoors().get(0);
 					place(door[0], door[1], Actor.UP);
+					if (restless > 0 && leftRunning.add(progressKey())) {
+						leaves(restless);
+						continue;
+					}
 					tick();
 					continue;
 				}
 				tick();
 				if (top() == w && !w.scriptQueued() && save().pending.isEmpty()) {
+					nothingCutOff();
 					return;
 				}
 				continue;
 			}
 			drive(top);
+		}
+	}
+
+	/** Whether to look now and then that nothing counts as cut off while the story is in one piece. */
+	boolean careful;
+	private int looked;
+
+	private void nothingCutOff() {
+		if (careful && ++looked % 5 == 0) {
+			Set<String> back = dev.softwarevault.lanternbound.game.content.LooseEnds.takeBack(save(), game.script(), core.quests);
+			if (!back.isEmpty()) {
+				throw stuck("taken back although nothing was cut off: " + back);
+			}
 		}
 	}
 
@@ -330,6 +412,9 @@ final class GameBot {
 		} else if (top instanceof DefeatScene) {
 			defeats++;
 			ticks(40);
+			if (timid) {
+				press(Button.DOWN); // not again, not now
+			}
 			press(Button.CONFIRM);
 		} else if (top instanceof ConfirmScene c) {
 			ticks(2);
@@ -854,6 +939,8 @@ final class GameBot {
 			}
 			settle();
 			finishStoryQuests();
+			ticks(SECOND * 5); // some parts begin by themselves, once the big letters are gone
+			settle();
 			for (String r : openRegions()) {
 				if (regionHasLeads(r)) {
 					visit(r, true);
@@ -1109,6 +1196,12 @@ final class GameBot {
 			if (top() != world()) {
 				break;
 			}
+			if (restless > 0 && leftRunning.add(before + " chase") && leaves(restless)) {
+				settle(); // and there it is again, or the chase has to be asked for once more
+				if (!region().equals(map)) {
+					break;
+				}
+			}
 		}
 		settle();
 		return !progressKey().equals(before);
@@ -1174,8 +1267,14 @@ final class GameBot {
 	/** Does the SkyBlock part of every active story or co-op quest. */
 	boolean finishStoryQuests() {
 		boolean any = false;
-		for (QuestState q : new ArrayList<>(save().quests.active)) {
-			QuestDef def = core.quests.get(q.id);
+		// what the story waits for comes first; and after somebody has left and come back it's another log with the same quests
+		List<String> ids = new ArrayList<>();
+		for (QuestState q : save().quests.active) {
+			ids.add(q.id.startsWith("st") ? 0 : ids.size(), q.id);
+		}
+		for (String id : ids) {
+			QuestState q = save().quests.byId(id);
+			QuestDef def = q == null ? null : core.quests.get(id);
 			if (def != null && def.type != QuestDef.Type.BOARD && !q.done) {
 				doSkyblock(q, def);
 				storyQuestsDone++;

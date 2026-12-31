@@ -27,15 +27,31 @@ Sodium, Iris and friends, and it is client side only, so it is fine on any serve
   Wood, the Midnight Market, the Gulf (and the inside of the thing that lives there), the
   Night Mill, the Fretting Fields, Rimeglass Mere, the Choir Cliffs and Daybreak Rim. The
   sun walks beside you and grows warmer every hour, and how the morning comes depends on
-  what you found on the way. 68 people to meet (and 14 more who only come when the sky
-  sends them), 26 bosses.
+  what you found on the way. Around a hundred people to meet, 27 great foes, and a card with
+  a little painting of the isle at the start of every chapter.
+- **Five long side stories.** They begin when somebody has something on their mind, go on for
+  a good while, and look behind the story you know without changing it. *The Goose Post* (who
+  keeps stealing the letters, and why it honks), *Ama's Last Round* (an old lamplighter walks
+  it once more, and she isn't alone), *The Isle Nobody Remembers* (a sixteenth lantern that is
+  on no map), *The Ones Who Stood Still* (what became of the people in the Still Court) and
+  *Names in the Brass*. 46 parts in all, with chases, puzzles, people of their own and a whole
+  isle you only get to see this way. The Stories page in the menu knows them all, and what
+  comes next.
+- **It happens in front of you.** In the big scenes the camera moves, people walk over to each
+  other, get a fright, look away or run, and the great foes step into their own scenes before
+  they fight you. 26 moments are painted as whole pictures. Close the game in the middle of a
+  talk and the talk goes on from there next time.
+- **Isles that wake up.** Where the lantern has gone out an isle is grey and hushed. Light it
+  and you can watch the colour come back, and with it the hens, the frogs, the lights and the
+  people. Every isle has its own weather, its own animals (26 kinds, and four of butterflies)
+  and its own sound, from the mill at work to a single drop in a cave.
 - **Quests that read SkyBlock.** Notices and people ask for things that make sense where
   you are: skill XP, slayer bosses, dungeon runs and grades, commissions, Garden visitors,
   sea creatures, trophy fish, rare drops, dragons, Kuudra, pests, Diana's burrows or just
   a trip to a certain island. Many are tied to a place inside an island (forty kills in
   the Graveyard, logs from the Dark Thicket, mithril from the veins of the Dwarven Mines),
   some send you exploring (find ten places in the Rift), some are errands with several
-  parts, and some let you pick how to do them. About 460 notices over 27 boards, which
+  parts, and some let you pick how to do them. About 470 notices over 28 boards, which
   change every day and rarely repeat. The mod reads the sidebar, the tab list and chat
   to see you do them. Nothing about you is sent anywhere.
 - **Quests cut to your measure.** Before it lands in your log, every quest is fitted to who
@@ -44,7 +60,7 @@ Sodium, Iris and friends, and it is client side only, so it is fine on any serve
   more Enchanting level when you are at 60) or can't do yet (Master Mode on day three). The
   *amount* never changes; what gets harder is the slayer tier, the dungeon floor, the kind of
   sea creature or the place you are sent to. See [Quests that know you](#quests-that-know-you).
-- **Tales, deeds and bounties.** 44 tale quests are little side stories told in parts
+- **Tales, deeds and bounties.** Next to the long stories, 44 tale quests are little ones told in parts
   (a scarecrow learning to scare, the sun's lost sparks, a choir that needs one more
   voice). Some steps are deeds you do down in the game rather than up in SkyBlock:
   light the star posts on the stair, pull the mill levers, catch worries on patrol. And
@@ -53,10 +69,14 @@ Sodium, Iris and friends, and it is client side only, so it is fine on any serve
 - **Five ranks.** Easy, Medium, Hard, Brutal and Impossible. Impossible really means it.
   Easy is something you could do half asleep, Medium is about where you stand, and the ranks
   above reach past it. The harder ones pay out crafting materials and echo crates on top.
-- **Patrols.** Once your wanderer has a few levels, go out and fight. Patrols give items
+- **Patrols.** Once your wanderer has a few levels, go out and fight, in 65 different places
+  and never twice running in the same one. Now and then something turns up halfway that nobody
+  planned for: a champion, falling stars, the lights going out, or a goose. Patrols give items
   and a pinch of experience; the real experience comes from SkyBlock quests.
 - **Fight by hand or let it fight.** Fights are real time: attack, dodge, four skills, a
-  quick item, bosses that telegraph what they are about to do. Or switch on auto combat
+  quick item, bosses that telegraph what they are about to do. Roll through a blow at the very
+  last moment and your next swing lands much harder. Lose to one of the great foes and you are
+  told what to do differently. Or switch on auto combat
   and your wanderer fights alone: it walks up, swings, rolls out of red floor, side-steps
   shots, eats when low, drinks for the big fights, casts what is ready and picks up the loot. Press F in any fight to
   switch, or set it in Settings (Fights: Manual or Auto). You can still eat and cast by
@@ -79,12 +99,13 @@ Sodium, Iris and friends, and it is client side only, so it is fine on any serve
   you as a companion. Cards are plain text, so Discord or any chat works for swapping.
 - **An ending.** Beat the last boss and your wanderer can retire. You get to watch the
   quiet life that follows, and the story is kept in a memorial on the title screen.
-- **Every boss is its own fight.** Each of the 26 bosses has at least one move that no
+- **Every boss is its own fight.** Each of the 27 bosses has at least one move that no
   other boss has, and its art and its bullets are its own (see the list below).
-- **On Minecraft's screen.** A small tracker shows the quest that moved last, what it still
-  asks for and how many echoes are waiting; a card pops up when something is done. Size,
-  corner and how much it says are in Settings, and it can be switched off.
-- **Made from scratch.** All the pixel art, the 144 sound effects and the 34 pieces of
+- **On Minecraft's screen.** A small tracker shows the quest that moved last (or the one you
+  pinned in the log), what it still asks for and how many echoes are waiting; a card pops up
+  when something is done. Size, corner and how much it says are in Settings, and it can be
+  switched off.
+- **Made from scratch.** All the pixel art, the 190 sound effects and the 39 pieces of
   music were made for this mod (the pictures come from the scripts in `tools/art`, the
   music and effects from those in `tools/audio`). Everybody talks in little text blips,
   each at their own pitch.
@@ -160,7 +181,7 @@ Five small things that let what happens up in SkyBlock spill down into the isles
 - **Your shadow's diary.** The Diary tab keeps a page for every day you play SkyBlock,
   written by your shadow up there: *Caught 312 fish. Argued with a Golden Goblin. Lost.*
   The last fourteen days are kept.
-- **Secrets.** 33 of them: one tucked away in each of the 28 places (poke the right bit
+- **Secrets.** 33 of them: one tucked away in each of 28 places (poke the right bit
   of scenery and it pokes back) and five that only happen if you do something odd. The
   Secrets tab counts them, gives you a hint once you've been to the place, and there's a
   charm for finding 10, another for 20 and a last one for all of them.
@@ -173,7 +194,7 @@ doesn't come down.
 
 ## Keepsakes
 
-Thirteen small things that make the isles feel like yours.
+Small things that make the isles feel like yours.
 
 - **Your pet tags along.** Whatever pet you have out in SkyBlock trots after your wanderer
   as a little critter of its own (77 pets are known by name, and one nobody has heard of
@@ -208,9 +229,15 @@ Thirteen small things that make the isles feel like yours.
   `screenshots` folder.
 - **The story's birthday.** Once a year, on the day you started it, there is cake at
   Hearthstead, people you have met drop by, and there is a present in it.
+- **A letter a day.** Once *The Goose Post* is told and the post is in order again, there is a
+  letter for you every day in Lanternvale: 61 of them, from people you have met and a few you
+  haven't, now and then with something in the envelope. A shoebox at home keeps them all.
+- **Odile's notes.** If you have been away for a while she has written down where you were,
+  what comes next and what everybody has been up to.
 - **A calmer screen and larger letters.** *Calm screen* stops the shaking, tones down the
   flashes and slows the flicker; *Dialogue text: Large* doubles the letters in talks, on
-  signs and in story scenes. Both are in Settings, next to a switch for the pet.
+  signs and in story scenes. Both are in Settings, next to a switch for the pet and to the
+  music and the sounds, which have a volume each.
 
 The pet, your deaths and your coins are read from the same chat, sidebar and tab list as
 everything else, and stay in your save on your computer.
@@ -245,17 +272,18 @@ everything else, and stay in your save on your computer.
 | Hoarwing | Rimeglass Mere | frosts the floor so you slide |
 | The Hush | the Choir Cliffs | calls for silence: every swing, roll or spell draws a strike |
 | Nocturne | Daybreak Rim | stay in the sun's wandering light, and count the strokes of midnight |
+| The Last of the Grey | Wickby | takes your name to pieces; pick up the letters before it forgets you |
 
 ## Installing
 
 Close Minecraft first.
 
-**Windows:** run `Lanternbound-1.5.0-Setup.exe`. It finds your `.minecraft` folder,
+**Windows:** run `Lanternbound-1.6.0-Setup.exe`. It finds your `.minecraft` folder,
 puts the mod and the three it needs in `mods`, adds Fabric Loader and gives the Minecraft
 Launcher a **Lanternbound** profile. Uninstall it from Windows settings like any other
 program; your saved stories stay.
 
-**Linux:** unzip `Lanternbound-1.5.0.zip` and double-click `install.sh` (or run it in a
+**Linux:** unzip `Lanternbound-1.6.0.zip` and double-click `install.sh` (or run it in a
 terminal). It opens its own window, finds the official launcher, the Flatpak launcher and
 Prism or MultiMC instances, and asks which one to use. `./install.sh --help` lists the
 options, `./install.sh --remove` takes it out again.
@@ -265,7 +293,7 @@ too old, or made for another Minecraft, is set aside as `.jar.old`, and removing
 brings back what it can.
 
 **Any other launcher** (Prism, MultiMC, Modrinth App and friends): make a Minecraft 26.2
-instance with Fabric Loader 0.20.1 or newer, then copy `lanternbound-1.5.0+26.2.jar` from the
+instance with Fabric Loader 0.20.1 or newer, then copy `lanternbound-1.6.0+26.2.jar` from the
 ZIP's `files` folder and the three jars from `files/needs` into its `mods` folder. Without
 them Fabric tells you what is missing instead of starting.
 
@@ -276,8 +304,8 @@ Then start the Lanternbound profile, join SkyBlock, open `/skills` once and pres
 | Key | In the game |
 | --- | --- |
 | WASD or arrows | walk, move in menus |
-| Enter or Space | talk, confirm |
-| E | look at, use |
+| Enter or Space | talk, confirm; hold it to hurry through a talk |
+| E | look at, use; hold it to hurry through a talk |
 | J or left mouse | attack |
 | K, Left Shift or right mouse | dodge roll |
 | 1 to 4 | skills |
@@ -285,7 +313,7 @@ Then start the Lanternbound profile, join SkyBlock, open `/skills` once and pres
 | F | auto combat on or off |
 | Tab or I | hero and bag |
 | M | world map |
-| L | quests |
+| L | quests; on the title page, what's new |
 | P | take a postcard |
 | Esc | back, pause |
 
@@ -311,9 +339,13 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
   makes a story, plays the prologue and every chapter with fake SkyBlock events, fights
   every boss, walks the whole Night Road to the morning, retires the hero and checks the
   memorial. It also notes anyone who moves the story along without a '!' over their
-  head. Another bot talks to every person and walks into every door, and one more
-  plays each of the three ways the morning can come. A co-op run swaps partner cards
-  between two accounts.
+  head. Another bot talks to every person and walks into every door, one plays each of the
+  three ways the morning can come, one plays the five long stories from their first word to
+  their last, and one keeps closing the game in the middle of everything. A co-op run swaps
+  partner cards between two accounts.
+- **And by somebody who has no idea.** `RandomPlayTest` leans on the keyboard and the mouse
+  for hours, in every place, menu and fight, and fails if the game ever falls over or loses
+  a story.
 - **Nothing impossible.** `FitTest` hands every quest in the game to two dozen different
   players, from somebody's first day to everything maxed, each skill at its limit on its own
   and each one lagging behind, and fails if anything can't be done, asks for more or less
@@ -326,10 +358,10 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
 - **Bosses stay different.** `BossDesignTest` fails if two bosses share their special
   move or a boss's special move never actually runs in a fight.
 - **Saves.** Tampering, swapping accounts, backups and saving in the background are all tried.
-- **Auto combat.** It fights every boss and a patrol in every region with nobody at the
+- **Auto combat.** It fights every boss and a patrol in all 65 places with nobody at the
   keyboard and has to win at the levels a player would be at; switching it by key, pause
   menu and settings is checked too, and so is eating by hand while it fights.
-- **Every word fits.** `WordsFitTest` puts the story's 2,000 or so lines, every choice,
+- **Every word fits.** `WordsFitTest` puts the story's 3,500 or so lines, every choice,
   sign and vision into the smallest windows, in normal and in large letters, and fails on
   any word that leaves its box. `UiTourTest` does the same for every screen at six window
   sizes.
@@ -338,16 +370,16 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
   screen it was taken of, and moves the clock to the birthday and past it.
 - **Every item does what it says.** `HeroItemsTest` eats, drinks and falls down with
   everything in the bag, and fails on a material that no recipe asks for.
-- **Every place can be painted.** `PaintTest` paints the ground of all 28 places and every
+- **Every place can be painted.** `PaintTest` paints the ground of all 29 isles and every
   arena for a small and a very wide window.
 - **The tracker.** `OverlayTest` puts the card and the tracker on Minecraft's screen at every
   size and corner, and fails if anything is cut off or in the way.
 - **Every sound exists.** The playthroughs fail if the game ever asks for a sound or a
   song that has no file.
 - **A real Minecraft client.** CI boots Minecraft 26.2 with the mod and the SkyBlock API under
-  a virtual screen, asks the API for everything the quests go by, opens Lanternbound with real key presses, walks through the start of a story,
-  the house and its shelf, a boss fight (by hand and with auto combat) and the ending, takes
-  a postcard, and screenshots every stop.
+  a virtual screen, asks the API for everything the quests go by, opens Lanternbound with real
+  key presses, walks through the start of a story, the house and its shelf, a boss fight (by
+  hand and with auto combat) and the ending, takes a postcard, and screenshots every stop.
 - **The Windows setup is run on Windows.** CI installs into a scratch `.minecraft`,
   installs again over it, uninstalls, and checks the files, the launcher profile, the
   other profiles and the saves after each step, then does it again in a mods folder that
@@ -366,11 +398,11 @@ tools/                      maps, art previews, audio, packaging, CI helpers
 
 ## Status
 
-Done: both acts from the prologue to the morning and the retirement, all 28 places,
-quests, tales, deeds, bounties, ranks, patrols, the 26 bosses, co-op cards, saves, pixel
-art, sound effects, music, the Windows setup and the Linux installer, the news from the
-sky (lucky echoes, the mayor's stand-ins, festival nights, the shadow's diary and the 33
-secrets), the thirteen keepsakes, and the test runs above.
+Done: both acts from the prologue to the morning and the retirement, the five long side
+stories, all 29 isles, quests, tales, deeds, bounties, ranks, patrols, the 27 bosses, co-op
+cards, saves, pixel art, sound effects, music, the Windows setup and the Linux installer, the
+news from the sky (lucky echoes, the mayor's stand-ins, festival nights, the shadow's diary
+and the 33 secrets), the keepsakes, and the test runs above.
 
 Still open:
 

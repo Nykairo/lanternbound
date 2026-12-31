@@ -297,6 +297,23 @@ public final class QuestLog {
 	 * on) to every active quest with a deed goal listening for one of these keys. Returns the
 	 * quests that finished.
 	 */
+	/** Whether a quest is still waiting for a certain deed. */
+	public boolean awaits(Quests quests, String deed) {
+		for (QuestState q : active) {
+			QuestDef def = quests.get(q.id);
+			if (def == null || q.done) {
+				continue;
+			}
+			List<Goal> goals = q.goals(def);
+			for (int i = 0; i < goals.size(); i++) {
+				if (goals.get(i).kind == Goal.Kind.DEED && goals.get(i).filter.equals(deed) && q.total(i) < q.target[i]) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	public List<QuestState> onDeed(Quests quests, long now, int amount, String... keys) {
 		List<QuestState> finished = null;
 		for (QuestState q : active) {

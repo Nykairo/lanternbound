@@ -83,7 +83,12 @@ vey: Go away. Go back up. The hollow is closed. The hollow is safe. Nothing come
 vey(angry): You. The little lamplighter who's been stirring up my children. Leave. Now.
 ~: (Matron Vey isn't going to listen to words. Reach {gold}level 16{/} before you stand your ground.)
 
+=== vey_again
+vey(angry): Still here? I've swept you out the front door once. I can do it all evening, little light. I have eight legs.
+-> vey_fight
+
 === vey_confront
+?flag seen.vey -> vey_again
 vey(angry): You. The little lamplighter who's been stirring up my children. Leave. Now.
 * Your children are suffocating. -> vey_children
 * The grey isn't in here. You are. -> vey_grey

@@ -326,6 +326,29 @@ public final class Font {
 		return lines;
 	}
 
+	/**
+	 * As few lines as {@link #wrap} needs, but all of them about as long, so that no word is left
+	 * alone on the last one. For words that stand in the middle of something.
+	 */
+	public List<String> balance(String text, int maxWidth) {
+		List<String> lines = wrap(text, maxWidth);
+		if (lines.size() < 2) {
+			return lines;
+		}
+		// the narrowest column that still gets by with that many lines
+		int least = maxWidth / lines.size();
+		int most = maxWidth;
+		while (least < most) {
+			int half = (least + most) / 2;
+			if (wrap(text, half).size() <= lines.size()) {
+				most = half;
+			} else {
+				least = half + 1;
+			}
+		}
+		return wrap(text, most);
+	}
+
 	private static String trackTag(String open, String word) {
 		int i = 0;
 		while ((i = word.indexOf('{', i)) >= 0) {

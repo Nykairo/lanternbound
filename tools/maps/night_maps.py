@@ -95,7 +95,7 @@ def longtable():
     m.rect(3, 4, 9, 8, "p")
     m.prop("soup_pot", 6, 6)
     m.reserve_rect(3, 4, 9, 8)
-    m.npc("ladle", 8, 7, "down", "mark:h2.arrived,!h2.met", "mark:done.st2_supper,!h2.guests_told", "mark:h2.seated,!h2.supper",
+    m.npc("ladle", 8, 7, "down", "mark:h2.arrived,!h2.met", "mark:done.st2_supper,!h2.guests_told", "mark:h2.seated,!boss.gobbler",
           "mark:boss.gobbler,!h2.seconds_given", "mark:done.st2_seconds,!h2.done", "mark:quest.t_fret_2,!fret.ladle")
     m.npc("crumb", 14, 21, "up", "at:12,14:h2.sat_crumb", "at:12,14:h2.seated", "mark:h2.inviting,!h2.inv_crumb", "mark:h2.done,!tale.crumb", "mark:done.t_crumb_1,!tale.crumb2",
           "mark:done.t_crumb_2,!tale.crumb3", "mark:done.t_crumb_3,!tale.crumb_done")
@@ -282,7 +282,7 @@ def midnight():
         m.prop("lantern_string", x, y)
     m.prop("fortune_tent", 12, 22)
     m.reserve_rect(9, 20, 15, 23)
-    m.npc("twelve", 25, 8, "down", "mark:h6.arrived,!h6.met", "mark:done.st2_paddle,!h6.auction",
+    m.npc("twelve", 25, 8, "down", "mark:h6.arrived,!h6.met", "mark:done.st2_paddle,!boss.lot_thirteen",
           "mark:boss.lot_thirteen,!h6.after_given", "mark:done.st2_after,!h6.done")
     m.npc("vesper", 30, 9, "left", "if:!h6.key")
     m.npc("fizzle", 20, 11, "down")

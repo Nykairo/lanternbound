@@ -446,6 +446,42 @@ public final class Level {
 	}
 
 	/**
+	 * The nearest spot outside a box of tiles that can be walked to from (x, y), and isn't on the way out of the
+	 * isle either; where it was if there is none.
+	 */
+	public float[] outside(float x, float y, float r, int x0, int y0, int x1, int y1, List<MapData.Thing> ways) {
+		boolean[] seen = new boolean[tw * th];
+		for (MapData.Thing w : ways) {
+			for (int ty = Math.max(0, w.y() - 1); ty <= Math.min(th - 1, w.y2() + 1); ty++) {
+				for (int tx = Math.max(0, w.x() - 1); tx <= Math.min(tw - 1, w.x2() + 1); tx++) {
+					seen[ty * tw + tx] = true;
+				}
+			}
+		}
+		int from = Mth.clamp((int) (y / T), 0, th - 1) * tw + Mth.clamp((int) (x / T), 0, tw - 1);
+		seen[from] = true;
+		pathQueue.clear();
+		pathQueue.add(from);
+		while (!pathQueue.isEmpty()) {
+			int c = pathQueue.poll();
+			int cx = c % tw;
+			int cy = c / tw;
+			if (cx < x0 || cx > x1 || cy < y0 || cy > y1) {
+				return new float[] {cx * T + T / 2f, cy * T + T / 2f};
+			}
+			for (int k = 0; k < 4; k++) {
+				int nx = cx + (k == 0 ? 1 : k == 1 ? -1 : 0);
+				int ny = cy + (k == 2 ? 1 : k == 3 ? -1 : 0);
+				if (nx >= 0 && ny >= 0 && nx < tw && ny < th && !seen[ny * tw + nx] && openTile(nx, ny, r)) {
+					seen[ny * tw + nx] = true;
+					pathQueue.add(ny * tw + nx);
+				}
+			}
+		}
+		return new float[] {x, y};
+	}
+
+	/**
 	 * Where somebody who ought to be at (x, y) can stand and walk away from: right there if that works, else the
 	 * nearest spot that can be reached from the map's own entrances. Maps change between versions, and things get
 	 * put up where somebody saved their game, so a remembered place can't be trusted.

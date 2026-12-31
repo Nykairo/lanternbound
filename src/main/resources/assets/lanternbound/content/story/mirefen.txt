@@ -81,7 +81,22 @@ coil: Rare catches. Or a great deal of fishing. Either.
 coil: The line's ready. You're not.
 ~: (Reach {gold}level 24{/} before Coil rows you out to the bell.)
 
+=== drowned_bell_again
+coil: Get in.
+coil: Kept your side of the boat dry.
+! cam 25 9 0.8
+! sound wave 0.35
+~: Coil rows you out. He doesn't bother with the line this time. In the middle of the lake, the water is shivering already.
+! shake 3
+! fx splash 22 8
+! loom drowned_bell 23 8 act
+! sound bell_toll
+! shake 6
+! wait 1
+! boss drowned_bell -> drowned_bell_after
+
 === coil_row
+?flag seen.drowned_bell -> drowned_bell_again
 coil: Get in.
 ! cam 25 9 0.8
 ! sound wave 0.35

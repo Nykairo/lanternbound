@@ -330,7 +330,17 @@ sexton(worried): Humming? I wouldn't know. I'm a little hard of hearing. Mind th
 sexton: You've come about the bell, haven't you. I can see it in your face.
 ~: (A hard fight is close. Reach {gold}level 5{/} before you push Brother Sexton for the truth.)
 
+=== sexton_again
+sexton(sad): You came back up the hill. I hoped you would. I hoped you wouldn't.
+! shake 6
+! sound bell_toll
+! fx grey sexton
+! glow 1.6 B8B6C4
+sexton(angry): It hasn't stopped ringing, lamplighter! Not once! Get BACK!
+! boss sexton -> sexton_after
+
 === sexton_confront
+?flag seen.sexton -> sexton_again
 sexton(sad): You followed the hum. I suppose somebody had to.
 ! cam 48 31 0.6
 ! sound humming

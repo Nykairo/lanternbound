@@ -159,7 +159,20 @@ veiled: Do sit down, lamplighter. I'm told the soup is excellent. I'm told it's 
 ladle(worried): Supper's nearly ready, dear, but something under the table keeps growling. I'd get a bit stronger before we sit down, if I were you.
 ~: (A hard fight is close. Reach {gold}level 48{/} first.)
 
+=== gobbler_again
+ladle(worried): There you are, dear. It's had the tablecloth, both of the good candlesticks and Grumbleton's left boot. He'd like the boot back.
+! cam 22 11 0.9
+! loom gobbler 22 14 act
+! sound boss_roar
+! shake 6
+! wait 1.1
+! boss gobbler -> gobbler_after
+
+=== gobbler_retreat
+~: Something picks you up by the collar, finds out that you're mostly boots, and puts you back outside. Ladle brushes the crumbs off you. "It's a fussy eater, dear. Take it as a compliment."
+
 === ladle_supper_go
+?flag seen.gobbler -> gobbler_again
 ! flag h2.supper
 ! refresh
 ! glow 1.4 FFE0A0

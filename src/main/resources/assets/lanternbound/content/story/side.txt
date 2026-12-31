@@ -29,7 +29,18 @@ ysolde: It's stirring. I saw it lift its head. Go to the north glade, carefully.
 ~: (Reach {gold}level 15{/} before you face the Moonhart.)
 ! unflag trig.lw_glade
 
+=== moonhart_again
+! cam 20 4 0.7
+! loom moonhart 20 5
+~: The Moonhart hasn't left the glade. It looks at you for a long time, and for a moment you could swear that it's trying to remember you.
+! glow 1.4 DFE6FF
+! sound stag_call
+! shake 4
+! wait 0.6
+! boss moonhart -> moonhart_after
+
 === lw_glade_fight
+?flag seen.moonhart -> moonhart_again
 ! cam 20 4 0.7
 ! loom moonhart 20 5
 ~: The Moonhart lowers its antlers. Moonlight drips off them like water. It doesn't know you. It doesn't know anything.
@@ -98,7 +109,17 @@ lumen: it's awake. it's angry. it's in the big chamber, north. please be careful
 ~: (Reach {gold}level 25{/} before you face the Prism Heart.)
 ! unflag trig.pd_heart
 
+=== prism_heart_again
+! cam 20 4 0.7
+! glow 1.4 FFD0F0
+! loom prism_heart 20 5
+~: The great crystal has put every splinter back where it was. It turns to face you before you've had time to blink.
+! sound prism_hum
+! shake 5
+! boss prism_heart -> prism_heart_after
+
 === pd_heart_fight
+?flag seen.prism_heart -> prism_heart_again
 ! cam 20 4 0.7
 ! glow 1.4 FFD0F0
 ! loom prism_heart 20 5
@@ -161,7 +182,19 @@ tinsel: The winter workshop in your sky, if it's winter up there. Or fishing in 
 tinsel: The bell shivered last night! Winterjaw's waking. It's up the hill, west of town. Wrap up warm. Wrap up very warm.
 ~: (Walk up to the frozen hill when you're ready. The wolf will match your strength, whatever it is.)
 
+=== winterjaw_again
+! cam 8 3 0.7
+! fx frost 8 4
+! loom winterjaw 8 5
+~: The white wolf is curled up around the frozen bell again. One ear goes up. It knows the sound of your boots by now.
+! loom winterjaw act
+! sound wolf_howl
+! shake 5
+! wait 1
+! boss winterjaw -> winterjaw_after
+
 === fb_hill
+?flag seen.winterjaw -> winterjaw_again
 ! cam 8 3 0.7
 ! fx frost 8 4
 ! loom winterjaw 8 5

@@ -77,7 +77,14 @@ orrin: The stones are warm to the touch. Warm! Delva will know what comes next. 
 orrin(worried): The forge stirs, but something stirs with it. The forge spirit, angry from the cold. Grow stronger first, friend.
 ~: (Reach {gold}level 20{/} before you face the forge.)
 
+=== cold_forge_again
+orrin(worried): It's awake now, and it stays awake. I've had to put the kettle on in the other hall.
+orrin: Sit down first, if you like. The stone by the door is nearly warm.
+* Once more, then. -> orrin_go
+* Not yet. -> end_talk
+
 === orrin_forge
+?flag seen.cold_forge -> cold_forge_again
 orrin: The ore is in. The forge is ready. But something is waking inside it. The old forge spirit, mad with cold.
 orrin(worried): It will not let itself be lit without a fight. I would face it myself, but... my knees, you understand.
 * Let's light it. -> orrin_go

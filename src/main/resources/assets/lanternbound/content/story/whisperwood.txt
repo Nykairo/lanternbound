@@ -94,7 +94,19 @@ grandmother(worried): It is awake now. I can feel it, coiled in the grey grove. 
 ~: (This one is dangerous. Reach {gold}level 12{/} first.)
 ! unflag trig.ww_hollow
 
+=== hollowbark_again
+! cam 40 5 0.7
+! sound whisper 0.6
+! loom hollowbark 40 6
+~: The dead tree is still standing in the middle of the grove. It has been whispering your name, to find out what it tastes like.
+! loom hollowbark act
+! sound hollow_roar
+! shake 6
+! wait 0.9
+! boss hollowbark -> hollowbark_after
+
 === ww_hollow_fight
+?flag seen.hollowbark -> hollowbark_again
 ! cam 40 5 0.7
 ! sound whisper 0.6
 ! shake 3

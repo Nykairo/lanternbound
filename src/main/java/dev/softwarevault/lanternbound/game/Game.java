@@ -385,13 +385,18 @@ public final class Game {
 	public void continueGame(SaveGame s) {
 		int away = WelcomeBack.days(s, now());
 		String telling = s.world.telling;
+		if (telling.isEmpty()) {
+			LooseEnds.takeBack(s, script(), core.quests);
+		}
 		core.setActive(s);
 		startWorld(s);
-		LooseEnds.End untold = telling.isEmpty() ? LooseEnds.find(s, script()) : null;
+		LooseEnds.End untold = telling.isEmpty() ? LooseEnds.find(s, script(), world.story()) : null;
 		if (!telling.isEmpty()) {
 			world.goOn(telling);
 		} else if (untold != null) {
-			world.travel(untold.region(), "start");
+			if (!untold.region().equals(s.world.region)) {
+				world.travel(untold.region(), "start");
+			}
 			world.afterTravel(untold.label());
 		} else if (s.world.chapter == 0 && s.world.flags.stream().noneMatch(f -> f.startsWith("pro."))) {
 			// the game was closed before Odile had said a word

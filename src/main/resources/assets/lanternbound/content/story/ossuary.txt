@@ -56,7 +56,14 @@ ashlo: Deeper floors, or a fine score. The Warden has old eyes, but it notices.
 ashlo(worried): The Warden is awake and watching. But it would break you as you are. Grow, lamplighter. Then come back.
 ~: (Reach {gold}level 32{/} before you approach the great gate.)
 
+=== warden_again
+ashlo: The gate is still open. It doesn't close on somebody who means to come back.
+ashlo(happy): I think that the Warden was pleased. It's hard to tell, with a helmet. But it has lit a second candle.
+* I'm ready. -> ashlo_go
+* One moment. -> end_talk
+
 === ashlo_gate
+?flag seen.warden -> warden_again
 ashlo: The gate is opening. Can you hear it? Stone that hasn't moved in four hundred years.
 ashlo(worried): The Warden will test you. It isn't cruel, only old, and very sure of its duty. Be sure of yours.
 * I'm ready. -> ashlo_go

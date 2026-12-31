@@ -229,7 +229,23 @@ nan: That's the one. That'll write anything. Now walk down to the bottom of the 
 ~: (A hard fight is close. Reach {gold}level 51{/} first.)
 ! unflag trig.sb_wolf
 
+=== ink_wolf_again
+! cam 22 26 0.7
+! sound page
+! loom ink_wolf 23 26
+! fx dust 23 26
+~: The big book is open at the same page. "And the little lamplighter came back," says the voice like a scratching pen. "I do love a sequel."
+! loom ink_wolf act
+! sound boss_roar
+! shake 5
+! wait 0.8
+! boss ink_wolf -> ink_wolf_after
+
+=== ink_wolf_retreat
+~: You land on your back outside the book, with ink up to your elbows. A page turns back by itself. "That isn't how it goes," says Nan's voice, from far off. "We'll read that bit again, dearie. When you're ready."
+
 === sb_wolf_go
+?flag seen.ink_wolf -> ink_wolf_again
 ! cam 22 26 0.7
 ! sound page
 ~: At the bottom of the vale, the biggest book of all lies open on the ground. Its pages are moving, though there's no wind.

@@ -454,7 +454,7 @@ public final class Hud {
 
 	/** A long second line is broken in two rather than run off the sides. */
 	private static List<String> bannerLines(Font f, String sub, int viewW) {
-		return sub == null || sub.isEmpty() ? List.of() : f.wrap(sub, Math.min(380, viewW - 28));
+		return sub == null || sub.isEmpty() ? List.of() : f.balance(sub, Math.min(380, viewW - 28));
 	}
 
 	private void banner(Canvas g, float time, String title, String sub) {

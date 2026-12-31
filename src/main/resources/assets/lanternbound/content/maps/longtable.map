@@ -94,7 +94,7 @@ propif long_table_laid_b 39 12 h2.supper,!h2.dark,!boss.gobbler
 propif long_table_dark 39 12 h2.dark,!boss.gobbler
 propif long_table_mess 39 12 boss.gobbler,!h2.done
 propif long_table_laid_c 39 12 h2.done
-npc ladle 8 7 down mark:h2.arrived,!h2.met mark:done.st2_supper,!h2.guests_told mark:h2.seated,!h2.supper mark:boss.gobbler,!h2.seconds_given mark:done.st2_seconds,!h2.done mark:quest.t_fret_2,!fret.ladle
+npc ladle 8 7 down mark:h2.arrived,!h2.met mark:done.st2_supper,!h2.guests_told mark:h2.seated,!boss.gobbler mark:boss.gobbler,!h2.seconds_given mark:done.st2_seconds,!h2.done mark:quest.t_fret_2,!fret.ladle
 npc crumb 14 21 up at:12,14:h2.sat_crumb at:12,14:h2.seated mark:h2.inviting,!h2.inv_crumb mark:h2.done,!tale.crumb mark:done.t_crumb_1,!tale.crumb2 mark:done.t_crumb_2,!tale.crumb3 mark:done.t_crumb_3,!tale.crumb_done
 npc grumbleton 27 6 down at:26,9:h2.sat_grumbleton at:26,9:h2.seated mark:h2.inviting,!h2.inv_grumbleton
 npc hoot 20 19 down at:18,14:h2.sat_hoot at:18,14:h2.seated mark:h2.inviting,!h2.inv_hoot mark:h2.done,!tale.recipes mark:done.t_recipe_1,!tale.recipes2 mark:done.t_recipe_2,!tale.recipes_done mark:quest.t_lark_1,!choir.hoot

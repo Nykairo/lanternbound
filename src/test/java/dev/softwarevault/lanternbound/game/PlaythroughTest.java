@@ -71,6 +71,7 @@ class PlaythroughTest {
 		java.util.Set<String> played = java.util.concurrent.ConcurrentHashMap.newKeySet();
 		dev.softwarevault.lanternbound.game.story.ScriptRunner.watcher = played::add;
 		GameBot bot = new GameBot(p);
+		bot.careful = true;
 		bot.newStory(0, "Wren", false, null);
 		bot.settle();
 		assertTrue(bot.save().hero.look.ownSkin, "a new hero wears the player's skin");
@@ -159,6 +160,141 @@ class PlaythroughTest {
 		assertTrue(bot.timesLeft > 60, "left only " + bot.timesLeft + " times");
 	}
 
+	/**
+	 * Fights that begin by themselves where somebody walks in: whoever leaves one stands outside again, nothing begins
+	 * while they stand there, and it begins once more when they walk back in, with a shorter scene than before.
+	 */
+	@Test
+	void aFightThatWasLeftBeginsAgainWhenYouWalkBackIn() throws Exception {
+		int fights = 0;
+		for (var region : dev.softwarevault.lanternbound.game.data.Regions.all()) {
+			for (var t : dev.softwarevault.lanternbound.game.scene.WorldScene.map(region.id()).things) {
+				if (!t.type().equals("trigger") || !t.extra().contains("!boss.")) {
+					continue;
+				}
+				GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-back-in"), ME, "Skyfolk"));
+				bot.newStory(0, "Wren", false, null);
+				bot.settle();
+				afterTheMorning(bot);
+				SaveGame s = bot.save();
+				s.hero.level = 90;
+				for (String f : t.extra().split(",")) {
+					if (f.startsWith("!")) {
+						s.world.flags.remove(f.substring(1));
+					} else {
+						s.world.flags.add(f);
+					}
+				}
+				s.world.flags.removeIf(f -> f.startsWith("seen."));
+				s.world.flags.remove("trig." + t.id());
+				bot.goTo(region.id());
+				int[] pages = new int[2];
+				for (int time = 0; time < 2; time++) {
+					bot.place((t.x() + t.x2() + 1) * 8f, (t.y() + t.y2() + 1) * 8f, dev.softwarevault.lanternbound.game.entity.Actor.UP);
+					for (int i = 0; i < 9000 && !bot.world().inArena(); i++) {
+						if (bot.top() instanceof dev.softwarevault.lanternbound.game.scene.DialogScene) {
+							bot.press(Button.CONFIRM);
+							pages[time]++;
+						}
+						bot.tick();
+					}
+					String where = t.id() + " in " + region.id() + ", time " + (time + 1);
+					assertTrue(bot.world().inArena(), "the fight begins: " + where);
+					fights++;
+					bot.world().arena().forfeit(bot.world());
+					bot.settle();
+					var h = bot.level().hero;
+					int tx = (int) (h.x / 16), ty = (int) (h.y / 16);
+					assertTrue(tx < t.x() || tx > t.x2() || ty < t.y() || ty > t.y2(), "outside again: " + where);
+					bot.ticks(200);
+					assertTrue(!bot.world().inArena() && bot.top() == bot.world(), "nothing begins while standing there: " + where);
+				}
+				assertTrue(pages[1] <= pages[0], t.id() + ": the second time takes longer, " + pages[1] + " pages after " + pages[0]);
+			}
+		}
+		assertTrue(fights >= 32, "only " + fights + " fights");
+	}
+
+	/** What an older version cut off is taken back, and what has come to its end stays as it is. */
+	@Test
+	void onlyWhatWasCutOffIsTakenBack() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-back"), ME, "Skyfolk"));
+		bot.newStory(0, "Wren", false, null);
+		bot.settle();
+		SaveGame s = bot.save();
+		var quests = bot.core.quests;
+		var script = bot.game.script();
+		assertEquals(Set.of(), dev.softwarevault.lanternbound.game.content.LooseEnds.takeBack(s, script, quests), "nothing has been cut off");
+		// begun, but the talk never got to its quest
+		s.world.flags.addAll(java.util.List.of("h8.shift_given", "tale.tock", "h8.met"));
+		s.world.flags.add("done.st2_mill");
+		assertEquals(Set.of("h8.shift_given", "tale.tock"), dev.softwarevault.lanternbound.game.content.LooseEnds.takeBack(s, script, quests));
+		assertTrue(!bot.flag("h8.shift_given") && bot.flag("h8.met"), "only what was cut off is gone");
+		// with the quest in the log, or done, it all happened the way it should
+		s.world.flags.addAll(java.util.List.of("h8.shift_given", "tale.tock"));
+		s.quests.accept(quests.get("st2_shift"), bot.core.sky(), bot.game.now());
+		s.world.flags.add("done.t_tock_1");
+		assertEquals(Set.of(), dev.softwarevault.lanternbound.game.content.LooseEnds.takeBack(s, script, quests));
+	}
+
+	/** The long side stories for somebody who closes the game in the middle of talks, chases, races and last rounds. */
+	@Test
+	void theLongStoriesForSomebodyWhoKeepsLeaving() throws Exception {
+		for (boolean forgetful : new boolean[] {false, true}) {
+			int left = 0;
+			for (dev.softwarevault.lanternbound.game.content.Sagas.Saga saga : dev.softwarevault.lanternbound.game.content.Sagas.big()) {
+				GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-restless-saga"), ME, "Skyfolk"));
+				bot.newStory(0, "Wren", false, null);
+				bot.settle();
+				afterTheMorning(bot);
+				bot.save().quests.active.clear();
+				bot.restless = 11;
+				bot.forgetful = forgetful;
+				bot.play(saga);
+				left += bot.timesLeft;
+			}
+			System.out.println("    " + (forgetful ? "an older version " : "") + "left in the middle of the long stories " + left + " times");
+			assertTrue(left > 40, "left only " + left + " times");
+		}
+	}
+
+	/**
+	 * The same with saves like those from before 1.6, which don't know what they are in the middle of: whatever was
+	 * cut off has to be there again from its beginning.
+	 */
+	@Test
+	void theStoryForSomebodyWhoKeptLeavingAnOlderVersion() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-forgetful"), ME, "Skyfolk"));
+		bot.newStory(0, "Wren", false, null);
+		bot.restless = 23;
+		bot.forgetful = true;
+		bot.settle();
+		bot.playUntil("ending");
+		bot.playUntil("epi.home");
+		bot.playUntil("night");
+		bot.playUntil("morning");
+		System.out.println("    left an older version in the middle of something " + bot.timesLeft + " times");
+		assertTrue(bot.timesLeft > 60, "left only " + bot.timesLeft + " times");
+	}
+
+	/** Somebody who loses every great fight the first time and leaves, or walks out of it: there has to be a second time. */
+	@Test
+	void theStoryForSomebodyWhoRunsFromEveryFight() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-timid"), ME, "Skyfolk"));
+		bot.newStory(0, "Wren", false, null);
+		bot.timid = true;
+		bot.settle();
+		bot.playUntil("ending");
+		bot.playUntil("side stories", () -> bot.save().world.flags.containsAll(
+				java.util.List.of("side.moon_done", "side.prism_done", "side.frost_done")));
+		bot.playUntil("epi.home");
+		bot.playUntil("night");
+		bot.playUntil("morning");
+		System.out.println("    ran from " + bot.fled);
+		bot.notes.forEach(n -> System.out.println("    note " + n));
+		assertTrue(bot.fled.size() >= 26, "ran from only " + bot.fled.size());
+	}
+
 	/** Saves from before 1.6 in which a great foe was beaten and its ending never heard. */
 	@Test
 	void anEndingNobodyHeardIsToldAfterAll() throws Exception {
@@ -190,6 +326,7 @@ class PlaythroughTest {
 			for (dev.softwarevault.lanternbound.game.content.Sagas.Saga saga : dev.softwarevault.lanternbound.game.content.Sagas.big()) {
 				TestPlatform p = new TestPlatform(Files.createTempDirectory("lb-saga"), ME, "Skyfolk");
 				GameBot bot = new GameBot(p);
+				bot.careful = true;
 				bot.newStory(0, "Wren", false, null);
 				bot.settle();
 				afterTheMorning(bot);

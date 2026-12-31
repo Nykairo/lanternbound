@@ -123,7 +123,21 @@ fret: It wants you to be afraid. That's all it ever wants. Don't let it.
 ~: (A hard fight is close. Reach {gold}level 66{/} first.)
 ! unflag trig.wh_wolf
 
+=== wolf_at_three_again
+! herowalk 21 22
+! heroface down
+! sound whisper 0.7
+! loom wolf_at_three 21 29
+! cam wolf_at_three 0.6
+~: The shape is still walking up and down by the gate. "You again," it says, in your own voice. "What if you lose again? What if you always do?"
+* Then I'll come back again. -> wh_wolf_fight
+* What if I don't? -> wh_wolf_fight
+
+=== wolf_at_three_retreat
+~: You're sitting against the fence, and it's still three. Fret has put a blanket round you, and is reading out everything that could have gone worse. It's a long list. None of it happened.
+
 === wh_wolf_go
+?flag seen.wolf_at_three -> wolf_at_three_again
 ! herowalk 21 22
 ! heroface down
 ! sound whisper 0.7

@@ -80,7 +80,17 @@ talon: Hunt, lamplighter. Up there, in your world. Beasts with teeth, and the bi
 talon: You smell of the hunt, but not enough of it. Grow a little first. I want a fair fight, and so do my hunters.
 ~: (A hard fight is close. Reach {gold}level 56{/} first.)
 
+=== lady_talon_again
+talon(happy): You lost, you left, and you came back. Most hunters only ever manage the first two.
+talon: Again, then.
+! sound boss_roar
+! boss lady_talon -> lady_talon_after
+
+=== lady_talon_retreat
+~: She lets you go. That's the worst part of it. "Loud," says Lady Talon, from somewhere above you. "Slow. And still standing. Eat something, and come back."
+
 === talon_trial_go
+?flag seen.lady_talon -> lady_talon_again
 talon: You smell of the hunt. Good. You smell like you have been somewhere and done something.
 talon: Now. The trial. Every hunter in this wood has faced me once. Not one has won.
 talon(happy): I am looking forward to this. Do not disappoint me.

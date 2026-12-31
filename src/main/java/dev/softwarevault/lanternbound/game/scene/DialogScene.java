@@ -57,6 +57,9 @@ public final class DialogScene extends Scene {
 	/** Pages turned in this talk so far; a long one is worth a word about the key. */
 	private int turned;
 	private static final String HURRIED = "used.hurry";
+	/** On how many pages that word has stood by now. After a while it has been read, or it never will be. */
+	private static int told;
+	private static final int TELL = 16;
 	/** How wide the words were wrapped, to notice when the window changes size. */
 	private int wrapW;
 	private int choice;
@@ -231,6 +234,11 @@ public final class DialogScene extends Scene {
 		muteBlips = 1.1f;
 	}
 
+	/** Whether there is a word about the key in the corner of this page. */
+	private boolean hinting() {
+		return turned >= 5 && game.save() != null && !game.save().world.flags.contains(HURRIED);
+	}
+
 	// --- per tick -------------------------------------------------------------------
 
 	@Override
@@ -305,6 +313,10 @@ public final class DialogScene extends Scene {
 		if (!revealed) {
 			reveal = pageLength;
 			return;
+		}
+		if (hinting() && ++told >= TELL) {
+			told = 0;
+			game.save().world.flags.add(HURRIED);
 		}
 		turned++;
 		if (!lastPage()) {
@@ -491,7 +503,7 @@ public final class DialogScene extends Scene {
 		} else if (revealed && (line.options().isEmpty() || !lastPage())) {
 			float bob = (float) Math.sin(game.time() * 5) * 1.5f;
 			g.sprite(game.atlas().get("ui.next"), r[0] + r[2] - 13, r[1] + r[3] - (scale > 1 ? 8 : 11) + Math.round(bob), 1, Canvas.WHITE);
-			if (turned >= 5 && !game.save().world.flags.contains(HURRIED)) {
+			if (hinting()) {
 				String tip = "Hold " + game.input().key(Button.INTERACT) + " to hurry";
 				f.draw(g, tip, r[0] + r[2] - 18 - f.width(tip), r[1] + r[3] - (scale > 1 ? 10 : 12), Colors.TEXT_FAINT);
 			}

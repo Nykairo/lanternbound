@@ -217,11 +217,22 @@ public final class Npc extends Entity {
 		}
 	}
 
-	/** Drifts along a little behind whoever it follows, and catches up if left far behind. */
+	/** Which side of whoever it follows it is on: -1 left, 1 right. */
+	private int side;
+
+	/**
+	 * Drifts along at the side of whoever it follows, and catches up if left far behind. Never in front of them:
+	 * somebody who walks beside you all night shouldn't stand in the way of the view.
+	 */
 	private void tagAlong(Level level, float dt) {
-		int f = follow instanceof Actor a ? a.facing : Actor.DOWN;
-		float tx = follow.x - Actor.dirX(f) * 16 + (float) Math.sin(clock * 0.9f) * 6;
-		float ty = follow.y - Actor.dirY(f) * 10 + 3;
+		float ahead = follow.x - follow.prevX;
+		if (Math.abs(ahead) > 0.2f) {
+			side = ahead > 0 ? -1 : 1;
+		} else if (side == 0) {
+			side = x < follow.x ? -1 : 1;
+		}
+		float tx = follow.x + side * (17.5f + (float) Math.sin(clock * 0.9f) * 1.5f);
+		float ty = follow.y - 1 + (float) Math.sin(clock * 1.3f) * 1.5f;
 		float dx = tx - x;
 		float dy = ty - y;
 		float d = (float) Math.sqrt(dx * dx + dy * dy);

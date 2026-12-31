@@ -134,7 +134,23 @@ hoar: There. Now go to the far shore, by the last brazier. That moth will come d
 ~: (A hard fight is close. Reach {gold}level 69{/} first.)
 ! unflag trig.rg_moth
 
+=== hoarwing_again
+! cam 40 20 0.7
+! sound rime
+! loom hoarwing 40 21
+~: On the far shore it's snowing upwards. That's only Hoarwing, coming down to meet you. "NOBODY COMES BACK," it says. "THE COLD SEES TO THAT."
+! loom hoarwing act
+! sound boss_roar
+! shake 6
+! fx frost 40 21
+! wait 0.9
+! boss hoarwing -> hoarwing_after
+
+=== hoarwing_retreat
+~: You slide backwards across the ice, for a very long way. "You've gone blue, dear," says Old Hoar, who knows about blue. "It doesn't suit you. Get warm first."
+
 === rg_moth_go
+?flag seen.hoarwing -> hoarwing_again
 ! cam 40 20 0.7
 ! sound rime
 ! loom hoarwing 40 21

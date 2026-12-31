@@ -57,7 +57,20 @@ young_odile: The Unwound. It eats time. It's been eating mine. Please be careful
 ~: (Reach {gold}level 40{/} before you face what lives in the tear.)
 ! unflag trig.sm_tear
 
+=== unwound_again
+! cam 10 4 0.7
+! shake 3
+! glow 1.4 C8A8FF
+! loom unwound 10 6
+~: The tear opens again. As far as the creature inside it knows, you've never been here before. Or you never left.
+! loom unwound act
+! sound unwound_tick
+! shake 6
+! wait 1
+! boss unwound -> unwound_after
+
 === sm_tear_fight
+?flag seen.unwound -> unwound_again
 ! cam 10 4 0.7
 ! shake 3
 ! glow 1.4 C8A8FF

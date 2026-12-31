@@ -477,6 +477,8 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 			}
 			case "boss" -> {
 				runner.stop();
+				// the second time the two of them know each other, and it needs no long scene any more
+				setFlag("seen." + a[0]);
 				world.startArena(new BossArena(a[0], cmd.target()));
 				return false;
 			}

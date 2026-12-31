@@ -66,7 +66,7 @@ public final class ConfirmScene extends Scene {
 	private int[] rect() {
 		int w = 230;
 		if (lines == null) {
-			lines = game.font().wrap(question, w - 24);
+			lines = game.font().balance(question, w - 24);
 		}
 		int h = 44 + lines.size() * Font.LINE;
 		return new int[] {(game.viewWidth() - w) / 2, (game.viewHeight() - h) / 2, w, h};

@@ -278,6 +278,9 @@ public final class WorldScene extends Scene {
 			}
 		}
 		sun = null;
+		if (save.world.telling.isEmpty() && game.find(DialogScene.class) == null) {
+			reopen();
+		}
 		refreshNpcs();
 		// signs, gates and chests stand now, so this is the time to see where there is room for the hero
 		float[] open = level.openSpot(hx, hy, hero.radius);
@@ -814,7 +817,48 @@ public final class WorldScene extends Scene {
 			level.snapCamera();
 			startMusic();
 		}
+		for (MapData.Thing t : reopen()) {
+			stepBack(t);
+		}
 		refreshNpcs();
+	}
+
+	/**
+	 * A place where a scene begins by itself is used up once somebody has walked into it. But when what it is
+	 * for hasn't happened (a fight that was lost or left, a scene cut short by an older version), it has to be
+	 * there again the next time, or the way on would be gone for good.
+	 *
+	 * @return the places that are open again
+	 */
+	private List<MapData.Thing> reopen() {
+		List<MapData.Thing> open = new ArrayList<>();
+		for (MapData.Thing t : triggers) {
+			if (!t.extra().isEmpty() && story.allFlags(t.extra()) && game.save().world.flags.remove("trig." + t.id())) {
+				open.add(t);
+			}
+		}
+		return open;
+	}
+
+	/** Out of such a place, so that nothing begins again before somebody walks back in. */
+	private void stepBack(MapData.Thing t) {
+		Hero h = level == null ? null : level.hero;
+		if (h == null || !inside(h, t)) {
+			return;
+		}
+		float cx = h.x;
+		float cy = h.y;
+		float[] p = level.outside(h.x, h.y, h.radius, t.x() - 1, t.y() - 1, t.x2() + 1, t.y2() + 1, exits);
+		h.x = h.prevX = p[0];
+		h.y = h.prevY = p[1];
+		h.facing = Math.abs(cx - h.x) > Math.abs(cy - h.y) ? cx > h.x ? Actor.RIGHT : Actor.LEFT : cy > h.y ? Actor.DOWN : Actor.UP;
+		level.snapCamera();
+	}
+
+	private static boolean inside(Hero h, MapData.Thing t) {
+		int tx = (int) (h.x / Level.T);
+		int ty = (int) (h.y / Level.T);
+		return tx >= t.x() && tx <= t.x2() && ty >= t.y() && ty <= t.y2();
 	}
 
 	public void enemyKilled(Enemy e) {
@@ -1263,11 +1307,8 @@ public final class WorldScene extends Scene {
 	}
 
 	private void checkTriggers(Hero hero) {
-		int tx = (int) (hero.x / Level.T);
-		int ty = (int) (hero.y / Level.T);
 		for (MapData.Thing t : triggers) {
-			boolean inside = tx >= t.x() && tx <= t.x2() && ty >= t.y() && ty <= t.y2();
-			if (!inside) {
+			if (!inside(hero, t)) {
 				insideTriggers.remove(t.id());
 				continue;
 			}

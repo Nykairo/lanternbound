@@ -99,7 +99,22 @@ tock: The heart, at the far end. Follow the warm. Mind the ribs.
 ~: (A hard fight is close. Reach {gold}level 61{/} first.)
 ! unflag trig.bl_heart
 
+=== gulp_again
+! cam 35 23 0.7
+! loom gulp 35 25
+~: The heart is still beating at the far end, with {sun} in the middle of it, a little dimmer than before. When it sees you, it does its very best to shine.
+pip(angry): Pip!
+! loom gulp act
+! sound boss_roar
+! shake 7
+! wait 1
+! boss gulp -> gulp_after
+
+=== gulp_retreat
+~: The belly heaves, and you roll all the way back between the ribs. Tock looks up from his very small desk. "It does that," he says. "You get used to getting up."
+
 === bl_heart_go
+?flag seen.gulp -> gulp_again
 ! cam 35 23 0.7
 ! loom gulp 35 25
 ~: At the far end of the belly, the walls pulse. In the middle of them, held in the heart of the Gulp like a stone in a peach, is {sun}, dim and frightened, with a tiny furious spark stuck to its side.

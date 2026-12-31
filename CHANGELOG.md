@@ -1,5 +1,69 @@
 # Changelog
 
+## 1.6.0: Everybody Has a Story
+
+The story is the one you know, told a good deal better, and there is a lot more around it.
+Your saves carry on where they are.
+
+**Five long side stories**
+
+- *The Goose Post*, *Ama's Last Round*, *The Isle Nobody Remembers*, *The Ones Who Stood Still*
+  and *Names in the Brass*: 46 parts that go on for a good while and look behind the main
+  story without changing anything in it. They begin when somebody has something on their mind.
+- They bring people of their own, chases, puzzles, last rounds with six old lamplighters, five
+  new songs, a great foe that takes your name to pieces, and an isle that is on no map.
+- **A Stories page** in the menu: what has happened, what comes next and who is waiting. The
+  world map shows where somebody has something to say.
+- **A letter a day**, once there is somebody to bring it. 61 of them have been written.
+
+**The same story, told better**
+
+- People act while they talk: they walk over, get a fright, look away, run. The camera goes
+  along, with black bars for the big moments, and the great foes step into their own scenes.
+- Every chapter begins with a card of its isle, and 26 moments are painted as whole pictures.
+- Where a lantern has gone out the isle is grey and hushed now. Light it and watch the colour,
+  the animals and the people come back.
+- The second half has been built again from the ground up: a mill on strike, a whale the size
+  of a village, birds in rows, hunters round their fire. The Hush, Lot Thirteen, the Gulp, the
+  Night-Mare and Hoarwing look like the story says they do.
+- **Nothing gets lost.** Close the game in the middle of a talk and it goes on from there.
+- Odile keeps notes for you when you have been away for a while.
+
+**The isles**
+
+- 26 kinds of animals and four of butterflies, and people who only pass by.
+- Every isle has its own air (straw over the fields, letters over the storybook, mist, cloud
+  shadows, light through the leaves) and its own sound.
+- Faces can be seen in the dark.
+
+**Fights**
+
+- **65 places to patrol**, never the same one twice running. Foes walk round things instead of
+  against them, and halfway through something may turn up that nobody planned for.
+- **A roll at the very last moment**, right through a blow, slows time for a blink, and your
+  next swing lands much harder.
+- Lose to a great foe and you are told what to do differently. Whoever comes back for a second
+  try gets a short scene of their own instead of the long one again.
+- The longest fights are shorter and sharper.
+
+**Comfort**
+
+- Hold E or Enter to hurry through a talk. It stops at every question.
+- Pin a quest in the log and it stays on Minecraft's screen.
+- Music and sounds have a volume of their own.
+- A little book on the title page says what is new, until you have read it.
+
+**Fixed**
+
+- **The way on is always there.** Leaving a great fight from the pause menu, losing one on the
+  Night Road without trying again at once, or closing the game at the wrong moment of a talk
+  could close the way on for good. All of it can be done again now, and a save in which that
+  has happened already is put right when you open it.
+- The sun walks beside you instead of in front of you.
+- Large letters no longer run out of room, and long story names fit their page.
+- The lanterns on the title page keep out of the title.
+- Pictures nobody is looking at leave the graphics card's memory again.
+
 ## 1.5.0: Made to Measure
 
 Quests know who they are talking to now. The mod works together with the SkyBlock API, which

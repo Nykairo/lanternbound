@@ -43,7 +43,22 @@ sun(worried): She's waiting at the gate. I want to talk to her first. Before any
 ~: (A hard fight is close. Reach {gold}level 75{/} first.)
 ! unflag trig.db_gate
 
+=== nocturne_again
+! loom nocturne 34 14
+! cam nocturne 0.6
+nocturne: You got up again. I rather thought that you would.
+nocturne(sad): Every hour you lose is one more hour for me, you know. You could take a little longer over it.
+! loom nocturne act
+! sound boss_roar
+! shake 8
+! wait 1.1
+! boss nocturne -> nocturne_after
+
+=== nocturne_retreat
+~: She folds one wing around you, almost gently, and sets you down at the bottom of the road. Nobody says anything. Ladle hands you a bun. Up by the gate, the Night waits. She's had a lot of practice.
+
 === db_gate_go
+?flag seen.nocturne -> nocturne_again
 ! flag h12.gathered
 ! flag away.odile
 ! refresh

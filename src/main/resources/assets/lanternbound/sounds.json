@@ -1,4 +1,104 @@
 {
+ "amb_bell": {
+  "sounds": [
+   "lanternbound:sfx/amb_bell"
+  ]
+ },
+ "amb_birds": {
+  "sounds": [
+   "lanternbound:sfx/amb_birds"
+  ]
+ },
+ "amb_birds_far": {
+  "sounds": [
+   "lanternbound:sfx/amb_birds_far"
+  ]
+ },
+ "amb_cave": {
+  "sounds": [
+   "lanternbound:sfx/amb_cave"
+  ]
+ },
+ "amb_crickets": {
+  "sounds": [
+   "lanternbound:sfx/amb_crickets"
+  ]
+ },
+ "amb_crowd": {
+  "sounds": [
+   "lanternbound:sfx/amb_crowd"
+  ]
+ },
+ "amb_drip": {
+  "sounds": [
+   "lanternbound:sfx/amb_drip"
+  ]
+ },
+ "amb_frogs": {
+  "sounds": [
+   "lanternbound:sfx/amb_frogs"
+  ]
+ },
+ "amb_glass": {
+  "sounds": [
+   "lanternbound:sfx/amb_glass"
+  ]
+ },
+ "amb_hearth": {
+  "sounds": [
+   "lanternbound:sfx/amb_hearth"
+  ]
+ },
+ "amb_ice": {
+  "sounds": [
+   "lanternbound:sfx/amb_ice"
+  ]
+ },
+ "amb_lava": {
+  "sounds": [
+   "lanternbound:sfx/amb_lava"
+  ]
+ },
+ "amb_leaves": {
+  "sounds": [
+   "lanternbound:sfx/amb_leaves"
+  ]
+ },
+ "amb_machine": {
+  "sounds": [
+   "lanternbound:sfx/amb_machine"
+  ]
+ },
+ "amb_owl": {
+  "sounds": [
+   "lanternbound:sfx/amb_owl"
+  ]
+ },
+ "amb_paper": {
+  "sounds": [
+   "lanternbound:sfx/amb_paper"
+  ]
+ },
+ "amb_sleeper": {
+  "sounds": [
+   "lanternbound:sfx/amb_sleeper"
+  ]
+ },
+ "amb_ticks": {
+  "sounds": [
+   "lanternbound:sfx/amb_ticks"
+  ]
+ },
+ "amb_water": {
+  "sounds": [
+   "lanternbound:sfx/amb_water"
+  ]
+ },
+ "amb_wind": {
+  "sounds": [
+   "lanternbound:sfx/amb_wind"
+  ]
+ },
  "anvil": {
   "sounds": [
    "lanternbound:sfx/anvil"

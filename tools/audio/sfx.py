@@ -914,3 +914,4 @@ def _forge_wake():
 # the Night Road's sounds and every boss's own move live next door; they add themselves to RECIPES
 import nightsfx  # noqa: E402,F401
 import sagasfx  # noqa: E402,F401
+import ambience  # noqa: E402,F401  the isles on their own

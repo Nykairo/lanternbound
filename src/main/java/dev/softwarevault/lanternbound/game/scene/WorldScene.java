@@ -61,6 +61,7 @@ public final class WorldScene extends Scene {
 	private final Hud hud;
 	private final Sideshow side;
 	private final Locals locals = new Locals(this);
+	private final Soundscape soundscape = new Soundscape(this);
 	private final Pursuit pursuit;
 	private Arena arena;
 	private Level overworld;
@@ -298,6 +299,7 @@ public final class WorldScene extends Scene {
 		level.tick(0);
 		side.dress(level);
 		locals.dress(level, regionId);
+		soundscape.arrive();
 		level.tick(0);
 		level.snapCamera();
 		placeLucky();
@@ -988,6 +990,7 @@ public final class WorldScene extends Scene {
 		side.tick(onTop && arena == null && pendingScript == null, dt);
 		if (arena == null) {
 			locals.tick(dt);
+			soundscape.tick(level, game.top() instanceof VisionScene || game.top() instanceof TitleCardScene || game.top() instanceof FadeScene, dt);
 		}
 		if (onTop && arena == null && pendingScript == null) {
 			pursuit.tick(dt);

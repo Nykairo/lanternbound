@@ -129,4 +129,49 @@ class LocalsTest {
 			}
 		}
 	}
+
+	/** A bird, a drop, a mill: every isle can be told by its sound, and where it's still hushed there is only the wind. */
+	@Test
+	void everyIsleHasASoundOfItsOwn() throws Exception {
+		GameBot bot = bot();
+		String list;
+		try (var in = LocalsTest.class.getResourceAsStream("/assets/lanternbound/sounds.json")) {
+			list = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		}
+		List<String> all = new ArrayList<>();
+		Regions.all().forEach(r -> all.add(r.id()));
+		Regions.rooms().forEach(r -> all.add(r.id()));
+		for (String id : all) {
+			region(bot, id, "lit." + id, "h8.levers", "wick.lit");
+			bot.settle();
+			bot.audio.sounds.clear();
+			for (int i = 0; i < 60 * 60 && bot.top() == bot.world(); i++) {
+				bot.tick();
+			}
+			int heard = 0;
+			for (Map.Entry<String, Integer> e : bot.audio.sounds.entrySet()) {
+				assertTrue(list.contains("\"" + e.getKey() + "\""), id + ": no sound called " + e.getKey());
+				heard += e.getKey().startsWith("amb_") ? e.getValue() : 0;
+			}
+			assertTrue(heard >= 4 && heard <= 14, id + " makes " + heard + " sounds a minute: " + bot.audio.sounds);
+		}
+		// before the lantern burns
+		int quiet = 0;
+		for (String id : all) {
+			region(bot, id);
+			bot.settle();
+			if (!bot.level().hushed()) {
+				continue;
+			}
+			quiet++;
+			bot.audio.sounds.clear();
+			for (int i = 0; i < 60 * 60 && bot.top() == bot.world(); i++) {
+				bot.tick();
+			}
+			for (String sound : bot.audio.sounds.keySet()) {
+				assertTrue(!sound.startsWith("amb_") || sound.equals("amb_wind"), id + " is hushed, but there is " + sound);
+			}
+		}
+		assertTrue(quiet >= 8, "only " + quiet + " isles are hushed to begin with");
+	}
 }

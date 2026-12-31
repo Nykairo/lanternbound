@@ -148,7 +148,7 @@ class HeroItemsTest {
 		data.bag.clear();
 		data.give("ember_tonic", 6);
 		data.give("hearty_stew", 4);
-		data.give("honey_bread", 4);
+		data.give("honey_bread", 9); // more than anybody can eat in twelve seconds
 		data.give("ladle_pie", 1);
 		data.quickItem = "ember_tonic";
 		bot.save().world.flags.add("boss.sexton");

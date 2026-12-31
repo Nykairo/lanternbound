@@ -27,6 +27,8 @@ public final class ScriptRunner {
 	private String label;
 	private int index;
 	private Script.Say current;
+	/** The command that is being waited for shows something: whoever leaves in the middle of it sees it again. */
+	private boolean showing;
 	private boolean waiting;
 	private boolean finished;
 	private int guard;
@@ -39,6 +41,46 @@ public final class ScriptRunner {
 
 	public String label() {
 		return label;
+	}
+
+	/**
+	 * Where it is, as a few words that go into the save: the label, the number of the line, and what that
+	 * line says, boiled down to a number. Empty when there is nothing left to tell.
+	 */
+	public String place() {
+		if (finished) {
+			return "";
+		}
+		int at = current != null || waiting && showing ? index - 1 : index;
+		return label + " " + at + " " + said(lines, at);
+	}
+
+	private static int said(List<Script.Line> lines, int at) {
+		return at >= 0 && at < lines.size() && lines.get(at) instanceof Script.Say s ? s.text().hashCode() : 0;
+	}
+
+	/**
+	 * Goes on from a {@link #place()}, or null when that label is gone. Should the story have been rewritten in
+	 * the meantime, it looks for the same words, and starts the label over if they aren't there any more.
+	 */
+	public static ScriptRunner from(Script script, Host host, String place) {
+		String[] a = place.split(" ");
+		if (a.length != 3 || !script.has(a[0])) {
+			return null;
+		}
+		ScriptRunner r = new ScriptRunner(script, host, a[0]);
+		int at = Integer.parseInt(a[1]);
+		int words = Integer.parseInt(a[2]);
+		if (at < 0 || at > r.lines.size() || said(r.lines, at) != words) {
+			at = 0;
+			for (int i = 0; i < r.lines.size() && words != 0; i++) {
+				if (said(r.lines, i) == words) {
+					at = i;
+				}
+			}
+		}
+		r.index = at;
+		return r;
 	}
 
 	public boolean finished() {
@@ -111,6 +153,7 @@ public final class ScriptRunner {
 					}
 					if (host.command(this, cmd)) {
 						waiting = true;
+						showing = List.of("vision", "title", "letter").contains(cmd.name());
 						return;
 					}
 				}

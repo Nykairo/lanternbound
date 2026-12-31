@@ -39,7 +39,7 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly");
 	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
@@ -162,7 +162,7 @@ class ContentTest {
 	}
 
 	/** Visions run on their own little host that only knows pictures, sounds and pauses. */
-	private static final Set<String> VISION_COMMANDS = Set.of("image", "sound", "wait", "end", "now", "air", "layer");
+	private static final Set<String> VISION_COMMANDS = Set.of("image", "sound", "wait", "end", "now", "air", "layer", "dark");
 
 	private void checkCommand(String where, Script.Cmd cmd) {
 		String[] a = cmd.args();
@@ -171,7 +171,7 @@ class ContentTest {
 		if (vision) {
 			check(VISION_COMMANDS.contains(cmd.name()), where + ": !" + cmd.name() + " can't be used inside a vision");
 		} else {
-			check(!Set.of("image", "now", "air", "layer").contains(cmd.name()), where + ": !" + cmd.name() + " only works inside a vision");
+			check(!Set.of("image", "now", "air", "layer", "dark").contains(cmd.name()), where + ": !" + cmd.name() + " only works inside a vision");
 		}
 		if (cmd.name().equals("image")) {
 			check(a.length == 1 && dev.softwarevault.lanternbound.game.gfx.Atlas.load().find("vision." + a[0]) != null,
@@ -221,7 +221,14 @@ class ContentTest {
 			case "boss" -> check(a.length == 1 && Bosses.exists(a[0]), where + ": !boss unknown boss");
 			case "shop" -> check(a.length == 1 && Shops.exists(a[0]), where + ": !shop unknown shop");
 			case "vision" -> check(a.length == 1 && script.has("vision_" + a[0]), where + ": !vision without a vision_ label");
-			case "face", "emote", "walk", "hide", "show" -> check(a.length >= 1 && Npcs.exists(a[0]), where + ": unknown npc in !" + cmd.name());
+			case "face", "emote", "walk", "hide", "show" -> check(a.length >= 1 && (Npcs.exists(a[0]) || cmd.name().equals("emote") && a[0].equals("hero")), where + ": unknown npc in !" + cmd.name());
+			case "fly" -> {
+				boolean ok = a.length > 2 && dev.softwarevault.lanternbound.game.entity.Fx.flies(a[0]);
+				int from = !ok ? 0 : a[1].equals("sky") ? 2 : spot(a, 1);
+				int to = from == 0 || from >= a.length ? 0 : a[from].equals("sky") ? from + 1 : spot(a, from);
+				check(to > 0 && (a.length == to || a.length == to + 1 && a[to].matches("\\d(\\.\\d+)?")) && !(a[1].equals("sky") && a[from].equals("sky")),
+						where + ": !fly WHAT FROM TO [SECONDS]");
+			}
 			case "title" -> check(a.length >= 2, where + ": !title needs a title and a subtitle");
 			case "choice" -> check(a.length == 2, where + ": !choice KEY VALUE");
 			case "secret" -> check(a.length == 1 && Secrets.exists(a[0]), where + ": !secret with no such secret");

@@ -199,6 +199,9 @@ public final class Core {
 			return;
 		}
 		active.lastPlayed = platform.now();
+		if (game != null) {
+			game.noteTelling(active);
+		}
 		if (immediate) {
 			try {
 				store.saveNow(active);

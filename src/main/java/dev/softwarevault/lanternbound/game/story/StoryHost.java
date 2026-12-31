@@ -505,6 +505,10 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				}
 			}
 			case "emote" -> {
+				if (a[0].equals("hero")) {
+					level.hero.emote(a[1], 1.6f);
+					game.audio().play("emote", 0.5f, 1.1f);
+				}
 				Npc npc = level.npc(a[0]);
 				if (npc != null) {
 					npc.emote(a[1], 1.6f);
@@ -545,6 +549,24 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 			case "fx" -> {
 				float[] p = spot(level, a, 1);
 				effect(level, a[0], p[0], p[1]);
+			}
+			case "fly" -> {
+				// fly WHAT FROM TO [SECONDS]; the sky is a place too, high above the other end
+				boolean down = a[1].equals("sky");
+				float[] from = down ? null : spot(level, a, 1);
+				int next = down ? 2 : (int) from[2];
+				boolean up = a[next].equals("sky");
+				float[] to = up ? null : spot(level, a, next);
+				next = up ? next + 1 : (int) to[2];
+				if (down) {
+					from = new float[] {to[0] + 90, to[1] - 230};
+				} else if (up) {
+					to = new float[] {from[0] - 60, from[1] - 230};
+				}
+				float seconds = a.length > next ? Float.parseFloat(a[next]) : 1.1f;
+				level.fx.fly(a[0], from[0], from[1] - 12, to[0], to[1] - 12, seconds);
+				waitTimer = seconds;
+				return true;
 			}
 			case "glow" -> level.glow(a.length > 1 ? (int) Long.parseLong("FF" + a[1], 16) : 0xFFFFE8B0, Float.parseFloat(a[0]));
 			case "herowalk" -> {

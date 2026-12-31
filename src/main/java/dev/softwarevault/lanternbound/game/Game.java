@@ -7,6 +7,7 @@ import java.util.Locale;
 import dev.softwarevault.lanternbound.game.audio.Audio;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
 import dev.softwarevault.lanternbound.game.content.Bestiary;
+import dev.softwarevault.lanternbound.game.content.LooseEnds;
 import dev.softwarevault.lanternbound.game.content.Lucky;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.Secrets;
@@ -351,10 +352,28 @@ public final class Game {
 		return s;
 	}
 
+	/** Writes down what the story is in the middle of, as long as somebody is playing. */
+	void noteTelling(SaveGame s) {
+		if (world != null && scenes.contains(world) && s == save()) {
+			s.world.telling = world.telling();
+		}
+	}
+
 	public void continueGame(SaveGame s) {
 		int away = WelcomeBack.days(s, now());
+		String telling = s.world.telling;
 		core.setActive(s);
 		startWorld(s);
+		LooseEnds.End untold = telling.isEmpty() ? LooseEnds.find(s, script()) : null;
+		if (!telling.isEmpty()) {
+			world.goOn(telling);
+		} else if (untold != null) {
+			world.travel(untold.region(), "start");
+			world.afterTravel(untold.label());
+		} else if (s.world.chapter == 0 && s.world.flags.stream().noneMatch(f -> f.startsWith("pro."))) {
+			// the game was closed before Odile had said a word
+			world.runScene("prologue_start");
+		}
 		BookScene notes = away > 0 ? WelcomeBack.book(this, away) : null;
 		if (!s.pending.isEmpty()) {
 			push(new EchoRainScene(this));

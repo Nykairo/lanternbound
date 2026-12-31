@@ -3,6 +3,7 @@
 
 === vision_long_ago
 ! now
+! dark
 ! image long_ago_1
 ! air stars
 ~: Long ago the sky was full of lanterns. One for every isle, so that nobody would ever be lost in the dark.

@@ -142,6 +142,43 @@ class PlaythroughTest {
 	}
 
 	/**
+	 * Somebody who keeps closing the game in the middle of a talk, or on the results of a fight: every time the
+	 * story has to go on right there, and nothing may be lost or given twice.
+	 */
+	@Test
+	void theStoryForSomebodyWhoKeepsLeaving() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-restless"), ME, "Skyfolk"));
+		bot.newStory(0, "Wren", false, null);
+		bot.restless = 17;
+		bot.settle();
+		bot.playUntil("ending");
+		bot.playUntil("epi.home");
+		bot.playUntil("night");
+		bot.playUntil("morning");
+		System.out.println("    left in the middle of something " + bot.timesLeft + " times");
+		assertTrue(bot.timesLeft > 60, "left only " + bot.timesLeft + " times");
+	}
+
+	/** Saves from before 1.6 in which a great foe was beaten and its ending never heard. */
+	@Test
+	void anEndingNobodyHeardIsToldAfterAll() throws Exception {
+		for (String[] lost : new String[][] {{"sexton", "lit.lanternvale"}, {"vey", "ch4.done"}, {"vigil", "epi.home"}, {"gulp", "hollis.home"}, {"nocturne", "morning"}}) {
+			GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-lost"), ME, "Skyfolk"));
+			bot.newStory(0, "Wren", false, null);
+			bot.settle();
+			SaveGame s = bot.save();
+			s.world.flags.add("boss." + lost[0]);
+			s.world.unlocked.add(dev.softwarevault.lanternbound.game.data.Bosses.get(lost[0]).region());
+			s.world.telling = "";
+			bot.core.store().saveNow(s);
+			bot.boot();
+			bot.game.continueGame(bot.core.store().load(0).save());
+			bot.settle();
+			assertTrue(bot.flag(lost[1]) || lost[0].equals("vigil") && bot.flag("ending"), "the end of " + lost[0] + " was told");
+		}
+	}
+
+	/**
 	 * The five long stories, one after the other, for somebody who has done everything else: every part is
 	 * started by whoever should start it, everybody it sends you to is there, and it comes to its end.
 	 */

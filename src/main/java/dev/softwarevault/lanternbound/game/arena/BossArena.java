@@ -195,6 +195,7 @@ public final class BossArena extends Arena {
 		game.giveItem("glimmers", (int) glimmers);
 		Map<String, Integer> loot = new LinkedHashMap<>(world.loot());
 		loot.merge("glimmers", (int) glimmers, Integer::sum);
+		world.owe(after);
 		game.push(new ResultsScene(game, def.name() + " defeated", def.title(), exp, loot, true, () -> {
 			world.leaveArena();
 			if (!after.isEmpty()) {

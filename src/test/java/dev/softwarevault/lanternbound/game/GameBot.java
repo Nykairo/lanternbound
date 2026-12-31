@@ -125,6 +125,28 @@ final class GameBot {
 		boot();
 	}
 
+	/** Every so many pages of talk the game is closed right there and opened again; 0 for players who stay. */
+	int restless;
+	private int pagesRead;
+	/** How often it was closed in the middle of something. */
+	int timesLeft;
+
+	/** True when the player has just left and come back, so everything that was on the screen is gone. */
+	private boolean leaves(int weight) {
+		if (restless == 0) {
+			return false;
+		}
+		pagesRead += weight;
+		if (pagesRead < restless) {
+			return false;
+		}
+		pagesRead = 0;
+		timesLeft++;
+		restart();
+		game.continueGame(core.store().load(0).save());
+		return true;
+	}
+
 	// --- the clock and the keyboard ------------------------------------------------------
 
 	void tick() {
@@ -292,6 +314,8 @@ final class GameBot {
 			talkStep(d);
 		} else if (top instanceof FadeScene) {
 			tick();
+		} else if (top instanceof ResultsScene && !game.world().telling().isEmpty() && leaves(restless / 2)) {
+			tick();
 		} else if (top instanceof TitleCardScene || top instanceof VisionScene || top instanceof EchoRainScene
 				|| top instanceof ResultsScene || top instanceof SignScene || top instanceof LuckyChestScene || top instanceof LetterScene
 				|| top instanceof BookScene) {
@@ -359,6 +383,10 @@ final class GameBot {
 			return;
 		}
 		if (line != lastLine) {
+			if (leaves(1)) {
+				lastLine = line;
+				return;
+			}
 			lastLine = line;
 			heard.addLast(line.speaker() + ": " + line.text());
 			if (heard.size() > 12) {
@@ -1162,7 +1190,14 @@ final class GameBot {
 
 	void doSkyblock(QuestState q, QuestDef def) {
 		boolean waiting = false;
+		SaveGame mine = save();
+		if (restless > 0 && !mine.quests.active.contains(q)) {
+			return;
+		}
 		for (int i = 0; i < def.goals.size() && !q.done; i++) {
+			if (save() != mine) {
+				return; // left and came back in between: this is an old copy of the quest
+			}
 			Goal g = q.goals(def).get(i);
 			if (g.kind == Goal.Kind.DEED) {
 				// done down here, not up in SkyBlock: patrols, lamps, or somebody to talk to
@@ -1190,7 +1225,7 @@ final class GameBot {
 				break;
 			}
 		}
-		if (!q.done && !waiting) {
+		if (!q.done && !waiting && save() == mine) {
 			throw stuck("quest " + q.id + " didn't finish after its goals were met");
 		}
 	}
@@ -1219,11 +1254,15 @@ final class GameBot {
 		}
 		int tier = key.startsWith("patrol+2") ? 2 : key.startsWith("patrol+1") ? 1 : 0;
 		int guard = 0;
+		SaveGame mine = save();
 		while (!q.done && q.total(i) < q.target[i] - 1e-6) {
 			if (++guard > 40) {
 				throw stuck("deed " + key + " for " + q.id + " never filled up after 40 patrols");
 			}
 			goTo(region);
+			if (save() != mine) {
+				return false;
+			}
 			if (!region().equals(region)) {
 				return false;
 			}

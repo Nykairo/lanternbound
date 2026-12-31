@@ -21,6 +21,7 @@ import dev.softwarevault.lanternbound.game.util.Noise;
  * Inside it, "! image NAME" swaps the picture (sprite vision.NAME) with a slow dissolve, "! air KIND" says what
  * drifts through it, and "! now" that this is happening right now and isn't somebody's memory. "! layer NAME CHOICE"
  * lays the sprite vision.NAME_whatever-was-chosen over it, so a picture can show how the player decided.
+ * "! dark" keeps the world out of sight before it and after it, until the next time somebody speaks.
  */
 public final class VisionScene extends Scene implements ScriptRunner.Host {
 	private final ScriptRunner runner;
@@ -51,6 +52,11 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		} else {
 			game.audio().play("vision", 0.7f, 1f);
 		}
+	}
+
+	/** What the caption says at the moment, or null in between. */
+	public Script.Say line() {
+		return line;
 	}
 
 	private void next() {
@@ -106,6 +112,11 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 				}
 			}
 			case "now" -> now = true;
+			case "dark" -> {
+				if (game.world() != null) {
+					game.world().veil = 1;
+				}
+			}
 			case "air" -> air = a.length == 0 ? "" : a[0];
 			case "sound" -> game.audio().play(a[0], a.length > 1 ? Float.parseFloat(a[1]) : 0.7f, 1f);
 			case "wait" -> {
@@ -162,12 +173,12 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF0B0814, Math.min(1, a * 1.3f)));
 		int cx = g.width() / 2;
 		// room for the words underneath: three lines, or four large ones
-		int words = game.settings().bigText ? 116 : 62;
+		int words = game.settings().bigText ? 116 : 54;
 		float scale = g.fit(Math.min((g.width() - 20) / 192f, (g.height() - words) / 108f));
 		float iw = 192 * scale;
 		float ih = 108 * scale;
 		float ix = g.snap(cx - iw / 2);
-		float iy = Math.max(8, g.snap((g.height() - ih) / 2 - (words - 26) / 2f));
+		float iy = Math.max(4, g.snap((g.height() - ih) / 2 - (words - 18) / 2f));
 		g.rect(ix - 2, iy - 2, iw + 4, ih + 4, Mth.withAlpha(0xFF3A2E56, a));
 		if (previous != null && swap < 1) {
 			g.sprite(previous, ix, iy, scale, Mth.withAlpha(0xFFFFFFFF, a * (1 - swap)));
@@ -189,7 +200,7 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		}
 		if (line != null) {
 			Font f = game.font();
-			int y = Math.round(iy + ih) + 9;
+			int y = Math.round(iy + ih) + 8;
 			int left = (int) reveal;
 			for (String l : lines) {
 				f.rich(g, l, cx - f.width(l) * this.scale / 2f, y, this.scale, Mth.withAlpha(0xFFE8DDF8, a), Math.max(0, left), game.time(), true);

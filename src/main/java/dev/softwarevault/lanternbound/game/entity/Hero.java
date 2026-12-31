@@ -202,6 +202,7 @@ public class Hero extends Actor {
 	@Override
 	public void tick(Level level, float dt) {
 		tickStatus(level, dt);
+		tickEmote(dt);
 		sinceHurt += dt;
 		stateTime += dt;
 		rollCooldown -= dt;
@@ -850,6 +851,9 @@ public class Hero extends Actor {
 		blade(g, level, g.snap(ix), g.snap(iy - z), alpha, false);
 		if (rooted > 0 && state != State.DOWN) {
 			drawHeld(g, g.snap(ix), g.snap(iy), rooted);
+		}
+		if (!level.posing) {
+			drawEmote(g, level, ix, g.snap(iy - z) - 27);
 		}
 	}
 

@@ -69,6 +69,8 @@ public final class WorldScene extends Scene {
 	/** A scene of the story is playing: black bars above and below, and how far they have come in. */
 	private boolean cinema;
 	private float bars;
+	/** How dark it is in front of the world, 0 to 1. A picture that starts in the dark sets it, and it lifts by itself. */
+	float veil;
 	/** How far the bars and lists of the hero have slid out of the way, 0 to 1. */
 	private float aside;
 	private String bannerTitle = "";
@@ -115,6 +117,8 @@ public final class WorldScene extends Scene {
 	/** The sun, once it walks the Night Road with you; it lives on the overworld level. */
 	private Npc sun;
 	private String pendingScript;
+	/** What will be told once the hero is back from a fight that is already won. */
+	private String owed = "";
 	/** Triggers the hero is standing in; they fire on the way in, not every tick. */
 	private final java.util.Set<String> insideTriggers = new java.util.HashSet<>();
 	/** Lucky chests standing beside the hero, waiting to be opened. */
@@ -827,6 +831,34 @@ public final class WorldScene extends Scene {
 	/** Runs a label once the current fade or travel has finished. */
 	public void afterTravel(String label) {
 		pendingScript = label;
+		owed = "";
+	}
+
+	/** Remembers a label that comes after the screen that's open now, in case the game is closed on it. */
+	public void owe(String label) {
+		owed = label;
+	}
+
+	/**
+	 * What the story is in the middle of: a place in a talk, or something that is about to be told. It goes
+	 * into the save, so that quitting on the wrong screen never swallows a piece of the story.
+	 */
+	public String telling() {
+		DialogScene talk = game.find(DialogScene.class);
+		if (talk != null && !talk.place().isEmpty()) {
+			return talk.place();
+		}
+		String next = pendingScript != null ? pendingScript : owed;
+		return next.isEmpty() ? "" : next + " 0 0";
+	}
+
+	/** Goes on with what {@link #telling()} said when the game was closed. */
+	public void goOn(String place) {
+		ScriptRunner runner = ScriptRunner.from(game.script(), story, place);
+		if (runner != null) {
+			game.push(new DialogScene(game, this, runner));
+			cinema = !place.startsWith("talk_");
+		}
 	}
 
 	/** Walks the hero to a world position during a cutscene. */
@@ -1016,6 +1048,9 @@ public final class WorldScene extends Scene {
 			}
 		} else if (camera != null && arena == null) {
 			level.lookAt(camera[0], camera[1], camera[2]);
+		}
+		if (veil > 0 && !(game.top() instanceof VisionScene) && !(game.top() instanceof TitleCardScene)) {
+			veil = Mth.approach(veil, 0, dt * 1.3f);
 		}
 		aside = Mth.approach(aside, talking ? 1 : 0, dt * 4.5f);
 		bars = Mth.approach(bars, cinema && !onTop ? 1 : 0, dt * 3.2f);
@@ -1235,6 +1270,9 @@ public final class WorldScene extends Scene {
 				g.rect(0, g.height() - h, g.width(), h, 0xFF07050F);
 			}
 			hud.render(g, alpha, bannerTime, bannerTitle, bannerSub, onTop, aside);
+		}
+		if (veil > 0) {
+			g.rect(0, 0, g.width(), g.height(), Mth.withAlpha(0xFF07050F, veil));
 		}
 	}
 }

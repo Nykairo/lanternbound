@@ -86,6 +86,11 @@ public final class DialogScene extends Scene {
 		return choosingFor > THINK;
 	}
 
+	/** Where the talk is, to go on from there after the game was closed; empty when it is over. */
+	public String place() {
+		return runner.place();
+	}
+
 	/** The line in the box, or null while a cutscene command is running. */
 	public Script.Say line() {
 		return line;

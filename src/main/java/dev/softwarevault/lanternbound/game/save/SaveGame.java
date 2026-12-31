@@ -182,6 +182,8 @@ public final class SaveGame {
 		 * the day of the last gift, "fest.spooky" the last festival whose notice was taken.
 		 */
 		public final Map<String, String> marks = new LinkedHashMap<>();
+		/** What the story was in the middle of when the game was closed, or "" (see WorldScene.telling). */
+		public String telling = "";
 
 		Map<String, Object> toJson() {
 			Map<String, Object> m = new LinkedHashMap<>();
@@ -198,6 +200,9 @@ public final class SaveGame {
 			m.put("patrolsToday", patrolsToday);
 			m.put("lucky", new ArrayList<Object>(lucky));
 			m.put("marks", new LinkedHashMap<String, Object>(marks));
+			if (!telling.isEmpty()) {
+				m.put("telling", telling);
+			}
 			return m;
 		}
 
@@ -225,6 +230,7 @@ public final class SaveGame {
 			}
 			marks.clear();
 			Json.obj(m, "marks").forEach((k, v) -> marks.put(k, String.valueOf(v)));
+			telling = Json.str(m, "telling", "");
 		}
 	}
 

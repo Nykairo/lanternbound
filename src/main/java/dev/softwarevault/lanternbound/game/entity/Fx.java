@@ -13,7 +13,7 @@ import dev.softwarevault.lanternbound.game.world.Level;
 /** Short-lived visuals: sparks, dust, damage numbers, sword swooshes, shock rings. */
 public final class Fx {
 	private enum Kind {
-		PIXEL, SPRITE, TEXT, RING, SWOOSH
+		PIXEL, SPRITE, TEXT, RING, SWOOSH, FLIGHT
 	}
 
 	private static final class P {
@@ -35,6 +35,8 @@ public final class Fx {
 		Entity follow;
 		float ox;
 		float oy;
+		float tx;
+		float ty;
 	}
 
 	private final Game game;
@@ -211,6 +213,39 @@ public final class Fx {
 		p.lit = true;
 	}
 
+	/** What can be sent across the screen: its sprites, the colour of its light and of its trail. */
+	private record Flyer(String left, String right, int glow, int trail) {
+	}
+
+	private static final java.util.Map<String, Flyer> FLYERS = java.util.Map.of(
+			"pip", new Flyer("npc.pip.l0", "npc.pip.r0", 0xFFFFD070, 0xFFFFE07A),
+			"star", new Flyer("fx.star", "fx.star", 0xFFFFF0B8, 0xFFFFF6D0),
+			"light", new Flyer("fx.p_bolt.0", "fx.p_bolt.0", 0xFFFFE8B0, 0xFFFFE8B0),
+			"moth", new Flyer("e.duskmoth.l.0", "e.duskmoth.r.0", 0xFF8C86B0, 0xFFB8B6C4),
+			"note", new Flyer("fx.note.0", "fx.note.0", 0xFFC8E8FF, 0xFFE8F4FF),
+			"letter", new Flyer("ui.letter", "ui.letter", 0xFFFFE8C0, 0xFFF4EEDC),
+			"leaf", new Flyer("fx.leaf", "fx.leaf", 0xFF7CA84A, 0xFFB4D86B));
+
+	public static boolean flies(String what) {
+		return FLYERS.containsKey(what);
+	}
+
+	/** Something small sets out from one spot and lands on another, in a bow, leaving a trail behind it. */
+	public void fly(String what, float x0, float y0, float x1, float y1, float seconds) {
+		Flyer f = FLYERS.get(what);
+		P p = make(Kind.FLIGHT, x0, y0, seconds);
+		p.ox = x0;
+		p.oy = y0;
+		p.tx = x1;
+		p.ty = y1;
+		// a long way needs a high bow; something that falls out of the sky comes straight down
+		p.radius = y1 - y0 > 120 ? 0 : 12 + Math.min(46, Math.abs(x1 - x0) * 0.22f);
+		p.sprite = game.atlas().get(x1 < x0 ? f.left() : f.right());
+		p.color = f.glow();
+		p.size = f.trail();
+		p.lit = true;
+	}
+
 	private Sprite[] frames(String base, int n) {
 		Sprite[] out = new Sprite[n];
 		for (int i = 0; i < n; i++) {
@@ -225,6 +260,24 @@ public final class Fx {
 		for (int i = live.size() - 1; i >= 0; i--) {
 			P p = live.get(i);
 			p.life -= dt;
+			if (p.kind == Kind.FLIGHT) {
+				float t = Math.min(1, 1 - p.life / p.max);
+				float e = t * t * (3 - 2 * t);
+				float bow = p.radius * 4 * e * (1 - e);
+				float nx = p.ox + (p.tx - p.ox) * e;
+				float ny = p.oy + (p.ty - p.oy) * e - bow;
+				p.vx = (nx - p.x) / dt;
+				p.vy = (ny - p.y) / dt;
+				P spark = make(Kind.PIXEL, nx + rand(-2, 2), ny + rand(-2, 2), rand(0.25f, 0.6f));
+				spark.vy = rand(4, 16);
+				spark.color = p.size;
+				spark.size = Math.random() < 0.3 ? 2 : 1;
+				spark.lit = true;
+				if (p.life <= 0) {
+					sparks(p.tx, p.ty, 14, p.size);
+					ring(p.tx, p.ty, 34, p.size);
+				}
+			}
 			if (p.life <= 0) {
 				live.remove(i);
 				spare.add(p);
@@ -295,6 +348,13 @@ public final class Fx {
 					double ang = Math.PI * 2 * i / dots;
 					g.rect(sx + Math.round(Math.cos(ang) * r), sy + Math.round(Math.sin(ang) * r * 0.7f), 2, 2, (a << 24) | (p.color & 0xFFFFFF));
 				}
+			}
+			case FLIGHT -> {
+				Sprite glow = game.atlas().get("fx.glow_s");
+				float beat = 0.75f + 0.25f * (float) Math.sin(p.life * 24);
+				g.sprite(glow, g.snap(sx - glow.w() / 2f), g.snap(sy - glow.h() / 2f), 1, Mth.withAlpha(p.color, 0.8f * beat));
+				Sprite s = p.sprite;
+				g.sprite(s, g.snap(sx - s.w() / 2f), g.snap(sy - s.h() / 2f), 1, Canvas.WHITE);
 			}
 			case SWOOSH -> {
 				float fx = p.follow != null ? p.follow.lerpX(alpha) : p.x;

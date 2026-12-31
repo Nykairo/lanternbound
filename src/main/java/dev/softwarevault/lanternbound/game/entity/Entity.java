@@ -1,6 +1,8 @@
 package dev.softwarevault.lanternbound.game.entity;
 
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
+import dev.softwarevault.lanternbound.game.gfx.Sprite;
+import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /**
@@ -73,5 +75,40 @@ public abstract class Entity {
 		float dx = px - x;
 		float dy = py - y;
 		return (float) Math.sqrt(dx * dx + dy * dy);
+	}
+
+	private String emote = "";
+	private float emoteTime;
+	/** How long the bubble has been up; it hops once when it is new. */
+	private float emoteAge;
+
+	/** Puts a little speech bubble with a feeling over the head for a while. */
+	public void emote(String feeling, float seconds) {
+		emote = feeling;
+		emoteTime = seconds;
+		emoteAge = 0;
+	}
+
+	public boolean emoting() {
+		return emoteTime > 0;
+	}
+
+	protected void tickEmote(float dt) {
+		if (emoteTime > 0) {
+			emoteTime -= dt;
+			emoteAge += dt;
+		}
+	}
+
+	/** Draws the bubble with its foot just over (ix, top), if there is one. */
+	protected boolean drawEmote(Canvas g, Level level, float ix, float top) {
+		if (emoteTime <= 0 || emote.isEmpty()) {
+			return false;
+		}
+		Sprite e = level.sprite("ui.emote." + emote);
+		float hop = emoteAge < 0.22f ? (float) Math.sin(emoteAge / 0.22 * Math.PI) * 4 : 0;
+		int alpha = Math.round(255 * Mth.clamp(Math.min(emoteAge / 0.06f, emoteTime / 0.15f), 0, 1));
+		g.sprite(e, g.snap(ix - e.w() / 2f), g.snap(top - e.h() + 2 - hop), 1, alpha << 24 | 0xFFFFFF);
+		return true;
 	}
 }

@@ -2,7 +2,10 @@
 
 === sb_arrive
 ! flag h3.arrived
+! cam 22 14 1
 ! title Chapter_XIV The Unfinished Stories
+! wait 1.6
+! cam
 ~: The ground here is paper. Not like paper: paper, cream-coloured and soft, with faint grey lines running across it, and words. Little words, scattered like leaves.
 ~: A river of ink winds through the vale. The hills are books, open and standing on their ends. The trees are drawings of trees.
 ~: Somewhere a rocking chair creaks. Creak, creak, creak. And a voice, old and warm: "...and then. And then. Oh, what happened then?"
@@ -227,15 +230,29 @@ nan: That's the one. That'll write anything. Now walk down to the bottom of the 
 ! unflag trig.sb_wolf
 
 === sb_wolf_go
+! cam 22 26 0.7
+! sound page
 ~: At the bottom of the vale, the biggest book of all lies open on the ground. Its pages are moving, though there's no wind.
+! loom ink_wolf 23 26
+! fx dust 23 26
+! flag h3.wolf_out
+! refresh
 ! sound boss_roar
 ! shake 5
 ~: Out of the book comes a wolf drawn in ink. Wet black ink, still running. It's every wolf from every bedtime story you were ever told, all at once.
 ~: "Little pig, little pig," it says, in a voice like a pen scratching through a page. "Little sun, little sun. No endings, no comeuppance. I LIKED it that way."
+! loom ink_wolf act
+! shake 5
+! wait 0.8
 ! boss ink_wolf -> ink_wolf_after
 
 === ink_wolf_after
 ! music story
+! cam 22 26 0.6
+! loom ink_wolf 23 26
+! wait 0.7
+! fade ink_wolf
+! sound scribble 0.6
 ~: The Ink Wolf splashes apart into a puddle of black ink. Nan's pen comes scratching down the vale on its own, like a dog off its lead, and starts writing in the puddle.
 ~: "...and the wolf," Nan's voice reads aloud, from far off, "was given a warm basket and a very good name, and he never huffed or puffed again. Mostly."
 ~: The puddle sits up. It's a small ink-black puppy. It sneezes, wags, and bounds off into a book.

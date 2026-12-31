@@ -41,7 +41,7 @@ HHmmmmmmmmmmHHmmm.....mmm.HH.....mmm....mmmmmmHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
-npc talon 25 9 down mark:done.st2_hunt,!boss.lady_talon mark:boss.lady_talon,!h5.due_given mark:done.st2_due,!h5.done mark:h5.done,!tale.talon mark:done.t_talon_1,!tale.talon2 mark:done.t_talon_2,!tale.talon3 mark:done.t_talon_3,!tale.talon_done mark:quest.t_lark_1,!choir.talon
+npc talon 25 9 down lift:17 mark:done.st2_hunt,!boss.lady_talon mark:boss.lady_talon,!h5.due_given mark:done.st2_due,!h5.done mark:h5.done,!tale.talon mark:done.t_talon_1,!tale.talon2 mark:done.t_talon_2,!tale.talon3 mark:done.t_talon_3,!tale.talon_done mark:quest.t_lark_1,!choir.talon
 npc caged_sun 21 9 down if:sun.away,h5.met
 npc burrow 9 27 up mark:h5.met,!h5.burrow
 npc rue 33 27 left mark:h5.met,!h5.rue
@@ -59,10 +59,16 @@ exit 0 22 0 25 dreamsea from_owlwood
 trigger ow_arrive 1 21 5 26 ow_arrive if:!h5.arrived
 trigger ow_trail1 17 14 21 18 ow_trail1 if:h5.arrived,!h5.trail1
 trigger ow_trail2 28 16 32 20 ow_trail2 if:h5.trail1,!h5.met
-use secret_ow_tree 26 6 secret_ow_tree Look_up if:!secret.ow_tree
+use secret_ow_tree 28 10 secret_ow_tree Look_up if:!secret.ow_tree
 prop campfire 22 11
 prop tent_red 17 8
-prop tree_big 26 6
+prop hunt_tree 28 10
+prop hunter_a 18 11
+prop hunter_b 19 13
+prop hunter_a 24 13
+prop hunter_b 26 12
+prop hunter_a 14 11
+prop hunter_b 23 6
 prop stump 38 23
 prop tree_pine 20 22
 prop owl_tree 11 23
@@ -77,9 +83,7 @@ prop tree_pine 5 5
 prop tree_pine 37 20
 prop tree_pine 43 16
 prop owl_tree 6 8
-prop mushroom_glow 32 11
-prop tree_pine 16 3
-prop owl_tree 8 24
+prop owl_tree 28 22
 prop tree_pine 40 18
 prop owl_tree 45 10
 prop tree_pine 42 29
@@ -88,30 +92,32 @@ prop tree_pine 42 25
 prop stump 44 3
 prop mushroom_glow 29 31
 prop stump 12 12
-prop mushroom_glow 25 3
-prop mushroom_glow 6 29
-prop mushroom_glow 33 5
-prop stump 40 30
+prop stump 40 23
+prop stump 39 30
 prop owl_tree 7 5
 prop tree_pine 18 30
 prop tree_pine 25 23
-prop tree_pine 22 2
-prop tree_pine 14 31
-prop flowers_b 38 27
-prop flowers_b 30 27
-prop flowers_b 20 28
-prop flowers_b 31 31
-prop leaves 23 22
-prop leaves 5 31
-prop flowers_b 31 25
-prop leaves 9 29
-prop flowers_b 18 21
-prop flowers_b 13 7
-prop leaves 15 26
-prop flowers_b 34 3
+prop mushroom_glow 26 30
+prop tree_pine 34 21
+prop stump 23 22
+prop mushroom_glow 3 5
+prop stump 13 7
+prop mushroom_glow 34 3
 prop flowers_b 8 3
 prop flowers_b 4 3
 prop leaves 30 31
 prop flowers_b 36 30
 prop flowers_b 42 21
 prop leaves 24 30
+prop flowers_b 25 28
+prop leaves 23 21
+prop leaves 23 19
+prop leaves 30 25
+prop flowers_b 12 9
+prop leaves 7 25
+prop flowers_b 36 25
+prop leaves 19 27
+prop flowers_b 42 9
+prop flowers_b 7 6
+prop flowers_b 6 6
+prop leaves 33 30

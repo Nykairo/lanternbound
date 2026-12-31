@@ -5,8 +5,13 @@
 ! title Chapter_XVI The Wild Hunt
 ~: Lull sets you down on a dark shore under dark trees. The trees have eyes. Big round yellow ones, dozens of them, opening one after another as {sun} floats in under the branches.
 ~: Something hoots. Something else answers. The whole wood goes very, very quiet.
+! music none
+! wait 0.7
+! sound gust
 ! sound boss_roar
 ! shake 5
+! fx hunt hero
+! fly sun sun sky 1.3
 ~: And then there's wind, and wings, and fur, a rush of grey shapes out of the dark, owls and foxes and things you can't name, and a voice crying "HUNT! HUNT!"
 ~: When it's over, the wood is dark again. Properly dark. {sun} is gone.
 ! flag sun.away
@@ -23,9 +28,16 @@ pip(angry): Pip pip!
 
 === ow_trail2
 ! flag h5.met
+! refresh
+! cam 22 10 0.9
+! wait 1
 ~: The trail ends in a clearing around a fire. Hunters sit about it, owls on the branches, foxes on the ground, every one of them staring at the middle of the clearing.
+! cam caged_sun 0.9
 ~: There, in a cage woven out of living branches, sits {sun}. It isn't hurt. It looks more puzzled than anything.
+! cam talon 0.9
+! emote talon excl
 ~: On the highest branch, above them all, sits an owl as big as a person, grey as ash, with a face like a carved mask.
+! cam
 talon: Lamplighter. You walk loud.
 talon: I am Lady Talon. I am the Fifth Hour, the hour of the hunt. This is my wood, and these are my hunters, and that is ours now. We caught it fairly.
 * It's not yours. Give it back. -> ow_talon_back
@@ -71,11 +83,16 @@ talon(happy): I am looking forward to this. Do not disappoint me.
 
 === lady_talon_after
 ! music hunt
+! loom lady_talon 25 10
+! wait 0.6
+! fade lady_talon
 ~: Lady Talon drops to the ground, wings spread, breathing hard. Around the fire the hunters are silent. Then a fox starts thumping its tail. Then they're all doing it, and the owls are clacking their beaks.
 talon: ...Well. A thousand years, and the first one is a lamplighter. Go on, then. Take it.
 ! vision hunt
 ! unflag sun.away
 ! refresh
+! fly sun 21 9 hero 0.7
+! emote hero heart
 sun(happy): {hero}! You came! I knew you'd come! I told them you'd come, and they didn't believe me, and you came!
 ~: (Talk to Lady Talon.)
 

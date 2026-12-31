@@ -4,9 +4,13 @@
 ! flag h12.arrived
 ! title Chapter_XXIII Daybreak
 ~: The road ends at the edge of the world. Past it there's only sky, a long way down and a long way out, and at the very bottom of the sky a line of grey that might, if you hope hard enough, be the beginning of pink.
+! cam 38 11 1
+! wait 1.6
 ~: Across the end of the road stands a gate. Not a gate like the others. This one is tall as a tower, black and silver, and its lock is made of stars.
+! cam nocturne 0.9
 ~: In front of the gate, waiting, stands the Night.
 nocturne: You came all this way. Of course you did. You lamplighters never could leave a dark place alone.
+! cam
 nocturne: I'll be here. When you're ready, come to the gate. We'll settle it there, you and I, before the last of my hour runs out.
 
 === talk_nocturne_daybreak
@@ -35,7 +39,7 @@ sun(worried): She's waiting at the gate. I want to talk to her first. Before any
 
 === db_gate
 ?level 75 -> db_gate_go
-~: The road ends at the gate, and a pair of great grey wings is folded across it. She hasn't even looked at you yet, and you can feel how strong she is from here.
+~: The road ends at the gate, and a pair of great dark wings is folded across it. She hasn't even looked at you yet, and you can feel how strong she is from here.
 ~: (A hard fight is close. Reach {gold}level 75{/} first.)
 ! unflag trig.db_gate
 
@@ -44,12 +48,22 @@ sun(worried): She's waiting at the gate. I want to talk to her first. Before any
 ! flag away.odile
 ! refresh
 ~: You walk up the last of the road with {sun} beside you. Behind you, you hear footsteps. Lots of them.
+! cam 18 7 0.8
+! wait 0.8
 ~: Gloam, with his pole. Mother Ladle, wiping her paws on her apron. Nan Hush with her book, Nell Nod with her oars, Lady Talon on a branch that wasn't there a moment ago. Mister Twelve, adjusting his face. Tock, out of breath. Grist and his hard hat. Fret, with a list. Old Hoar, still painting. Maestro Lark, with his baton.
+! cam 20 22 0.8
+! wait 0.8
 ~: Every Hour of the night, come to see the morning.
+! cam
 odile(happy): And me. Don't forget me. I heard the birds and I thought, well, if the birds are going, I'm going. It's a lot of rope, that well. My knees will never forgive you.
 pip(happy): Pip!
 nocturne: How sweet. Everyone's come to watch me end.
-~: She opens her wings. They fill the whole sky behind the gate, grey and silver and full of stars, more stars than Gloam could light in a thousand nights.
+! loom nocturne 34 14 act
+! cam nocturne 0.6
+! sound gust
+! fx moths 34 12
+~: She opens her wings. They fill the whole sky behind the gate, blue and silver and full of stars, more stars than Gloam could light in a thousand nights.
+! loom nocturne idle
 nocturne: Do you know what this is like? Do any of you? To be the last hour of the night, and to be the one who has to open that gate and let the morning in?
 nocturne: Every night, I end. Every night, I'm the one who turns the key. And for a thousand years there were no nights. He held the sunset at the top of the sky and I waited behind the horizon, and waited, and waited.
 nocturne(sad): Then you let it go. And I got one night. One. And now you want me to open the door and end it.
@@ -74,13 +88,19 @@ nocturne(sad): Sorry. Everyone's sorry. Sorry doesn't give me back a thousand ye
 sun: Nocturne, please...
 nocturne: No. Not you. Not yet. You don't get to talk to me until somebody has made me open that gate.
 nocturne: Come on, then, lamplighter. If you're going to take the night, take it. But you'll have to take it from me.
+! loom nocturne act
 ! sound boss_roar
 ! shake 8
+! wait 1.1
 ! boss nocturne -> nocturne_after
 
 === nocturne_after
 ! music daybreak
+! loom nocturne 34 14
+! wait 0.8
+! fade nocturne
 ~: Nocturne sinks down onto the stone in front of the gate. Her great wings fold around her, slowly, like a curtain coming down at the end of a play.
+! cam sun 0.5
 ~: Nobody moves. Then {sun} floats forward, all on its own, and settles on the ground beside her.
 sun: I'm sorry. I'm so sorry. I was stuck at the door the whole time. I could feel you on the other side of it, every single evening, and I couldn't turn around.
 nocturne(sad): You never once looked back.

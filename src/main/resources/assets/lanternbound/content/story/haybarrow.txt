@@ -62,19 +62,27 @@ tuck(sad): I think it's still trying. Trying to bring in a harvest that never co
 ! cam 22 10 0.9
 ! fx dust 22 10
 ~: The barn door groans open. Something huge stands up in the dark, all blades and straw and grinding gears.
+! loom thresher 22 12 wind
 ! sound thresher_wake
 ! shake 5
+! wait 1.1
 ! boss thresher -> thresher_after
 
 === thresher_after
 ! music fields
+! loom thresher 22 12
+! fx dust 22 11
 ~: The Thresher sputters, coughs out a cloud of chaff, and sits down heavily, like an old dog after a long walk.
+! fade thresher
 ~: Outside, the sky changes colour. The light goes long and golden. Somewhere, a cricket starts up, delighted.
 ~: You raise your lantern and Pip flies out over the fields.
 ! sound pip
 ! fly pip hero 27 5 1.1
 ! flag lit.haybarrow
 ! vision harvest
+! cam 13 17 0.8
+! wait 1.8
+! cam
 tuck(surprised): Summer. It's summer! Look at the wheat! Look at it go!
 tuck(happy): I'm going to bring in a harvest. A real one. I'm going to complain about my back for a week. It'll be wonderful.
 

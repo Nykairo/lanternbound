@@ -14,15 +14,24 @@ odile: The sunset ended. That's what you did, and it was right. But a sunset end
 ! unflag pip_gone
 ! refresh
 ! sound pip
+! emote hero question
 pip(worried): Pip! Pip pip!
 ~: Pip shoots out of your lantern and zips in tight, anxious circles around the old well.
 odile(surprised): Pip? What's got into you? What's down the...
 ! walk pip 21 18
 ! emote pip excl
+! face odile down
+! cam 21 17 0.6
 pip(worried): Pip!
 ~: Pip dives over the rim of the well and is gone. A moment later a faint golden glow comes back up the shaft, from very, very far down.
+! sound dive 0.4
+! fly pip pip 21 18 0.5
 ! flag pip.down
 ! refresh
+! glow 1.6 FFE07A
+! wait 0.5
+! cam
+! face odile hero
 odile: Oh. Oh, my. My gran used to tell me about this, and I always thought she was making it up.
 odile: The sun goes down in the west and comes up in the east. In between, it walks the Night Road, under the world. Twelve hours of night, one after another, all the way round.
 odile(sad): Every child knew that once. Nobody's said it out loud in a thousand years. There hasn't been a night to say it about.
@@ -178,6 +187,8 @@ sun(happy): I've been inside a monster! That's a thing I've done now. I'm going 
 # --- the Gulf ends, and the endings ---
 
 === dawn_choice
+! cam sun 0.6
+! emote sun sweat
 ~: {sun} rises an inch above the rim. Two inches. Then it stops, trembling, and sinks back down onto the stone.
 sun(sad): I'm not enough. I'm not all there. Bits of me fell off while he held me, all over the sky, and the morning needs all of me.
 ! show pip
@@ -217,13 +228,20 @@ sun(happy): They're mine. They're all mine. And they're here.
 
 === dawn_pip
 pip(happy): Pip!
+! sound pip
+! fly pip pip hero 0.6
 ~: Pip spins once around your head, quick and bright, the way it did the very first morning. Then it goes into the sun like a key into a lock.
+! fly pip hero sun 1.4
+! fx light sun
+! glow 2.4 FFF0B8
 ! choice dawn pip
 ! flag dawn.pip
 ! refresh
 -> dawn_rise
 
 === dawn_ember
+! fly light hero sun 1.6
+! fx light sun
 ~: You open the little cage. Vigil's ember lifts out by itself, as if it was only ever waiting to be asked.
 ~: Somewhere at the top of the sky, a thousand years ago, an old man held a sunset because he couldn't bear to let it end. Now his last light goes to start a morning.
 ! take vigil_ember
@@ -235,6 +253,10 @@ odile(sad): He always did love a sunrise. He used to wake me up for them. Every 
 -> dawn_rise
 
 === dawn_sparks
+! fly star hero sun 0.8
+! fly star hero sun 0.7
+! fly star hero sun 0.6
+! fx light sun
 ~: The sparks you gathered pour out of your lantern like a swarm of bees going home: the kettle's spark, Lumen, Hollis's little flame, the coal from under the ash.
 ~: They sink into {sun} one after another, and with every one it gets a little rounder, a little brighter, a little more itself.
 ! choice dawn sparks
@@ -247,6 +269,10 @@ sun(happy): I'm all here. I'm ALL here!
 === dawn_rise
 ! sound relight
 ! shake 4
+! fx light sun
+! glow 3 FFE0A0
+! cam sun 0.8
+! fly sun sun sky 2
 ~: {sun} lifts off the rim. Higher. Higher. The gate stands open behind it, and through the gate the sky goes grey, then pink, then gold.
 ! vision morning
 ! flag morning

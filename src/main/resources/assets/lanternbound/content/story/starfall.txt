@@ -47,16 +47,26 @@ quenna: The cracks are holding. For now. The seraph waits at the far edge, north
 ! cam 38 5 0.7
 ! shake 3
 ! glow 1.4 E8E4FF
+! loom seraph 38 5
 ~: Out of the starry nothing rises a shape of white wings and black glass, its six eyes cracked like the Rim itself.
+! loom seraph act
 ! sound seraph_cry
 ! shake 6
+! wait 1
 ! boss seraph -> seraph_after
 
 === seraph_after
 ! music starfall
+! cam 37 6 0.6
+! loom seraph 38 5
+! wait 0.8
 ~: The seraph folds its wings. Its cracked eyes close, and when they open again, they're clear and gold.
+! fade seraph up
 ! flag lit.starfall
 ! vision rim
+! cam 33 6 0.8
+! wait 1.7
+! cam
 ~: (Seer Quenna is waiting.)
 
 === seraph_retreat

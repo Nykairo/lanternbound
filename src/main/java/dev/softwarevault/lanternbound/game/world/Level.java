@@ -7,6 +7,7 @@ import java.util.Set;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.data.RegionDef;
+import dev.softwarevault.lanternbound.game.entity.Apparition;
 import dev.softwarevault.lanternbound.game.entity.Boss;
 import dev.softwarevault.lanternbound.game.entity.Enemy;
 import dev.softwarevault.lanternbound.game.entity.Entity;
@@ -238,7 +239,11 @@ public final class Level {
 
 	public void add(Entity e) {
 		pending.add(e);
+		visited |= e instanceof Apparition;
 	}
+
+	/** A great foe stands in a scene here, or did a moment ago. */
+	private boolean visited;
 
 	/** Whether the player asked for a calm screen: nothing shakes, nothing flickers, flashes are soft. */
 	public boolean calm() {
@@ -672,6 +677,53 @@ public final class Level {
 			}
 		}
 		return n;
+	}
+
+	/** The great foe that is standing in this scene, or null. */
+	public Apparition apparition(String boss) {
+		for (List<Entity> list : List.of(entities, pending)) {
+			for (Entity e : list) {
+				if (e instanceof Apparition a && a.id().equals(boss) && !a.removed) {
+					return a;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** Whether somebody is here as the great foe they also are, and so not as themselves. */
+	public boolean standsIn(String npc) {
+		if (!visited) {
+			return false;
+		}
+		for (Entity e : entities) {
+			if (e instanceof Apparition a && a.is(npc)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** A great foe that has always stood here as part of the place gets up, or sits down again. */
+	public void rouse(String boss, boolean up) {
+		for (PropInstance p : props) {
+			if (p.def.name().startsWith(boss + "_")) {
+				p.away = up;
+			}
+		}
+	}
+
+	/** The scene is over, and whatever was only there for the scene goes. */
+	public void clearApparitions() {
+		if (!visited) {
+			return;
+		}
+		visited = !pending.isEmpty();
+		for (Entity e : entities) {
+			if (e instanceof Apparition a) {
+				a.leave(this, "smoke");
+			}
+		}
 	}
 
 	public Npc npc(String id) {

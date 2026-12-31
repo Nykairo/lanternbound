@@ -49,7 +49,7 @@ def gloaming():
     m.npc("gloam", 14, 15, "down", "mark:h1.arrived,!h1.met", "mark:done.st2_stars,!h1.posts_told",
           "mark:h1.sun_named,!h1.hinge_given", "mark:done.st2_hinge,!boss.old_hinge", "mark:boss.old_hinge,!h1.done",
           "mark:quest.t_fret_2,!fret.gloam")
-    m.npc("sun", 34, 26, "down", "if:!sun.with")
+    m.npc("sun", 34, 26, "down", "if:!sun.with", "still:!h1.awake")
     m.npc("pip", 32, 25, "right", "if:!sun.with,pip.down")
     m.npc("mote", 40, 7, "left", "mark:h1.done,!tale.mote", "mark:done.t_mote_1,!tale.mote2",
           "mark:done.t_mote_2,!tale.mote_done")
@@ -82,8 +82,13 @@ def longtable():
     m.opening(0, 14, 2, 17, ".")
     m.path([(1, 15), (44, 15), (44, 5)], "_", 2)
     # the table itself, end to end across the valley, with chairs that waited a thousand years
-    for x in range(9, 40, 3):
-        m.prop("long_table", x, 12)
+    for i, x in enumerate(range(9, 40, 3)):
+        # laid with plates and hope; then with supper; then somebody blows the candles out, and somebody else stands up
+        m.prop_if("long_table", x, 12, "!h2.supper")
+        m.prop_if("long_table_laid_" + "abc"[i % 3], x, 12, "h2.supper,!h2.dark,!boss.gobbler")
+        m.prop_if("long_table_dark", x, 12, "h2.dark,!boss.gobbler")
+        m.prop_if("long_table_mess", x, 12, "boss.gobbler,!h2.done")
+        m.prop_if("long_table_laid_" + "bca"[i % 3], x, 12, "h2.done")
         m.prop("table_chair", x - 1, 10)
         m.prop("table_chair", x + 1, 13)
     m.reserve_rect(5, 9, 42, 13)
@@ -92,13 +97,13 @@ def longtable():
     m.reserve_rect(3, 4, 9, 8)
     m.npc("ladle", 8, 7, "down", "mark:h2.arrived,!h2.met", "mark:done.st2_supper,!h2.guests_told", "mark:h2.seated,!h2.supper",
           "mark:boss.gobbler,!h2.seconds_given", "mark:done.st2_seconds,!h2.done", "mark:quest.t_fret_2,!fret.ladle")
-    m.npc("crumb", 14, 21, "up", "mark:h2.inviting,!h2.inv_crumb", "mark:h2.done,!tale.crumb", "mark:done.t_crumb_1,!tale.crumb2",
+    m.npc("crumb", 14, 21, "up", "at:12,14:h2.sat_crumb", "at:12,14:h2.seated", "mark:h2.inviting,!h2.inv_crumb", "mark:h2.done,!tale.crumb", "mark:done.t_crumb_1,!tale.crumb2",
           "mark:done.t_crumb_2,!tale.crumb3", "mark:done.t_crumb_3,!tale.crumb_done")
-    m.npc("grumbleton", 27, 6, "down", "mark:h2.inviting,!h2.inv_grumbleton")
-    m.npc("hoot", 20, 19, "down", "mark:h2.inviting,!h2.inv_hoot", "mark:h2.done,!tale.recipes",
+    m.npc("grumbleton", 27, 6, "down", "at:26,9:h2.sat_grumbleton", "at:26,9:h2.seated", "mark:h2.inviting,!h2.inv_grumbleton")
+    m.npc("hoot", 20, 19, "down", "at:18,14:h2.sat_hoot", "at:18,14:h2.seated", "mark:h2.inviting,!h2.inv_hoot", "mark:h2.done,!tale.recipes",
           "mark:done.t_recipe_1,!tale.recipes2",
           "mark:done.t_recipe_2,!tale.recipes_done", "mark:quest.t_lark_1,!choir.hoot")
-    m.npc("veiled", 35, 20, "left", "if:!h2.unveiled", "mark:h2.inviting,!h2.inv_veiled")
+    m.npc("veiled", 35, 20, "left", "if:!h2.unveiled", "at:30,14:h2.sat_veiled", "at:30,14:h2.seated", "mark:h2.inviting,!h2.inv_veiled")
     for (x0, y0, x1, y1) in [(11, 14, 15, 21), (25, 6, 28, 9), (17, 14, 21, 19), (29, 14, 36, 20)]:
         m.reserve_rect(x0, y0, x1, y1)
     m.board(12, 25)
@@ -146,7 +151,12 @@ def storybook():
     m.npc("moon", 37, 8, "down", "mark:h3.endings_told,!h3.end_moon", "mark:quest.t_sly_1,!sly.shoe")
     for i, (x, y) in enumerate([(4, 24), (16, 4), (26, 30), (42, 12), (10, 30), (35, 4)]):
         m.lamp(f"page{i + 1}", x, y, "page", "if:tale.nan2")
-    m.board(25, 24)
+    # the biggest book of all, open on the ground across the way to the gate
+    m.prop_if("great_book", 21, 27, "!h3.wolf_out,!h3.done")
+    m.prop_if("great_book_empty", 21, 27, "h3.wolf_out,!h3.done")
+    m.prop_if("great_book_pup", 21, 27, "h3.done")
+    m.reserve_rect(17, 23, 25, 28)
+    m.board(27, 27)
     m.patrol(9, 5)
     m.reserve_rect(6, 3, 12, 6)
     m.sign(3, 5, "Storybook Vale | Once upon a time, this sign said something clever.")
@@ -183,8 +193,8 @@ def dreamsea():
     m.rect(5, 19, 8, 21, "p")
     m.prop("rock_mossy", 28, 16)
     m.reserve(28, 16)
-    m.prop("lull_whale", 30, 11)
-    m.reserve_rect(24, 7, 36, 13)
+    m.prop("lull_whale", 30, 13)
+    m.reserve_rect(23, 7, 36, 14)
     m.npc("nell", 8, 20, "right", "mark:h4.arrived,!h4.met", "mark:done.st2_dreams,!h4.bubbles_told",
           "mark:h4.dreams_done,!h4.lullaby_given", "mark:done.st2_lullaby,!boss.night_mare", "mark:boss.night_mare,!h4.done",
           "mark:h4.done,!tale.dream", "mark:done.t_dream_1,!tale.dream_done")
@@ -220,9 +230,11 @@ def owlwood():
     m.disc(22, 10, 6, 4, ".", 0.2)
     m.prop("campfire", 22, 11)
     m.prop("tent_red", 17, 8)
-    m.prop("tree_big", 26, 6)
-    m.reserve_rect(15, 5, 29, 13)
-    m.npc("talon", 25, 9, "down", "mark:done.st2_hunt,!boss.lady_talon", "mark:boss.lady_talon,!h5.due_given",
+    m.prop("hunt_tree", 28, 10)
+    for i, (x, y) in enumerate([(18, 11), (19, 13), (24, 13), (26, 12), (14, 11), (23, 6)]):
+        m.prop("hunter_" + "ab"[i % 2], x, y)
+    m.reserve_rect(15, 3, 31, 13)
+    m.npc("talon", 25, 9, "down", "lift:17", "mark:done.st2_hunt,!boss.lady_talon", "mark:boss.lady_talon,!h5.due_given",
           "mark:done.st2_due,!h5.done", "mark:h5.done,!tale.talon", "mark:done.t_talon_1,!tale.talon2",
           "mark:done.t_talon_2,!tale.talon3", "mark:done.t_talon_3,!tale.talon_done", "mark:quest.t_lark_1,!choir.talon")
     # the sun, hung up in a hunter's cage by the fire until the trial is won
@@ -257,11 +269,14 @@ def midnight():
     m.path([(2, 15), (47, 15)], "_", 1)
     m.prop("auction_stage", 25, 6)
     m.reserve_rect(19, 2, 31, 7)
-    for x in (5, 13, 33, 41):
-        m.prop("night_stall", x, 12)
-    for x in (7, 17, 24, 33):
-        m.prop("night_stall", x, 19)
+    for (kind, x) in (("night_stall", 5), ("stall_hours", 13), ("stall_yesterdays", 33), ("night_stall", 41)):
+        m.prop(kind, x, 12)
+    for (kind, x) in (("night_stall", 7), ("stall_masks", 17), ("night_stall", 24), ("night_stall", 33)):
+        m.prop(kind, x, 19)
     m.reserve_rect(2, 11, 46, 12)
+    # paper lanterns over the street
+    for (x, y) in ((9, 11), (37, 11), (9, 18), (21, 18), (37, 18)):
+        m.prop("lantern_string", x, y)
     m.prop("fortune_tent", 12, 22)
     m.reserve_rect(9, 20, 15, 23)
     m.npc("twelve", 25, 8, "down", "mark:h6.arrived,!h6.met", "mark:done.st2_paddle,!h6.auction",
@@ -301,6 +316,9 @@ def gulf():
     for (x, y) in [(3, 17), (18, 10), (23, 16), (5, 29), (15, 31), (27, 31), (40, 14), (44, 22), (30, 7)]:
         m.prop("gulf_fang", x, y)
     m.prop("gulf_tooth", 27, 24)
+    # and whatever anybody ever lost is still falling past
+    for i, (x, y) in enumerate([(17, 4), (24, 9), (4, 13), (13, 28), (20, 29), (33, 28), (42, 10), (35, 6), (31, 23), (21, 14), (6, 24), (41, 18)]):
+        m.prop("drift_" + "abcde"[i * 2 % 5], x, y)
     m.npc("pip", 6, 7, "right", "if:h7.arrived,!h7.swallowed")
     m.npc("gulpling", 26, 21, "left", "if:boss.gulp", "mark:h7.done,!tale.gulpling", "mark:done.t_gulp_1,!tale.gulpling_done")
     m.npc("tock", 37, 27, "up", "if:boss.gulp", "mark:boss.gulp,!h7.tock", "mark:done.st2_strike,!h7.done",
@@ -353,26 +371,41 @@ def nightmill():
     m.opening(0, 3, 2, 6, "o")
     m.path([(6, 34), (8, 20)], "~", 3)
     m.path([(1, 4), (12, 6), (24, 16), (44, 16), (44, 5)], "_", 2)
-    m.path([(24, 16), (24, 28)], "_", 2)
+    m.path([(18, 12), (17, 23), (24, 28)], "_", 2)
     for (x0, y0, x1, y1) in ((15, 6, 22, 11), (28, 5, 41, 11), (30, 23, 42, 30), (12, 25, 20, 30), (4, 9, 10, 14)):
         m.rect(x0, y0, x1, y1, "p")
-    m.prop("mill_wheel", 8, 21)
+    # nothing moves and nothing is warm until the levers are up
+    m.prop_if("mill_wheel_still", 8, 21, "!h8.levers")
+    m.prop_if("mill_wheel", 8, 21, "h8.levers")
     m.reserve_rect(4, 18, 12, 23)
-    m.prop("dawn_oven", 18, 10)
+    m.prop_if("dawn_oven_cold", 18, 10, "!h8.levers")
+    m.prop_if("dawn_oven", 18, 10, "h8.levers")
     m.prop("dew_press", 32, 10)
     m.prop("mist_loom", 36, 26)
     m.reserve_rect(14, 6, 40, 11)
     m.reserve_rect(32, 23, 41, 27)
+    # the mill itself, with an opinion nailed to its door; and, taller than the mill, the shed at the bottom of the yard
+    m.prop_if("mill_hall", 35, 6, "!h8.levers")
+    m.prop_if("mill_hall_on", 35, 6, "h8.levers")
+    m.prop("dawn_shed", 25, 25)
+    m.prop_if("dawnmaker_cold", 25, 26, "!boss.dawnmaker")
+    m.prop_if("dawnmaker_on", 25, 26, "boss.dawnmaker")
+    m.reserve_rect(20, 17, 30, 30)
+    for (x, y) in ((37, 14), (12, 17)):
+        m.prop_if("mill_belt", x, y, "!h8.levers")
+        m.prop_if("mill_belt_on", x, y, "h8.levers")
+    m.reserve_rect(34, 13, 40, 15)
+    m.reserve_rect(9, 16, 15, 18)
     m.npc("grist", 13, 6, "down", "mark:h8.arrived,!h8.met", "mark:done.st2_mill,!h8.levers_told",
           "mark:h8.levers,!h8.shift_given", "mark:done.st2_shift,!boss.dawnmaker", "mark:boss.dawnmaker,!h8.done",
           "mark:h8.done,!tale.union", "mark:done.t_union_1,!tale.union2", "mark:done.t_union_2,!tale.union_done")
     m.npc("kettlebell", 21, 12, "down", "mark:quest.t_recipe_2,!recipe.kettlebell")
     m.npc("weft", 39, 25, "left")
-    m.npc("pim", 28, 24, "left")
+    m.npc("pim", 31, 25, "left")
     for i, (x, y) in enumerate([(15, 12), (29, 11), (33, 28)]):
         m.lamp(f"lever{i + 1}", x, y, "lever", "need:done.st2_mill")
-    m.board(26, 19)
-    m.patrol(16, 28)
+    m.board(11, 25)
+    m.patrol(16, 29)
     m.reserve_rect(13, 26, 19, 30)
     m.sign(4, 8, "The Night Mill | Where the morning is made. Hard hats. Quiet please, the dew is setting.")
     m.chest("nm_box", 44, 30, "mill_gear", 3)
@@ -396,10 +429,20 @@ def wolfhour():
     m.path([(1, 17), (14, 15), (22, 18), (21, 32)], "_", 2)
     m.path([(22, 18), (31, 11)], "_", 2)
     m.prop("crooked_house", 13, 9)
+    m.prop("broken_clock", 18, 9)
     m.reserve_rect(7, 2, 19, 10)
-    m.prop("broken_clock", 32, 8)
-    m.reserve_rect(29, 5, 35, 9)
+    m.prop_if("clock_tower", 32, 9, "!boss.wolf_at_three")
+    m.prop_if("clock_tower_on", 32, 9, "boss.wolf_at_three")
+    m.reserve_rect(29, 2, 35, 9)
     m.fence(26, 39, 24, gaps=(33,))
+    # what they grow here is mostly reasons not to
+    for (x, y) in ((28, 27), (32, 27), (36, 27), (30, 29), (34, 29), (38, 29), (28, 31), (36, 31)):
+        m.prop("fret_crop", x, y)
+    m.prop("scarecrow", 33, 28)
+    m.reserve_rect(26, 25, 40, 31)
+    for (kind, x, y) in (("a", 24, 14), ("b", 10, 20), ("a", 37, 18), ("b", 14, 29), ("b", 41, 27)):
+        m.prop("worry_sign_" + kind, x, y)
+        m.reserve(x, y)
     m.npc("fret", 16, 12, "down", "mark:h9.arrived,!h9.met", "mark:done.st2_worries,!h9.clock_told",
           "mark:h9.shadow_met,!h9.gift_given", "mark:done.st2_gift,!boss.wolf_at_three", "mark:boss.wolf_at_three,!h9.done",
           "mark:h9.done,!tale.fret", "mark:done.t_fret_1,!tale.fret2", "mark:done.t_fret_2,!tale.fret_done")
@@ -430,11 +473,18 @@ def rimeglass():
     m.disc(26, 18, 15, 9, "i", 0.15)
     m.path([(21, 1), (14, 9), (22, 16), (34, 22), (44, 27), (44, 30)], "_", 2, on="*")
     m.disc(10, 9, 4, 3, "o", 0.2)
-    for (x, y) in [(20, 15), (26, 20), (31, 14), (36, 21), (17, 21), (29, 24)]:
-        m.prop("frozen_star", x, y)
+    for i, (x, y) in enumerate([(20, 15), (26, 20), (31, 14), (36, 21), (17, 21), (29, 24), (14, 17), (23, 13), (27, 15), (34, 13), (19, 18), (24, 22),
+                                (33, 18), (38, 18), (21, 25), (30, 21), (35, 24), (13, 20), (28, 11), (25, 17)]):
+        m.prop("star_ice_" + "abcbcac"[i % 7], x, y)
+    m.prop("ice_hole", 30, 23)
+    m.reserve(30, 23)
     for (x, y) in [(6, 14), (8, 5), (14, 5)]:
         m.prop("ice_window", x, y)
     m.reserve_rect(4, 3, 16, 15)
+    # Hoar's studio: a house, a sled full of paints, and something he did on a very long night
+    m.prop("snow_house", 6, 9)
+    m.prop("sled", 5, 12)
+    m.prop("ice_swan", 11, 13)
     m.npc("hoar", 11, 9, "right", "mark:h10.arrived,!h10.met", "mark:done.st2_warm,!h10.braziers_told",
           "mark:h10.warm,!h10.frost_given", "mark:done.st2_frost,!boss.hoarwing", "mark:boss.hoarwing,!h10.done",
           "mark:h10.done,!tale.hoar", "mark:done.t_hoar_1,!tale.hoar_done")
@@ -456,6 +506,9 @@ def rimeglass():
     m.trigger("rg_arrive", 19, 1, 24, 4, "rg_arrive", "!h10.arrived")
     m.trigger("rg_offer", 23, 14, 29, 18, "rg_offer", "h10.warm,!h10.offer")
     m.trigger("rg_moth", 38, 21, 42, 24, "rg_moth", "done.st2_frost,!boss.hoarwing")
+    for (x, y) in ((29, 4), (33, 3), (43, 10), (45, 13), (44, 17), (4, 19), (6, 23), (3, 26), (12, 30), (16, 29), (24, 31), (33, 30), (37, 31)):
+        m.prop("tree_snow", x, y)
+        m.reserve(x, y)
     m.scatter(["tree_snow", "ice_spike", "frost_fern", "rock_s"], 24, on="*")
     m.scatter(["frost_fern"], 10, on="*", margin=0)
     return m
@@ -484,6 +537,12 @@ def choir():
         m.lamp(f"note{i + 1}", x, y, "note", "need:done.st2_notes")
     for (x, y) in [(9, 20), (14, 24), (33, 22), (40, 5)]:
         m.prop("bird_perch", x, y)
+    # hundreds of them, in neat rows, fast asleep; and later on very much not
+    rows = [(6, 20), (15, 21), (8, 28), (13, 30), (16, 10), (30, 9), (31, 16), (20, 20), (27, 20), (17, 16), (39, 22), (35, 28), (41, 25), (31, 4), (41, 5), (34, 11)]
+    for i, (x, y) in enumerate(rows):
+        m.prop_if("choir_row_" + "abcd"[i % 4], x, y, "!h11.song")
+        m.prop_if("choir_awake_" + "abcd"[i % 4], x, y, "h11.song")
+        m.reserve_rect(x - 2, y - 1, x + 2, y)
     m.board(19, 18)
     m.patrol(36, 8)
     m.reserve_rect(33, 6, 39, 9)
@@ -511,8 +570,8 @@ def daybreak():
     m.rect(0, 28, 45, 29, " ")
     m.opening(0, 12, 2, 16, "e")
     m.path([(1, 14), (36, 14)], "_", 2)
-    m.prop_if("dawn_gate", 38, 15, "!boss.nocturne")
-    m.prop_if("dawn_gate_open", 38, 15, "boss.nocturne")
+    m.prop_if("dawn_gate", 39, 15, "!boss.nocturne")
+    m.prop_if("dawn_gate_open", 39, 15, "boss.nocturne")
     m.reserve_rect(32, 9, 44, 18)
     for (x, y) in [(8, 10), (8, 19), (18, 10), (18, 19), (28, 10), (28, 19)]:
         m.prop("sun_obelisk", x, y)

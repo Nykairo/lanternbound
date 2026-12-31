@@ -33,6 +33,8 @@ public final class Npc extends Entity {
 	public Entity follow;
 	/** Sprite name to draw instead of the usual one, for people who change as the story goes. */
 	public String look = "";
+	/** How far off the ground they are, like somebody on a branch or a stage. */
+	public float lift;
 	/** A light it carries, drawn in dark places: colour and radius, 0 for none. */
 	public int glowColor;
 	public int glowRadius;
@@ -247,7 +249,7 @@ public final class Npc extends Entity {
 
 	@Override
 	public void renderGround(Canvas g, Level level, float ix, float iy) {
-		if (hidden) {
+		if (hidden || lift > 0 || level.standsIn(def.id())) {
 			return;
 		}
 		Sprite shadow = level.sprite(def.id().equals("grandmother") ? "fx.shadow_l" : "fx.shadow");
@@ -272,11 +274,12 @@ public final class Npc extends Entity {
 
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
-		if (hidden) {
+		if (hidden || level.standsIn(def.id())) {
 			return;
 		}
+		iy -= lift;
 		Sprite s = pose(level.game.atlas());
-		float bob = def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
+		float bob = look.endsWith("_still") ? 0 : def.id().equals("pip") ? (float) Math.sin(clock * 5) * 2 - 6
 				: def.id().equals("sun") ? (float) Math.sin(clock * 2.4f) * 2 - 4 : 0;
 		if (!walking && nimble(s)) {
 			ix += actX(level);
@@ -321,7 +324,7 @@ public final class Npc extends Entity {
 		float tip = g.snap(lerpX(alpha) - camX);
 		// the bubble keeps inside the window, its tail stays over the speaker
 		float x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
-		float feet = g.snap(lerpY(alpha) - camY);
+		float feet = g.snap(lerpY(alpha) - camY - lift);
 		if (fresh) {
 			// with the hero right behind the speaker it would hide them, so then it hangs under the feet;
 			// settled once per bubble, or it would jump about as the hero walks past

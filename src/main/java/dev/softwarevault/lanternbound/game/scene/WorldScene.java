@@ -684,6 +684,8 @@ public final class WorldScene extends Scene {
 					look = "npc." + rule.substring(5);
 				} else if (rule.startsWith("at:")) {
 					stand(npc, rule.split(":"));
+				} else if (rule.startsWith("lift:")) {
+					npc.lift = Integer.parseInt(rule.substring(5));
 				}
 			}
 			npc.hidden = !present;
@@ -1061,6 +1063,7 @@ public final class WorldScene extends Scene {
 		if (onTop) {
 			camera = null;
 			cinema = false;
+			level.clearApparitions();
 			if (arena == null) {
 				level.lookAt(level.hero.x, level.hero.y, 0);
 			}

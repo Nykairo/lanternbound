@@ -37,8 +37,8 @@ ooeeeeooooooeeeeeeeeeeeeeeeeeeooeeeeoeee
                                               
                                               
 things
-propif dawn_gate 38 15 !boss.nocturne
-propif dawn_gate_open 38 15 boss.nocturne
+propif dawn_gate 39 15 !boss.nocturne
+propif dawn_gate_open 39 15 boss.nocturne
 npc nocturne 34 14 left if:!morning
 npc gloam 10 7 right if:h12.gathered
 npc ladle 14 6 right if:h12.gathered

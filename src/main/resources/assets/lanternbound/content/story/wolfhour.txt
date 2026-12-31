@@ -2,8 +2,12 @@
 
 === wh_arrive
 ! flag h9.arrived
+! cam 32 5 1
 ! title Chapter_XX The Hour of the Wolf
+! wait 1.6
+! cam
 ~: The road climbs out of the mill valley into fields. Grey fields, grey fences, grey trees with too many branches. A crooked house. A clock tower with a cracked face, stopped at three.
+! sound whisper 0.5
 ~: It's very quiet. Then, under the quiet, you start to hear it: a whispering, everywhere at once, like wind in long grass. What if. What if. What if.
 ~: You suddenly remember every single thing you forgot to do, ever, all at the same time. It isn't pleasant.
 sun(worried): {hero}? I don't like it here. It keeps asking me things.
@@ -55,6 +59,9 @@ fret: The one by the clock tower. Go and see. I'll stay here and worry about it 
 
 === wh_clock
 ! flag h9.shadow_met
+! cam shadow 0.6
+! music none
+! wait 0.7
 ~: By the stopped clock stands a figure. Your height. Your coat. Your colours, only faded, like a drawing of you somebody made from memory.
 ~: It's you. Sort of. It's the outline of you, the one that falls behind you when you walk in the light.
 shadow: Hello, {hero}.
@@ -83,6 +90,7 @@ shadow: Sometimes I'll go away for a while. Everybody does. There's school, or w
 shadow(happy): But your lantern doesn't go out when I'm gone. Look at it. It's lit right now, and I'm not doing a thing. And I always come back. Shadows always come back. All you have to do is stand in the light.
 shadow: I can't come down there, {hero}. But I'll send you everything I've got. Watch. One more echo. A big one. A whole new level of something, all at once.
 ! quest st2_gift
+! fly star shadow sky 1.2
 ~: The shadow raises one hand, the way you'd wave goodbye to someone from a train. Then it stands still again, looking up the road, and waits.
 
 === talk_shadow
@@ -116,6 +124,11 @@ fret: It wants you to be afraid. That's all it ever wants. Don't let it.
 ! unflag trig.wh_wolf
 
 === wh_wolf_go
+! herowalk 21 22
+! heroface down
+! sound whisper 0.7
+! loom wolf_at_three 21 29
+! cam wolf_at_three 0.6
 ~: In the field by the gate, the worries have all gathered into one shape. It's tall. It's dark. It's shaped like you, if you were twice as tall and made of three in the morning.
 ~: Its eyes are two red dots, like an alarm clock in a dark room.
 ~: "You're an echo," it says, in your own voice. "You're a thing that happens when somebody else is busy. When they stop, you stop. When they forget, you're forgotten. What if they forget?"
@@ -123,12 +136,18 @@ fret: It wants you to be afraid. That's all it ever wants. Don't let it.
 * They'll come back. They said so. -> wh_wolf_fight
 
 === wh_wolf_fight
+! loom wolf_at_three act
 ! sound boss_roar
 ! shake 6
+! wait 1
 ! boss wolf_at_three -> wolf_at_three_after
 
 === wolf_at_three_after
 ! music worry
+! loom wolf_at_three 21 29
+! cam wolf_at_three 0.5
+! wait 0.7
+! fade wolf_at_three
 ~: The Wolf at Three staggers. The shape of you comes off it like a coat, and underneath there's nothing but grey mist.
 ! vision worry
 ~: (Talk to Fret.)

@@ -4,7 +4,11 @@
 ! flag h4.arrived
 ! title Chapter_XV The Sea of Sleep
 ~: Past the book-gate the ground goes soft, then wet, then gone. A sea, lavender and still, stretches out under the stars. It's only ankle deep. It's warm.
+! cam 30 10 1
+! wait 1.2
+! sound snore 0.6
 ~: Out in the bay something enormous is lying in the water. A whale. A whale the size of a village, fast asleep, breathing slow, long breaths that send ripples all the way to your feet.
+! sound wave 0.4
 ~: Every time it breathes out, the sea gets a little choppier. Every time it breathes in, it whimpers.
 
 === talk_nell
@@ -118,15 +122,26 @@ nell(happy): And if you meet that horse in there, give her one from me.
 
 === ds_sleep_go
 ~: You lie down on the warm sand beside the whale. {sun} curls up against your side. Lull's breathing is slow and enormous, like the sea breathing.
+! emote sun dots
 ~: Your eyes close. The sound of the water goes far away.
+! music none
+! glow 6 FFB8D8
 ~: You're standing in a sky made of sunrise, and it's dark at the edges, and getting darker. Something is galloping.
-! sound boss_roar
+! sound stampede
+! loom night_mare 38 17
 ! shake 4
 ~: The Night-Mare comes out of the dark at a run: a tall black horse with no face at all, only a mane of moving shadow, and hooves that leave holes in the light.
+! loom night_mare act
+! sound boss_roar
+! wait 0.8
 ! boss night_mare -> night_mare_after
 
 === night_mare_after
 ! music dream
+! loom night_mare 38 17 wind
+! wait 0.8
+! fade night_mare
+! glow 3 FFC8D8
 ~: The Night-Mare rears up, and up, and comes apart like smoke in the wind. Where it was, the sunrise floods back in.
 ~: You wake up with sand in your hair. Beside you, very slowly, an eye the size of a door is opening.
 ! vision lull

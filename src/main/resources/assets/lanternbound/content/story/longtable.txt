@@ -2,9 +2,14 @@
 
 === lt_arrive
 ! flag h2.arrived
+! cam 24 14 1
 ! title Chapter_XIII Supper at the Long Table
+! wait 1.6
+! cam
 ~: Past the gate the stair opens onto a wide, dark valley, and down the middle of the valley runs a table.
 ~: It's the longest table you have ever seen. It goes on until the dark swallows it. Every place is set: plate, cup, spoon, napkin folded into a swan. Every swan is grey with dust.
+! sound slurp 0.5
+! emote sun question
 ~: {sun} makes a noise you've never heard it make before. It's coming from somewhere around its middle.
 ~: It's the sun's tummy. The sun is hungry.
 
@@ -25,6 +30,8 @@
 ~: A broad, grey-striped badger in a flour-white apron is stirring an enormous pot. She's crying into it, very quietly, the way you cry when you've been crying for a long time and you're good at it now.
 ladle(sad): Supper's ready. Supper's been ready for a thousand years. Soup's gone to steam, steam's gone to nothing, and I keep stirring it anyway.
 ladle(surprised): ...Oh. Oh my stars. Is that HER?
+! sound clang 0.5
+! emote ladle excl
 ~: Mother Ladle drops her spoon. She wipes her paws on her apron, three times, and curtsies to the sun so low her nose touches the ground.
 ladle(happy): Your Radiance. Look at you. Look how thin you've got! Nobody's been feeding you, have they. A thousand years and not one square meal.
 ladle: I'm the Second Hour. Supper time. Everybody in the night comes and eats together at the Second Hour, that's how it's always been. That's the whole point of me.
@@ -59,6 +66,7 @@ crumb: Halt! Who goes... ah. Only a giant. A friendly-looking giant. Carry on, g
 crumb(surprised): Supper? At the Long Table? It's been a thousand years! I've only been practising my table manners for nine hundred of them!
 crumb(happy): Sir Crumb accepts! Tell Mother Ladle I shall be there directly, with my best spoon and my second-best moustache.
 ! walk crumb 12 14
+! flag h2.sat_crumb
 -> lt_check_seated
 
 === crumb_seated
@@ -86,6 +94,7 @@ grumbleton(surprised): There won't. There never are. But you said it like you me
 === grumbleton_go
 ! flag h2.inv_grumbleton
 ! walk grumbleton 26 9
+! flag h2.sat_grumbleton
 -> lt_check_seated
 
 === grumbleton_seated
@@ -103,6 +112,7 @@ hoot: Hoo. Table for... hoo? Sorry. Force of habit. I've been waiting tables for
 hoot(surprised): Guests? Actual guests? Hoo! Hoo, hoo, hoo!
 hoot(happy): I'll get the good napkins. The swan ones. I've been folding them for nine hundred years, I've got very good at swans.
 ! walk hoot 18 14
+! flag h2.sat_hoot
 -> lt_check_seated
 
 === hoot_seated
@@ -118,6 +128,7 @@ veiled: Good evening. What a lovely night. Isn't it a lovely night? The lovelies
 veiled: Supper? How kind. How very kind. Yes, I believe I'll come. I'd like to sit near the... guest of honour.
 ~: Behind the veil, something glitters. Eyes, maybe. It's hard to tell. They're looking at {sun}.
 ! walk veiled 30 14
+! flag h2.sat_veiled
 -> lt_check_seated
 
 === veiled_seated
@@ -150,11 +161,15 @@ ladle(worried): Supper's nearly ready, dear, but something under the table keeps
 
 === ladle_supper_go
 ! flag h2.supper
+! refresh
+! glow 1.4 FFE0A0
+! cam 18 11 0.9
 ladle(happy): Everybody's here! Everybody! Oh, I could burst.
 ~: Mother Ladle goes down the table with the pot on her hip, ladling. Hoot follows with the bread. Grumbleton says he doesn't want any and has three bowls.
 crumb(happy): A toast! A toast, to Mother Ladle, the finest cook of any hour, and to the sun, who is very small but extremely welcome!
 grumbleton: Hear, hear. Mumble. Hear.
 ~: {sun} eats. It eats the way you'd eat after a thousand years: a little at first, carefully, and then all at once. With every spoonful it glows a tiny bit brighter.
+! cam veiled 0.9
 veiled: How good it is to see you eat, little sun. Do you remember me?
 ~: {sun} stops chewing. It looks at the veiled lady for a long moment, and makes a very small, uncertain hum.
 veiled: No? No. Of course not. You were stuck at the door all that time, weren't you, with your back to me. You never once turned around.
@@ -167,23 +182,37 @@ veiled: So I'll give you a little advice in return. Don't walk her all the way t
 === lt_reveal
 ! sound blackout
 ! shake 3
+! loom nocturne 30 15
+! cam nocturne 0.9
+! flag h2.dark
+! refresh
 ~: The lady lifts her veil. Underneath there is a face as pale as moonlight, and eyes like two holes in the sky with stars at the bottom.
-~: Two great soft wings unfold behind her, grey and silver and dusted with stars, and every candle on the Long Table goes out at once.
+~: Two great soft wings unfold behind her, deep blue and silver and dusted with stars, and every candle on the Long Table goes out at once.
 nocturne: I am Nocturne. I am the Night. The real one, the whole one, the one you kept waiting at the door for a thousand years.
 nocturne: I have had one evening. One. And you want to walk her to the morning and end me by breakfast.
 nocturne(sad): Enjoy your supper, little sun. Take your time. Take all the time in the world.
 nocturne: My Gobbler certainly will. He hasn't eaten in a thousand years either.
+! fade nocturne up
+! fx moths 30 13
 ~: She folds her wings around herself and is gone. Under the table, something big starts to move.
 ! flag h2.unveiled
 ! refresh
 ladle(surprised): Oh, not the tablecloth. NOT THE TABLECLOTH!
+! cam 22 11 0.9
+! loom gobbler 22 14 act
 ! sound boss_roar
 ! shake 6
+! wait 1.1
 ! boss gobbler -> gobbler_after
 
 === gobbler_after
 ! music supper
 ~: The Gobbler gives a long, sad belch. Out comes the soup, and the bread, and four thousand swan napkins, and two of Sir Crumb's spare helmets.
+! cam 22 11 0.9
+! loom gobbler 22 14
+! wait 0.7
+! fade gobbler
+! wait 0.6
 ~: Then it shrinks, and shrinks, and shrinks, until it's a small grey cloth thing about the size of a tea towel, and it scuttles off under the table to sulk.
 crumb: Huzzah! The beast is vanquished! I would have helped, but I was guarding the bread.
 ladle(sad): The supper. My supper. Everybody was here, and now look at it. It's on the floor. It's on the ceiling, and we haven't got a ceiling.

@@ -2,9 +2,14 @@
 
 === gl_arrive
 ! flag h1.arrived
+! cam 20 17 1
 ! title Chapter_XII Star by Star
+! wait 1.4
+! cam
 ~: The rope runs out on a step of old grey stone. Below it there's another step, and another, a whole stair of floating stone going down and down into the dark.
 ~: Lamp posts stand along the way, tall and thin and empty. Every one of them has a little iron cage at the top, waiting for a star.
+! cam gloam 0.9
+! wait 0.7
 ~: Somewhere below, someone is muttering. "Up. No. Up is the other way. Pole goes... pointy end... oh, bother."
 
 === talk_gloam
@@ -50,10 +55,14 @@ gloam(happy): Have you been down to see the sun yet? Go and say hello. It's very
 
 === gl_find_sun
 ! flag h1.found
+! cam sun 0.7
+! music none
+! wait 0.6
 ~: At the bottom of the stair, on the very last step, something round and golden is curled up like a sleeping dog.
 ~: It's about the size of a sheep. It's glowing, but only barely, the way the last coal in a fire glows when everyone has gone to bed.
 ! face pip hero
 pip(happy): Pip! Pip pip!
+! emote pip heart
 ~: Pip is pressed up against its side, as close as a spark can get, and it's purring. You didn't know sparks could purr.
 * Is that... the sun? -> gl_find_sun_is
 * Hello? -> gl_find_sun_hello
@@ -73,6 +82,7 @@ pip(happy): Pip! Pip pip!
 === gloam_posts
 ! flag h1.posts_told
 gloam(happy): That's it! That's the stuff! Look at the pole, it's humming!
+! fx light gloam
 ~: Gloam holds out his long iron pole, and a pale gold light runs down it like water.
 gloam: There are six posts on the way down. Light them all and the stair will remember it's a stair. And the sun will see the way.
 gloam: Go on. Touch the pole to the cage and think about something bright. That's all there is to it. That's all there ever was.
@@ -109,6 +119,9 @@ gloam: Six posts, lamplighter. Light them all. I'll be here, cheering. Quietly. 
 
 === gl_wake_go
 ! face sun hero
+! flag h1.awake
+! refresh
+! fx light sun
 ! emote sun spark
 ~: The round golden thing uncurls. It has a face, it turns out: two sleepy eyes and a small, surprised mouth.
 ~: It looks up at the stars on the stair, one after another, counting. Then it looks at you, and hums a question.
@@ -139,6 +152,7 @@ gloam(surprised): Biscuit! For the sun! Oh, that's wonderful. That's ridiculous.
 ! flag h1.sun_named
 ! flag sun.with
 ! refresh
+! fx hearts sun
 ~: Pip tucks itself into the warm spot on the sun's back. {sun} rises off the step and floats, a little unsteadily, to your side.
 gloam: It'll follow you now. It knows who woke it. And it can't walk the Road alone, not after a thousand years of standing still.
 gloam(worried): There's a problem, mind you. There's always a problem. Talk to me when you're ready to hear it.
@@ -166,6 +180,7 @@ gloam(worried): If he says anything about a password... just smile.
 
 === gl_gate_go
 ~: The gate at the bottom of the stair is twice your height, black iron, with a big Roman one at the top. As you get close, the numeral blinks.
+! cam 37 29 0.7
 ! shake 3
 ! sound boss_roar
 ~: "WHO." The voice comes out of the iron like a door opening in a cellar. "KNOCKS."
@@ -212,7 +227,11 @@ gloam(worried): If he says anything about a password... just smile.
 ! sound relight
 gloam(happy): He's open! Listen to him, he's humming. He hasn't hummed since... well. Since before the hum was invented, probably.
 gloam: And now, if you'll excuse me. I have a job to do. A real one.
+! fly star gloam sky 1.2
 ~: Gloam lifts his pole straight up, pointy end first. A single star leaps from the tip and climbs and climbs until it's just one more light in the dark sky above the stair.
+! fly star gloam sky 0.8
+! fly star gloam sky 0.6
+! fx sparks gloam
 ~: Then another. Then a dozen. The night above the Gloaming fills up with stars, the first new ones in a thousand years.
 gloam(happy): The first star of the first night. You'd think I'd have said something grander. All I can think of is "there".
 gloam: The Second Hour is through the gate. Supper time. Tell Mother Ladle I said hello. Tell her I'm sorry I never came. Tell her I'll come tonight.

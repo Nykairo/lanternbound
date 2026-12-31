@@ -217,14 +217,25 @@ public final class Fx {
 	private record Flyer(String left, String right, int glow, int trail) {
 	}
 
-	private static final java.util.Map<String, Flyer> FLYERS = java.util.Map.of(
+	private static final java.util.Map<String, Flyer> FLYERS = flyers(
 			"pip", new Flyer("npc.pip.l0", "npc.pip.r0", 0xFFFFD070, 0xFFFFE07A),
 			"star", new Flyer("fx.star", "fx.star", 0xFFFFF0B8, 0xFFFFF6D0),
 			"light", new Flyer("fx.p_bolt.0", "fx.p_bolt.0", 0xFFFFE8B0, 0xFFFFE8B0),
-			"moth", new Flyer("e.duskmoth.l.0", "e.duskmoth.r.0", 0xFF8C86B0, 0xFFB8B6C4),
+			"sun", new Flyer("npc.sun.l0", "npc.sun.r0", 0xFFFFD070, 0xFFFFE9A8),
+			"moth", new Flyer("fx.nightmoth.l0", "fx.nightmoth.r0", 0xFF8C86B0, 0xFFB8B6C4),
+			"owl", new Flyer("fx.huntowl.l0", "fx.huntowl.r0", 0, 0xFF6A6880),
+			"fox", new Flyer("fx.huntfox.l0", "fx.huntfox.r0", 0, 0xFF6A5C6A),
 			"note", new Flyer("fx.note.0", "fx.note.0", 0xFFC8E8FF, 0xFFE8F4FF),
 			"letter", new Flyer("ui.letter", "ui.letter", 0xFFFFE8C0, 0xFFF4EEDC),
 			"leaf", new Flyer("fx.leaf", "fx.leaf", 0xFF7CA84A, 0xFFB4D86B));
+
+	private static java.util.Map<String, Flyer> flyers(Object... pairs) {
+		java.util.Map<String, Flyer> out = new java.util.HashMap<>();
+		for (int i = 0; i < pairs.length; i += 2) {
+			out.put((String) pairs[i], (Flyer) pairs[i + 1]);
+		}
+		return out;
+	}
 
 	public static boolean flies(String what) {
 		return FLYERS.containsKey(what);
@@ -233,17 +244,47 @@ public final class Fx {
 	/** Something small sets out from one spot and lands on another, in a bow, leaving a trail behind it. */
 	public void fly(String what, float x0, float y0, float x1, float y1, float seconds) {
 		Flyer f = FLYERS.get(what);
+		fly(f, x0, y0, x1, y1, seconds, true);
+	}
+
+	/** A whole cloud of them, out of one spot and off into the sky in every direction. */
+	public void swarm(String what, float x, float y, int count) {
+		Flyer f = FLYERS.get(what);
+		for (int i = 0; i < count; i++) {
+			float side = (i + 0.5f) / count * 2 - 1;
+			fly(f, x + rand(-14, 14), y + rand(-10, 6), x + side * 230 + rand(-30, 30), y - rand(150, 260), rand(1.3f, 2.6f), false);
+		}
+	}
+
+	/** A whole wood going past at once, from one side to the other: owls overhead, foxes underfoot. */
+	public void rush(float x, float y) {
+		for (int i = 0; i < 16; i++) {
+			boolean owl = i % 2 == 0;
+			float at = owl ? y - rand(14, 74) : y + rand(-6, 30);
+			float late = i * 26 + rand(0, 30);
+			P p = fly(FLYERS.get(owl ? "owl" : "fox"), x - 250 - late, at + rand(-20, 20), x + 420, at + rand(-24, 24), 1.5f + late / 560, false);
+			p.radius = owl ? rand(-14, 14) : 0;
+		}
+	}
+
+	private P fly(Flyer f, float x0, float y0, float x1, float y1, float seconds, boolean lands) {
 		P p = make(Kind.FLIGHT, x0, y0, seconds);
+		p.text = lands ? "" : null;
 		p.ox = x0;
 		p.oy = y0;
 		p.tx = x1;
 		p.ty = y1;
 		// a long way needs a high bow; something that falls out of the sky comes straight down
 		p.radius = y1 - y0 > 120 ? 0 : 12 + Math.min(46, Math.abs(x1 - x0) * 0.22f);
-		p.sprite = game.atlas().get(x1 < x0 ? f.left() : f.right());
+		String name = x1 < x0 ? f.left() : f.right();
+		p.sprite = game.atlas().get(name);
+		// whatever has wings or legs moves them: the second picture has the same name with a 1 at the end
+		Sprite other = name.startsWith("fx.") && (name.endsWith("l0") || name.endsWith("r0")) ? game.atlas().find(name.substring(0, name.length() - 1) + "1") : null;
+		p.frames = other == null ? null : new Sprite[] {p.sprite, other};
 		p.color = f.glow();
 		p.size = f.trail();
 		p.lit = true;
+		return p;
 	}
 
 	private Sprite[] frames(String base, int n) {
@@ -273,7 +314,7 @@ public final class Fx {
 				spark.color = p.size;
 				spark.size = Math.random() < 0.3 ? 2 : 1;
 				spark.lit = true;
-				if (p.life <= 0) {
+				if (p.life <= 0 && p.text != null) {
 					sparks(p.tx, p.ty, 14, p.size);
 					ring(p.tx, p.ty, 34, p.size);
 				}
@@ -350,10 +391,12 @@ public final class Fx {
 				}
 			}
 			case FLIGHT -> {
-				Sprite glow = game.atlas().get("fx.glow_s");
-				float beat = 0.75f + 0.25f * (float) Math.sin(p.life * 24);
-				g.sprite(glow, g.snap(sx - glow.w() / 2f), g.snap(sy - glow.h() / 2f), 1, Mth.withAlpha(p.color, 0.8f * beat));
-				Sprite s = p.sprite;
+				if (p.color != 0) {
+					Sprite glow = game.atlas().get("fx.glow_s");
+					float beat = 0.75f + 0.25f * (float) Math.sin(p.life * 24);
+					g.sprite(glow, g.snap(sx - glow.w() / 2f), g.snap(sy - glow.h() / 2f), 1, Mth.withAlpha(p.color, 0.8f * beat));
+				}
+				Sprite s = p.frames != null ? p.frames[(int) (p.life * 11) & 1] : p.sprite;
 				g.sprite(s, g.snap(sx - s.w() / 2f), g.snap(sy - s.h() / 2f), 1, Canvas.WHITE);
 			}
 			case SWOOSH -> {

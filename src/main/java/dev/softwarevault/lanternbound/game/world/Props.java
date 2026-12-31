@@ -216,7 +216,7 @@ public final class Props {
 		// fourth hour: the Sea of Sleep
 		add(standing("dream_bubble").lit(30, DREAM).animated(4, 0.25f));
 		add(plant("dream_coral", -3, -3, 6, 3).lit(16, DREAM));
-		add(solid("lull_whale", -40, -14, 80, 14).animated(2, 0.9f));
+		add(solid("lull_whale", -78, -12, 156, 12).animated(4, 0.8f));
 		// fifth hour: Owlwatch Wood
 		add(plant("owl_tree", -5, -4, 10, 4).animated(2, 1.4f));
 		// sixth hour: the Midnight Market
@@ -256,9 +256,58 @@ public final class Props {
 		add(solid("podium", -6, -4, 12, 4));
 		// twelfth hour: Daybreak Rim
 		add(solid("sun_obelisk", -6, -6, 12, 6).lit(40, WARM).animated(3, 0.3f));
-		add(solid("dawn_gate", -32, -10, 64, 10));
-		add(standing("dawn_gate_open").lit(90, DAWN).animated(4, 0.2f));
+		add(solid("dawn_gate", -58, -10, 116, 10));
+		add(standing("dawn_gate_open").lit(120, DAWN).animated(4, 0.2f));
 		add(decal("cloud_puff"));
+		// what the chapters talk about, and what becomes of it once the story has been there
+		add(solid("long_table_laid_a", -24, -8, 48, 8).lit(46, WARM).animated(2, 0.4f));
+		add(solid("long_table_laid_b", -24, -8, 48, 8).lit(46, WARM).animated(2, 0.4f));
+		add(solid("long_table_laid_c", -24, -8, 48, 8).lit(46, WARM).animated(2, 0.4f));
+		add(decal("star_ice_a", 4, 0.5f).lit(26, PALE));
+		add(decal("star_ice_b", 4, 0.55f).lit(22, PALE));
+		add(decal("star_ice_c", 4, 0.6f).lit(18, PALE));
+		add(solid("long_table_dark", -24, -8, 48, 8));
+		add(solid("long_table_mess", -24, -8, 48, 8));
+		add(decal("great_book"));
+		add(decal("great_book_empty"));
+		add(decal("great_book_pup"));
+		add(solid("hunt_tree", -9, -6, 18, 6).animated(2, 2.2f));
+		add(solid("hunter_a", -6, -4, 12, 4).animated(2, 0.9f));
+		add(solid("hunter_b", -6, -4, 12, 4).animated(2, 1.1f));
+		add(standing("lantern_string").lit(58, WARM).animated(4, 0.5f));
+		add(solid("stall_hours", -20, -8, 40, 8).lit(38, WARM).animated(2, 0.7f));
+		add(solid("stall_masks", -20, -8, 40, 8).lit(38, WARM).animated(2, 0.6f));
+		add(solid("stall_yesterdays", -20, -8, 40, 8).lit(38, WARM).animated(2, 0.8f));
+		add(standing("drift_a").animated(4, 0.6f));
+		add(standing("drift_b").lit(38, WARM).animated(4, 0.7f));
+		add(standing("drift_c").animated(4, 0.65f));
+		add(standing("drift_d").animated(4, 0.55f));
+		add(standing("drift_e").animated(4, 0.75f));
+		add(solid("mill_hall", -61, -22, 122, 22));
+		add(solid("mill_hall_on", -61, -22, 122, 22).lit(64, WARM));
+		add(solid("dawn_shed", -66, -10, 132, 10));
+		add(solid("dawnmaker_cold", -30, -10, 60, 10));
+		add(solid("dawnmaker_on", -30, -10, 60, 10).lit(72, WARM).animated(4, 0.32f));
+		add(solid("mill_wheel_still", -16, -8, 32, 8));
+		add(solid("dawn_oven_cold", -14, -8, 28, 8));
+		add(solid("mill_belt", -37, -6, 74, 6));
+		add(solid("mill_belt_on", -37, -6, 74, 6).animated(4, 0.16f));
+		add(solid("clock_tower", -18, -12, 36, 12));
+		add(solid("clock_tower_on", -18, -12, 36, 12).lit(62, WARM).animated(2, 0.9f));
+		add(solid("worry_sign_a", -2, -3, 4, 3));
+		add(solid("worry_sign_b", -2, -3, 4, 3));
+		add(standing("fret_crop"));
+		add(solid("ice_swan", -18, -8, 36, 8).lit(22, PALE));
+		add(solid("sled", -15, -6, 30, 6));
+		add(solid("ice_hole", -10, -8, 20, 8).animated(2, 0.8f));
+		add(solid("choir_row_a", -26, -4, 52, 4));
+		add(solid("choir_row_b", -26, -4, 52, 4));
+		add(solid("choir_row_c", -26, -4, 52, 4));
+		add(solid("choir_row_d", -26, -4, 52, 4));
+		add(solid("choir_awake_a", -26, -4, 52, 4).animated(2, 0.32f));
+		add(solid("choir_awake_b", -26, -4, 52, 4).animated(2, 0.28f));
+		add(solid("choir_awake_c", -26, -4, 52, 4).animated(2, 0.36f));
+		add(solid("choir_awake_d", -26, -4, 52, 4).animated(2, 0.3f));
 		// little things to find for tales
 		add(solid("candle_cold", -5, -3, 10, 3));
 		add(standing("minute_shard").lit(22, PALE).animated(3, 0.3f));

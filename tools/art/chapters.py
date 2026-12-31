@@ -4,6 +4,8 @@ a slice of cake, with the houses, trees and lamps from the maps standing on it.
 import math
 
 from px import Pix, rgba, mix, hash2, smooth_noise
+import nightprops
+import nighttold
 import palette as P
 from houses import ramp, tone
 from painter import lit, put, halo
@@ -127,15 +129,15 @@ CARDS = {
     "chapter_xii": (NIGHT, DARK, [("p.hour_gate_1", 0, -5), ("p.star_post", -38, 0), ("p.star_post_lit", 38, 0), ("p.night_tree", -58, -1), ("p.star_post_lit", 60, 4), ("p.pillar_broken", -20, 12)]),
     "chapter_xiii": (PLUM, DARK, [("p.long_table", 0, 6), ("p.night_tree", -46, -5), ("p.night_tree", 44, -7), ("p.soup_pot", 30, 13), ("p.table_chair", -22, 15), ("p.table_chair", -2, 17), ("p.lamp_hang", 14, -6), ("p.lamp_hang", -20, -8), ("p.flowers_c", 58, 6)]),
     "chapter_xiv": (PAPER, WARM, [("p.giant_book", -4, 4), ("p.ink_tree", 40, -4), ("p.ink_tree", -46, -4), ("p.rocking_chair", 28, 13), ("p.lighthouse_small", 60, 3), ("p.lost_page", -30, 13), ("p.lantern_ground", 12, 16)]),
-    "chapter_xv": (SAND, DARK, [("p.lull_whale", 4, 2), ("p.dream_coral", -52, 4), ("p.dream_coral", 60, 7), ("p.dream_bubble", -30, -10), ("p.dream_bubble", 36, -13), ("p.rock_mossy", -34, 13)]),
-    "chapter_xvi": (WOODS, DARK, [("p.owl_tree", -22, -3), ("p.tree_pine", 20, -8), ("p.tree_pine", 40, -4), ("p.tree_pine", -52, 1), ("p.campfire", 12, 11), ("p.tent_red", 50, 9), ("p.mushroom_glow", -34, 14)]),
-    "chapter_xvii": (PLUM, DARK, [("p.auction_stage", 0, -5), ("p.night_stall", -46, 1), ("p.night_stall", 48, 1), ("p.lantern_ground", -22, 12), ("p.lantern_ground", 24, 13), ("p.crate", 60, 9), ("p.balloons", -62, 3)]),
+    "chapter_xv": (SAND, DARK, [("mini.whale", 4, 2), ("p.dream_coral", -52, 4), ("p.dream_coral", 60, 7), ("p.dream_bubble", -30, -10), ("p.dream_bubble", 36, -13), ("p.rock_mossy", -34, 13)]),
+    "chapter_xvi": (WOODS, DARK, [("p.owl_tree", -22, -3), ("p.tree_pine", 20, -8), ("p.tree_pine", 40, -4), ("p.tree_pine", -52, 1), ("p.campfire", 12, 11), ("p.tent_red", 50, 9), ("p.mushroom_glow", -40, 14), ("p.hunter_a", -8, 14), ("p.hunter_b", 30, 15)]),
+    "chapter_xvii": (PLUM, DARK, [("p.auction_stage", 0, -5), ("p.stall_masks", -47, 2), ("p.stall_hours", 49, 2), ("p.lantern_ground", -22, 12), ("p.lantern_ground", 24, 13), ("p.crate", 60, 9), ("p.balloons", -62, 3)]),
     "chapter_xviii": (NIGHT, DARK, [("p.gulf_fang", -46, 3), ("p.gulf_fang", 50, 3), ("p.lantern_lost", 0, 10), ("p.gulf_tooth", -18, -6), ("p.rock_l", 26, 10), ("p.gulf_tooth", 22, -8)]),
     "chapter_xix": (SLATE, WARM, [("p.mill_wheel", -8, -3), ("p.dawn_oven", 32, 2), ("p.mist_loom", -46, 3), ("p.dew_press", 58, 4), ("p.sack_pile", 8, 14), ("p.crate", -24, 13)]),
     "chapter_xx": (MARSH, DARK, [("p.crooked_house", 0, -5), ("p.worry_tree", -46, -1), ("p.worry_tree", 48, 0), ("p.fence_h", -28, 13), ("p.fence_h", -12, 13), ("p.broken_clock", 26, 13), ("p.tree_dead", 62, 4)]),
     "chapter_xxi": (SNOW, COLD, [("p.snow_house", -8, -5), ("p.tree_snow", 42, -5), ("p.ice_spike", -48, 1), ("p.ice_window", 24, 11), ("p.tree_snow", 60, 2), ("p.frost_fern", -24, 13), ("p.frozen_star", 6, 16)]),
-    "chapter_xxii": (CLIFF, PALE, [("p.podium", 0, 6), ("p.bird_perch", -34, -2), ("p.bird_perch", 34, -3), ("p.note_stone_lit", -20, 13), ("p.note_stone", 22, 14), ("p.nest", 48, 9), ("p.tree_birch", -56, 1), ("p.tree_birch", 60, 0), ("p.bird_perch", -4, -11)]),
-    "chapter_xxiii": (CLIFF, PALE, [("p.dawn_gate", 0, -4), ("p.sun_obelisk", -50, 2), ("p.sun_obelisk", 50, 2), ("p.cloud_puff", -26, 13), ("p.cloud_puff", 28, 14), ("p.rock_s", 8, 16)]),
+    "chapter_xxii": (CLIFF, PALE, [("p.podium", 0, 6), ("p.choir_row_a", -35, 0), ("p.choir_row_b", 35, 0), ("p.note_stone_lit", -20, 13), ("p.note_stone", 22, 14), ("p.nest", 48, 9), ("p.tree_birch", -56, 1), ("p.tree_birch", 60, 0), ("p.bird_perch", -4, -11)]),
+    "chapter_xxiii": (CLIFF, PALE, [("mini.gate", 0, -3), ("p.sun_obelisk", -50, 2), ("p.sun_obelisk", 50, 2), ("p.cloud_puff", -26, 13), ("p.cloud_puff", 28, 14), ("p.rock_s", 8, 16)]),
     "the_sixteenth_isle": (GRASS, ROCK, [("p.hive_house_a.grey", -30, -6), ("p.hive_house_b.grey", 32, -5), ("p.lantern_cold", 2, 4), ("p.washing_line.grey", -34, 13), ("p.hive_row.grey", 40, 14)]),
 }
 GLOWS = {"p.great_lantern": (0, -52, 34), "p.lamp": (0, -31, 13), "p.lamp_hang": (0, -30, 13), "p.star_post_lit": (0, -30, 14), "p.brazier": (0, -20, 14), "p.campfire": (0, -8, 18),
@@ -169,6 +171,8 @@ def card(name, S):
     if ground in (GRASS, WOODS, MARSH):
         tufts(p, cx, cy, w, ground[1:4], seed)
     dim = name in AT_NIGHT
+    minis = {"mini.whale": nightprops.lull_whale(0), "mini.gate": nighttold.small_gate()} if any(t[0].startswith("mini.") for t in things) else {}
+    S = {**S, **{k: (v[0].img, v[1], v[2]) for k, v in minis.items()}}
     for (what, dx, dy) in sorted(things, key=lambda t: t[2]):
         if what not in S:
             print("  no such prop for a card:", name, what)

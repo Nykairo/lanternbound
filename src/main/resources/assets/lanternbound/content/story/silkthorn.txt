@@ -97,6 +97,7 @@ vey(angry): How dare you. How DARE you.
 -> vey_fight
 
 === vey_fight
+! loom vey 23 30
 vey(angry): If I have to wrap you up too, little light, then so be it. Into the web.
 ! emote vey anger
 ! sound vey_hiss
@@ -106,6 +107,9 @@ vey(angry): If I have to wrap you up too, little light, then so be it. Into the 
 
 === vey_after
 ! music silk
+! loom vey 23 30
+! wait 0.7
+! fade vey
 ~: Matron Vey sinks down onto the floor of the hollow. Her legs go still for the first time in years.
 vey(sad): I couldn't stop. If I stopped weaving, it would get in. That's what I told myself, every hour of every day.
 vey: But it was already in. It was in me. The fear was the grey all along.
@@ -113,6 +117,7 @@ vey: But it was already in. It was in me. The fear was the grey all along.
 ! fly pip hero 23 24 0.8
 ! flag lit.silkthorn
 ! vision silk
+! wait 1.6
 vey: Take this thread. It's the first I ever spun, and the strongest. It will hold a bridge to Anvilheart, under the mountain.
 ! give matron_thread
 vey(happy): And tell my daughter I'm sorry. No. I'll tell her myself. That's the point, isn't it.

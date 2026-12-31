@@ -41,6 +41,8 @@ HH::::::::..HH:::..H:::H..HH::::::::.:::::::HH
 HHHHHHHHHHHHHHHHHHHH:::HHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHH:::HHHHHHHHHHHHHHHHHHHHHHH
 things
+propif clock_tower 32 9 !boss.wolf_at_three
+propif clock_tower_on 32 9 boss.wolf_at_three
 npc fret 16 12 down mark:h9.arrived,!h9.met mark:done.st2_worries,!h9.clock_told mark:h9.shadow_met,!h9.gift_given mark:done.st2_gift,!boss.wolf_at_three mark:boss.wolf_at_three,!h9.done mark:h9.done,!tale.fret mark:done.t_fret_1,!tale.fret2 mark:done.t_fret_2,!tale.fret_done
 npc shadow 33 11 down if:h9.clock_told,!h9.done
 board 26 20
@@ -57,9 +59,9 @@ exit 0 16 0 19 nightmill from_wolfhour
 trigger wh_arrive 1 15 5 20 wh_arrive if:!h9.arrived
 trigger wh_clock 29 10 35 13 wh_clock if:h9.clock_told,!h9.shadow_met
 trigger wh_wolf 18 24 24 27 wh_wolf if:done.st2_gift,!boss.wolf_at_three
-use secret_wh_clock 32 8 secret_wh_clock Nudge if:!secret.wh_clock
+use secret_wh_clock 18 9 secret_wh_clock Nudge if:!secret.wh_clock
 prop crooked_house 13 9
-prop broken_clock 32 8
+prop broken_clock 18 9
 prop fence_h 26 24
 prop fence_h 27 24
 prop fence_h 28 24
@@ -73,41 +75,55 @@ prop fence_h 36 24
 prop fence_h 37 24
 prop fence_h 38 24
 prop fence_h 39 24
-prop rock_s 35 27
-prop worry_tree 21 3
-prop rock_s 10 29
+prop fret_crop 28 27
+prop fret_crop 32 27
+prop fret_crop 36 27
+prop fret_crop 30 29
+prop fret_crop 34 29
+prop fret_crop 38 29
+prop fret_crop 28 31
+prop fret_crop 36 31
+prop scarecrow 33 28
+prop worry_sign_a 24 14
+prop worry_sign_b 10 20
+prop worry_sign_a 37 18
+prop worry_sign_b 14 29
+prop worry_sign_b 41 27
+prop rock_s 33 21
+prop rock_s 3 8
 prop tree_dead 38 15
 prop tree_dead 24 7
-prop tree_dead 36 30
 prop tree_dead 13 17
 prop worry_tree 31 15
 prop worry_tree 29 15
-prop tree_dead 32 22
-prop rock_s 39 18
-prop tree_dead 33 29
-prop worry_tree 41 24
-prop tree_dead 28 3
+prop tree_dead 9 13
 prop worry_tree 3 2
 prop rock_s 42 8
 prop worry_tree 4 6
 prop rock_s 21 9
-prop tree_dead 13 30
-prop worry_tree 41 29
+prop worry_tree 16 18
 prop rock_s 34 15
 prop worry_tree 19 14
 prop worry_tree 2 26
 prop worry_tree 5 12
-prop leaves 6 7
-prop leaves 15 26
-prop leaves 16 28
-prop leaves 41 10
-prop leaves 11 11
-prop leaves 21 12
-prop leaves 41 16
-prop leaves 40 17
-prop leaves 17 21
-prop leaves 4 29
-prop leaves 35 16
-prop leaves 32 2
-prop leaves 37 3
-prop leaves 7 31
+prop rock_s 15 26
+prop rock_s 41 16
+prop rock_s 27 17
+prop tree_dead 17 21
+prop worry_tree 4 29
+prop worry_tree 25 3
+prop tree_dead 7 31
+prop leaves 3 11
+prop leaves 11 29
+prop leaves 6 31
+prop leaves 43 13
+prop leaves 26 22
+prop leaves 32 21
+prop leaves 23 3
+prop leaves 3 13
+prop leaves 15 20
+prop leaves 18 22
+prop leaves 25 31
+prop leaves 4 10
+prop leaves 4 11
+prop leaves 24 6

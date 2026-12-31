@@ -134,19 +134,32 @@ brakka: It's time. Walk to the pit, north of the camps. Qorrath will come up to 
 ! cam 25 6 0.7
 ! fx embers 25 7
 ! shake 3
+! loom qorrath 25 8
 ~: The lava lake bulges. A head the size of a house rises out of it, crowned in flame, eyes like two setting suns.
+! loom qorrath act
+! fx embers 25 7
 ! sound qorrath_roar
 ! shake 7
+! wait 1
 ! boss qorrath -> qorrath_after
 
 === qorrath_after
 ! music cinder
+! cam 25 7 0.6
+! loom qorrath 25 8
+! wait 0.9
+! fade qorrath
+! fx embers 25 7
 ~: Qorrath sinks back into the lava with a long, deep sigh, the angry fire burned out of it.
+! cam
 ~: On both sides of the ash, clan warriors and archivists lower their weapons and their books.
 ! sound pip
 ! fly pip hero sky 0.9
 ! flag lit.cinder
 ! vision flame
+! cam 26 13 0.7
+! wait 1.7
+! cam
 ~: (Chieftain Brakka wants a word.)
 
 === qorrath_retreat

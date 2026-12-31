@@ -39,8 +39,10 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll");
-	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll", "loom", "fade", "lift");
+	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey", "moths", "notes", "leaves", "hunt");
+	/** The names in sounds.json, each in its quotes. */
+	private static final String SOUNDS = sounds();
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
 	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
@@ -52,8 +54,16 @@ class ContentTest {
 	private final List<String> problems = new ArrayList<>();
 
 	/** How many words a place takes up from {@code from} on, counted from the front, or 0 when it isn't one. */
+	private static String sounds() {
+		try (java.io.InputStream in = ContentTest.class.getResourceAsStream("/assets/lanternbound/sounds.json")) {
+			return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+	}
+
 	private static int spot(String[] a, int from) {
-		if (a[from].equals("hero") || Npcs.exists(a[from])) {
+		if (a[from].equals("hero") || Npcs.exists(a[from]) || Bosses.exists(a[from])) {
 			return from + 1;
 		}
 		return a.length > from + 1 && a[from].matches("\\d+") && a[from + 1].matches("\\d+") ? from + 2 : 0;
@@ -213,6 +223,11 @@ class ContentTest {
 			}
 			case "fx" -> check(a.length > 1 && EFFECTS.contains(a[0]) && spot(a, 1) == a.length, where + ": !fx KIND WHO or !fx KIND X Y");
 			case "glow" -> check(a.length >= 1 && a[0].matches("\\d+(\\.\\d+)?") && (a.length == 1 || a[1].matches("[0-9A-Fa-f]{6}")), where + ": !glow SECONDS [COLOUR]");
+			case "loom" -> check(a.length >= 2 && a.length <= 4 && Bosses.exists(a[0]) && (a.length == 2 || a[1].matches("\\d+") && a[2].matches("\\d+"))
+					&& (a.length == 3 || Set.of("idle", "wind", "act", "hungry", "hungryact", "hungrywind").contains(a[a.length - 1])), where + ": !loom BOSS X Y [POSE] or !loom BOSS POSE");
+			case "sound" -> check(a.length >= 1 && SOUNDS.contains("\"" + a[0] + "\""), where + ": no such sound " + a[0]);
+			case "lift" -> check(a.length == 2 && Npcs.exists(a[0]) && a[1].matches("\\d+"), where + ": !lift WHO PIXELS");
+			case "fade" -> check(a.length >= 1 && Bosses.exists(a[0]) && (a.length == 1 || a.length == 2 && Set.of("up", "smoke").contains(a[1])), where + ": !fade BOSS [up|smoke]");
 			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");
 			case "put", "stroll" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !" + cmd.name() + " WHO X Y");
 			case "colour" -> check(a.length == 2 && a[0].matches("\\d+") && a[1].matches("\\d+"), where + ": !colour X Y");

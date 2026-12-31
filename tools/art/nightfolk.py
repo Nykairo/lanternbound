@@ -493,6 +493,33 @@ def sun_frame(stage, d, f):
     return p
 
 
+def sleeping_sun(f):
+    """Curled up on the last step like a dog, with its rays tucked in, about as bright as the last coal in a fire."""
+    p = Pix(26, 20)
+    dim = ramp("5a2c18", "844418", "ac6420", "cc8838", "e4ac5c")
+    cx, cy = 13, 12
+    up = f * 0.5
+    for k in range(9):
+        a = math.pi + k / 8 * math.pi
+        x, y = cx + math.cos(a) * 8.6, cy + 1 - up + math.sin(a) * 7.0
+        p.line(int(cx + math.cos(a) * 7), int(cy + 1 - up + math.sin(a) * 5.6), int(x), int(y), dim[1])
+    p.ellipse(cx, cy + 0.6 - up * 0.5, 8.4, 6.2 + up, dim[1])
+    p.ellipse(cx - 0.6, cy - up * 0.5, 7.2, 5.1 + up, dim[2])
+    p.ellipse(cx - 2, cy - 1.6 - up, 4.2, 2.8, dim[3])
+    p.set(cx - 5, int(cy - 3 - up), dim[4])
+    p.set(cx - 4, int(cy - 4 - up), dim[4])
+    # two shut eyes and a tail of light round its nose
+    for x in (cx - 4, cx + 1):
+        p.set(x, cy + 1, INK)
+        p.set(x + 1, cy + 2, INK)
+        p.set(x + 2, cy + 1, INK)
+    p.set(cx - 1, cy + 4, darker(dim[1], 0.3))
+    for k in range(8):
+        p.set(cx + 7 - k, cy + 5 + (k < 3) * -1, dim[3])
+    p.outline(rgba("3a1a14"))
+    return p
+
+
 def caged_sun_frame(d, f):
     p = Pix(24, 28)
     cx, cy = 12, 14
@@ -609,3 +636,7 @@ def sun_stages(sprites):
             for f in (0, 1):
                 p = sun_frame(stage, d, f)
                 sprites["npc.sun%d.%s%d" % (stage, d, f)] = (p.img, p.w // 2, p.h - 2)
+    for d in "dulr":
+        for f in (0, 1):
+            p = sleeping_sun(f)
+            sprites["npc.sun_still.%s%d" % (d, f)] = (p.img, p.w // 2, p.h - 2)

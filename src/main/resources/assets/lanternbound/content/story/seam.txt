@@ -61,13 +61,20 @@ young_odile: The Unwound. It eats time. It's been eating mine. Please be careful
 ! cam 10 4 0.7
 ! shake 3
 ! glow 1.4 C8A8FF
+! loom unwound 10 6
 ~: The tear opens like an eye. Out of it pours a creature of clock hands and half-finished gestures, ticking in every direction at once.
+! loom unwound act
 ! sound unwound_tick
 ! shake 6
+! wait 1
 ! boss unwound -> unwound_after
 
 === unwound_after
 ! music seam
+! cam 10 5 0.6
+! loom unwound 10 6
+! wait 0.8
+! fade unwound
 ~: The Unwound comes apart into a thousand little moments, and every one of them finally gets to happen.
 ~: A dropped cup is caught. A door slammed in anger opens again. A goodbye gets said properly.
 ! cam 10 4 0.7
@@ -78,6 +85,8 @@ young_odile: The Unwound. It eats time. It's been eating mine. Please be careful
 ! sound relight
 ~: Pip spins around the needle and the tear starts to sew itself shut, stitch by stitch, with a sound like a zipper.
 ! flag lit.seam
+! wait 1.6
+! cam
 ~: (Young Odile is waiting by the mirror cottage.)
 
 === unwound_retreat

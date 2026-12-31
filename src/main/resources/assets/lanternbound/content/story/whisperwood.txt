@@ -99,19 +99,28 @@ grandmother(worried): It is awake now. I can feel it, coiled in the grey grove. 
 ! sound whisper 0.6
 ! shake 3
 ! fx dust 40 6
+! loom hollowbark 40 6
 ~: The grey grove creaks. A dead tree peels itself out of the ground, hollow all the way through, full of stolen whispers.
+! loom hollowbark act
 ! sound hollow_roar
 ! shake 6
+! wait 0.9
 ! boss hollowbark -> hollowbark_after
 
 === hollowbark_after
 ! music forest
-! fx dust 40 6
+! loom hollowbark 40 6
+! wait 0.8
+! fade hollowbark
+! fx leaves 40 6
 ~: Hollowbark crumbles into dry leaves. For a moment the air is full of voices, thousands of them, every memory it ever stole.
 ! sound whisper 0.7
 ! fly leaf hero sky 1.2
 ! flag lit.whisperwood
 ! vision seeds
+! cam 23 6 0.85
+! wait 1.8
+! cam
 ~: (Grandmother Oak is waiting for you in the clearing.)
 
 === hollowbark_retreat

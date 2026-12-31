@@ -51,7 +51,10 @@ lamp page3 26 30 page if:tale.nan2
 lamp page4 42 12 page if:tale.nan2
 lamp page5 10 30 page if:tale.nan2
 lamp page6 35 4 page if:tale.nan2
-board 25 24
+propif great_book 21 27 !h3.wolf_out,!h3.done
+propif great_book_empty 21 27 h3.wolf_out,!h3.done
+propif great_book_pup 21 27 h3.done
+board 27 27
 patrol 9 5
 sign 3 5 Storybook Vale | Once upon a time, this sign said something clever.
 chest sb_box 43 4 ink_drop 3
@@ -75,9 +78,6 @@ prop lighthouse_small 40 28
 prop ink_tree 32 6
 prop bush 7 9
 prop ink_tree 34 19
-prop ink_tree 27 27
-prop ink_tree 43 16
-prop bush 38 14
 prop rock_s 40 31
 prop bush 34 30
 prop ink_tree 3 31
@@ -92,17 +92,20 @@ prop bush 19 19
 prop rock_s 27 17
 prop bush 30 29
 prop ink_tree 40 4
-prop flowers_a 16 17
-prop flowers_a 38 15
-prop flowers_a 6 31
+prop rock_s 16 17
+prop rock_s 22 7
+prop rock_s 6 31
 prop flowers_a 26 4
 prop pebbles 32 2
 prop pebbles 12 7
 prop pebbles 43 18
 prop flowers_a 32 11
-prop pebbles 18 23
 prop pebbles 24 19
 prop flowers_a 13 30
+prop flowers_a 38 14
 prop pebbles 21 6
-prop pebbles 20 28
+prop pebbles 16 22
 prop flowers_a 29 20
+prop pebbles 18 15
+prop pebbles 2 21
+prop flowers_a 26 10

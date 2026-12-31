@@ -39,11 +39,66 @@ HH......HHH...........HH............H.......H.HH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 HHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH
 things
+propif long_table 9 12 !h2.supper
+propif long_table_laid_a 9 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 9 12 h2.dark,!boss.gobbler
+propif long_table_mess 9 12 boss.gobbler,!h2.done
+propif long_table_laid_b 9 12 h2.done
+propif long_table 12 12 !h2.supper
+propif long_table_laid_b 12 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 12 12 h2.dark,!boss.gobbler
+propif long_table_mess 12 12 boss.gobbler,!h2.done
+propif long_table_laid_c 12 12 h2.done
+propif long_table 15 12 !h2.supper
+propif long_table_laid_c 15 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 15 12 h2.dark,!boss.gobbler
+propif long_table_mess 15 12 boss.gobbler,!h2.done
+propif long_table_laid_a 15 12 h2.done
+propif long_table 18 12 !h2.supper
+propif long_table_laid_a 18 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 18 12 h2.dark,!boss.gobbler
+propif long_table_mess 18 12 boss.gobbler,!h2.done
+propif long_table_laid_b 18 12 h2.done
+propif long_table 21 12 !h2.supper
+propif long_table_laid_b 21 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 21 12 h2.dark,!boss.gobbler
+propif long_table_mess 21 12 boss.gobbler,!h2.done
+propif long_table_laid_c 21 12 h2.done
+propif long_table 24 12 !h2.supper
+propif long_table_laid_c 24 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 24 12 h2.dark,!boss.gobbler
+propif long_table_mess 24 12 boss.gobbler,!h2.done
+propif long_table_laid_a 24 12 h2.done
+propif long_table 27 12 !h2.supper
+propif long_table_laid_a 27 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 27 12 h2.dark,!boss.gobbler
+propif long_table_mess 27 12 boss.gobbler,!h2.done
+propif long_table_laid_b 27 12 h2.done
+propif long_table 30 12 !h2.supper
+propif long_table_laid_b 30 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 30 12 h2.dark,!boss.gobbler
+propif long_table_mess 30 12 boss.gobbler,!h2.done
+propif long_table_laid_c 30 12 h2.done
+propif long_table 33 12 !h2.supper
+propif long_table_laid_c 33 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 33 12 h2.dark,!boss.gobbler
+propif long_table_mess 33 12 boss.gobbler,!h2.done
+propif long_table_laid_a 33 12 h2.done
+propif long_table 36 12 !h2.supper
+propif long_table_laid_a 36 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 36 12 h2.dark,!boss.gobbler
+propif long_table_mess 36 12 boss.gobbler,!h2.done
+propif long_table_laid_b 36 12 h2.done
+propif long_table 39 12 !h2.supper
+propif long_table_laid_b 39 12 h2.supper,!h2.dark,!boss.gobbler
+propif long_table_dark 39 12 h2.dark,!boss.gobbler
+propif long_table_mess 39 12 boss.gobbler,!h2.done
+propif long_table_laid_c 39 12 h2.done
 npc ladle 8 7 down mark:h2.arrived,!h2.met mark:done.st2_supper,!h2.guests_told mark:h2.seated,!h2.supper mark:boss.gobbler,!h2.seconds_given mark:done.st2_seconds,!h2.done mark:quest.t_fret_2,!fret.ladle
-npc crumb 14 21 up mark:h2.inviting,!h2.inv_crumb mark:h2.done,!tale.crumb mark:done.t_crumb_1,!tale.crumb2 mark:done.t_crumb_2,!tale.crumb3 mark:done.t_crumb_3,!tale.crumb_done
-npc grumbleton 27 6 down mark:h2.inviting,!h2.inv_grumbleton
-npc hoot 20 19 down mark:h2.inviting,!h2.inv_hoot mark:h2.done,!tale.recipes mark:done.t_recipe_1,!tale.recipes2 mark:done.t_recipe_2,!tale.recipes_done mark:quest.t_lark_1,!choir.hoot
-npc veiled 35 20 left if:!h2.unveiled mark:h2.inviting,!h2.inv_veiled
+npc crumb 14 21 up at:12,14:h2.sat_crumb at:12,14:h2.seated mark:h2.inviting,!h2.inv_crumb mark:h2.done,!tale.crumb mark:done.t_crumb_1,!tale.crumb2 mark:done.t_crumb_2,!tale.crumb3 mark:done.t_crumb_3,!tale.crumb_done
+npc grumbleton 27 6 down at:26,9:h2.sat_grumbleton at:26,9:h2.seated mark:h2.inviting,!h2.inv_grumbleton
+npc hoot 20 19 down at:18,14:h2.sat_hoot at:18,14:h2.seated mark:h2.inviting,!h2.inv_hoot mark:h2.done,!tale.recipes mark:done.t_recipe_1,!tale.recipes2 mark:done.t_recipe_2,!tale.recipes_done mark:quest.t_lark_1,!choir.hoot
+npc veiled 35 20 left if:!h2.unveiled at:30,14:h2.sat_veiled at:30,14:h2.seated mark:h2.inviting,!h2.inv_veiled
 board 12 25
 patrol 40 25
 sign 4 18 The Long Table | Supper is served at the Second Hour. It always has been. Nobody came.
@@ -68,37 +123,26 @@ npc wilf 28 13 up if:brass.ladle,!brass.over
 npc rook 31 13 up if:brass.ladle,!brass.over
 npc hollis 34 13 up if:brass.ladle,!brass.over
 npc odile 37 13 up if:brass.ladle,!brass.over
-prop long_table 9 12
 prop table_chair 8 10
 prop table_chair 10 13
-prop long_table 12 12
 prop table_chair 11 10
 prop table_chair 13 13
-prop long_table 15 12
 prop table_chair 14 10
 prop table_chair 16 13
-prop long_table 18 12
 prop table_chair 17 10
 prop table_chair 19 13
-prop long_table 21 12
 prop table_chair 20 10
 prop table_chair 22 13
-prop long_table 24 12
 prop table_chair 23 10
 prop table_chair 25 13
-prop long_table 27 12
 prop table_chair 26 10
 prop table_chair 28 13
-prop long_table 30 12
 prop table_chair 29 10
 prop table_chair 31 13
-prop long_table 33 12
 prop table_chair 32 10
 prop table_chair 34 13
-prop long_table 36 12
 prop table_chair 35 10
 prop table_chair 37 13
-prop long_table 39 12
 prop table_chair 38 10
 prop table_chair 40 13
 prop soup_pot 6 6

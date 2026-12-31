@@ -1885,7 +1885,7 @@ public final class Boss extends Enemy {
 	}
 
 	/** A flat dark oval under something that stands or floats there. */
-	private static void shadow(Canvas g, float cx, float cy, float rx, int color) {
+	static void shadow(Canvas g, float cx, float cy, float rx, int color) {
 		float ry = Math.max(3, rx * 0.34f);
 		int rows = (int) Math.ceil(ry);
 		for (int i = -rows; i <= rows; i++) {

@@ -18,22 +18,22 @@ WWooooooooooo__ppppppppoooooppppppppppppppo__oWW
 WWoopppppppooo_ppppppppoooooppppppppppppppo__oWW
 WWoopppppppooooppppppppoooooppppppppppppppo__oWW
 WWoopppppppooooppppppppoooooppppppppppppppo__oWW
-WWoopppppppooooooo____ooooooooooooooooooooo__oWW
-WWoopppppppoooooooo____oooooooooooooooooooo__oWW
-WWoopppppppooooooooo____ooooooooooooooooooo__oWW
-WWoooooooooooooooooooo_______________________oWW
-WWooooooooooooooooooooo______________________oWW
-WWooooooooooooooooooooo__oooooooooooooooooooooWW
-WWooooooooooooooooooooo__oooooooooooooooooooooWW
-WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
-WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
-WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
-WWooooo~~~ooooooooooooo__oooooooooooooooooooooWW
-WWoooo~~~~ooooooooooooo__ooooopppppppppppppoooWW
-WWoooo~~~~ooooooooooooo__ooooopppppppppppppoooWW
-WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
-WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
-WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
+WWoopppppppoooooo_____ooooooooooooooooooooo__oWW
+WWoopppppppoooooo______oooooooooooooooooooo__oWW
+WWoopppppppoooooo__o____ooooooooooooooooooo__oWW
+WWooooooooooooooo__ooo_______________________oWW
+WWooooooooooooooo__oooo______________________oWW
+WWoooooooooooooo___oooooooooooooooooooooooooooWW
+WWoooooooooooooo__ooooooooooooooooooooooooooooWW
+WWooooo~~~oooooo__ooooooooooooooooooooooooooooWW
+WWooooo~~~oooooo__ooooooooooooooooooooooooooooWW
+WWooooo~~~oooooo__ooooooooooooooooooooooooooooWW
+WWooooo~~~oooooo__ooooooooooooooooooooooooooooWW
+WWoooo~~~~oooooo____oooooooooopppppppppppppoooWW
+WWoooo~~~~ooooooo____ooooooooopppppppppppppoooWW
+WWoooo~~~oooppppppppp__ooooooopppppppppppppoooWW
+WWoooo~~~oooppppppppp___oooooopppppppppppppoooWW
+WWoooo~~~oooppppppppp____ooooopppppppppppppoooWW
 WWoooo~~~ooopppppppppoo__ooooopppppppppppppoooWW
 WWoooo~~~ooopppppppppooooooooopppppppppppppoooWW
 WWooo~~~~ooopppppppppooooooooopppppppppppppoooWW
@@ -41,15 +41,27 @@ WWooo~~~~oooooooooooooooooooooooooooooooooooooWW
 WWWWW~~~WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 WWWWW~~~WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW
 things
+propif mill_wheel_still 8 21 !h8.levers
+propif mill_wheel 8 21 h8.levers
+propif dawn_oven_cold 18 10 !h8.levers
+propif dawn_oven 18 10 h8.levers
+propif mill_hall 35 6 !h8.levers
+propif mill_hall_on 35 6 h8.levers
+propif dawnmaker_cold 25 26 !boss.dawnmaker
+propif dawnmaker_on 25 26 boss.dawnmaker
+propif mill_belt 37 14 !h8.levers
+propif mill_belt_on 37 14 h8.levers
+propif mill_belt 12 17 !h8.levers
+propif mill_belt_on 12 17 h8.levers
 npc grist 13 6 down mark:h8.arrived,!h8.met mark:done.st2_mill,!h8.levers_told mark:h8.levers,!h8.shift_given mark:done.st2_shift,!boss.dawnmaker mark:boss.dawnmaker,!h8.done mark:h8.done,!tale.union mark:done.t_union_1,!tale.union2 mark:done.t_union_2,!tale.union_done
 npc kettlebell 21 12 down mark:quest.t_recipe_2,!recipe.kettlebell
 npc weft 39 25 left
-npc pim 28 24 left
+npc pim 31 25 left
 lamp lever1 15 12 lever need:done.st2_mill
 lamp lever2 29 11 lever need:done.st2_mill
 lamp lever3 33 28 lever need:done.st2_mill
-board 26 19
-patrol 16 28
+board 11 25
+patrol 16 29
 sign 4 8 The Night Mill | Where the morning is made. Hard hats. Quiet please, the dew is setting.
 chest nm_box 44 30 mill_gear 3
 propif hour_gate_8 44 3 !h8.done
@@ -62,37 +74,36 @@ exit 0 3 0 6 gulf from_nightmill
 trigger nm_arrive 1 2 5 7 nm_arrive if:!h8.arrived
 trigger nm_engine 22 26 26 30 nm_engine if:done.st2_shift,!boss.dawnmaker
 use secret_nm_press 32 10 secret_nm_press Press if:!secret.nm_press
-prop mill_wheel 8 21
-prop dawn_oven 18 10
 prop dew_press 32 10
 prop mist_loom 36 26
-prop support_beam 18 15
-prop sack_pile 29 4
+prop dawn_shed 25 25
+prop support_beam 7 15
 prop support_beam 33 18
-prop sack_pile 20 21
+prop sack_pile 5 12
 prop support_beam 9 12
 prop barrel 10 28
 prop sack_pile 41 31
-prop crate 31 20
-prop support_beam 15 17
-prop sack_pile 6 16
-prop crate 17 23
-prop support_beam 30 29
+prop support_beam 40 17
 prop crate 3 13
 prop sack_pile 7 12
 prop crate 10 8
 prop sack_pile 45 11
 prop barrel 22 2
 prop crate 21 4
-prop pebbles 27 14
-prop pebbles 45 15
-prop pebbles 15 18
-prop pebbles 17 4
-prop pebbles 41 5
-prop pebbles 7 9
-prop pebbles 33 17
-prop pebbles 31 2
+prop sack_pile 27 14
+prop barrel 45 15
+prop sack_pile 7 9
+prop sack_pile 42 11
+prop sack_pile 31 2
 prop pebbles 21 2
 prop pebbles 33 21
-prop pebbles 11 16
-prop pebbles 22 23
+prop pebbles 13 22
+prop pebbles 6 7
+prop pebbles 2 27
+prop pebbles 3 23
+prop pebbles 2 20
+prop pebbles 40 22
+prop pebbles 42 21
+prop pebbles 34 20
+prop pebbles 25 3
+prop pebbles 18 5

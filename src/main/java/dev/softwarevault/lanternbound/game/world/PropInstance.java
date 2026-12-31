@@ -28,6 +28,8 @@ public final class PropInstance {
 	PropInstance before;
 	/** Whether it still does. */
 	boolean notYet;
+	/** Not here right now, because whatever it is a picture of has just got up. */
+	boolean away;
 
 	PropInstance(PropDef def, Atlas atlas, float x, float y, float phase) {
 		this.def = def;
@@ -45,6 +47,7 @@ public final class PropInstance {
 			case "hive_house_a", "hive_house_c" -> new float[][] {{14.5f, -57}};
 			case "hive_house_b" -> new float[][] {{-12.5f, -57}};
 			case "wickery" -> new float[][] {{24, -69}};
+			case "mill_hall_on" -> new float[][] {{-39.5f, -106}, {36, -98}};
 			default -> null;
 		};
 		puffs = chimneys == null ? null
@@ -115,6 +118,9 @@ public final class PropInstance {
 	}
 
 	public void render(Canvas g, float sx, float sy, float time) {
+		if (away) {
+			return;
+		}
 		if (notYet) {
 			before.veil = veil;
 			before.tint = tint;

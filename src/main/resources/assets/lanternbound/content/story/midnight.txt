@@ -2,9 +2,13 @@
 
 === mm_arrive
 ! flag h6.arrived
+! cam 25 8 1
 ! title Chapter_XVII Midnight Market
+! wait 1.6
+! cam
 ~: Past the hollow tree, a bridge. A long, wide bridge of a street, hanging over nothing, lined with stalls and lanterns and people in masks.
 ~: Everybody is buying something. Everybody is selling something. A moth in a top hat is selling slightly used yesterdays. A goblin is selling a whole hour, wrapped in brown paper.
+! sound gavel 0.6
 ~: And over all of it, from a stage in the middle of the bridge, a voice like a grandfather clock: "Lot eleven! One forgotten birthday, barely used! Do I hear a bid?"
 
 === talk_twelve
@@ -50,6 +54,12 @@ twelve: A paddle! Splendid. Only, the lot after this one is... lively. Come back
 === twelve_auction_go
 ! flag h6.auction
 twelve(happy): A paddle! A real paddle! Oh, I've been waiting all night for this. Places, everyone!
+! face vesper left
+! walk twelve 24 7
+! lift twelve 25
+! face twelve hero
+! sound gavel
+! fx dust 24 7
 ~: The market goes quiet. Mister Twelve climbs onto the stage and lifts a small, plain iron key with a twelve on its bow.
 twelve: Lot Twelve! The key to the Sixth Gate! Opening bid, from Lord Vesper, on behalf of the Night: one hour of night, freshly picked!
 vesper: One hour. And I'll add a second, for the inconvenience.
@@ -110,23 +120,33 @@ twelve(happy): Oh, that's marvellous. That's the best thing to happen at this ma
 -> twelve_sold
 
 === twelve_sold
-! flag h6.key
-! give midnight_key
-! refresh
+! face vesper hero
 vesper: ...I see. She will not be pleased. She is very rarely pleased. Good evening.
 ~: Lord Vesper folds his grey wings, bows exactly as low as manners require, and walks off into the dark.
+! walk vesper 32 13
+! fx moths vesper
+! flag h6.key
+! give midnight_key
 ! wait 0.6
+! lift twelve 0
+! walk twelve 23 8
 ~: On the stage behind Mister Twelve, something creaks. Something winds up, click, click, click.
 twelve(worried): Ah. Oh, dear. Oh, no, I forgot about Thirteen.
+! loom lot_thirteen 25 7
+! cam lot_thirteen 0.7
 ~: At the back of the stage stands a music box as tall as a wardrobe, with a little tin knight on top. It's been there so long the dust on it has dust on it. Its key is turning by itself.
 ~: "LOT. THIRTEEN," says the tin knight, in a voice like a wind-up toy running down. "NO. BIDS. NO BIDS. NO BIDS IN A THOUSAND YEARS."
 ~: "NOBODY. WANTS. ME."
+! loom lot_thirteen act
 ! sound boss_roar
 ! shake 5
+! wait 1
 ! boss lot_thirteen -> lot_thirteen_after
 
 === lot_thirteen_after
 ! music midnight
+! loom lot_thirteen 25 7
+! cam lot_thirteen 0.8
 ~: The tin knight's song slows down, and slows, and stops on one long last note. The music box sits down on the stage with a clunk, and the knight bows its little head.
 twelve(sad): Poor Thirteen. Nobody ever bid. Not once. I kept putting it up and nobody bid, and I suppose after a thousand years even a music box gets ideas.
 * I'll take it. -> lot_take
@@ -135,6 +155,8 @@ twelve(sad): Poor Thirteen. Nobody ever bid. Not once. I kept putting it up and 
 === lot_take
 twelve(happy): You'd... oh, you would, wouldn't you. You lamplighters. You can't leave anything in the dark.
 twelve: Then it's yours, gratis. No bid needed. It's the first thing I've ever given away. It feels peculiar. It feels nice.
+! fade lot_thirteen
+! fly note 25 6 hero 0.9
 ! give music_box
 ~: The music box plays three soft notes when you pick it up. It's a lot smaller off the stage. Most things are.
 ~: (Talk to Mister Twelve.)

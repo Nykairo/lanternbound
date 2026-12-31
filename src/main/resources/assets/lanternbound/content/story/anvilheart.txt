@@ -86,13 +86,21 @@ orrin(worried): It will not let itself be lit without a fight. I would face it m
 === orrin_go
 ! cam 26 5 0.85
 ! glow 1.4 7AA8D8
+! wait 0.5
+! loom cold_forge 26 9
 ~: The great forge groans. Iron plates shift. Two cold furnace eyes open in the dark and fix on you.
+! loom cold_forge act
 ! sound forge_wake
 ! shake 6
+! wait 0.9
 ! boss cold_forge -> cold_forge_after
 
 === cold_forge_after
 ! music mines
+! cam 26 7 0.7
+! loom cold_forge 26 9
+! wait 0.8
+! fade cold_forge
 ~: The forge spirit sinks back into its iron shell, steaming. The cold is gone from its eyes.
 ! cam 26 5 0.85
 ! sound pip
@@ -103,6 +111,9 @@ orrin(worried): It will not let itself be lit without a fight. I would face it m
 ! flag lit.anvilheart
 ! vision forge
 ! fx embers 26 6
+! wait 0.7
+! fx embers 26 6
+! wait 1.2
 ! cam
 ~: (King Orrin is waiting by the forge.)
 

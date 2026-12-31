@@ -65,15 +65,22 @@ ashlo(worried): The Warden will test you. It isn't cruel, only old, and very sur
 === ashlo_go
 ! cam 22 6 0.8
 ! shake 2
+! wait 0.6
+! loom warden 22 8
 ~: The great gate grinds open. A knight of bone and old armour steps out, a candle burning where its heart should be.
+! loom warden wind
 ! sound warden_wake
 ! shake 5
+! wait 0.9
 ! boss warden -> warden_after
 
 === warden_after
 ! music ossuary
+! cam 22 8 0.7
+! loom warden 22 8
 ~: The Warden lowers its sword and kneels. The candle in its chest flickers, then steadies.
 ~: "Pass, lamplighter," it says, in a voice like a door closing gently. "You carry the light well."
+! fade warden up
 ~: Beyond the gate, in the oldest tomb, a journal lies open on a stone lectern. The handwriting is neat and sad.
 ! sound pip
 ! fly pip hero 22 7 1
@@ -81,6 +88,7 @@ ashlo(worried): The Warden will test you. It isn't cruel, only old, and very sur
 ! glow 2.2
 ~: Pip flies down the rows of candles, and every one of them leaps a little higher. The Ossuary lantern wakes.
 ! flag lit.ossuary
+! wait 1.5
 ~: (Brother Ashlo is waiting for you.)
 
 === warden_retreat

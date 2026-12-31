@@ -463,6 +463,7 @@ def build(sprites, wanted, swaying=()):
     import hushed
     import isles
     import nightprops
+    import nighttold
     import sagaprops
     import things
     made = {}
@@ -485,9 +486,9 @@ def build(sprites, wanted, swaying=()):
     made["gift_pile"] = gift_pile()
     made["cocoon"] = cocoon()
     animated = {"candles": candles, "rift_tear": rift_tear, "windmill": houses.windmill}
-    for part in (things.made(), houses.made(), nightprops.made(), isles.props_made(), home.props_made(), sagaprops.made(), hushed.made()):
+    for part in (things.made(), houses.made(), nightprops.made(), isles.props_made(), home.props_made(), sagaprops.made(), hushed.made(), nighttold.made()):
         made.update(part)
-    for part in (things.animated(), nightprops.animated(), isles.props_animated(), home.props_animated(), sagaprops.animated(), hushed.animated()):
+    for part in (things.animated(), nightprops.animated(), isles.props_animated(), home.props_animated(), sagaprops.animated(), hushed.animated(), nighttold.animated()):
         animated.update(part)
     for name, frames in wanted.items():
         if name in animated:
@@ -497,8 +498,8 @@ def build(sprites, wanted, swaying=()):
             img, ox, oy = animated[name](0)
             sprites["p." + name] = (img.img, ox, oy)
             continue
-        if name == "wheat_green":
-            continue  # comes out of the ripe one, see below
+        if name == "wheat_green" or name.startswith("dawnmaker_"):
+            continue  # comes out of the ripe one, see below, or out of the great foe once that is painted
         if name not in made:
             raise KeyError("no art for prop " + name)
         for shape in [name] + sorted(m for m in made if m.startswith(name + "~")):

@@ -86,15 +86,23 @@ coil: Get in.
 ! cam 25 9 0.8
 ! sound wave 0.35
 ~: Coil rows you out over the black water without a sound. In the middle of the lake, he stops, and drops your line over the side.
-! fx splash 25 9
+! fx splash 23 7
 ! shake 3
+! loom drowned_bell 23 8
+! fx splash 22 8
 ~: The line goes taut. The whole lake shivers. Something vast and green and full of silence rises out of the deep.
+! loom drowned_bell act
 ! sound bell_toll
 ! shake 6
+! wait 1
 ! boss drowned_bell -> drowned_bell_after
 
 === drowned_bell_after
 ! music mire
+! loom drowned_bell 23 8
+! wait 0.8
+! fade drowned_bell
+! sound bell_ring 0.4
 ~: The drowned bell cracks down the middle. The sound that comes out of it isn't a toll. It's a sigh.
 ~: All across Mirefen, sleepers sit up in their beds, blinking and asking what day it is.
 ! cam 25 11 0.7
@@ -102,6 +110,7 @@ coil: Get in.
 ! fly pip hero 26 10 0.9
 ! flag lit.mirefen
 ! vision lake
+! wait 1.6
 ! cam
 coil: ...Good.
 coil(sad): I ferried another lamplighter, once. A tall man with a lantern like the sun. He wanted to go to the top of the sky.

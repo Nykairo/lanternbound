@@ -53,6 +53,38 @@ lamp note5 31 13 note need:done.st2_notes
 lamp note6 39 26 note need:done.st2_notes
 lamp note7 33 5 note need:done.st2_notes
 lamp note8 41 8 note need:done.st2_notes
+propif choir_row_a 6 20 !h11.song
+propif choir_awake_a 6 20 h11.song
+propif choir_row_b 15 21 !h11.song
+propif choir_awake_b 15 21 h11.song
+propif choir_row_c 8 28 !h11.song
+propif choir_awake_c 8 28 h11.song
+propif choir_row_d 13 30 !h11.song
+propif choir_awake_d 13 30 h11.song
+propif choir_row_a 16 10 !h11.song
+propif choir_awake_a 16 10 h11.song
+propif choir_row_b 30 9 !h11.song
+propif choir_awake_b 30 9 h11.song
+propif choir_row_c 31 16 !h11.song
+propif choir_awake_c 31 16 h11.song
+propif choir_row_d 20 20 !h11.song
+propif choir_awake_d 20 20 h11.song
+propif choir_row_a 27 20 !h11.song
+propif choir_awake_a 27 20 h11.song
+propif choir_row_b 17 16 !h11.song
+propif choir_awake_b 17 16 h11.song
+propif choir_row_c 39 22 !h11.song
+propif choir_awake_c 39 22 h11.song
+propif choir_row_d 35 28 !h11.song
+propif choir_awake_d 35 28 h11.song
+propif choir_row_a 41 25 !h11.song
+propif choir_awake_a 41 25 h11.song
+propif choir_row_b 31 4 !h11.song
+propif choir_awake_b 31 4 h11.song
+propif choir_row_c 41 5 !h11.song
+propif choir_awake_c 41 5 h11.song
+propif choir_row_d 34 11 !h11.song
+propif choir_awake_d 34 11 h11.song
 board 19 18
 patrol 36 8
 sign 3 22 The Choir Cliffs | Rehearsals nightly. Performance: once, at dawn. No refunds.
@@ -72,33 +104,26 @@ prop bird_perch 9 20
 prop bird_perch 14 24
 prop bird_perch 33 22
 prop bird_perch 40 5
-prop rock_mossy 17 23
-prop flowers_a 34 11
-prop rock_mossy 36 28
-prop flowers_a 29 3
-prop flowers_a 32 18
-prop rock_mossy 9 26
-prop flowers_a 32 16
-prop flowers_a 42 24
-prop rock_mossy 16 16
-prop bush 22 20
+prop rock_mossy 14 15
 prop flowers_a 12 23
-prop flowers_a 11 26
 prop flowers_a 17 27
 prop rock_mossy 32 26
-prop rock_s 19 10
-prop flowers_a 15 21
+prop bush 18 24
 prop bush 13 13
-prop rock_s 24 20
-prop pebbles 16 25
-prop pebbles 35 27
-prop pebbles 5 22
-prop nest 42 26
-prop pebbles 37 10
-prop pebbles 27 8
-prop nest 34 25
-prop pebbles 16 23
-prop nest 22 19
-prop pebbles 42 23
-prop pebbles 42 6
-prop nest 8 28
+prop flowers_a 16 25
+prop rock_mossy 33 24
+prop rock_s 11 20
+prop flowers_a 28 6
+prop rock_s 9 31
+prop nest 34 3
+prop nest 19 23
+prop nest 28 7
+prop pebbles 16 24
+prop pebbles 15 24
+prop nest 41 3
+prop nest 30 6
+prop nest 21 8
+prop nest 29 6
+prop nest 40 3
+prop nest 41 10
+prop pebbles 9 30

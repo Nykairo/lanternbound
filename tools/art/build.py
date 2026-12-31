@@ -18,6 +18,7 @@ import hero
 import home
 import javadata
 import memories
+import nighttold
 import chapters
 import pack
 import people
@@ -51,6 +52,7 @@ def main():
     pets.build(sprites)
     hats.build(sprites)
     foes.build(sprites, javadata.enemies(), javadata.bosses())
+    nighttold.finishing(sprites)
     ui.build(sprites, javadata.items(), javadata.boss_bullets())
     scenes.build(sprites)
     skies.build(sprites)
@@ -120,6 +122,8 @@ def check(sprites):
     need += ["npc.%s_still.%s%d" % (n, d, f) for n in sagafolk.STILL for d in "dulr" for f in (0, 1)]
     need += ["npc.%s.%s%d" % (n, d, f) for n in ("goose_bag", "goose_hat") for d in "dulr" for f in range(6)]
     need += ["p.%s.grey" % n for n in sagaprops.GREYED]
+    need += ["boss.gulp.hungry%s" % f for f in (0, 1, 2, 3, "wind", "act")]
+    need += ["fx.%s.%s%d" % (n, d, f) for n in ("nightmoth", "huntowl", "huntfox") for d in "lr" for f in (0, 1)]
     for v in memories.VISIONS:
         need.append("vision." + v)
     need += ["vision." + v for v in storypictures.LAYERS]

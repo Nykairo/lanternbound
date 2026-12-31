@@ -67,7 +67,7 @@ trigger ds_arrive 19 1 24 4 ds_arrive if:!h4.arrived
 trigger ds_sleep 36 19 40 22 ds_sleep if:done.st2_lullaby,!boss.night_mare
 use secret_ds_whale 28 16 secret_ds_whale Listen if:!secret.ds_whale
 prop rock_mossy 28 16
-prop lull_whale 30 11
+prop lull_whale 30 13
 prop rock_mossy 14 26
 prop rock_mossy 10 20
 prop rock_mossy 27 3

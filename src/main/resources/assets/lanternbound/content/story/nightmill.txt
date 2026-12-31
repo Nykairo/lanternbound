@@ -2,8 +2,13 @@
 
 === nm_arrive
 ! flag h8.arrived
+! cam 13 14 1
 ! title Chapter_XIX The Night Shift
+! wait 1.5
+! cam
 ~: The path comes out among buildings. Big ones, wooden and stone, with chimneys and waterwheels and long belts running between them. A mill. A whole town of a mill.
+! cam 35 3 1
+! wait 1
 ~: Nothing is moving. The waterwheel is still. The chimneys are cold. On the big front door somebody has nailed a sign, in very large letters: ON STRIKE.
 ~: Underneath, smaller, in a different hand: SINCE FOREVER.
 
@@ -73,7 +78,15 @@ weft: Ahhh. The loom. I've missed her. Eight legs and nothing to weave for a tho
 -> end_talk
 
 === nm_levers_all
+! sound lever
+! shake 3
+! wait 0.5
+! cam 35 3 1
+! wait 0.6
 ! flag h8.levers
+! refresh
+! glow 1.6 FFD070
+! sound forge_wake 0.5
 ~: All three machines are running. The mill hums. Moles are carrying sacks, cheering, arguing about tea breaks. (Tell Foreman Grist.)
 
 === grist_shift
@@ -98,10 +111,16 @@ grist: Not yet! She's running hot and she's full of something. I'm not sending y
 ! unflag trig.nm_engine
 
 === nm_engine_go
+! cam 25 23 0.9
+! wait 0.8
 ~: The shed at the bottom of the yard is taller than the mill. Inside it, the Dawnmaker: a machine the size of a house, all brass pipes and iron wheels and glass tubes waiting to glow.
+! sound lever
+! glow 2.4 FFD070
 ~: A mole pulls the big switch. The Dawnmaker shudders. Its wheels begin to turn. Its tubes begin to glow, gold, then amber, then...
+! loom dawnmaker 25 26 act
 ! sound boss_roar
 ! shake 6
+! fx moths 24 25
 ~: ...grey. Out of every pipe and every vent, grey moths pour like smoke. Hundreds of them. They've been nesting inside it.
 ~: The Dawnmaker shrieks. It isn't making the morning. It's trying to grind it up.
 grist(angry): MOTHS! In the ENGINE! That's HER doing, that is! Lamplighter, stop it before it eats the whole morning!
@@ -109,6 +128,10 @@ grist(angry): MOTHS! In the ENGINE! That's HER doing, that is! Lamplighter, stop
 
 === dawnmaker_after
 ! music mill
+! cam 25 23 0.7
+! loom dawnmaker 25 26
+! wait 0.6
+! fx moths 24 25
 ~: The Dawnmaker coughs out the last of the moths in a long grey puff. They flutter off into the dark, looking embarrassed.
 ! vision mill
 ~: (Talk to Foreman Grist.)

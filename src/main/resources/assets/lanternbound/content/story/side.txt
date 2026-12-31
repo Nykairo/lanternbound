@@ -31,6 +31,7 @@ ysolde: It's stirring. I saw it lift its head. Go to the north glade, carefully.
 
 === lw_glade_fight
 ! cam 20 4 0.7
+! loom moonhart 20 5
 ~: The Moonhart lowers its antlers. Moonlight drips off them like water. It doesn't know you. It doesn't know anything.
 ! glow 1.4 DFE6FF
 ! sound stag_call
@@ -40,13 +41,18 @@ ysolde: It's stirring. I saw it lift its head. Go to the north glade, carefully.
 
 === moonhart_after
 ! music lune
+! cam 20 4 0.7
+! loom moonhart 20 5
 ~: The Moonhart staggers, then shakes its great head. Its eyes clear to silver. It looks at you, and dips its antlers.
 ! sound stag_call 0.5
 ! fx dust 20 5
+! fade moonhart up
+! cam
 ~: Then it bolts, out of the glade and across the marsh, and the moon swings round in the sky to follow it.
 ! sound relight
 ! glow 2 DFE6FF
 ! flag lit.lunewild
+! wait 1.6
 ~: (Ysolde will want to know.)
 
 === moonhart_retreat
@@ -95,6 +101,7 @@ lumen: it's awake. it's angry. it's in the big chamber, north. please be careful
 === pd_heart_fight
 ! cam 20 4 0.7
 ! glow 1.4 FFD0F0
+! loom prism_heart 20 5
 ~: The great crystal turns, and the light breaks into seven furious colours, every one of them aimed at you.
 ! sound prism_hum
 ! shake 5
@@ -102,10 +109,15 @@ lumen: it's awake. it's angry. it's in the big chamber, north. please be careful
 
 === prism_heart_after
 ! music crystal
+! cam 20 4 0.7
+! loom prism_heart 20 5
+! fx light 20 5
 ~: The Prism Heart dims, then settles into a slow, gentle shimmer. The colours run back into the walls like paint.
 ! sound relight
 ! glow 2 C8E8FF
+! fade prism_heart up
 ! flag lit.prismdeep
+! wait 1.8
 ~: (Lumen is waiting.)
 
 === prism_heart_retreat
@@ -152,19 +164,30 @@ tinsel: The bell shivered last night! Winterjaw's waking. It's up the hill, west
 === fb_hill
 ! cam 8 3 0.7
 ! fx frost 8 4
+! loom winterjaw 8 5
 ~: A huge white wolf uncurls from around the frozen bell, and yawns, showing teeth like icicles.
+! loom winterjaw act
 ! sound wolf_howl
 ! shake 5
+! wait 1
 ! boss winterjaw -> winterjaw_after
 
 === winterjaw_after
 ! music frost
+! cam 8 4 0.7
+! loom winterjaw 8 5
+! fx frost 8 5
+! wait 0.7
+! fade winterjaw up
 ~: Winterjaw shakes the frost from its coat, sneezes, and trots off into the snow like a very large, very sheepish dog.
 ! sound bell_ring
-! glow 2
-~: The great bell, freed at last, rings out over Frostbell. Windows light up, one after another, all down the hill.
+! cam 19 15 0.9
+! wait 0.8
 ! sound relight
 ! flag lit.frostbell
+! wait 1.2
+~: The great bell, freed at last, rings out over Frostbell. Windows light up, one after another, all down the hill.
+! cam
 ~: (Gaffer Tinsel is waiting.)
 
 === winterjaw_retreat

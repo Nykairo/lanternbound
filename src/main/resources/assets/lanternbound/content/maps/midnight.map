@@ -64,13 +64,18 @@ lamp dead4 45 13 letter if:goose.loose
 lamp dead5 22 20 letter if:goose.loose
 prop auction_stage 25 6
 prop night_stall 5 12
-prop night_stall 13 12
-prop night_stall 33 12
+prop stall_hours 13 12
+prop stall_yesterdays 33 12
 prop night_stall 41 12
 prop night_stall 7 19
-prop night_stall 17 19
+prop stall_masks 17 19
 prop night_stall 24 19
 prop night_stall 33 19
+prop lantern_string 9 11
+prop lantern_string 37 11
+prop lantern_string 9 18
+prop lantern_string 21 18
+prop lantern_string 37 18
 prop fortune_tent 12 22
 prop crate 24 16
 prop barrel 7 24

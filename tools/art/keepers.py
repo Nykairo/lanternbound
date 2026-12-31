@@ -2026,7 +2026,7 @@ GULLET = ramp("07060f", "0e0c1c", "17142c", "242042", "38325e", "5a5488")
 GUMS = ramp("1c0a18", "381426", "5c2438", "844050", "b0707a")
 
 
-def gulp(pose):
+def gulp(pose, fed=True):
     """Nothing but dark, with a mouth in it as wide as a table and teeth like grey stones. What it has just swallowed won't go out."""
     c = Clay(124, 108)
     cx, g = 62, 100
@@ -2090,7 +2090,7 @@ def gulp(pose):
                             lit -= 1
                         p.set(xx, yy, P.STONE[max(1, lit)])
     # a long way down, small and gold: the sun, and a spark holding on to it
-    if mh > 6:
+    if mh > 6 and fed:
         sx, sy = int(cx), int(my + 1)
         r = 5.4 if mh > 10 else 3.4
         for yy in range(-9, 10):

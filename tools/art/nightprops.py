@@ -195,29 +195,6 @@ def night_tree():
 
 # --- the Long Table -------------------------------------------------------------------
 
-def long_table(frame):
-    p = Pix(58, 26)
-    # cloth over the table, falling over the front edge
-    p.rect(2, 6, 54, 12, rgba("efe6d2"))
-    p.hline(2, 55, 6, P.WHITE)
-    p.rect(2, 16, 54, 4, rgba("d8ccb4"))
-    for x in range(3, 55, 6):
-        p.vline(x, 17, 19, P.RED[3])
-    for x in (5, 52):
-        p.rect(x, 20, 3, 5, P.WOOD[1])
-    # plates, cutlery and candles down the middle
-    for i, x in enumerate(range(8, 52, 11)):
-        p.ellipse(x, 11, 3, 2, P.WHITE)
-        p.ellipse(x, 11, 1.5, 1, rgba("d8ccb4"))
-        p.vline(x + 4, 9, 13, P.SILK[2])
-        cx = x + 6
-        p.rect(cx, 6, 2, 5, P.BONE[4])
-        flame = STAR[5] if (i + frame) % 2 else STAR[4]
-        p.set(cx, 5, flame)
-        p.set(cx + 1 if (i + frame) % 2 else cx, 4, STAR[3])
-    return finish(p), 29, 24
-
-
 def table_chair():
     p = Pix(12, 18)
     p.rect(2, 1, 8, 9, P.WOOD[2])
@@ -808,16 +785,6 @@ def broken_clock():
 
 # --- Rimeglass Mere ------------------------------------------------------------------
 
-def frost_fern():
-    p = Pix(12, 14)
-    for i, a in enumerate((-0.9, -0.4, 0.0, 0.4, 0.9)):
-        x1 = int(6 + math.sin(a) * 6)
-        y1 = int(13 - math.cos(a) * 11)
-        p.line(6, 13, x1, y1, P.ICE[3] if i % 2 else P.ICE[4])
-        p.set(x1, y1, P.WHITE)
-    return finish(p), 6, 13
-
-
 def ice_window():
     p = Pix(20, 24)
     p.rect(2, 2, 16, 18, P.ICE[2])
@@ -977,38 +944,6 @@ def sun_obelisk(frame):
     return p, 14, 54
 
 
-def dawn_gate(opened, frame=0):
-    p = Pix(74, 74)
-    st = HOUR_STONE[12]
-    base = 71
-    for x0 in (2, 61):
-        stone_block(p, x0, 12, x0 + 10, base, st, seed=120 + x0)
-    for t in range(0, 61):
-        a = t / 60 * math.pi
-        x = int(37 - math.cos(a) * 30)
-        y = int(16 - math.sin(a) * 12)
-        p.rect(x - 1, y, 3, 4, st[3])
-        p.set(x, y, st[4])
-    if not opened:
-        # two great doors like folded wings, grey and silver and full of stars
-        wing = ramp("1a1828", "2a2840", "3e3c5a", "565474", "7a7898")
-        for x in range(13, 61):
-            for y in range(14, base):
-                k = 2 + (1 if (x - 13) % 8 < 3 else 0) - (1 if y > base - 6 else 0)
-                p.set(x, y, wing[k])
-        p.vline(37, 14, base - 1, INK)
-        sprinkle(p, 37, 40, 22, 26, STAR[5], 18, 121)
-    else:
-        for y in range(14, base):
-            t = (y - 14) / (base - 14)
-            shimmer = 0.08 * math.sin(y * 0.4 + frame * 1.6)
-            c = mix(rgba("fff6d2"), rgba("ffb87a"), max(0, min(1, t + shimmer)))
-            p.hline(14, 59, y, c)
-        for x0 in (13, 57):
-            p.rect(x0, 14, 4, base - 14, P.STONE[1])
-    return finish(p), 37, base
-
-
 def cloud_puff():
     p = Pix(26, 12)
     for (cx, cy, rx, ry) in ((8, 7, 6, 4), (15, 5, 7, 4.5), (20, 7, 5, 3.5)):
@@ -1075,14 +1010,12 @@ def made():
     out["sack_pile"] = sack_pile()
     out["worry_tree"] = worry_tree()
     out["broken_clock"] = broken_clock()
-    out["frost_fern"] = frost_fern()
     out["ice_window"] = ice_window()
     out["brazier_cold"] = brazier_cold()
     out["bird_perch"] = bird_perch()
     out["note_stone"] = note_stone(False)
     out["nest"] = nest()
     out["podium"] = podium()
-    out["dawn_gate"] = dawn_gate(False)
     out["cloud_puff"] = cloud_puff()
     out["candle_cold"] = candle_cold()
     return out
@@ -1091,18 +1024,15 @@ def made():
 def animated():
     return {
         "star_post_lit": lambda f: star_post(True, f),
-        "long_table": long_table,
         "soup_pot": soup_pot,
         "lighthouse_small": lighthouse_small,
         "dream_bubble": dream_bubble,
-        "lull_whale": lull_whale,
         "owl_tree": owl_tree,
         "night_stall": night_stall,
         "mill_wheel": mill_wheel,
         "dawn_oven": dawn_oven,
         "note_stone_lit": lambda f: note_stone(True, f),
         "sun_obelisk": sun_obelisk,
-        "dawn_gate_open": lambda f: dawn_gate(True, f),
         "minute_shard": minute_shard,
         "spark_glint": spark_glint,
         "frozen_star": frozen_star,

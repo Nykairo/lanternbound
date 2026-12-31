@@ -43,7 +43,7 @@ ground
 things
 sign 10 4 The Gloaming Stair | Mind the first step. And the second. And all of them, really.
 npc gloam 14 15 down mark:h1.arrived,!h1.met mark:done.st2_stars,!h1.posts_told mark:h1.sun_named,!h1.hinge_given mark:done.st2_hinge,!boss.old_hinge mark:boss.old_hinge,!h1.done mark:quest.t_fret_2,!fret.gloam
-npc sun 34 26 down if:!sun.with
+npc sun 34 26 down if:!sun.with still:!h1.awake
 npc pip 32 25 right if:!sun.with,pip.down
 npc mote 40 7 left mark:h1.done,!tale.mote mark:done.t_mote_1,!tale.mote2 mark:done.t_mote_2,!tale.mote_done
 lamp post1 12 6 star need:done.st2_stars

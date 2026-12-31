@@ -19,6 +19,7 @@ import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Actor;
+import dev.softwarevault.lanternbound.game.entity.Apparition;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Npc;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
@@ -551,7 +552,8 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				} else {
 					float[] p = spot(level, a, 0);
 					float much = a.length > p[2] ? Float.parseFloat(a[(int) p[2]]) : 0.85f;
-					world.camera = new float[] {p[0], p[1], much};
+					Apparition big = level.apparition(a[0]);
+					world.camera = new float[] {p[0], big != null ? big.middle(level) : p[1], much};
 				}
 			}
 			case "fx" -> {
@@ -575,6 +577,29 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				level.fx.fly(a[0], from[0], from[1] - 12, to[0], to[1] - 12, seconds);
 				waitTimer = seconds;
 				return true;
+			}
+			case "loom" -> {
+				// loom BOSS X Y [POSE] makes it stand there, loom BOSS POSE changes what it does
+				Apparition there = level.apparition(a[0]);
+				boolean pose = a.length == 2 || a.length == 4;
+				if (a.length > 2) {
+					if (there != null) {
+						there.removed = true;
+					}
+					there = new Apparition(a[0], Integer.parseInt(a[1]) * Level.T + Level.T / 2f, Integer.parseInt(a[2]) * Level.T + Level.T - 2);
+					level.add(there);
+				}
+				if (there != null) {
+					String p = pose ? a[a.length - 1] : "";
+					there.pose(p.equals("idle") ? "" : p);
+				}
+			}
+			case "fade" -> {
+				// fade BOSS [up|smoke]
+				Apparition there = level.apparition(a[0]);
+				if (there != null) {
+					there.leave(level, a.length > 1 ? a[1] : "smoke");
+				}
 			}
 			case "glow" -> level.glow(a.length > 1 ? (int) Long.parseLong("FF" + a[1], 16) : 0xFFFFE8B0, Float.parseFloat(a[0]));
 			case "herowalk" -> {
@@ -605,6 +630,12 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 							(float) Math.hypot(level.pw, level.ph));
 				}
 				game.audio().play("colour", 0.9f, 1f);
+			}
+			case "lift" -> {
+				Npc npc = level.npc(a[0]);
+				if (npc != null) {
+					npc.lift = Float.parseFloat(a[1]);
+				}
 			}
 			case "hide" -> {
 				setFlag("hide." + a[0]);
@@ -720,6 +751,10 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 		if (a[from].matches("-?\\d+")) {
 			return new float[] {Integer.parseInt(a[from]) * Level.T + Level.T / 2f, Integer.parseInt(a[from + 1]) * Level.T + Level.T - 2, from + 2};
 		}
+		Apparition big = level.apparition(a[from]);
+		if (big != null) {
+			return new float[] {big.x, big.y, from + 1};
+		}
 		Npc n = level.npc(a[from]);
 		return n == null ? new float[] {level.hero.x, level.hero.y, from + 1} : new float[] {n.x, n.y, from + 1};
 	}
@@ -746,6 +781,10 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 					level.fx.dust(x + level.rng.range(-14f, 14f), y + level.rng.range(-3f, 3f));
 				}
 			}
+			case "moths" -> level.fx.swarm("moth", x, y - 10, 11);
+			case "hunt" -> level.fx.rush(x, y);
+			case "notes" -> level.fx.swarm("note", x, y - 10, 11);
+			case "leaves" -> level.fx.swarm("leaf", x, y - 12, 12);
 			case "light" -> {
 				level.fx.sparks(x, y - 14, 22, 0xFFFFF6D0);
 				level.fx.ring(x, y - 10, 90, 0xFFFFF6D0);

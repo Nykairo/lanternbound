@@ -2,7 +2,10 @@
 
 === ch_arrive
 ! flag h11.arrived
+! cam 24 12 1
 ! title Chapter_XXII The Dawn Chorus
+! wait 1.6
+! cam
 ~: Cliffs, high and pale, with a sea of cloud far below. All along the ledges, in neat rows, sit birds. Hundreds of them. Larks and thrushes and robins and wrens, fast asleep, heads tucked under wings.
 ~: The sky is still dark. But at the very bottom of it, if you squint, it isn't quite as dark as it was.
 ~: On a little podium at the top of the cliffs, a lark in a tailcoat is tapping a baton against a music stand. Tap. Tap. Tap. Nobody sings.
@@ -60,7 +63,10 @@ lark: Eight stones, eight notes. I'm keeping time. I'm very good at keeping time
 ! flag h11.notes
 ! flag h11.song
 ! music choir_full
+! fx notes 24 11
 ~: The eighth stone rings, and the whole cliff remembers at once.
+! fx notes 16 14
+! fx notes 32 14
 ~: Every bird on every ledge lifts its head and sings. It isn't the dawn chorus, not yet. It's the warm-up, all scales and squabbling. But it's music, and there's so much of it the cliffs shake.
 lark(happy): THAT'S IT! That's my choir! Oh, listen to them. Listen to them. Tenors, you're flat. I don't care. I don't care!
 ~: (Talk to Maestro Lark.)
@@ -85,17 +91,27 @@ lark: Places, everyone! From the top! And-a one... and-a two...
 ! unflag trig.ch_hush
 
 === ch_hush_go
+! fx notes 24 11
 ~: The choir draws one great breath together, every bird at once.
 ! music none
+! wait 1.2
 ~: And the sound stops. Not slowly. All at once, as if somebody has put a hand over the whole world's mouth.
+! loom the_hush 24 9
+! cam the_hush 0.8
 ~: Down out of the dark glides an owl. A white owl, so pale it's almost not there, with no beak at all, just a smooth white face like a mask. Where it flies, there is no sound. Not wind. Not wings. Nothing.
 ~: It doesn't speak. It doesn't need to. It just looks at the birds, and one by one they shut their beaks.
 lark(angry): YOU. Not this time. Not THIS time. Lamplighter, it's the Hush! Get it off my cliff!
-! sound boss_roar
+! loom the_hush act
+! sound shh
+! wait 1
 ! boss the_hush -> the_hush_after
 
 === the_hush_after
+! loom the_hush 24 9
+! wait 0.8
+! fade the_hush
 ! music choir_full
+! fx notes 24 11
 ~: The Hush tumbles out of the air, and as it falls the silence goes with it, and all the sound it ever took comes pouring back out at once: a thousand years of birdsong, every note it ever stole.
 ! vision chorus
 ~: (Talk to Maestro Lark.)

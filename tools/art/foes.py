@@ -92,7 +92,7 @@ def build(sprites, enemies, bosses):
     import nightfoes  # the Night Road's foes live in their own file; it borrows the body plans here
     import keepers    # and the bosses are sculpted in theirs
     FOES.update(nightfoes.FOES)
-    for eid in enemies:
+    for eid in list(enemies) + ["glimmermoth"]:
         if eid not in FOES:
             raise KeyError("no art for foe " + eid)
         for pose in (0, 1, "wind", "act"):

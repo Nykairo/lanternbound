@@ -1147,6 +1147,8 @@ FOES = {
     "lantern_moth": lambda pose: moth(pal("3a2a1a", "6a5030", "a88a5a", "d8c08a"), pose, 20, 14, belly=P.LANTERN[5]),
     "masker": masker,
     "bouncer": bouncer,
+    # no foe at all: it turns up on patrols, all gold, and wants to be left alone
+    "glimmermoth": lambda pose: moth(pal("8a5a10", "d89a28", "ffd45a", "fff4b8"), pose, 18, 13, spots=rgba("ffffff"), belly=rgba("fffbe0")),
     # VII. the Gulf
     "gloomling": gloomling,
     "nothing": nothing,

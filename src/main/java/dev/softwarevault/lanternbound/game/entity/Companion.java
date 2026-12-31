@@ -58,7 +58,7 @@ public final class Companion extends Hero {
 		float threatD = Float.MAX_VALUE;
 		Entity bullet = null;
 		for (Entity e : level.entities) {
-			if (e instanceof Enemy en && !en.removed && !en.dead()) {
+			if (e instanceof Enemy en && !en.removed && !en.dead() && !en.guest) {
 				float d = distTo(en);
 				if (d < foeD && en.distTo(leader) < 160) {
 					foeD = d;

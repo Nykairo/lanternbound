@@ -46,6 +46,13 @@ public class Enemy extends Actor {
 	public String title = "";
 	public int tint = 0xFFFFFF;
 
+	/** Only passing through: it isn't part of a wave, and nobody has to deal with it. */
+	public boolean guest;
+	/** How much quicker on its feet it is than the rest of its kind. */
+	public float haste = 1;
+	/** Can't be pushed about. */
+	public boolean rooted;
+
 	/** Can't do a thing for this long, because of a hammer, a hook or a fright. */
 	private float stunned;
 	/** Has found something that is more interesting than the hero, and where. */
@@ -96,7 +103,7 @@ public class Enemy extends Actor {
 
 	/** Heavy foes barely budge when hit. */
 	public float knockbackTaken() {
-		if (def.ai() == Ai.TANK) {
+		if (def.ai() == Ai.TANK || rooted) {
 			return 0.25f;
 		}
 		return def.elite() ? 0.5f : 1f;
@@ -260,12 +267,39 @@ public class Enemy extends Actor {
 		steer(level, wanderX, wanderY, def.speed() * 0.4f, dt, flying);
 	}
 
+	private float wayClock;
+	/** Where to go first when the way there isn't straight, or null. */
+	private float[] via;
+
 	private void steer(Level level, float tx, float ty, float speed, float dt, boolean flying) {
 		float dx = tx - x;
 		float dy = ty - y;
 		float d = (float) Math.sqrt(dx * dx + dy * dy);
 		if (d < 2) {
 			return;
+		}
+		speed *= haste;
+		if (!flying) {
+			// round ponds and tables, not against them; where to is worked out a few times a second
+			wayClock -= dt;
+			if (wayClock <= 0 || via != null && Math.hypot(via[0] - x, via[1] - y) < 3) {
+				wayClock = level.rng.range(0.2f, 0.32f);
+				via = null;
+				if (!level.clearPath(x, y, tx, ty, radius)) {
+					float[] way = level.wayTo(x, y, tx, ty, radius);
+					via = new float[] {x + way[0], y + way[1]};
+				}
+			}
+			if (via != null) {
+				float vx = via[0] - x;
+				float vy = via[1] - y;
+				float v = (float) Math.hypot(vx, vy);
+				if (v > 0.5f) {
+					dx = vx;
+					dy = vy;
+					d = v;
+				}
+			}
 		}
 		if (!level.move(this, dx / d * speed * dt, dy / d * speed * dt, flying)) {
 			// stuck on scenery: nudge sideways so it walks around corners

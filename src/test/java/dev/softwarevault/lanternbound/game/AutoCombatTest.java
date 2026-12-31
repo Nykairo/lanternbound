@@ -157,6 +157,46 @@ class AutoCombatTest {
 		assertTrue(wins * 4 >= runs * 3, "auto combat won only " + wins + " of " + runs + " patrols at the suggested level");
 	}
 
+	/** Every place of every isle, once: nobody may get stuck behind a pond, and it has to stay a fair fight. */
+	@Test
+	void everyPlaceCanBeFoughtIn() throws Exception {
+		int wins = 0;
+		int runs = 0;
+		for (RegionDef r : Regions.all()) {
+			if (r.foes().isEmpty()) {
+				continue;
+			}
+			int level = Math.max(4, r.level() <= 0 ? 12 : r.level());
+			for (int k = 0; k < PatrolArena.places(r); k++) {
+				GameBot bot = hero(Files.createTempDirectory("lb-auto-place"), 4100 + k * 13 + r.id().hashCode(), level);
+				Outcome o = handsOff(bot, new PatrolArena(r.id(), 0, k), 240);
+				runs++;
+				wins += o.won() ? 1 : 0;
+			}
+		}
+		assertTrue(runs >= 60, "only " + runs + " places");
+		assertTrue(wins * 5 >= runs * 4, "auto combat won only " + wins + " of " + runs);
+	}
+
+	/** Whatever turns up halfway through, the patrol still comes to an end and nothing is left lying about. */
+	@Test
+	void surprisesFitIntoAPatrol() throws Exception {
+		String[] where = {"haybarrow", "anvilheart", "seam", "longtable", "wolfhour"};
+		for (String kind : PatrolArena.surprises()) {
+			int wins = 0;
+			for (int i = 0; i < where.length; i++) {
+				int level = Regions.get(where[i]).level() + 2;
+				GameBot bot = hero(Files.createTempDirectory("lb-auto-surprise"), 6200 + i * 41 + kind.hashCode(), level);
+				Outcome o = handsOff(bot, new PatrolArena(where[i], i % 2).with(kind), 260);
+				if (o.won()) {
+					wins++;
+					assertEquals(0, o.lootLeft(), kind + " in " + where[i] + ": loot was left on the floor");
+				}
+			}
+			assertTrue(wins >= 3, "with " + kind + " auto combat won only " + wins + " of " + where.length);
+		}
+	}
+
 	@Test
 	void theKeyThePauseMenuAndSettingsAllSwitchIt() throws Exception {
 		Path dir = Files.createTempDirectory("lb-auto-switch");

@@ -66,7 +66,7 @@ final class AutoPilot {
 			Entity bullet = null;
 			float[] mark = null;
 			for (Entity e : l.entities) {
-				if (e instanceof Enemy en && !en.removed && !en.dead()) {
+				if (e instanceof Enemy en && !en.removed && !en.dead() && !(en.guest && h.distTo(en) > 34)) {
 					float d = h.distTo(en);
 					if (d < foeD) {
 						foeD = d;

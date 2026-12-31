@@ -667,15 +667,16 @@ public final class Level {
 		return out;
 	}
 
+	/** How many are left that have to be dealt with. */
 	public int livingEnemies() {
 		int n = 0;
 		for (Entity e : entities) {
-			if (e instanceof Enemy en && !en.removed && !en.dead()) {
+			if (e instanceof Enemy en && !en.removed && !en.dead() && !en.guest) {
 				n++;
 			}
 		}
 		for (Entity e : pending) {
-			if (e instanceof Enemy) {
+			if (e instanceof Enemy en && !en.guest) {
 				n++;
 			}
 		}

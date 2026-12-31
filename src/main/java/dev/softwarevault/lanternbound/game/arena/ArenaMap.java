@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
+import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.util.Rng;
 import dev.softwarevault.lanternbound.game.world.Level;
 import dev.softwarevault.lanternbound.game.world.MapData;
@@ -23,6 +24,15 @@ final class ArenaMap {
 	static MapData build(String id, String name, String set, String music, String sky, float dark,
 			int w, int h, char floor, char wall, List<String> props, char water, long seed) {
 		return build(id, name, set, music, sky, dark, w, h, floor, wall, props, water, List.of(), seed);
+	}
+
+	/** One of the places an isle has for its patrols, see {@link Grounds}. */
+	static MapData patrol(RegionDef region, String name, String sky, float dark, Grounds.Look look, boolean mirror, long seed) {
+		char[][] grid = new char[Grounds.H][Grounds.W];
+		List<String> pieces = Grounds.draw(look, grid, mirror, seed);
+		smooth(grid, region.arenaFloor(), look.rim());
+		return compose("patrol_" + region.id(), name, region.set(), region.music(), sky, dark, grid, region.arenaFloor(), look.rim(),
+				region.arenaProps(), look.scatter(), pieces, new Rng(seed));
 	}
 
 	/** The same, with a few things that always stand where they are told to: "PROP X Y". */
@@ -67,17 +77,33 @@ final class ArenaMap {
 				}
 			}
 		}
+		return compose(id, name, set, music, sky, dark, grid, floor, wall, props, 14, pieces, rng);
+	}
+
+	static boolean walkable(char c) {
+		return Terrain.of(c).walkable();
+	}
+
+	/** Makes sure one can walk about in it, and puts things on it. */
+	private static MapData compose(String id, String name, String set, String music, String sky, float dark, char[][] grid, char floor, char wall,
+			List<String> props, int scatter, List<String> pieces, Rng rng) {
+		int h = grid.length;
+		int w = grid[0].length;
+		float cx = (w - 1) / 2f;
+		float cy = (h - 1) / 2f;
+		float rx = w / 2f - 2.2f;
+		float ry = h / 2f - 2.2f;
 		// one row up from the rim, and kept clear, so nobody starts a fight inside a wall
 		int sx = Math.round(cx);
 		int sy = h - 5;
 		for (int y = sy - 1; y <= sy + 1; y++) {
 			for (int x = sx - 1; x <= sx + 1; x++) {
-				if (y >= 0 && y < h && x >= 0 && x < w) {
+				if (y >= 0 && y < h && x >= 0 && x < w && !walkable(grid[y][x])) {
 					grid[y][x] = floor;
 				}
 			}
 		}
-		settle(grid, floor, sx, sy);
+		settle(grid, sx, sy);
 		List<String> lines = new ArrayList<>();
 		lines.add("name " + name);
 		lines.add("set " + set);
@@ -110,7 +136,7 @@ final class ArenaMap {
 				taken.add(new int[] {x, y, def.sw() > 22 ? 3 : 2});
 			}
 		}
-		for (int tries = 0; tries < 400 && placed < 14 && !props.isEmpty(); tries++) {
+		for (int tries = 0; tries < 400 && placed < scatter && !props.isEmpty(); tries++) {
 			int x = rng.nextInt(w);
 			int y = rng.nextInt(h);
 			if (grid[y][x] != floor) {
@@ -153,9 +179,9 @@ final class ArenaMap {
 				for (int x = 1; x < grid[y].length - 1; x++) {
 					int around = 0;
 					for (int[] n : NEXT) {
-						around += grid[y + n[1]][x + n[0]] == floor ? 1 : 0;
+						around += walkable(grid[y + n[1]][x + n[0]]) ? 1 : 0;
 					}
-					char now = grid[y][x] == floor ? around <= 1 ? wall : floor : around >= 3 ? floor : grid[y][x];
+					char now = walkable(grid[y][x]) ? around <= 1 ? wall : grid[y][x] : around >= 3 ? floor : grid[y][x];
 					changed |= now != grid[y][x];
 					grid[y][x] = now;
 				}
@@ -164,14 +190,14 @@ final class ArenaMap {
 	}
 
 	/** Dead ends and islands of ground between the puddles go under, so all that is left can be walked to and out of. */
-	private static void settle(char[][] grid, char floor, int startX, int startY) {
+	private static void settle(char[][] grid, int startX, int startY) {
 		boolean changed = true;
 		while (changed) {
 			changed = false;
 			boolean[][] open = new boolean[grid.length][grid[0].length];
 			for (int y = 0; y < grid.length; y++) {
 				for (int x = 0; x < grid[y].length; x++) {
-					open[y][x] = grid[y][x] == floor;
+					open[y][x] = walkable(grid[y][x]);
 				}
 			}
 			boolean[][] seen = reach(open, startX, startY);

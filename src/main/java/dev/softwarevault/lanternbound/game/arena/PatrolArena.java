@@ -14,6 +14,7 @@ import dev.softwarevault.lanternbound.game.data.RegionDef;
 import dev.softwarevault.lanternbound.game.data.Regions;
 import dev.softwarevault.lanternbound.game.entity.Enemy;
 import dev.softwarevault.lanternbound.game.entity.Entity;
+import dev.softwarevault.lanternbound.game.entity.FallingStar;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Pickup;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
@@ -34,8 +35,11 @@ public final class PatrolArena extends Arena {
 	/** Patrols per day that pay full experience. */
 	public static final int FULL_PATROLS = 4;
 
+	private static final Map<String, Integer> lastPlace = new java.util.HashMap<>();
+
 	private final String regionId;
 	private final int tier;
+	private final int place;
 	private RegionDef region;
 	private int foeLevel;
 	private int wave;
@@ -46,10 +50,36 @@ public final class PatrolArena extends Arena {
 	private boolean won;
 	/** Somebody with a round to finish, or null on an ordinary patrol. */
 	private LastRound round;
+	/** What turns up halfway through that nobody planned for, or an empty string; and once it has, the thing itself. */
+	private String planned = "";
+	private Surprise surprise;
+	private boolean setUp;
 
 	public PatrolArena(String regionId, int tier) {
+		this(regionId, tier, -1);
+	}
+
+	/** @param place which of the isle's places it is fought in, or -1 for any but the last one */
+	public PatrolArena(String regionId, int tier, int place) {
 		this.regionId = regionId;
 		this.tier = tier;
+		this.place = place;
+	}
+
+	/** Decides what will turn up halfway through, instead of leaving it to luck: one of {@link #surprises()}, or an empty string. */
+	public PatrolArena with(String surprise) {
+		planned = surprise;
+		setUp = true;
+		return this;
+	}
+
+	public static java.util.List<String> surprises() {
+		return Surprise.KINDS;
+	}
+
+	/** How many places this isle has for its patrols. */
+	public static int places(RegionDef region) {
+		return Grounds.all(region).size();
 	}
 
 	@Override
@@ -83,9 +113,11 @@ public final class PatrolArena extends Arena {
 		}
 		waves = tier == 2 ? 4 : 3;
 		long seed = game.rng.nextLong();
-		var map = ArenaMap.build("patrol_" + regionId, region.name() + " patrol", region.set(), region.music(),
+		// never the same place twice in a row
+		int pick = place >= 0 ? place : lastPlace.merge(regionId, 1 + game.rng.nextInt(Math.max(1, places(region) - 1)), Integer::sum);
+		var map = ArenaMap.patrol(region, region.name() + " patrol",
 				tier == 2 ? "night" : world.level().map.sky, tier == 2 ? Math.max(0.55f, world.level().map.dark) : world.level().map.dark,
-				30, 20, region.arenaFloor(), region.arenaWall(), region.arenaProps(), (char) 0, seed);
+				Grounds.of(region, pick), game.rng.chance(0.5), seed);
 		level = new Level(game, map, region, seed);
 		int[] s = map.spawn("start");
 		float[] start = level.nearestFree(s[0] * Level.T + Level.T / 2f, s[1] * Level.T + Level.T - 2, 6);
@@ -98,6 +130,8 @@ public final class PatrolArena extends Arena {
 		level.add(hero);
 		if (ghost != null) {
 			round = new LastRound(ghost, level);
+		} else if (!setUp) {
+			planned = Surprise.pick(game.rng, tier, map.dark, save.stats.get("patrols"));
 		}
 		return level;
 	}
@@ -117,8 +151,15 @@ public final class PatrolArena extends Arena {
 	@Override
 	public void tick(WorldScene world, float dt) {
 		super.tick(world, dt);
+		if (surprise != null && !surprise.done) {
+			surprise.age += dt;
+			surprise.tick(dt);
+		}
 		if (endClock >= 0) {
 			endClock += dt;
+			if (won) {
+				gather();
+			}
 			if (endClock > 1.6f && !over) {
 				over = true;
 				finish(world);
@@ -128,6 +169,7 @@ public final class PatrolArena extends Arena {
 		if (wiped(world)) {
 			won = false;
 			endClock = 0;
+			wrapUp();
 			level.game.audio().play("defeat", 0.8f, 1f);
 			return;
 		}
@@ -148,6 +190,10 @@ public final class PatrolArena extends Arena {
 		}
 		if (waveLive) {
 			waveTime += dt;
+			if (!planned.isEmpty() && surprise == null && wave == 2 && waveTime > 2.5f && level.livingEnemies() > 0) {
+				surprise = Surprise.make(planned, level, foeLevel);
+				surprise.start(world);
+			}
 			if (waveTime > 75 && waveTime - dt <= 75) {
 				callStragglers();
 			}
@@ -164,18 +210,33 @@ public final class PatrolArena extends Arena {
 			if (finished) {
 				won = true;
 				endClock = 0;
-				// whatever is still lying around comes to the winner instead of vanishing
-				for (Entity e : level.entities) {
-					if (e instanceof Pickup p) {
-						p.home();
-					}
-				}
+				wrapUp();
 				level.game.audio().play("victory", 0.8f, 1f);
 				return;
 			}
 			waveClock -= dt;
 			if (waveClock <= 0) {
 				spawnWave(world);
+			}
+		}
+	}
+
+	private void wrapUp() {
+		if (surprise != null && !surprise.done) {
+			surprise.end(won);
+		}
+		for (Entity e : level.entities) {
+			if (e instanceof FallingStar) {
+				e.removed = true;
+			}
+		}
+	}
+
+	/** Whatever is still lying around comes to the winner instead of vanishing. */
+	private void gather() {
+		for (Entity e : level.entities) {
+			if (e instanceof Pickup p) {
+				p.home();
 			}
 		}
 	}
@@ -358,7 +419,7 @@ public final class PatrolArena extends Arena {
 		String text = "Wave " + Math.max(1, wave) + "/" + waves;
 		int left = 0;
 		for (Entity e : level.entities) {
-			if (e instanceof Enemy en && !en.dead() && !en.removed) {
+			if (e instanceof Enemy en && !en.dead() && !en.removed && !en.guest) {
 				left++;
 			}
 		}
@@ -370,6 +431,9 @@ public final class PatrolArena extends Arena {
 		f.draw(g, foes, x + 8, 17, Colors.TEXT_DIM);
 		if (round != null) {
 			round.render(g, alpha, g.width() - 4, 33);
+		}
+		if (surprise != null && !surprise.done) {
+			surprise.render(g, alpha);
 		}
 		if (endClock >= 0) {
 			float a = Math.min(1, endClock / 0.6f);

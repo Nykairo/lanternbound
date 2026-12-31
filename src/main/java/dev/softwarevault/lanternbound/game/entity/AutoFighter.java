@@ -68,6 +68,9 @@ final class AutoFighter {
 		for (Entity e : l.entities) {
 			if (e instanceof Enemy en && !en.removed && !en.dead()) {
 				float d = h.distTo(en);
+				if (en.guest && d > 34) {
+					continue; // no use running after it
+				}
 				if (d < foeD) {
 					foeD = d;
 					foe = en;

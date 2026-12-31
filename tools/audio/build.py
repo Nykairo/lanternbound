@@ -102,6 +102,9 @@ def write_index(effects, songs, barks):
         index[name] = {"sounds": ["lanternbound:sfx/" + name]}
     for name in songs:
         index["music." + name] = {"sounds": [{"name": "lanternbound:music/" + name, "stream": True}]}
+        # and twice more at lower volumes, for the setting: Minecraft has no way to turn one song down
+        for level, volume in ((2, 0.6), (1, 0.3)):
+            index["music.%s.%d" % (name, level)] = {"sounds": [{"name": "lanternbound:music/" + name, "stream": True, "volume": volume}]}
     for name in barks:
         index["bark_" + name] = {"sounds": ["lanternbound:bark/" + name]}
     with open(os.path.join(ASSETS, "sounds.json"), "w", encoding="utf-8") as f:

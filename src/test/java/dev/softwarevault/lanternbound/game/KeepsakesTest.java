@@ -594,11 +594,11 @@ class KeepsakesTest {
 		go(bot, "lanternvale");
 		assertEquals("town", bot.audio.playing, "until the hero goes somewhere else");
 		// with the music off nothing plays, and nothing counts as heard
-		bot.game.settings().music = false;
+		bot.game.settings().musicLevel = 0;
 		go(bot, "starfall");
 		assertNull(bot.audio.playing);
 		assertFalse(bot.core.songs().contains("starfall"));
-		bot.game.settings().music = true;
+		bot.game.settings().musicLevel = 2;
 		bot.core.saveActive(true);
 		bot.restart();
 		assertTrue(bot.core.songs().contains("fields") && bot.core.songs().contains("boss"), "the book belongs to the account");

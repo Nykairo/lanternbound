@@ -52,6 +52,11 @@ public final class DialogScene extends Scene {
 	private static final float THINK = 0.2f;
 	/** How long the answers have been on the screen. */
 	private float choosingFor;
+	/** Keep the key down and the talk runs on by itself, as far as the next question. */
+	private final Hurry hurry = new Hurry(0.14f);
+	/** Pages turned in this talk so far; a long one is worth a word about the key. */
+	private int turned;
+	private static final String HURRIED = "used.hurry";
 	/** How wide the words were wrapped, to notice when the window changes size. */
 	private int wrapW;
 	private int choice;
@@ -232,9 +237,13 @@ public final class DialogScene extends Scene {
 	public void tick(float dt) {
 		super.tick(dt);
 		open = Math.min(1, open + dt * 7);
+		boolean on = hurry.tick(game.input(), dt);
+		if (hurry.on() && game.save() != null) {
+			game.save().world.flags.add(HURRIED);
+		}
 		if (line == null) {
 			if (runner.waiting()) {
-				if (world.story().waitDone(dt)) {
+				if (world.story().waitDone(hurry.on() ? dt * 4 : dt)) {
 					runner.resume();
 					next();
 				}
@@ -251,6 +260,9 @@ public final class DialogScene extends Scene {
 			startPage();
 			reveal = pageLength;
 		}
+		if (hurry.on()) {
+			reveal = pageLength;
+		}
 		typewriter(dt);
 		if (speaker != null && reveal < pageLength && hold <= 0) {
 			speaker.speak();
@@ -263,6 +275,7 @@ public final class DialogScene extends Scene {
 		choosingFor = choosing ? choosingFor + dt : 0;
 		boolean confirm = in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked();
 		if (choosing) {
+			hurry.stop();
 			if (in.repeat(Button.UP)) {
 				choice = (choice + options.size() - 1) % options.size();
 				game.audio().play("tick", 0.3f, 1.1f);
@@ -280,6 +293,12 @@ public final class DialogScene extends Scene {
 			// a click has to land on an answer, and whoever is hurrying through the talk doesn't pick one by accident
 			confirm &= answering() && (!in.clicked() || hovered >= 0);
 		}
+		if (on && !choosing) {
+			reveal = pageLength;
+			revealed = true;
+			// the question itself isn't hurried past: it shows, and waits for an answer
+			confirm = !(lastPage() && !options.isEmpty());
+		}
 		if (!confirm) {
 			return;
 		}
@@ -287,6 +306,7 @@ public final class DialogScene extends Scene {
 			reveal = pageLength;
 			return;
 		}
+		turned++;
 		if (!lastPage()) {
 			page++;
 			startPage();
@@ -460,9 +480,21 @@ public final class DialogScene extends Scene {
 			y += Font.LINE * scale;
 		}
 		boolean revealed = reveal >= pageLength;
-		if (revealed && (line.options().isEmpty() || !lastPage())) {
+		if (hurry.on()) {
+			// two little arrows, one after the other
+			for (int i = 0; i < 2; i++) {
+				int c = Mth.withAlpha(Colors.GOLD_LIGHT, (int) (game.time() * 9) % 2 == i ? 1 : 0.4f);
+				for (int k = 0; k < 4; k++) {
+					g.rect(r[0] + r[2] - 20 + i * 6 + k, r[1] + r[3] - (scale > 1 ? 10 : 14) + k, 1, 7 - 2 * k, c);
+				}
+			}
+		} else if (revealed && (line.options().isEmpty() || !lastPage())) {
 			float bob = (float) Math.sin(game.time() * 5) * 1.5f;
 			g.sprite(game.atlas().get("ui.next"), r[0] + r[2] - 13, r[1] + r[3] - (scale > 1 ? 8 : 11) + Math.round(bob), 1, Canvas.WHITE);
+			if (turned >= 5 && !game.save().world.flags.contains(HURRIED)) {
+				String tip = "Hold " + game.input().key(Button.INTERACT) + " to hurry";
+				f.draw(g, tip, r[0] + r[2] - 18 - f.width(tip), r[1] + r[3] - (scale > 1 ? 10 : 12), Colors.TEXT_FAINT);
+			}
 		}
 		if (revealed && lastPage() && !line.options().isEmpty()) {
 			drawOptions(g);

@@ -26,7 +26,9 @@ public final class Settings {
 	public boolean chatNotices = false;
 	public boolean screenShake = true;
 	public int textSpeed = 2;
-	public boolean music = true;
+	/** 0 for none, 1 quiet, 2 in between, 3 as loud as they were made; on top of Minecraft's own sliders. */
+	public int musicLevel = 3;
+	public int soundLevel = 3;
 	/** Fights play themselves; manual by default. */
 	public boolean autoCombat = false;
 	/** Asks the public Hypixel API who the SkyBlock mayor is, now and then; nothing else is sent. */
@@ -61,7 +63,9 @@ public final class Settings {
 				s.chatNotices = Json.bool(m, "chatNotices", false);
 				s.screenShake = Json.bool(m, "screenShake", true);
 				s.textSpeed = (int) Math.max(0, Math.min(3, Json.num(m, "textSpeed", 2)));
-				s.music = Json.bool(m, "music", true);
+				// before there were levels it was on or off
+				s.musicLevel = level(m, "musicLevel", Json.bool(m, "music", true) ? 3 : 0);
+				s.soundLevel = level(m, "soundLevel", 3);
 				s.autoCombat = Json.bool(m, "autoCombat", false);
 				s.mayorNews = Json.bool(m, "mayorNews", true);
 				s.petFollows = Json.bool(m, "petFollows", true);
@@ -76,6 +80,10 @@ public final class Settings {
 		return s;
 	}
 
+	private static int level(Map<String, Object> m, String key, int otherwise) {
+		return (int) Math.max(0, Math.min(3, Json.num(m, key, otherwise)));
+	}
+
 	public void save() {
 		Map<String, Object> m = new LinkedHashMap<>();
 		m.put("hud", hud);
@@ -86,7 +94,8 @@ public final class Settings {
 		m.put("chatNotices", chatNotices);
 		m.put("screenShake", screenShake);
 		m.put("textSpeed", textSpeed);
-		m.put("music", music);
+		m.put("musicLevel", (long) musicLevel);
+		m.put("soundLevel", (long) soundLevel);
 		m.put("autoCombat", autoCombat);
 		m.put("mayorNews", mayorNews);
 		m.put("petFollows", petFollows);

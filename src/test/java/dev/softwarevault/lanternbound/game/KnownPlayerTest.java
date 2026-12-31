@@ -245,24 +245,24 @@ class KnownPlayerTest {
 		bot.game.push(menu);
 		bot.ticks(3);
 		assertEquals("lv_souls", menu.selectedQuest());
-		pick(bot, 1);
+		pick(bot, 2);
 		assertTrue(bot.top() == menu, "nothing was done on it yet, so there is nothing to ask");
 		String second = jobs(bot, souls);
 		assertNotEquals("Find 5 Fairy Souls", second);
 		souls.progress[0] = Math.max(1, souls.target[0] / 2);
-		pick(bot, 1);
+		pick(bot, 2);
 		assertTrue(bot.top() instanceof ConfirmScene, "half of it is done, so better ask");
 		bot.press(Button.CONFIRM);
 		bot.ticks(3);
 		assertEquals(second, jobs(bot, souls), "the way out is picked first");
-		pick(bot, 1);
+		pick(bot, 2);
 		bot.press(Button.LEFT);
 		bot.press(Button.CONFIRM);
 		bot.ticks(3);
 		assertNotEquals(second, jobs(bot, souls));
 		assertEquals(0, souls.progress[0], 1e-9);
 		// giving up is still there for notices, and never for the story
-		pick(bot, 2);
+		pick(bot, 3);
 		assertTrue(bot.top() instanceof ConfirmScene);
 		bot.press(Button.LEFT);
 		bot.press(Button.CONFIRM);

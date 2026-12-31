@@ -87,8 +87,30 @@ public final class Game {
 	}
 
 	public Audio audio() {
-		return audio;
+		return mixer;
 	}
+
+	private static final float[] LOUD = {0, 0.3f, 0.62f, 1};
+	/** What everybody plays through, so the volume in the settings counts for all of it. */
+	private final Audio mixer = new Audio() {
+		@Override
+		public void play(String id, float volume, float pitch) {
+			int level = settings().soundLevel;
+			if (level > 0) {
+				audio.play(id, volume * LOUD[level], pitch);
+			}
+		}
+
+		@Override
+		public boolean has(String id) {
+			return audio.has(id);
+		}
+
+		@Override
+		public void music(String track, int level) {
+			audio.music(track, level);
+		}
+	};
 
 	public void setAudio(Audio audio) {
 		this.audio = audio == null ? Audio.SILENT : audio;
@@ -99,12 +121,13 @@ public final class Game {
 	 * noted in the songbook the first time it plays and the music setting always counts.
 	 */
 	public void music(String track) {
-		if (track == null || !settings().music) {
-			audio.music(null);
+		int level = settings().musicLevel;
+		if (track == null || level == 0) {
+			audio.music(null, 0);
 			return;
 		}
 		core.heard(track);
-		audio.music(track);
+		audio.music(track, level);
 	}
 
 	public Script script() {
@@ -235,7 +258,7 @@ public final class Game {
 		input.releaseAll();
 		storePosition();
 		core.saveActive(false);
-		audio.music(null);
+		audio.music(null, 0);
 	}
 
 	/** Asks the platform to close the window. */

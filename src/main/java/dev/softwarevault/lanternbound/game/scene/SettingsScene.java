@@ -17,6 +17,7 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 /** Options that are saved per computer, not per save slot. */
 public final class SettingsScene extends Scene {
 	private static final String[] SPEEDS = {"Slow", "Normal", "Fast", "Very fast"};
+	private static final String[] LEVELS = {"Off", "Quiet", "Medium", "Full"};
 	private static final String[] CHALLENGES = {"Gentler", "Just right", "Bolder"};
 	private int index;
 
@@ -30,7 +31,8 @@ public final class SettingsScene extends Scene {
 				new String[] {"Text speed", SPEEDS[Math.max(0, Math.min(3, s.textSpeed))]},
 				new String[] {"Fights", s.autoCombat ? "Auto" : "Manual"},
 				new String[] {"SkyBlock quests", CHALLENGES[s.challenge + 1]},
-				new String[] {"Music", s.music ? "On" : "Off"},
+				new String[] {"Music", LEVELS[s.musicLevel]},
+				new String[] {"Sounds", LEVELS[s.soundLevel]},
 				new String[] {"Dialogue text", s.bigText ? "Large" : "Normal"},
 				new String[] {"Screen shake", s.calm ? "Off (calm)" : s.screenShake ? "On" : "Off"},
 				new String[] {"Calm screen", s.calm ? "On" : "Off"},
@@ -96,7 +98,7 @@ public final class SettingsScene extends Scene {
 			case "Fights" -> s.autoCombat = !s.autoCombat;
 			case "SkyBlock quests" -> s.challenge = Math.floorMod(s.challenge + 1 + dir, 3) - 1;
 			case "Music" -> {
-				s.music = !s.music;
+				s.musicLevel = Math.floorMod(s.musicLevel + dir, LEVELS.length);
 				var w = game.world();
 				if (w != null && w.level() != null) {
 					w.startMusic();
@@ -104,6 +106,7 @@ public final class SettingsScene extends Scene {
 					game.music("title");
 				}
 			}
+			case "Sounds" -> s.soundLevel = Math.floorMod(s.soundLevel + dir, LEVELS.length);
 			case "Dialogue text" -> s.bigText = !s.bigText;
 			case "Screen shake" -> s.screenShake = !s.screenShake;
 			case "Calm screen" -> s.calm = !s.calm;

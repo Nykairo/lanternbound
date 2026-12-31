@@ -120,7 +120,7 @@ class OverlayTest {
 		bot.game.push(new SettingsScene(bot.game));
 		bot.ticks(5);
 		// the tracker row goes round through off, name and goal, name only
-		for (int i = 0; i < 8; i++) {
+		for (int i = 0; i < 9; i++) {
 			bot.press(Button.DOWN);
 			bot.ticks(3);
 		}

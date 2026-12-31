@@ -24,6 +24,8 @@ import dev.softwarevault.lanternbound.game.util.Noise;
  * "! dark" keeps the world out of sight before it and after it, until the next time somebody speaks.
  */
 public final class VisionScene extends Scene implements ScriptRunner.Host {
+	/** A picture deserves a moment longer than a sentence. */
+	private final Hurry hurry = new Hurry(0.4f);
 	private final ScriptRunner runner;
 	private Sprite image;
 	private Sprite previous;
@@ -141,8 +143,9 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 			}
 			return;
 		}
+		boolean on = hurry.tick(game.input(), dt);
 		if (runner.waiting()) {
-			wait -= dt;
+			wait -= hurry.on() ? dt * 4 : dt;
 			if (wait <= 0) {
 				runner.resume();
 				next();
@@ -152,9 +155,11 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		if (line == null) {
 			return;
 		}
-		reveal = Math.min(length, reveal + game.settings().charsPerSecond() * 0.8f * dt);
+		reveal = hurry.on() ? length : Math.min(length, reveal + game.settings().charsPerSecond() * 0.8f * dt);
 		Input in = game.input();
-		if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
+		if (on) {
+			next();
+		} else if (in.pressed(Button.CONFIRM) || in.pressed(Button.INTERACT) || in.clicked()) {
 			if (reveal < length) {
 				reveal = length;
 			} else {

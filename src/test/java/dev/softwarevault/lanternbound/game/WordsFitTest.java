@@ -86,6 +86,7 @@ class WordsFitTest {
 		bot.game.input().press(Button.CONFIRM);
 		bot.game.input().beginTick(0.02f);
 		s.tick(0.02f);
+		bot.game.input().setHeld(Button.CONFIRM, false);
 		bot.game.input().consumeAll();
 	}
 

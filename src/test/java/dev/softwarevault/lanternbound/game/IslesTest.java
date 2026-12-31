@@ -365,7 +365,8 @@ class IslesTest {
 		bot.newStory(0, "Wren", false, null);
 		bot.settle();
 		SaveGame s = bot.save();
-		List<Secrets.Secret> all = Secrets.all();
+		// all but the one in Hearthstead, which is found by hand further down
+		List<Secrets.Secret> all = Secrets.all().stream().filter(x -> !x.id().equals("hs_hive")).toList();
 		assertTrue(bot.game.findSecret(all.get(0).id()));
 		assertFalse(bot.game.findSecret(all.get(0).id()), "only once");
 		for (int i = 1; i < 10; i++) {

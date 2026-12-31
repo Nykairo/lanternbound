@@ -452,11 +452,47 @@
    }
   ]
  },
+ "music.boss.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.boss.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.boss_dawn": {
   "sounds": [
    {
     "name": "lanternbound:music/boss_dawn",
     "stream": true
+   }
+  ]
+ },
+ "music.boss_dawn.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_dawn",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.boss_dawn.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_dawn",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -468,11 +504,47 @@
    }
   ]
  },
+ "music.boss_final.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_final",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.boss_final.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_final",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.boss_night": {
   "sounds": [
    {
     "name": "lanternbound:music/boss_night",
     "stream": true
+   }
+  ]
+ },
+ "music.boss_night.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_night",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.boss_night.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/boss_night",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -484,11 +556,47 @@
    }
   ]
  },
+ "music.choir.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/choir",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.choir.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/choir",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.choir_full": {
   "sounds": [
    {
     "name": "lanternbound:music/choir_full",
     "stream": true
+   }
+  ]
+ },
+ "music.choir_full.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/choir_full",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.choir_full.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/choir_full",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -500,11 +608,47 @@
    }
   ]
  },
+ "music.cinder.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/cinder",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.cinder.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/cinder",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.crystal": {
   "sounds": [
    {
     "name": "lanternbound:music/crystal",
     "stream": true
+   }
+  ]
+ },
+ "music.crystal.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/crystal",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.crystal.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/crystal",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -516,11 +660,47 @@
    }
   ]
  },
+ "music.daybreak.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/daybreak",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.daybreak.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/daybreak",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.dream": {
   "sounds": [
    {
     "name": "lanternbound:music/dream",
     "stream": true
+   }
+  ]
+ },
+ "music.dream.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/dream",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.dream.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/dream",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -532,11 +712,47 @@
    }
   ]
  },
+ "music.ending.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/ending",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.ending.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/ending",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.fields": {
   "sounds": [
    {
     "name": "lanternbound:music/fields",
     "stream": true
+   }
+  ]
+ },
+ "music.fields.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/fields",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.fields.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/fields",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -548,11 +764,47 @@
    }
   ]
  },
+ "music.forest.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/forest",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.forest.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/forest",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.frost": {
   "sounds": [
    {
     "name": "lanternbound:music/frost",
     "stream": true
+   }
+  ]
+ },
+ "music.frost.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/frost",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.frost.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/frost",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -564,11 +816,47 @@
    }
   ]
  },
+ "music.gloaming.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/gloaming",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.gloaming.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/gloaming",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.goose": {
   "sounds": [
    {
     "name": "lanternbound:music/goose",
     "stream": true
+   }
+  ]
+ },
+ "music.goose.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/goose",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.goose.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/goose",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -580,11 +868,47 @@
    }
   ]
  },
+ "music.gulf.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/gulf",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.gulf.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/gulf",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.home": {
   "sounds": [
    {
     "name": "lanternbound:music/home",
     "stream": true
+   }
+  ]
+ },
+ "music.home.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/home",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.home.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/home",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -596,11 +920,47 @@
    }
   ]
  },
+ "music.hunt.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/hunt",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.hunt.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/hunt",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.last_grey": {
   "sounds": [
    {
     "name": "lanternbound:music/last_grey",
     "stream": true
+   }
+  ]
+ },
+ "music.last_grey.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/last_grey",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.last_grey.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/last_grey",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -612,11 +972,47 @@
    }
   ]
  },
+ "music.letters.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/letters",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.letters.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/letters",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.lune": {
   "sounds": [
    {
     "name": "lanternbound:music/lune",
     "stream": true
+   }
+  ]
+ },
+ "music.lune.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/lune",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.lune.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/lune",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -628,11 +1024,47 @@
    }
   ]
  },
+ "music.midnight.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/midnight",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.midnight.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/midnight",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.mill": {
   "sounds": [
    {
     "name": "lanternbound:music/mill",
     "stream": true
+   }
+  ]
+ },
+ "music.mill.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mill",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.mill.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mill",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -644,11 +1076,47 @@
    }
   ]
  },
+ "music.mines.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mines",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.mines.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mines",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.mire": {
   "sounds": [
    {
     "name": "lanternbound:music/mire",
     "stream": true
+   }
+  ]
+ },
+ "music.mire.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mire",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.mire.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/mire",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -660,11 +1128,47 @@
    }
   ]
  },
+ "music.ossuary.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/ossuary",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.ossuary.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/ossuary",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.rime": {
   "sounds": [
    {
     "name": "lanternbound:music/rime",
     "stream": true
+   }
+  ]
+ },
+ "music.rime.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/rime",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.rime.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/rime",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -676,11 +1180,47 @@
    }
   ]
  },
+ "music.seam.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/seam",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.seam.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/seam",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.silk": {
   "sounds": [
    {
     "name": "lanternbound:music/silk",
     "stream": true
+   }
+  ]
+ },
+ "music.silk.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/silk",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.silk.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/silk",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -692,11 +1232,47 @@
    }
   ]
  },
+ "music.starfall.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/starfall",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.starfall.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/starfall",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.still": {
   "sounds": [
    {
     "name": "lanternbound:music/still",
     "stream": true
+   }
+  ]
+ },
+ "music.still.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/still",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.still.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/still",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -708,11 +1284,47 @@
    }
   ]
  },
+ "music.story.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/story",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.story.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/story",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.supper": {
   "sounds": [
    {
     "name": "lanternbound:music/supper",
     "stream": true
+   }
+  ]
+ },
+ "music.supper.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/supper",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.supper.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/supper",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -724,11 +1336,47 @@
    }
   ]
  },
+ "music.title.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/title",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.title.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/title",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.town": {
   "sounds": [
    {
     "name": "lanternbound:music/town",
     "stream": true
+   }
+  ]
+ },
+ "music.town.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/town",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.town.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/town",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },
@@ -740,6 +1388,24 @@
    }
   ]
  },
+ "music.wickby.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/wickby",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.wickby.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/wickby",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.wickby_grey": {
   "sounds": [
    {
@@ -748,11 +1414,47 @@
    }
   ]
  },
+ "music.wickby_grey.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/wickby_grey",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.wickby_grey.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/wickby_grey",
+    "stream": true,
+    "volume": 0.6
+   }
+  ]
+ },
  "music.worry": {
   "sounds": [
    {
     "name": "lanternbound:music/worry",
     "stream": true
+   }
+  ]
+ },
+ "music.worry.1": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/worry",
+    "stream": true,
+    "volume": 0.3
+   }
+  ]
+ },
+ "music.worry.2": {
+  "sounds": [
+   {
+    "name": "lanternbound:music/worry",
+    "stream": true,
+    "volume": 0.6
    }
   ]
  },

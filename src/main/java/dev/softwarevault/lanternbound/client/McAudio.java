@@ -60,18 +60,22 @@ final class McAudio implements Audio {
 		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(e, p, v));
 	}
 
+	/** The same songs again at other volumes; sounds.json lists each of them three times. */
+	private static final String[] LEVELS = {"", ".1", ".2", ""};
+
 	@Override
-	public void music(String id) {
+	public void music(String id, int level) {
 		if (id == null) {
 			track = null;
 			music = SILENCE;
 			return;
 		}
-		if (id.equals(track)) {
+		String name = "music." + id + LEVELS[level];
+		if (name.equals(track)) {
 			return;
 		}
-		track = id;
-		SoundEvent e = event("music." + id);
+		track = name;
+		SoundEvent e = event(name);
 		music = e == null ? SILENCE : new Music(Holder.direct(e), 0, 10, true);
 	}
 

@@ -1090,7 +1090,7 @@ public final class MenuScene extends Scene {
 		if (!known.contains(track)) {
 			say("You haven't heard this one yet.");
 			game.audio().play("deny", 0.4f, 1f);
-		} else if (!game.settings().music) {
+		} else if (game.settings().musicLevel == 0) {
 			say("The music is off in the settings.");
 			game.audio().play("deny", 0.4f, 1f);
 		} else if (track.equals(world.songbookSong())) {

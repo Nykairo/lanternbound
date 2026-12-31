@@ -8,7 +8,7 @@ public interface Audio {
 		}
 
 		@Override
-		public void music(String track) {
+		public void music(String track, int level) {
 		}
 	};
 
@@ -23,6 +23,9 @@ public interface Audio {
 		return true;
 	}
 
-	/** Starts a looping music track, or stops music when track is null. */
-	void music(String track);
+	/**
+	 * Starts a looping music track, or stops music when track is null.
+	 * @param level 1 for quiet, 2 for in between, 3 for as loud as it was made
+	 */
+	void music(String track, int level);
 }

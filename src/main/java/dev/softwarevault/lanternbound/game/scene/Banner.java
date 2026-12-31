@@ -5,8 +5,8 @@ import dev.softwarevault.lanternbound.game.util.Mth;
 
 /**
  * Big letters across the picture for a moment: where this is, which wave is coming, what has just
- * begun. They stand at the top, except for the name of a great foe: that would lie right across
- * its face up there, so it goes into the open ground between the foe and the hero.
+ * begun. They stand at the top unless they would hide the hero there. The name of a great foe
+ * would lie right across its face, so it goes into the open ground between the foe and the hero.
  */
 final class Banner {
 	private static final float LONG = 3.2f;
@@ -19,14 +19,14 @@ final class Banner {
 	Entity whose;
 	private float left;
 	private float total = LONG;
-	private float y = TOP;
+	private float y = -1;
 
 	void show(String title, String sub) {
 		this.title = title;
 		this.sub = sub == null ? "" : sub;
 		whose = null;
 		left = total = LONG;
-		y = TOP;
+		y = -1;
 	}
 
 	/** @param seconds how long the name is up; the fight goes on right where it stands */
@@ -34,7 +34,6 @@ final class Banner {
 		show(title, sub);
 		this.whose = whose;
 		left = total = seconds;
-		y = -1;
 	}
 
 	void clear() {
@@ -76,8 +75,21 @@ final class Banner {
 		y = Mth.clamp(Math.max(middle, feet + 6), window * 0.42f, window - 34 - high);
 	}
 
+	/**
+	 * @param from  the top of the hero on the screen, and {@code to} the ground they stand on
+	 * @param clear whether the letters are too short to reach them, wherever they stand
+	 */
+	void clearOf(float from, float to, boolean clear, int high, int window) {
+		y = clear || to < TOP - 4 || from > TOP + high + 2 ? TOP : window * 0.58f;
+	}
+
+	/** Whether they stand at the top, where the plates in the corners are. */
+	boolean onTop() {
+		return whose == null && y <= TOP;
+	}
+
 	/** The top edge of the letters, which come down the last few pixels as they fade in. */
 	int y() {
-		return Math.round(y) - Math.round((1 - Mth.easeOutCubic(Math.min(1, shown() / IN))) * 6);
+		return Math.round(y < 0 ? TOP : y) - Math.round((1 - Mth.easeOutCubic(Math.min(1, shown() / IN))) * 6);
 	}
 }

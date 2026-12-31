@@ -197,6 +197,32 @@ class WordsInTheWayTest {
 		}
 	}
 
+	/** Some paths begin at the top edge of an isle, right where its name comes up. */
+	@Test
+	void theNameOfAPlaceDoesntHideWhoeverHasJustArrived() throws Exception {
+		for (int[] size : WINDOWS) {
+			GameBot bot = bot(size[0], size[1]);
+			PlaythroughTest.afterTheMorning(bot);
+			for (var region : dev.softwarevault.lanternbound.game.data.Regions.all()) {
+				bot.world().travel(region.id(), "start");
+				bot.ticks(3);
+				bot.settle();
+				bot.ticks(60);
+				Level level = bot.level();
+				bot.world().banner(level.map.name, "Where somebody has just arrived");
+				bot.ticks(40);
+				float x = level.screenX(level.hero.x, 1);
+				float y = level.screenY(level.hero.y, 1);
+				List<Words> all = read(bot).stream().filter(w -> !w.world && (w.text.equals(level.map.name) || w.text.startsWith("Where somebody"))).toList();
+				assertEquals(2, all.size(), "the name of " + region.id() + " and what is under it");
+				for (Words w : all) {
+					assertFalse(w.touches(x - 7, y - 24, x + 7, y), w + " hides the hero in " + region.id() + ", " + size[0]);
+					assertTrue(w.y0 > 0 && w.y1 < size[1] - 26, w + " is where it can be read");
+				}
+			}
+		}
+	}
+
 	@Test
 	void aRaceTakesTheNameOfThePlaceAway() throws Exception {
 		GameBot bot = bot(426, 240);

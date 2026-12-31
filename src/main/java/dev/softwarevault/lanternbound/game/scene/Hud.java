@@ -426,13 +426,14 @@ public final class Hud {
 			// a place's name is in the way up there, so the prompt waits at the hero's feet
 			sy = Math.max(banner[3] + 3, g.snap(level.screenY(level.hero.lerpY(alpha), alpha)) + 6);
 		}
+		level.cover(sx - 3, sy - 2, w + 6, 13);
 		g.rect(sx - 3, sy - 2, w + 6, 13, 0xB0120D1C);
 		ui.hint(g, sx, sy, key, label);
 	}
 
 	/** Where the banner is on the screen right now: left, top, right, bottom. Null while there is none up there. */
 	private int[] bannerBox(Canvas g, Banner b) {
-		if (!b.up() || b.whose != null) {
+		if (!b.up() || !b.onTop()) {
 			return null;
 		}
 		Font f = game.font();
@@ -480,11 +481,17 @@ public final class Hud {
 		for (String l : lines) {
 			subW = Math.max(subW, f.width(l));
 		}
+		int lineW = Math.max(tw, subW) + 24;
 		if (b.unplaced()) {
-			b.between(level.screenY(b.whose.y, alpha), level.screenY(level.hero.y, alpha) - 26, under + 4 + lines.size() * Font.LINE, g.height());
+			int high = under + 4 + lines.size() * Font.LINE;
+			float feet = level.screenY(level.hero.y, alpha);
+			if (b.whose != null) {
+				b.between(level.screenY(b.whose.y, alpha), feet - 26, high, g.height());
+			} else {
+				b.clearOf(feet - 30, feet, Math.abs(level.screenX(level.hero.x, alpha) - cx) > lineW / 2f + 10, high, g.height());
+			}
 		}
 		int y = b.y();
-		int lineW = Math.max(tw, subW) + 24;
 		level.cover(cx - lineW / 2f, y, lineW, under + 6 + lines.size() * Font.LINE);
 		g.rect(cx - lineW / 2f, y + under, lineW, 1, Mth.withAlpha(Colors.GOLD, a * 0.8f));
 		f.big(g, b.title, cx - tw / 2f, y, scale, Mth.withAlpha(Colors.GOLD_LIGHT, a), Mth.withAlpha(0xFF120D1C, a));

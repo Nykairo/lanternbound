@@ -64,7 +64,8 @@ Your saves carry on where they are.
   stops gently, and a fight ends with a fade instead of a cut.
 - What you pick up lines up over your head and counts along (+6 Mire Scale), where the names used
   to lie on top of each other. The numbers of a quick row of blows stand side by side as well.
-- Speech bubbles keep out from under the plates in the corners.
+- Speech bubbles keep out from under the plates in the corners, and the name of a place doesn't
+  come up right over you when its path begins at the top edge.
 - The sun walks beside you instead of in front of you.
 - Large letters no longer run out of room, and long story names fit their page.
 - The lanterns on the title page keep out of the title.

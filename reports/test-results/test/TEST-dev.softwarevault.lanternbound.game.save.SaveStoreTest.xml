@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.save.SaveStoreTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:42.989Z" hostname="runnervmtxfie" time="0.048">
+  <properties/>
+  <testcase name="savesComeBackExactly()" classname="dev.softwarevault.lanternbound.game.save.SaveStoreTest" time="0.002"/>
+  <testcase name="heroesFromBeforeSkinsCountedWearTheSkinButPartnersAndMemorialsDoNot()" classname="dev.softwarevault.lanternbound.game.save.SaveStoreTest" time="0.0"/>
+  <testcase name="handEditsAreCaughtAndTheBackupWins()" classname="dev.softwarevault.lanternbound.game.save.SaveStoreTest" time="0.005"/>
+  <testcase name="backgroundWritesFinishAndDeleteCleansUp()" classname="dev.softwarevault.lanternbound.game.save.SaveStoreTest" time="0.013"/>
+  <testcase name="anotherAccountCannotUseMySave()" classname="dev.softwarevault.lanternbound.game.save.SaveStoreTest" time="0.001"/>
+  <testcase name="aSaveStillWaitingInLineNeverLandsOnANewerOne()" classname="dev.softwarevault.lanternbound.game.save.SaveStoreTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

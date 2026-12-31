@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:43.046Z" hostname="runnervmtxfie" time="0.015">
+  <properties/>
+  <testcase name="theDungeoneeringMenuTellsTheCatacombsLevel()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.001"/>
+  <testcase name="farmingClothesSayNothingAboutFighting()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.001"/>
+  <testcase name="everythingComesThroughTheFile()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.001"/>
+  <testcase name="theFourPlayersOfTheTestsAreFarApart()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.0"/>
+  <testcase name="healthAndDefenseAreWorthSomethingToo()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.002"/>
+  <testcase name="whatIsNewCanBeTold()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.0"/>
+  <testcase name="xpAndLevelsFitTogether()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.003"/>
+  <testcase name="limitsAreWhereSkyBlockPutsThem()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.0"/>
+  <testcase name="gettingBetterNeverMakesAnyoneWeaker()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.004"/>
+  <testcase name="nobodyIsJudgedByGuesses()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.001"/>
+  <testcase name="betterEquipmentIsWorthMore()" classname="dev.softwarevault.lanternbound.game.skyblock.SkyProfileTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

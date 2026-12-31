@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.WordsInTheWayTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:32.879Z" hostname="runnervmtxfie" time="1.637">
+  <properties/>
+  <testcase name="aRaceTakesTheNameOfThePlaceAway()" classname="dev.softwarevault.lanternbound.game.WordsInTheWayTest" time="0.045"/>
+  <testcase name="nobodyTalksUnderThePlatesInTheCorners()" classname="dev.softwarevault.lanternbound.game.WordsInTheWayTest" time="0.365"/>
+  <testcase name="whatGoesIntoTheBagTogetherLinesUp()" classname="dev.softwarevault.lanternbound.game.WordsInTheWayTest" time="0.016"/>
+  <testcase name="everyNumberOfAQuickRowCanBeRead()" classname="dev.softwarevault.lanternbound.game.WordsInTheWayTest" time="0.097"/>
+  <testcase name="theNameOfAPlaceDoesntHideWhoeverHasJustArrived()" classname="dev.softwarevault.lanternbound.game.WordsInTheWayTest" time="0.808"/>
+  <testcase name="theNameOfAGreatFoeHidesNeitherOfYou()" classname="dev.softwarevault.lanternbound.game.WordsInTheWayTest" time="0.3"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

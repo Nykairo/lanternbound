@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.skyblock.ZonesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:43.077Z" hostname="runnervmtxfie" time="0.003">
+  <properties/>
+  <testcase name="trackerReportsZonesAndTagsSkillGainsWithThem()" classname="dev.softwarevault.lanternbound.game.skyblock.ZonesTest" time="0.001"/>
+  <testcase name="namesMatchWhateverTheSidebarDoesToThem()" classname="dev.softwarevault.lanternbound.game.skyblock.ZonesTest" time="0.001"/>
+  <testcase name="placesReadLikeEnglish()" classname="dev.softwarevault.lanternbound.game.skyblock.ZonesTest" time="0.0"/>
+  <testcase name="placesTakenOutOfSkyBlockAreGone()" classname="dev.softwarevault.lanternbound.game.skyblock.ZonesTest" time="0.001"/>
+  <testcase name="anIslandChangeRepeatsTheZoneWithTheRightIsland()" classname="dev.softwarevault.lanternbound.game.skyblock.ZonesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

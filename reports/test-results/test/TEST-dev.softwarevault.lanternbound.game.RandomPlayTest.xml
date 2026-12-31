@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.RandomPlayTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:00:14.463Z" hostname="runnervmtxfie" time="4.918">
+  <properties/>
+  <testcase name="nothingAnybodyPressesBreaksIt()" classname="dev.softwarevault.lanternbound.game.RandomPlayTest" time="4.917"/>
+  <system-out><![CDATA[  was in {BookScene=111, ChoiceScene=331, ConfirmScene=20, CreateScene=375, DefeatScene=24, DialogScene=806, FadeScene=195, MapScene=125, MenuScene=1893, PauseScene=1146, ResultsScene=34, SettingsScene=346, SignScene=4, TitleCardScene=254, TitleScene=156, VisionScene=93, WorldScene=3051}
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

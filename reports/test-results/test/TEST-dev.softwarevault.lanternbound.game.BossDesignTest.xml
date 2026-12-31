@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.BossDesignTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:58:14.074Z" hostname="runnervmtxfie" time="1.157">
+  <properties/>
+  <testcase name="everyMoveRuns()" classname="dev.softwarevault.lanternbound.game.BossDesignTest" time="1.155"/>
+  <testcase name="everyBossIsItsOwn()" classname="dev.softwarevault.lanternbound.game.BossDesignTest" time="0.002"/>
+  <system-out><![CDATA[  sexton: [SLAM, SUMMON, TELEPORT, WAVE, TOLL]
+  thresher: [CHARGE, SUMMON, REAP]
+  hollowbark: [RING, FAN, RAIN, SUMMON, NOVA, ROOTS]
+  vey: [FAN, LEAP, SUMMON, WAVE, WEB]
+  cold_forge: [RING, FAN, SLAM, RAIN, SUMMON, SWEEP, NOVA, PLATES]
+  drowned_bell: [SPIRAL, RAIN, SUMMON, WAVE, DIVE]
+  qorrath: [SPIRAL, FAN, SLAM, SUMMON, SWEEP, NOVA, WAVE, MAGMA]
+  warden: [FAN, SLAM, CHARGE, LEAP, SUMMON, GUARD]
+  seraph: [SPIRAL, FAN, CHARGE, LEAP, SUMMON, GALE]
+  unwound: [SPIRAL, FAN, SUMMON, TELEPORT, SWEEP, NOVA, REWIND]
+  vigil: [SPIRAL, FAN, SLAM, RAIN, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, LAMPS]
+  moonhart: [RING, SPIRAL, FAN, CHARGE, LEAP, SUMMON, MIRAGE]
+  prism_heart: [RAIN, SUMMON, SWEEP, NOVA, REFRACT]
+  winterjaw: [SPIRAL, FAN, CHARGE, LEAP, SUMMON, SHARDS, HOWL]
+  last_grey: [SPIRAL, FAN, RAIN, TELEPORT, SWEEP, NOVA, WAVE, DARK, FORGET]
+  old_hinge: [FAN, RAIN, SUMMON, SWEEP, CURTAIN, KEYS]
+  gobbler: [SPIRAL, FAN, SLAM, CHARGE, LEAP, SUMMON, FEAST]
+  ink_wolf: [FAN, RAIN, CHARGE, SUMMON, SCRIBBLE]
+  night_mare: [RING, FAN, CHARGE, SUMMON, DARK, STAMPEDE]
+  lady_talon: [SPIRAL, FAN, RAIN, CHARGE, SUMMON, TELEPORT, SWEEP, GAZE]
+  lot_thirteen: [SPIRAL, FAN, RAIN, SUMMON, SWEEP, NOVA, WAVE, CURTAIN, SOLD]
+  gulp: [RING, RAIN, SUMMON, NOVA, WAVE, CURTAIN, DARK, SWALLOW]
+  dawnmaker: [SPIRAL, FAN, RAIN, SUMMON, SWEEP, NOVA, CURTAIN, COGS]
+  wolf_at_three: [RING, SPIRAL, CHARGE, LEAP, SUMMON, TELEPORT, CURTAIN, DARK, FOOTSTEPS]
+  hoarwing: [SPIRAL, FAN, RAIN, SUMMON, NOVA, CURTAIN, RIME]
+  the_hush: [SPIRAL, FAN, SUMMON, TELEPORT, SWEEP, WAVE, CURTAIN, DARK, SILENCE]
+  nocturne: [RING, SPIRAL, FAN, LEAP, SUMMON, TELEPORT, SWEEP, NOVA, WAVE, CURTAIN, SUNSPOT, MIDNIGHT]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

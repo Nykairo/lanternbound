@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.FightingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:58:15.786Z" hostname="runnervmtxfie" time="0.08">
+  <properties/>
+  <testcase name="everyMoveTeachesSomething()" classname="dev.softwarevault.lanternbound.game.FightingTest" time="0.017"/>
+  <testcase name="timeIsOnlySlowForAMoment()" classname="dev.softwarevault.lanternbound.game.FightingTest" time="0.023"/>
+  <testcase name="rollingWithoutAnybodyThereIsJustRolling()" classname="dev.softwarevault.lanternbound.game.FightingTest" time="0.017"/>
+  <testcase name="aRollAtTheLastMomentPaysOff()" classname="dev.softwarevault.lanternbound.game.FightingTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,10 @@
+in the mods folder:
+  lanternbound 1.7.1+26.2 (26.6 MB)
+  fabric-api 0.161.1+26.2 (2.6 MB)
+  fabric-language-kotlin 1.14.4+kotlin.2.5.0 (8.3 MB)
+  skyblock-api 4.3.11 (6.0 MB)
+nothing is missing
+total 153224
+-rw-r--r-- 1 runner runner 43655109 Dec 31 15:07 Lanternbound-1.7.1-Setup.exe
+-rw-r--r-- 1 runner runner 86648367 Dec 31 15:07 Lanternbound-1.7.1.zip
+-rw-r--r-- 1 runner runner 26593751 Dec 31 15:07 lanternbound-1.7.1+26.2.jar

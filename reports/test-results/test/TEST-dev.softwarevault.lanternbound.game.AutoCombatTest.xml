@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.AutoCombatTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:57:42.978Z" hostname="runnervmtxfie" time="14.935">
+  <properties/>
+  <testcase name="theKeyThePauseMenuAndSettingsAllSwitchIt()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="0.366"/>
+  <testcase name="autoCombatClearsPatrolsAndPicksUpTheLoot()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="3.775"/>
+  <testcase name="autoCombatHoldsItsOwnAgainstEveryBoss()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="7.082"/>
+  <testcase name="surprisesFitIntoAPatrol()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="1.469"/>
+  <testcase name="everyPlaceCanBeFoughtIn()" classname="dev.softwarevault.lanternbound.game.AutoCombatTest" time="2.225"/>
+  <system-out><![CDATA[  lanternvale  lv 4 run 0: won in  53s
+  lanternvale  lv 4 run 1: won in  49s
+  haybarrow    lv 7 run 0: won in  50s
+  haybarrow    lv 7 run 1: won in  52s
+  whisperwood  lv11 run 0: won in  68s
+  whisperwood  lv11 run 1: won in  71s
+  lunewild     lv15 run 0: won in  66s
+  lunewild     lv15 run 1: won in  69s
+  silkthorn    lv15 run 0: won in  63s
+  silkthorn    lv15 run 1: lost in  52s
+  anvilheart   lv19 run 0: won in  57s
+  anvilheart   lv19 run 1: won in  53s
+  prismdeep    lv24 run 0: won in  64s
+  prismdeep    lv24 run 1: won in  70s
+  mirefen      lv23 run 0: won in  73s
+  mirefen      lv23 run 1: won in  72s
+  cinder       lv27 run 0: lost in  67s
+  cinder       lv27 run 1: won in  84s
+  ossuary      lv31 run 0: won in  65s
+  ossuary      lv31 run 1: won in  58s
+  starfall     lv35 run 0: won in  65s
+  starfall     lv35 run 1: won in  70s
+  seam         lv39 run 0: won in 124s
+  seam         lv39 run 1: won in  92s
+  frostbell    lv12 run 0: won in  46s
+  frostbell    lv12 run 1: won in  40s
+  gloaming     lv44 run 0: won in  48s
+  gloaming     lv44 run 1: won in  51s
+  longtable    lv47 run 0: won in  58s
+  longtable    lv47 run 1: won in  54s
+  storybook    lv50 run 0: won in  56s
+  storybook    lv50 run 1: won in  52s
+  dreamsea     lv53 run 0: won in  40s
+  dreamsea     lv53 run 1: won in  47s
+  owlwood      lv55 run 0: won in  45s
+  owlwood      lv55 run 1: won in  51s
+  midnight     lv58 run 0: won in  75s
+  midnight     lv58 run 1: won in  71s
+  gulf         lv60 run 0: won in  51s
+  gulf         lv60 run 1: won in  49s
+  belly        lv61 run 0: won in  64s
+  belly        lv61 run 1: won in  61s
+  nightmill    lv63 run 0: won in 106s
+  nightmill    lv63 run 1: won in  81s
+  wolfhour     lv65 run 0: won in  53s
+  wolfhour     lv65 run 1: won in  63s
+  rimeglass    lv68 run 0: won in  60s
+  rimeglass    lv68 run 1: won in  55s
+  choir        lv70 run 0: won in  75s
+  choir        lv70 run 1: won in  57s
+  daybreak     lv73 run 0: won in  81s
+  daybreak     lv73 run 1: won in  91s
+  sexton        lv 5: 2/3 wins,  96% taken | lv11: won in  30s
+  thresher      lv 8: 3/3 wins, 100% taken | lv14: won in  50s
+  hollowbark    lv12: 3/3 wins, 100% taken | lv18: won in  50s
+  moonhart      lv15: 3/3 wins, 100% taken | lv21: won in  65s
+  vey           lv16: 3/3 wins, 100% taken | lv22: won in  85s
+  cold_forge    lv20: 3/3 wins, 100% taken | lv26: won in 110s
+  drowned_bell  lv24: 3/3 wins, 100% taken | lv30: won in  63s
+  prism_heart   lv25: 3/3 wins, 100% taken | lv31: won in  84s
+  qorrath       lv28: 2/3 wins,  87% taken | lv34: won in 103s
+  warden        lv32: 3/3 wins, 100% taken | lv38: won in  81s
+  seraph        lv36: 3/3 wins, 100% taken | lv42: won in  79s
+  unwound       lv40: 3/3 wins, 100% taken | lv46: won in 100s
+  vigil         lv42: 3/3 wins, 100% taken | lv48: won in 152s
+  last_grey     lv44: 3/3 wins, 100% taken | lv50: won in  77s
+  winterjaw     lv 7: 3/3 wins, 100% taken | lv13: won in  47s
+  old_hinge     lv45: 3/3 wins, 100% taken | lv51: won in 102s
+  gobbler       lv48: 3/3 wins, 100% taken | lv54: won in 112s
+  ink_wolf      lv51: 3/3 wins, 100% taken | lv57: won in  77s
+  night_mare    lv54: 3/3 wins, 100% taken | lv60: won in 137s
+  lady_talon    lv56: 3/3 wins, 100% taken | lv62: won in 125s
+  lot_thirteen  lv59: 3/3 wins, 100% taken | lv65: won in  78s
+  gulp          lv61: 2/3 wins,  91% taken | lv67: won in 133s
+  dawnmaker     lv64: 3/3 wins, 100% taken | lv70: won in 130s
+  wolf_at_three lv66: 3/3 wins, 100% taken | lv72: won in 145s
+  hoarwing      lv69: 3/3 wins, 100% taken | lv75: won in 104s
+  the_hush      lv71: 3/3 wins, 100% taken | lv77: won in 141s
+  nocturne      lv75: 3/3 wins, 100% taken | lv80: won in 147s
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

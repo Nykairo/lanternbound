@@ -1,0 +1,11 @@
+ok menu up after 117 ticks: AccessibilityOnboardingScreen
+ok fabricloader 0.20.1
+ok minecraft 26.2
+ok java 25
+ok fabric-api 0.161.1+26.2
+ok skyblock-api 4.3.11
+ok the SkyBlock API answers
+ok the Lanternbound window is open and drawing (TitleScene)
+ok skin read after 1 ticks: 805539 2d211c d52c48 d6b691 3f3f3f f2f1f1 411e02 -
+ok closed again, back in Minecraft
+done

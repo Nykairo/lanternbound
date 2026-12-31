@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.OverlayTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:58:23.827Z" hostname="runnervmtxfie" time="0.555">
+  <properties/>
+  <testcase name="theTrackerFollowsTheQuestThatMoves()" classname="dev.softwarevault.lanternbound.game.OverlayTest" time="0.015"/>
+  <testcase name="everySettingAboutItDoesSomething()" classname="dev.softwarevault.lanternbound.game.OverlayTest" time="0.026"/>
+  <testcase name="everyNoticeArrivesOnce()" classname="dev.softwarevault.lanternbound.game.OverlayTest" time="0.012"/>
+  <testcase name="nothingRunsIntoAnythingInAnyCornerAtAnySize()" classname="dev.softwarevault.lanternbound.game.OverlayTest" time="0.177"/>
+  <testcase name="aCardNeverTouchesTheQuestBelowWhileItComesAndGoes()" classname="dev.softwarevault.lanternbound.game.OverlayTest" time="0.323"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

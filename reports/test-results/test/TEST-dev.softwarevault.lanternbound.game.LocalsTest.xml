@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.LocalsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:58:20.501Z" hostname="runnervmtxfie" time="2.334">
+  <properties/>
+  <testcase name="nobodyWalksThroughAWall()" classname="dev.softwarevault.lanternbound.game.LocalsTest" time="0.087"/>
+  <testcase name="everyIsleHasItsAnimals()" classname="dev.softwarevault.lanternbound.game.LocalsTest" time="0.199"/>
+  <testcase name="everyIsleHasASoundOfItsOwn()" classname="dev.softwarevault.lanternbound.game.LocalsTest" time="1.847"/>
+  <testcase name="theyRunAndTheyComeBack()" classname="dev.softwarevault.lanternbound.game.LocalsTest" time="0.099"/>
+  <testcase name="hushedIslesAreEmpty()" classname="dev.softwarevault.lanternbound.game.LocalsTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

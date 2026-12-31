@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.WordsFitTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:31.524Z" hostname="runnervmtxfie" time="1.354">
+  <properties/>
+  <testcase name="everySignAndVisionFits()" classname="dev.softwarevault.lanternbound.game.WordsFitTest" time="0.121"/>
+  <testcase name="everyStoryFitsItsBook()" classname="dev.softwarevault.lanternbound.game.WordsFitTest" time="0.616"/>
+  <testcase name="everyLetterFitsItsPaper()" classname="dev.softwarevault.lanternbound.game.WordsFitTest" time="0.056"/>
+  <testcase name="everyQuestFitsTheTracker()" classname="dev.softwarevault.lanternbound.game.WordsFitTest" time="0.078"/>
+  <testcase name="everyLineFitsTheTalkingBox()" classname="dev.softwarevault.lanternbound.game.WordsFitTest" time="0.479"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

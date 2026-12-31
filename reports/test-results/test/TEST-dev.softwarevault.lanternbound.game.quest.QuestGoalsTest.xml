@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:42.781Z" hostname="runnervmtxfie" time="0.208">
+  <properties/>
+  <testcase name="aQuestThatGainedOrLostAGoalSinceItWasTakenStillWorks()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <testcase name="unknownLevelsStillGiveAConcreteAsk()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <testcase name="zoneJobsOnlyCountInTheirZone()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <testcase name="boardsAreVariedAndChangeFromDayToDay()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.196"/>
+  <testcase name="exploringCountsEachPlaceOnceAndRemembersThemInTheSave()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <testcase name="levelUpsCountFromTwentyOn()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <testcase name="shortLinesLeaveOutTheSmallWords()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.0"/>
+  <testcase name="settingFootSomewhereCountsOnce()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.0"/>
+  <testcase name="theSharedCoopBoardDependsOnlyOnTheDay()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <testcase name="wanderingCountsIslands()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.0"/>
+  <testcase name="everyRegionHasPlentyToChooseFrom()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.002"/>
+  <testcase name="everyGoalCountsTowardsThePercentage()" classname="dev.softwarevault.lanternbound.game.quest.QuestGoalsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

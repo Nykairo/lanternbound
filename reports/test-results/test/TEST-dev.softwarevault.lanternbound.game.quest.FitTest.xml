@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.quest.FitTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-31T15:01:38.770Z" hostname="runnervmtxfie" time="4.011">
+  <properties/>
+  <testcase name="theWordsOfAQuestFollowItsGoals()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.16"/>
+  <testcase name="boardsNeverHangEmptyAndNeverAskForTooMuch()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="3.441"/>
+  <testcase name="doorsOpenWithTheRightLevels()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.001"/>
+  <testcase name="winterAndDianaAreOnlyAskedForWhenTheyAreThere()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.001"/>
+  <testcase name="aQuestThatBecomesImpossibleOnTheWayIsTraded()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.0"/>
+  <testcase name="harderRanksAskForMoreOfTheSamePlayer()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.0"/>
+  <testcase name="questsFromBeforeAreFittedOnceTheLevelsAreKnown()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.001"/>
+  <testcase name="theAmountsAreTheSameForEveryone()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.129"/>
+  <testcase name="whenNothingIsKnownQuestsStayAsTheyWereWritten()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.005"/>
+  <testcase name="whoeverHasMaxedASkillIsNeverAskedToLevelIt()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.034"/>
+  <testcase name="nobodyIsEverAskedForSomethingImpossible()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.174"/>
+  <testcase name="twoLevelsBelowTheTopThereAreNoFiveLevelsLeft()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.001"/>
+  <testcase name="fittedGoalsComeThroughASave()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.046"/>
+  <testcase name="aJobCanBeTradedByHandAndComesOutJustAsHard()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.001"/>
+  <testcase name="theFurtherSomebodyIsTheHarderItGets()" classname="dev.softwarevault.lanternbound.game.quest.FitTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

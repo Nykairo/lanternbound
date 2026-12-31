@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.ComfortTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:58:15.232Z" hostname="runnervmtxfie" time="0.553">
+  <properties/>
+  <testcase name="theNewsAreReadOnce()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.047"/>
+  <testcase name="theVolumeCountsForEverything()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.023"/>
+  <testcase name="everySongHasItsQuieterSelves()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.004"/>
+  <testcase name="aKeyHeldDownRunsThroughTheTalkAsFarAsTheNextQuestion()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.03"/>
+  <testcase name="oldSettingsStillCount()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.001"/>
+  <testcase name="theCameraIsRightFromTheFirstMoment()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.382"/>
+  <testcase name="aShortPressIsStillJustOnePage()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.039"/>
+  <testcase name="picturesCanBeHurriedToo()" classname="dev.softwarevault.lanternbound.game.ComfortTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

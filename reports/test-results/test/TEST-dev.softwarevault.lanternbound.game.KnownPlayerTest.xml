@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.softwarevault.lanternbound.game.KnownPlayerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-31T14:58:20.237Z" hostname="runnervmtxfie" time="0.263">
+  <properties/>
+  <testcase name="aJobCanBeTradedInTheQuestLog()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.029"/>
+  <testcase name="theChallengeCanBeTurnedUpAndDown()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.015"/>
+  <testcase name="everyProfileIsAnotherPlayerAndAllAreKept()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.034"/>
+  <testcase name="theSkillsMenuIsAskedForOnceAndOnlyWhenItIsMissing()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.037"/>
+  <testcase name="aSkillThatReachesItsLimitOnTheWayTakesItsQuestAlong()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.02"/>
+  <testcase name="theVeryThingSomebodyComplainedAbout()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.049"/>
+  <testcase name="levelsFromOlderVersionsAreTakenOver()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.03"/>
+  <testcase name="boardsHangWhatSuitsWhoeverReadsThem()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.033"/>
+  <testcase name="whatSomebodyDoesUpThereOpensDoors()" classname="dev.softwarevault.lanternbound.game.KnownPlayerTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

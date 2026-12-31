@@ -197,7 +197,8 @@ class QuestGoalsTest {
 				Goal.xp(Skill.FARMING, 0.025, 800, Island.GARDEN).describe(-1));
 		for (QuestDef d : QUESTS.all()) {
 			for (Goal goal : d.goals) {
-				assertFalse(goal.describe(-1).contains("some"), d.id + " still says \"some\"");
+				// (what somebody asks for down here is written out by hand, so there the word is fine)
+				assertFalse(goal.kind != Goal.Kind.DEED && goal.describe(-1).contains("some"), d.id + " still says \"some\"");
 			}
 		}
 	}

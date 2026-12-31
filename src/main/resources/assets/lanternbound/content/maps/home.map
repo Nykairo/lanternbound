@@ -44,6 +44,8 @@ use ama_brick 11 5 ama_11_brick Loose_brick if:quest.t_ama_11,!ama.home
 npc odile 15 7 left if:quest.t_ama_11
 propif wall_painting 12 5 still.over
 use painting 13 5 home_painting Look_closer if:still.over
+propif shoebox 18 9 goose.over
+use shoebox 18 9 home_letters Read_letters if:goose.over
 prop home_wall 0 4
 prop wall_postcards 22 4
 prop rug_home 12 9

@@ -33,11 +33,13 @@ import org.junit.jupiter.api.Test;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.content.Bestiary;
 import dev.softwarevault.lanternbound.game.content.Birthday;
+import dev.softwarevault.lanternbound.game.content.DailyPost;
 import dev.softwarevault.lanternbound.game.content.Gossip;
 import dev.softwarevault.lanternbound.game.content.Graves;
 import dev.softwarevault.lanternbound.game.content.Hats;
 import dev.softwarevault.lanternbound.game.content.Pets;
 import dev.softwarevault.lanternbound.game.content.Rematch;
+import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.content.Songs;
 import dev.softwarevault.lanternbound.game.content.Statue;
 import dev.softwarevault.lanternbound.game.content.Trophies;
@@ -58,8 +60,10 @@ import dev.softwarevault.lanternbound.game.entity.TrophyShelf;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
+import dev.softwarevault.lanternbound.game.quest.Sky;
 import dev.softwarevault.lanternbound.game.save.Diary;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
+import dev.softwarevault.lanternbound.game.scene.BookScene;
 import dev.softwarevault.lanternbound.game.scene.DialogScene;
 import dev.softwarevault.lanternbound.game.scene.HatScene;
 import dev.softwarevault.lanternbound.game.scene.MapScene;
@@ -68,6 +72,7 @@ import dev.softwarevault.lanternbound.game.scene.RematchScene;
 import dev.softwarevault.lanternbound.game.scene.ResultsScene;
 import dev.softwarevault.lanternbound.game.scene.SignScene;
 import dev.softwarevault.lanternbound.game.scene.TrophyScene;
+import dev.softwarevault.lanternbound.game.scene.WelcomeBack;
 import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.skyblock.Festival;
 import dev.softwarevault.lanternbound.game.skyblock.Island;
@@ -1055,5 +1060,130 @@ class KeepsakesTest {
 		assertTrue(s.trophies.isEmpty() && s.graves.isEmpty());
 		assertEquals("", s.hero.look.hat);
 		assertEquals(0, Statue.standing(s));
+	}
+
+	// --- the post, the pin and Odile's notes ----------------------------------------------------------------------
+
+	@Test
+	void theGooseBringsOneLetterADay() throws Exception {
+		GameBot bot = story(40);
+		PlaythroughTest.afterTheMorning(bot);
+		SaveGame s = bot.save();
+		s.quests.active.clear();
+		go(bot, "lanternvale");
+		assertNull(bot.person("goose"), "no Postmistress yet");
+		for (Sagas.Saga saga : Sagas.big()) {
+			s.world.flags.add(saga.over);
+			saga.parts.forEach(p -> s.world.flags.add("done." + p.quest()));
+		}
+		s.world.flags.add("goose.named");
+		Set<String> had = new HashSet<>();
+		long glimmers = s.hero.glimmers;
+		int gifts = 0;
+		int everybody = DailyPost.all().size();
+		for (int day = 0; day < everybody + 3; day++) {
+			go(bot, "lanternvale");
+			Npc goose = bot.person("goose");
+			assertEquals("post", goose.marker, "there's something in her bag on day " + day);
+			assertEquals(DailyPost.today(s, bot.world().story(), bot.game.day()), DailyPost.today(s, bot.world().story(), bot.game.day()));
+			DailyPost.Letter l = DailyPost.today(s, bot.world().story(), bot.game.day());
+			assertEquals(day < everybody, had.add(l.id()), l.id() + " comes once until everybody has written");
+			int before = l.gift().isEmpty() || l.gift().equals("glimmers") ? 0 : s.hero.count(l.gift());
+			bot.talkTo("goose");
+			bot.settle();
+			if (!l.gift().isEmpty() && !l.gift().equals("glimmers")) {
+				assertEquals(before + l.count(), s.hero.count(l.gift()), l.id() + " came with something");
+				gifts++;
+			}
+			assertEquals("", bot.person("goose").marker, "one a day");
+			assertTrue(bot.world().story().flag("daily.post"));
+			bot.platform.clock += 86_400_000L;
+		}
+		assertEquals(everybody, DailyPost.read(s).size());
+		assertEquals(everybody, DailyPost.read(reread(s)).size(), "the shoebox is saved");
+		assertTrue(gifts > 12 && s.hero.glimmers > glimmers, "now and then there's something in it");
+		// all of them can be read again at home
+		go(bot, "home");
+		WorldScene.Spot box = bot.world().spotsForTest().stream().filter(x -> x.id().equals("shoebox")).findFirst().orElseThrow();
+		use(bot, box);
+		for (int i = 0; i < 40 && !(bot.top() instanceof BookScene); i++) {
+			bot.press(Button.CONFIRM);
+			bot.ticks(20);
+		}
+		assertTrue(bot.top() instanceof BookScene, "the shoebox opens");
+		bot.settle();
+	}
+
+	@Test
+	void thereIsOnePin() throws Exception {
+		GameBot bot = story(20);
+		SaveGame s = bot.save();
+		s.quests.active.clear();
+		for (String id : List.of("lv_market", "lv_wizard", "sc_steady")) {
+			s.quests.accept(bot.core.quests.get(id), Sky.unknown(), bot.game.now());
+		}
+		assertEquals("lv_market", s.quests.shown().get(0).id);
+		MenuScene log = new MenuScene(bot.game, bot.world(), MenuScene.Tab.QUESTS);
+		bot.game.push(log);
+		bot.ticks(5);
+		bot.press(Button.DOWN);
+		bot.press(Button.DOWN);
+		assertEquals("sc_steady", log.selectedQuest());
+		bot.press(Button.CONFIRM);
+		bot.tick();
+		bot.press(Button.DOWN);
+		bot.press(Button.CONFIRM);
+		bot.ticks(3);
+		assertTrue(s.quests.active.get(2).pinned);
+		assertEquals("sc_steady", s.quests.shown().get(0).id, "it comes first");
+		assertEquals("sc_steady", log.selectedQuest(), "and it is still the one that's picked");
+		assertEquals("lv_market", s.quests.active.get(0).id, "the list itself keeps its order");
+		assertTrue(reread(s).quests.shown().get(0).pinned);
+		// another one: the first loses its pin
+		s.quests.pin(s.quests.active.get(1));
+		assertEquals(List.of("lv_wizard", "lv_market", "sc_steady"), s.quests.shown().stream().map(q -> q.id).toList());
+		assertEquals(1, s.quests.active.stream().filter(q -> q.pinned).count());
+		s.quests.pin(s.quests.active.get(1));
+		assertEquals(0, s.quests.active.stream().filter(q -> q.pinned).count(), "and out it comes");
+		bot.settle();
+	}
+
+	@Test
+	void whoeverComesBackGetsTheNotes() throws Exception {
+		GameBot bot = story(20);
+		SaveGame s = bot.save();
+		s.world.flags.add("done.st_first_echo");
+		s.world.flags.add("ch2.done");
+		s.world.chapter = 3;
+		bot.settle();
+		bot.game.toTitle();
+		bot.tick();
+		bot.platform.clock += 86_400_000L;
+		bot.continueStory(0);
+		s = bot.save();
+		bot.game.toTitle();
+		bot.tick();
+		assertEquals(0, WelcomeBack.days(s, bot.platform.clock + 3 * 86_400_000L));
+		assertEquals(9, WelcomeBack.days(s, bot.platform.clock + 9 * 86_400_000L + 5000));
+		// echoes that come in while nobody is here don't count as being here
+		bot.platform.clock += 12 * 86_400_000L;
+		bot.core.inject(new SbEvent.SkillXp(Island.HUB, Skill.FARMING, 50, 5, 10));
+		bot.press(Button.CONFIRM);
+		bot.tick();
+		bot.press(Button.CONFIRM);
+		for (int i = 0; i < 30 && !(bot.top() instanceof BookScene); i++) {
+			bot.tick();
+		}
+		assertTrue(bot.top() instanceof BookScene, "Odile has written it down, but there is only " + bot.top());
+		bot.settle();
+		assertTrue(bot.top() == bot.world());
+		// and only once
+		bot.game.toTitle();
+		bot.tick();
+		bot.press(Button.CONFIRM);
+		bot.tick();
+		bot.press(Button.CONFIRM);
+		bot.ticks(20);
+		assertFalse(bot.top() instanceof BookScene);
 	}
 }

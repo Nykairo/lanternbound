@@ -50,6 +50,27 @@ public final class QuestLog {
 		return sideQuestCount(quests) < slots;
 	}
 
+	/** The open quests the way they are shown: the one that is pinned first, then as they came. */
+	public List<QuestState> shown() {
+		for (int i = 1; i < active.size(); i++) {
+			if (active.get(i).pinned) {
+				List<QuestState> out = new ArrayList<>(active);
+				out.add(0, out.remove(i));
+				return out;
+			}
+		}
+		return active;
+	}
+
+	/** Pins a quest, or takes the pin out again. There is only one pin. */
+	public void pin(QuestState q) {
+		boolean on = !q.pinned;
+		for (QuestState o : active) {
+			o.pinned = false;
+		}
+		q.pinned = on;
+	}
+
 	public boolean isActive(String id) {
 		for (QuestState q : active) {
 			if (q.id.equals(id)) {

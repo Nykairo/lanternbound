@@ -28,8 +28,10 @@ import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.save.SaveStore;
+import dev.softwarevault.lanternbound.game.scene.BookScene;
 import dev.softwarevault.lanternbound.game.scene.EchoRainScene;
 import dev.softwarevault.lanternbound.game.scene.TitleScene;
+import dev.softwarevault.lanternbound.game.scene.WelcomeBack;
 import dev.softwarevault.lanternbound.game.scene.WorldScene;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.util.Rng;
@@ -350,11 +352,17 @@ public final class Game {
 	}
 
 	public void continueGame(SaveGame s) {
+		int away = WelcomeBack.days(s, now());
 		core.setActive(s);
 		startWorld(s);
+		BookScene notes = away > 0 ? WelcomeBack.book(this, away) : null;
 		if (!s.pending.isEmpty()) {
 			push(new EchoRainScene(this));
 		}
+		if (notes != null) {
+			push(notes);
+		}
+		s.lastHere = now();
 	}
 
 	private void startWorld(SaveGame s) {
@@ -391,6 +399,7 @@ public final class Game {
 			s.world.facing = h.facing;
 			s.hero.hp = h.hp;
 			s.hero.spark = Math.round(h.spark);
+			s.lastHere = now();
 		}
 	}
 

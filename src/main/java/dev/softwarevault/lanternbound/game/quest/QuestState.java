@@ -28,6 +28,8 @@ public final class QuestState {
 	private String fittedFor = "";
 	/** How often its goals were traded for others because they couldn't be done. */
 	public int swaps;
+	/** The one the player wants to keep an eye on: it comes first wherever quests are shown. */
+	public boolean pinned;
 
 	public QuestState() {
 	}
@@ -89,6 +91,23 @@ public final class QuestState {
 		return f <= 0 ? 0 : f >= 0.99999f ? 100 : Math.max(1, Math.min(99, (int) (f * 100 + 0.001f)));
 	}
 
+	/** The goal worth reading: with a choice the one furthest along, else the first one still open. */
+	public int nextGoal(QuestDef def) {
+		int pick = 0;
+		double far = -1;
+		for (int i = 0; i < target.length; i++) {
+			double f = target[i] <= 0 ? 0 : total(i) / target[i];
+			if (!def.anyOf && f < 1) {
+				return i;
+			}
+			if (f > far) {
+				far = f;
+				pick = i;
+			}
+		}
+		return pick;
+	}
+
 	public boolean calibrating() {
 		for (double t : target) {
 			if (t < 0) {
@@ -129,6 +148,9 @@ public final class QuestState {
 		if (swaps > 0) {
 			m.put("swaps", (long) swaps);
 		}
+		if (pinned) {
+			m.put("pinned", true);
+		}
 		return m;
 	}
 
@@ -152,6 +174,7 @@ public final class QuestState {
 			q.seen.add(String.valueOf(o));
 		}
 		q.swaps = (int) Json.num(m, "swaps", 0);
+		q.pinned = Json.bool(m, "pinned", false);
 		if (m.containsKey("goals")) {
 			List<Goal> goals = new ArrayList<>();
 			for (Object o : Json.arr(m, "goals")) {

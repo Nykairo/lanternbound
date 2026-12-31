@@ -73,7 +73,9 @@ public final class Script {
 			// the house, the hat stall and the rematch bell
 			"keepsakes",
 			// the long stories, told alongside all of it
-			"goosepost", "amasround", "wickby", "brass", "stillfolk"};
+			"goosepost", "amasround", "wickby", "brass", "stillfolk",
+			// and what comes of it: a letter a day
+			"post"};
 
 	public static Script loadAll() {
 		Script s = new Script();

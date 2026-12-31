@@ -124,8 +124,8 @@ public final class Overlay {
 			long[] m = moved.get(q.uid);
 			long at = m == null || now - m[0] > FRESH_MS ? 0 : m[0];
 			float f = q.fraction(d);
-			// the one that moved last, or else the one closest to done
-			if (at > bestMoved || at == bestMoved && f > bestFrac) {
+			// the pinned one, else the one that moved last, or else the one closest to done
+			if (best == null || q.pinned || !best.pinned && (at > bestMoved || at == bestMoved && f > bestFrac)) {
 				best = q;
 				bestMoved = at;
 				bestFrac = f;
@@ -141,28 +141,11 @@ public final class Overlay {
 			def = core.quests.get(best.id);
 		}
 		long[] m = moved.get(best.uid);
-		goal = m != null && bestMoved > 0 && left(best, (int) m[1]) > 0 ? (int) m[1] : nextGoal(best, def);
+		goal = m != null && bestMoved > 0 && left(best, (int) m[1]) > 0 ? (int) m[1] : best.nextGoal(def);
 	}
 
 	private static double left(QuestState q, int i) {
 		return q.target[i] <= 0 ? 1 : q.target[i] - q.total(i);
-	}
-
-	/** The goal worth reading: with a choice the one furthest along, else the first one still open. */
-	private static int nextGoal(QuestState q, QuestDef d) {
-		int pick = 0;
-		double far = -1;
-		for (int i = 0; i < q.target.length; i++) {
-			double f = q.target[i] <= 0 ? 0 : q.total(i) / q.target[i];
-			if (!d.anyOf && f < 1) {
-				return i;
-			}
-			if (f > far) {
-				far = f;
-				pick = i;
-			}
-		}
-		return pick;
 	}
 
 	// --- drawing ------------------------------------------------------------------------------

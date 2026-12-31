@@ -23,6 +23,8 @@ public final class SaveGame {
 	public long seed;
 	public long created;
 	public long lastPlayed;
+	/** When somebody last stood in this story. Echoes keep coming in and saving it while nobody is here. */
+	public long lastHere;
 	public long playSeconds;
 
 	public final Hero hero = new Hero();
@@ -392,6 +394,7 @@ public final class SaveGame {
 		m.put("seed", seed);
 		m.put("created", created);
 		m.put("lastPlayed", lastPlayed);
+		m.put("lastHere", lastHere);
 		m.put("playSeconds", playSeconds);
 		m.put("hero", hero.toJson());
 		m.put("world", world.toJson());
@@ -433,6 +436,7 @@ public final class SaveGame {
 		s.seed = Json.num(m, "seed", 0);
 		s.created = Json.num(m, "created", 0);
 		s.lastPlayed = Json.num(m, "lastPlayed", 0);
+		s.lastHere = Json.num(m, "lastHere", 0);
 		s.playSeconds = Json.num(m, "playSeconds", 0);
 		// a hero who retired before skins counted keeps the colours they were remembered in
 		s.hero.read(Json.obj(m, "hero"), !Json.bool(m, "retired", false));

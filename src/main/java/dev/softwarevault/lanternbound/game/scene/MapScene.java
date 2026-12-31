@@ -411,8 +411,9 @@ public final class MapScene extends Scene {
 			room -= t[2] + 10;
 		}
 		String waits = waiting(s, sel);
-		f.draw(g, Hud.clip(f, waits.isEmpty() ? sel.tagline() : "Somebody would like a word: " + waits, room), left, y + 18,
-				waits.isEmpty() ? Colors.TEXT_DIM : 0xFFFFF1D0);
+		boolean post = waits.isEmpty() && sel.id().equals("lanternvale") && s.world.flags.contains("goose.over") && !world.story().flag("daily.post");
+		f.draw(g, Hud.clip(f, post ? "Duchess has a letter for you." : waits.isEmpty() ? sel.tagline() : "Somebody would like a word: " + waits, room), left, y + 18,
+				waits.isEmpty() && !post ? Colors.TEXT_DIM : 0xFFFFF1D0);
 
 		String lvl = sel.level() <= 0 ? "Grows with you" : "Suggested level " + sel.level();
 		f.draw(g, lvl, right - f.width(lvl), y + 30, s.hero.level >= sel.level() ? Colors.TEXT : Colors.ORANGE);

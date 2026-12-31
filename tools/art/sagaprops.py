@@ -1070,6 +1070,37 @@ def straw_friend():
     return finish(p), cx, 26
 
 
+def shoebox():
+    """A box full of letters: the lid's leaning on it, and a goose feather keeps the place."""
+    p = Pix(26, 24)
+    card = [rgba("6a4426"), rgba("8f5f36"), rgba("b58150"), rgba("d4a470"), rgba("ecc793")]
+    # the lid, leaning on the far side
+    for y in range(9, 21):
+        for x in range(19, 23):
+            p.set(x + (20 - y) // 5, y, tone(card, 2.2 - (x - 19) * 0.4))
+    # letters, standing in a row, not quite straight
+    for (i, (x, top, c)) in enumerate(((5, 7, "fffaec"), (7, 5, "f2e6c8"), (9, 8, "ffeaa6"), (11, 6, "dcefF8"), (13, 7, "fffaec"), (15, 5, "e6eaf8"))):
+        p.rect(x, top, 3, 12, rgba(c))
+        p.vline(x + 2, top + 1, 13, rgba("b8a888"))
+        p.hline(x, x + 1, top, rgba("ffffff"))
+        if i in (1, 4):
+            p.set(x, top + 2, rgba("d23a4a"))
+            p.set(x + 1, top + 2, rgba("d23a4a"))
+    # the feather
+    for k in range(8):
+        p.set(17 + k // 3, 10 - k, rgba("ffffff"))
+        p.set(18 + k // 3, 10 - k, rgba("cfd4e4"))
+    # the box itself, with a label
+    p.rect(3, 13, 17, 8, card[2])
+    p.hline(3, 19, 13, card[4])
+    p.hline(3, 19, 20, card[0])
+    p.vline(19, 14, 20, card[1])
+    p.rect(8, 15, 7, 4, rgba("fffaec"))
+    p.hline(9, 13, 16, rgba("6a5a78"))
+    p.hline(9, 12, 18, rgba("6a5a78"))
+    return finish(p), 12, 21
+
+
 def flower_row():
     """What bees dream about, in a row."""
     p = Pix(52, 26)
@@ -1117,7 +1148,7 @@ def made():
             "lone_gate": lone_gate(), "white_sign": white_sign(), "mooring_post": mooring_post(), "friday_crate": friday_crate(),
             "memory_sapling": memory_sapling(), "tree_memory": tree_memory(), "picnic": picnic(), "easel": easel(False), "easel_done": easel(True),
             "oak_door": oak_door(), "wall_painting": wall_painting(), "second_throne": second_throne(), "name_wall": name_wall(),
-            "name_wall_whole": name_wall(True), "dwarf_chair": dwarf_chair(), "old_wall": old_wall(), "flower_row": flower_row(), "lamp_cold": lamp_cold(), "straw_friend": straw_friend()}
+            "name_wall_whole": name_wall(True), "dwarf_chair": dwarf_chair(), "old_wall": old_wall(), "flower_row": flower_row(), "lamp_cold": lamp_cold(), "straw_friend": straw_friend(), "shoebox": shoebox()}
 
 
 def animated():

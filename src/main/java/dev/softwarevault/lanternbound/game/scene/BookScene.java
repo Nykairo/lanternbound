@@ -35,11 +35,18 @@ public final class BookScene extends Scene {
 	private int spread;
 	private float turning;
 	private int turnWay;
+	private boolean front;
 
 	public BookScene(Game game, String title, List<Page> pages) {
 		super(game);
 		this.title = title;
 		this.pages = List.copyOf(pages);
+	}
+
+	/** Opens it at the front instead of at the page that was written last. */
+	BookScene fromTheFront() {
+		front = true;
+		return this;
 	}
 
 	@Override
@@ -49,6 +56,11 @@ public final class BookScene extends Scene {
 
 	/** How tall a picture is with its frame. */
 	private static final int PICTURE = 46;
+
+	/** The height of a line; an empty one between two paragraphs is only half as tall. */
+	private int high(String line) {
+		return line.isEmpty() ? Font.LINE * scale / 2 : Font.LINE * scale;
+	}
 
 	private int[] rect() {
 		int w = Math.min(404, game.viewWidth() - 12);
@@ -73,15 +85,19 @@ public final class BookScene extends Scene {
 			int head = f.wrap(p.heading(), r[2] / 2 - 30).size() * Font.LINE + 10;
 			boolean first = true;
 			while (first || !lines.isEmpty()) {
-				int fits = Math.max(1, (r[3] - 44 - (first ? head : 0)) / (Font.LINE * scale));
-				int n = Math.min(fits, lines.size());
-				boolean room = (n + 1) * Font.LINE * scale + (first ? head : 0) + PICTURE + 8 < r[3] - 44;
+				int most = r[3] - 44 - (first ? head : 0);
+				int n = 0;
+				int tall = 0;
+				while (n < lines.size() && (n == 0 || tall + high(lines.get(n)) <= most)) {
+					tall += high(lines.get(n++));
+				}
+				boolean room = tall + Font.LINE * scale + PICTURE + 8 < most;
 				leaves.add(new Leaf(p.heading(), new ArrayList<>(lines.subList(0, n)), p.now(), first, n == lines.size() && room ? p.picture() : ""));
 				lines = lines.subList(n, lines.size());
 				first = false;
 			}
 		}
-		if (!opened) {
+		if (!opened && !front) {
 			spread = (leaves.size() - 1) / 2;
 		}
 		spread = Math.min(spread, (leaves.size() - 1) / 2);
@@ -183,7 +199,7 @@ public final class BookScene extends Scene {
 		int ink = leaf.now() ? 0xFF6A3A18 : 0xFF3A2618;
 		for (String l : leaf.lines()) {
 			f.rich(g, l, x, y, scale, ink, Integer.MAX_VALUE, game.time(), false);
-			y += Font.LINE * scale;
+			y += high(l);
 		}
 		Sprite p = leaf.picture().isEmpty() ? null : game.atlas().find(leaf.picture());
 		if (p != null) {

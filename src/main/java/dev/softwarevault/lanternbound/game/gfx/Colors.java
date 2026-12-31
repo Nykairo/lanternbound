@@ -39,7 +39,9 @@ public final class Colors {
 			Map.entry("gold", GOLD), Map.entry("red", RED_LIGHT), Map.entry("green", GREEN_LIGHT),
 			Map.entry("blue", BLUE), Map.entry("violet", VIOLET), Map.entry("teal", TEAL),
 			Map.entry("still", STILL), Map.entry("pink", PINK), Map.entry("orange", ORANGE),
-			Map.entry("dim", TEXT_DIM), Map.entry("white", WHITE), Map.entry("text", TEXT));
+			Map.entry("dim", TEXT_DIM), Map.entry("white", WHITE), Map.entry("text", TEXT),
+			// for writing on paper, where gold can't be read
+			Map.entry("rust", 0xFFA2480F));
 
 	public static Integer named(String name) {
 		return NAMED.get(name);

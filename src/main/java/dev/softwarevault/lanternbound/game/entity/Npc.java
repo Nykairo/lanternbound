@@ -264,7 +264,7 @@ public final class Npc extends Entity {
 			int alpha = Math.round(255 * Mth.clamp(Math.min(emoteAge / 0.06f, emoteTime / 0.15f), 0, 1));
 			g.sprite(e, g.snap(ix - e.w() / 2f), g.snap(top - e.h() + 2 - hop), 1, alpha << 24 | 0xFFFFFF);
 		} else if (!marker.isEmpty()) {
-			Sprite m = level.sprite(marker.equals("!") ? "ui.marker_story" : "ui.marker_quest");
+			Sprite m = level.sprite(marker.equals("post") ? "ui.marker_post" : marker.equals("!") ? "ui.marker_story" : "ui.marker_quest");
 			float hover = (float) Math.sin(clock * 3.2) * 1.5f;
 			g.sprite(m, g.snap(ix - m.w() / 2f), g.snap(top - m.h() + hover), 1, Canvas.WHITE);
 		}

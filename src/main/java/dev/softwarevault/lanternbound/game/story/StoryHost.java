@@ -1,6 +1,7 @@
 package dev.softwarevault.lanternbound.game.story;
 
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -10,6 +11,7 @@ import java.util.function.BooleanSupplier;
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.arena.BossArena;
 import dev.softwarevault.lanternbound.game.combat.HeroStats;
+import dev.softwarevault.lanternbound.game.content.DailyPost;
 import dev.softwarevault.lanternbound.game.content.Festivities;
 import dev.softwarevault.lanternbound.game.content.Mayors;
 import dev.softwarevault.lanternbound.game.content.Sagas;
@@ -22,6 +24,7 @@ import dev.softwarevault.lanternbound.game.entity.Npc;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
+import dev.softwarevault.lanternbound.game.scene.BookScene;
 import dev.softwarevault.lanternbound.game.scene.HatScene;
 import dev.softwarevault.lanternbound.game.scene.LetterScene;
 import dev.softwarevault.lanternbound.game.scene.MelodyScene;
@@ -368,13 +371,7 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 			case "unflag" -> s.world.flags.remove(a[0]);
 			case "chapter" -> s.world.chapter = Math.max(s.world.chapter, Integer.parseInt(a[0]));
 			case "give" -> {
-				int n = a.length > 1 ? Integer.parseInt(a[1]) : 1;
-				game.giveItem(a[0], n);
-				String name = a[0].equals("glimmers") ? "glimmers" : Items.get(a[0]).name();
-				game.audio().play("pickup", 0.6f, 1f);
-				if (level != null && level.hero != null) {
-					level.fx.text(level.hero.x, level.hero.y - 26, "+" + (n > 1 ? n + " " : "") + name, 0xFFFFE07A, 1.6f);
-				}
+				hand(level, a[0], a.length > 1 ? Integer.parseInt(a[1]) : 1);
 			}
 			case "take" -> game.giveItem(a[0], -(a.length > 1 ? Integer.parseInt(a[1]) : 1));
 			case "glimmers" -> game.giveItem("glimmers", Integer.parseInt(a[0]));
@@ -422,6 +419,38 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 				game.push(new LetterScene(game, a[0]));
 				waitFor(() -> game.find(LetterScene.class) == null, 900f, null);
 				return true;
+			}
+			case "post" -> {
+				// today's letter, or a certain one, and whatever is in the envelope with it
+				DailyPost.Letter l = a.length > 0 ? DailyPost.get(a[0]) : DailyPost.today(s, this, game.day());
+				if (l == null) {
+					return false;
+				}
+				DailyPost.keep(s, l);
+				s.world.marks.put("daily.post", String.valueOf(game.day()));
+				game.core.markDirty();
+				world.refreshNpcs();
+				game.push(new LetterScene(game, l.label()));
+				waitFor(() -> game.find(LetterScene.class) == null, 900f, null);
+				return true;
+			}
+			case "enclosed" -> {
+				// what came with the letter that has just been read
+				List<DailyPost.Letter> had = DailyPost.read(s);
+				DailyPost.Letter l = had.isEmpty() ? null : had.get(had.size() - 1);
+				if (l != null && !l.gift().isEmpty()) {
+					hand(level, l.gift(), l.count());
+				}
+			}
+			case "letterbook" -> {
+				List<BookScene.Page> pages = new ArrayList<>();
+				for (DailyPost.Letter l : DailyPost.read(s)) {
+					String face = l.face().isEmpty() ? "" : "portrait." + l.face() + ".neutral";
+					pages.add(new BookScene.Page(l.from(), String.join("\n\n", LetterScene.words(game, l.label())), false, face));
+				}
+				if (!pages.isEmpty()) {
+					game.push(new BookScene(game, "Your letters", pages));
+				}
 			}
 			case "melody" -> {
 				String then = cmd.target();
@@ -629,6 +658,16 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 		}
 		world.refreshNpcs();
 		return false;
+	}
+
+	/** Gives something to the hero, and says so over their head. */
+	private void hand(Level level, String item, int n) {
+		game.giveItem(item, n);
+		String name = item.equals("glimmers") ? n == 1 ? "glimmer" : "glimmers" : Items.get(item).name();
+		game.audio().play("pickup", 0.6f, 1f);
+		if (level != null && level.hero != null) {
+			level.fx.text(level.hero.x, level.hero.y - 26, "+" + (n > 1 || item.equals("glimmers") ? n + " " : "") + name, 0xFFFFE07A, 1.6f);
+		}
 	}
 
 	private void waitFor(BooleanSupplier done, float limit, Runnable onTimeout) {

@@ -285,7 +285,7 @@ public final class MenuScene extends Scene {
 				}
 			}
 			case QUESTS -> {
-				QuestState q = save().quests.active.get(cursor.index);
+				QuestState q = save().quests.shown().get(cursor.index);
 				questChoices(q, game.core.quests.get(q.id));
 			}
 			default -> {
@@ -293,32 +293,42 @@ public final class MenuScene extends Scene {
 		}
 	}
 
-	/** What can be done about a quest: ask for another job in SkyBlock, or give the whole thing up. */
+	/** What can be done about a quest: keep an eye on it, ask for another job in SkyBlock, or give the whole thing up. */
 	private void questChoices(QuestState q, QuestDef def) {
 		if (q.done) {
 			say("This one is finished. Its echo arrives when you close the menu.");
 			return;
 		}
-		boolean told = def != null && def.told();
-		if (def == null || !jobs(def)) {
-			if (told) {
-				say(def.type == QuestDef.Type.TALE ? "A tale stays with you until it's told." : "The story waits for you. It can't be given up.");
-			} else {
-				giveUp(q, def);
-			}
+		if (def == null) {
+			giveUp(q, def);
 			return;
 		}
-		List<String> options = new ArrayList<>(List.of("Keep at it", "Ask for another job"));
-		if (!told) {
-			options.add("Give up");
+		List<String> options = new ArrayList<>(List.of("Keep at it", q.pinned ? "Take the pin out" : "Pin it, so it's always in sight"));
+		List<Runnable> what = new ArrayList<>(List.of(() -> {
+		}, () -> pin(q)));
+		if (jobs(def)) {
+			options.add("Ask for another job");
+			what.add(() -> trade(q, def));
+		}
+		if (!def.told()) {
+			options.add("Give it up");
+			what.add(() -> giveUp(q, def));
 		}
 		game.push(new ChoiceScene(game, def.title, options, i -> {
-			if (i == 1) {
-				trade(q, def);
-			} else if (i == 2) {
-				giveUp(q, def);
+			if (i >= 0 && i < what.size()) {
+				what.get(i).run();
 			}
 		}));
+	}
+
+	private void pin(QuestState q) {
+		save().quests.pin(q);
+		game.core.markDirty();
+		game.audio().play("select", 0.6f, q.pinned ? 1.15f : 0.9f);
+		cursor.index = save().quests.shown().indexOf(q);
+		if (q.pinned) {
+			say("Pinned. Here and up in SkyBlock, it comes first now.");
+		}
 	}
 
 	/** Whether it has jobs up in SkyBlock that can be traded. A co-op quest belongs to two, so nobody changes it alone. */
@@ -716,14 +726,14 @@ public final class MenuScene extends Scene {
 
 	/** The id of the quest picked on the quests tab, or "" (used by the layout tests). */
 	public String selectedQuest() {
-		List<QuestState> active = save().quests.active;
+		List<QuestState> active = save().quests.shown();
 		return tab != Tab.QUESTS || active.isEmpty() ? "" : active.get(Math.min(cursor.index, active.size() - 1)).id;
 	}
 
 	private void renderQuests(Canvas g, int[] r) {
 		Font f = game.font();
 		SaveGame s = save();
-		List<QuestState> active = s.quests.active;
+		List<QuestState> active = s.quests.shown();
 		int lx = r[0] + 10;
 		int top = r[1] + 30;
 		String slots = "Slots " + s.quests.sideQuestCount(game.core.quests) + "/" + s.quests.slots;
@@ -741,13 +751,16 @@ public final class MenuScene extends Scene {
 			String right = q.done ? "done" : q.percent(def) + "%";
 			row(g, lx, top + i * 13, listWidth(), cursor.scroll + i == cursor.index, "ui.icon.rank" + def.rank.ordinal(), def.title, right,
 					def.type == QuestDef.Type.STORY ? Colors.GOLD : def.type == QuestDef.Type.TALE ? Colors.TEAL : Colors.TEXT);
+			if (q.pinned) {
+				tack(g, lx - 5, top + i * 13 + 2);
+			}
 		}
 		if (!active.isEmpty()) {
 			QuestState q = active.get(Math.min(cursor.index, active.size() - 1));
 			QuestDef def = game.core.quests.get(q.id);
 			if (def != null) {
 				questDetail(g, def, q, lx + listWidth() + 14, top, r[0] + r[2] - (lx + listWidth() + 14) - 10, r[1] + r[3] - 17);
-				String can = q.done ? "" : jobs(def) ? def.told() ? "ask for another job" : "trade or give up" : def.told() ? "" : "give up";
+				String can = q.done ? "" : jobs(def) ? def.told() ? "pin or trade" : "pin, trade, give up" : def.told() ? q.pinned ? "take the pin out" : "pin it" : "pin or give up";
 				if (!can.isEmpty()) {
 					game.ui().hint(g, lx, r[1] + r[3] - 28, game.input().key(Button.CONFIRM), can);
 				}
@@ -761,6 +774,15 @@ public final class MenuScene extends Scene {
 			f.draw(g, t, cx, cy, rank.color);
 			cx += f.width(t) + 10;
 		}
+	}
+
+	/** A drawing pin, stuck in askew. */
+	private static void tack(Canvas g, int x, int y) {
+		g.rect(x + 1, y, 3, 1, 0xFF7A1C28);
+		g.rect(x, y + 1, 5, 3, 0xFFE0485A);
+		g.rect(x + 1, y + 1, 2, 1, 0xFFFFB0B8);
+		g.rect(x + 1, y + 4, 3, 1, 0xFF7A1C28);
+		g.rect(x + 2, y + 5, 1, 3, 0xFFD6D4DE);
 	}
 
 	/** Everything about one quest between y and bottom. */

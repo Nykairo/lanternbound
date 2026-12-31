@@ -7,6 +7,7 @@ goose: Honk.
 ~: It isn't going to explain.
 
 === goose_perch
+?!flag daily.post -> goose_brings
 goose(happy): Honk.
 ~: The Postmistress straightens her hat, by looking at it until it's straight. The post will come when it comes.
 
@@ -491,6 +492,7 @@ bramble(worried): The vote was unanimous. I was frightened.
 ~: POSTMISTRESS, it says on the hat, in gold thread. Duchess looks up at it with one eye, and then with the other. Then she takes an envelope out of her bag, and puts it across your boot.
 ~: It has your name on it. Nobody has crossed anything out.
 goose(happy): Honk.
+! post odile
 ! give post_badge
 ! flag goose.over
 ! refresh

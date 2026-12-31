@@ -29,6 +29,7 @@ import dev.softwarevault.lanternbound.game.quest.QuestState;
 import dev.softwarevault.lanternbound.game.quest.Rank;
 import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.scene.BoardScene;
+import dev.softwarevault.lanternbound.game.scene.BookScene;
 import dev.softwarevault.lanternbound.game.scene.ChoiceScene;
 import dev.softwarevault.lanternbound.game.scene.ConfirmScene;
 import dev.softwarevault.lanternbound.game.scene.CreateScene;
@@ -292,7 +293,8 @@ final class GameBot {
 		} else if (top instanceof FadeScene) {
 			tick();
 		} else if (top instanceof TitleCardScene || top instanceof VisionScene || top instanceof EchoRainScene
-				|| top instanceof ResultsScene || top instanceof SignScene || top instanceof LuckyChestScene || top instanceof LetterScene) {
+				|| top instanceof ResultsScene || top instanceof SignScene || top instanceof LuckyChestScene || top instanceof LetterScene
+				|| top instanceof BookScene) {
 			press(Button.CONFIRM);
 		} else if (top instanceof MelodyScene m) {
 			int anvil = m.wanted();

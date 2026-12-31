@@ -1,0 +1,390 @@
+# The daily post: what Duchess brings once she is Postmistress. One letter a day, for as long as
+# there are letters. When each of them can come, and what's in the envelope, is in DailyPost.
+
+=== goose_brings
+goose(happy): Honk.
+~: She looks you up and down, to make sure that you're you. Then she takes an envelope out of her bag, and puts it across your boot.
+! post
+! enclosed
+goose: Honk.
+~: She waits until you've folded it up again. She likes to see things finished.
+
+=== home_letters
+~: A shoebox, with a goose feather for a bookmark. Every letter anybody's ever sent you is in it.
+! letterbook
+
+# --- the town ---
+
+=== letter_post_odile
+~: Dear {hero},
+~: I could have walked over. It's forty steps. But I've never had anybody to write to who lived so close, and I wanted to see whether she'd bring it.
+~: If you're reading this, she did.
+~: Supper's at six. Wear a scarf.
+~: Odile
+
+=== letter_post_tamsin
+~: LAMPLIGHTER!
+~: I'm only writing this to see how fast it gets there! I'm going to run next to the goose! I bet that I'm standing behind you right now!
+~: (If I'm not, then I'm on my way.)
+~: Tamsin
+
+=== letter_post_bramble
+~: Dear Lamplighter,
+~: By order of the Committee you are invited to a meeting of the Committee. We shall decide when to have the next meeting.
+~: There will be a biscuit. I've checked, and it's a big one, so we can halve it.
+~: Yours officially, Mayor Bramble
+
+=== letter_post_brin
+~: Report.
+~: Walls: quiet. Roads: quiet. Seven roads, seven guards. I checked again.
+~: The goose has been offered a badge by the Watch. She ate it.
+~: Carry on.
+~: Captain Brin
+
+=== letter_post_pell
+~: DEAR VALUED CUSTOMER!
+~: You haven't bought any lamp oil since the last time that you bought lamp oil! So here's some for free! That's how much I believe in lamp oil!
+~: (Please don't tell the others that it was free.)
+~: Pell, of Pell's Provisions
+
+=== letter_post_garran
+~: Mm.
+~: You asked if you could read one. You can read one line. It's the best line.
+~: "The hinge does not complain. It only sings."
+~: Now burn this.
+~: G.
+
+=== letter_post_quill
+~: Dear lamplighter,
+~: According to our records, somebody who writes exactly like you borrowed "Knots for Beginners" two hundred and six years ago.
+~: The fine is eleven thousand glimmers. Or you could just come by and tell me how that's possible. I'd much rather have that.
+~: Quill, Lanternvale Library
+
+=== letter_post_rook
+~: I don't write much.
+~: Had an egg this morning. It was a good egg. There was a time when there wasn't anybody I'd have told.
+~: That's all.
+~: Rook
+
+=== letter_post_sexton
+~: Child,
+~: The bell rang this evening. Somebody had tied a rope to it, and it was only the baker's youngest, seeing if she could.
+~: I went out to tell her off. And nobody sat up to listen, apart from me. It's a very nice bell.
+~: Brother Sexton
+
+=== letter_post_crawley
+~: Dear customer,
+~: This letter was posted in spring. I carried it to the front of the counter myself. It has been a most... exciting year.
+~: Should it reach you in the spring after that, please don't write back. I'd have to carry it... to the other end.
+~: Yours, in due course, Mister Crawley
+
+=== letter_post_linnet
+~: Hello, you!
+~: I've had a week off! A whole week! I sat down on the Monday, and I was up again by ten past. I've delivered the neighbours' cat.
+~: Tamsin's half a head taller than me now. She keeps standing next to me to check.
+~: Come by, we'll go for a walk. A quick one.
+~: Linnet
+
+# --- people who got the address wrong, or didn't have one ---
+
+=== letter_post_moon4
+~: To Mrs Applegate, Number 4, The Moon.
+~: (The goose has crossed out "Mrs Applegate". Then she has crossed out "The Moon". Then she has looked at it for a while, and brought it to you.)
+~: Dear Edna, the plumber can't come until Thursday. Don't use the crater.
+~: Your brother Bert
+
+=== letter_post_chain
+~: THIS IS A LUCKY LETTER!
+~: Copy it out seven times and send it to seven friends, and something wonderful will happen! If you don't, you will step in a puddle!
+~: (There are seven neat beak marks across it. In the corner, somebody has drawn a puddle, and somebody in it. It's very well drawn, for a goose.)
+
+=== letter_post_key
+~: Dear whoever comes next,
+~: The spare key is under the third flowerpot. The stove sticks. If you hear something in the wall, that's Gerald. He's all right.
+~: It was a good house. We were happy in it. I hope that you will be too.
+~: (It's dated two hundred years ago. There's no address on it. You find yourself hoping very much that somebody found the key.)
+
+=== letter_post_caw
+~: (There aren't any words. There's a very shiny button, and a footprint. The footprint's pointing at you.)
+~: (It's either a threat or a present. With King Caw, it's usually both.)
+
+=== letter_post_shadow
+~: (There's no sender. The handwriting is exactly like yours.)
+~: It's busy up here. Everybody's in a hurry, and nobody can say what for. I fell off again. You'd like it: you can see the whole sky on the way down.
+~: Don't forget to eat. I always do.
+~: You
+
+=== letter_post_shadow2
+~: (The handwriting is yours again. It's written on the back of something from an auction.)
+~: Quick question. When something lands down there, and it hums, and everybody looks up: is that ME?
+~: I only killed forty zombies. I didn't know that it mattered to anybody.
+~: You
+
+# --- the fields, the woods, the mountain ---
+
+=== letter_post_tuck
+~: Dear lamplighter,
+~: The wheat's in. All of it. ONCE. I counted.
+~: The bird on the fence post has learned a fourth note. We're not sure about it yet. Burlap's asked it to keep practising.
+~: Here's a loaf. It's from this year. I never thought I'd get to write that.
+~: Tuck
+
+=== letter_post_burlap
+~: DEAR LAMPLIGHTER,
+~: THIS IS MY FIRST LETTER. I DID IT ALL MYSELF. MY GLOVES ARE VERY INKY.
+~: A CROW SAT ON THE PAPER, SO I SAID BOO. IT SAID BOO TOO. I THINK WE ARE FRIENDS NOW.
+~: IS THIS HOW YOU STOP A LETTER?
+~: BURLAP (SCARECROW)
+
+=== letter_post_grandmother
+~: (It's a leaf. There's nothing written on it.)
+~: (When you hold it up against the light you can hear something, very far off. It's somebody laughing, on a summer evening, a hundred years before you were born.)
+~: (On the other side it says, in tiny veins: "This one's yours. I have plenty.")
+
+=== letter_post_sable
+~: PSST.
+~: I tracked something for three days! Through the brambles and over the stream and round the big stones! It was very cunning!
+~: It was me. I'd gone round in a circle. But I was REALLY hard to track!
+~: Sable
+
+=== letter_post_nix
+~: Dear lamplighter,
+~: I made you a sock. I know that you've got two feet, Mother told me. The other one's coming. I'm used to counting to eight, and I keep getting to the end and wondering what I've forgotten.
+~: It's got a hole at the top. That's on purpose.
+~: Nix
+
+=== letter_post_vey
+~: Lamplighter.
+~: The door was open all night. I didn't close it. I only looked at it from time to time.
+~: A moth came in. We had a perfectly civil conversation, and then it left. I want you to know that I let it.
+~: Vey
+
+=== letter_post_orrin
+~: WE, ORRIN, KING UNDER THE MOUNTAIN, KEEPER OF THE GREAT FORGE, HOLDER OF THE TONGS,
+~: hope that you are well.
+~: (There are nine seals on it. One of them's still warm.)
+~: P.S. The song's going very well. We do it on Fridays. A bit of the roof came down.
+~: ORRIN REX
+
+=== letter_post_delva
+~: Lamplighter,
+~: The King asked me to check his letter for mistakes. There weren't any. He was so pleased that he sealed it nine times.
+~: I put a bit of ore in with this one. It's a good bit. You looked as if you'd know a good bit.
+~: Delva, Forewoman
+
+=== letter_post_gizzle
+~: INVOICE! For: looking at my stall for a long time without buying anything. Three glimmers!
+~: DISCOUNT! For: having an honest face. Four glimmers!
+~: That means that I owe YOU one. I've thought about it all night. I don't like how that came out.
+~: Gizzle
+
+=== letter_post_lumen
+~: hello. this is a letter. i've never written one before.
+~: i wrote it with light, so please read it before it gets dark.
+~: the cave is all colours again. somebody asked me what my favourite is. i said, "yes".
+~: lumen
+
+=== letter_post_ysolde
+~: Lamplighter,
+~: The stag came down to the edge of the glade last night. It stood there for a long time, looking towards Hearthstead.
+~: I put my bow away. I haven't really got it out again since. I just go and look, these days. It turns out that was the part I liked.
+~: Ysolde
+
+=== letter_post_tinsel
+~: SEASON'S GREETINGS! (It's always the season, somewhere.)
+~: We've put you down for the Grand Sledge Race. You're on at eleven. So is the avalanche, so do be prompt.
+~: Something in here should keep you cool!
+~: Gaffer Tinsel, Frostbell
+
+# --- the lake, the fire, the quiet places ---
+
+=== letter_post_marigold
+~: Dear lamplighter,
+~: Everybody in Mirefen slept right through last night! In their own beds! I went round and checked, and then I'd woken everybody up. So then we had breakfast.
+~: Coil says hello. He didn't, but I could tell.
+~: Marigold
+
+=== letter_post_coil
+~: Fog on Thursday.
+~: Thought you'd want to know.
+~: Coil
+
+=== letter_post_accord
+~: LITTLE LAMPLIGHTER! The bookworm and I write to you TOGETHER, to show that we CAN! The fire burns HIGH! We have argued for only NINE HOURS this week! (1)
+~: Come and eat something that is ON FIRE!
+~: (1) It was nine and a half.
+~: Brakka (2) and Sel. (2) She has spelled her own name wrong. I've left it in.
+
+=== letter_post_ashlo
+~: My friend,
+~: I've lit a new candle. It isn't for anybody. I thought, one ought to have a spare, for whoever's next. And then I thought: what a cheerful thing to have to wait for a very long time to use.
+~: I've put it on the high shelf.
+~: Brother Ashlo
+
+=== letter_post_quenna
+~: Thank you for your letter, which you're going to send me on Thursday.
+~: The answer is yes. The other answer is "behind the clock".
+~: And take a scarf. You'll see.
+~: Quenna
+
+# --- down the well, along the Night Road ---
+
+=== letter_post_gloam
+~: Dear lamplighter,
+~: The top end of the pole goes up. I've written it down here, so that there are two of us who know.
+~: I lit the first star at six exactly. It's the one on the left. If you see it, that's me waving.
+~: Gloam
+
+=== letter_post_ladle
+~: You haven't been eating. I can tell from here.
+~: There's a stew in with this. Don't ask me how I got it into the envelope. You fold it like a letter, only slower.
+~: Bring somebody. There's always a chair.
+~: Mother Ladle
+
+=== letter_post_crumb
+~: GOOD SIR OR MADAM OR GIANT,
+~: Today I guarded a cheese for six hours. It was a very long siege. In the end we came to an agreement, the cheese and I.
+~: I don't feel very well.
+~: Sir Crumb (Knight)
+
+=== letter_post_nan
+~: Dear heart,
+~: Somebody asked me yesterday how your story ends. I said, I haven't the faintest idea, I'm only on page forty.
+~: Isn't that nice? I do love a book when most of it's still on the right.
+~: Nan Hush
+
+=== letter_post_moon
+~: Hello from UP HERE! I've got both my shoes on!
+~: I can see absolutely everything. There's a hedgehog in your garden. There's a hat in the tree behind the mill. And you left your window open.
+~: I'm not being nosy. I'm the Moon.
+~: The Moon
+
+=== letter_post_nell
+~: You'll be glad to hear that Lull's snoring. You can hear it from one end of the sea to the other. Folk row out specially.
+~: I dreamt about you on Tuesday. You were a teapot, but it was you. You were doing very well.
+~: Nell Nod
+
+=== letter_post_talon
+~: I tried hunting in daylight. Everything can SEE you. It is absurd.
+~: I sat down on a warm stone, to think about it. I woke up in the evening.
+~: I may do it again.
+~: Talon
+
+=== letter_post_twelve
+~: CONGRATULATIONS! You have been chosen, out of everybody who was standing nearby, to receive ABSOLUTELY NOTHING! For a LIMITED time!
+~: ...I'm sorry. It's a habit. How are you? I closed at one o'clock last night. I went for a walk. It didn't cost anything.
+~: Mister Twelve
+
+=== letter_post_sly
+~: Honest face,
+~: Check your pockets. Go on.
+~: I didn't take anything. I put something IN. Hardest job I've ever done. I had to lie down afterwards.
+~: S.
+
+=== letter_post_tock
+~: It's a quarter past two! And by the time that you read this, it won't be!
+~: Isn't that WONDERFUL? I've been thinking about it all night! It just keeps on going, and nobody has to push!
+~: Tick! (Your turn!)
+~: Tock
+
+=== letter_post_hollis
+~: Lamplighter,
+~: I live next door, I know. But for forty years I had a bottle and no paper, and I used to think of all the letters I'd have sent.
+~: This is one of those. It says: it's dark in here, but I've got a little fire going. Don't worry about me. Save me some toast.
+~: She did, too.
+~: Hollis
+
+=== letter_post_grist
+~: TO WHOM IT MAY CONCERN. (That's you.)
+~: The Union of Morning Workers has voted on whether to say thank you. It was close. Kettlebell was for it, Weft was for it, and I had something in my eye.
+~: So: thank you. Don't let it go to your head.
+~: Grist, Foreman
+
+=== letter_post_kettlebell
+~: Hello, love!
+~: First batch of the day, and the pink's still in it. Eat it before nine or it's only bread.
+~: Pim says that she did your garden this morning. Every blade. She'd like you to know, but she'd also like you not to know that she told me.
+~: Kettlebell
+
+=== letter_post_fret
+~: Dear lamplighter,
+~: What if this letter doesn't arrive? If it hasn't arrived, please let me know. If it has, please let me know as well.
+~: I've sent three, to be safe. The other two say the same. One of them's a bit worried about this one.
+~: It'll be fine, though. I've put that in writing now.
+~: Fret
+
+=== letter_post_hoar
+~: (It's a sheet of ice, as thin as paper. Somebody has painted a window on it. In the window there's a kettle, and two people, and one of them's got your hat on.)
+~: (It's already going at the corners. You have it for about a minute. You look at it for the whole minute.)
+
+=== letter_post_lark
+~: MAESTRO! For that's what you are! In your HEART!
+~: Last night, a bat came to the auditions! A BAT! None of us could hear a NOTE! But the bass said that he felt something!
+~: I've given it the solo!
+~: Lark
+
+=== letter_post_nocturne
+~: I don't write letters. This isn't one.
+~: It was a good night. I had it all to myself until nearly six. There was a hedgehog.
+~: Nobody was afraid of me. One child waved out of a window. I didn't know what to do, so I put a star over the house.
+~: N.
+
+=== letter_post_sun
+~: GOOD MORNING, {hero}! IT'S ME! I'M WRITING THIS WITH MY OWN RAYS!
+~: I CAN SEE YOUR HOUSE! I CAN SEE EVERYBODY'S HOUSE! IT'S NICE AND WARM TODAY, AND THAT'S ME DOING THAT!
+~: I've got to go. I have to be at the other end by six.
+~: {sun}
+
+# --- those who came home ---
+
+=== letter_post_barnaby
+~: Dear Odies frend,
+~: I jumped off the wall. Then I jumped off the BIG wall. Miss Thimble says I cant jump off the school. Is a lantern a wall. Please say yes.
+~: Mum says to ask if you are eating. ARE you.
+~: Barnaby (9)
+
+=== letter_post_twins
+~: Dear lamplighter, we're sending you some wick, because everybody ought to have some wick. It's her turn to write.
+~: It is NOT my turn to write. I wrote to the lad with the ladder.
+~: You wrote him ONE LINE, Lottie.
+~: It was a GOOD line.
+~: Hettie. AND Lottie.
+
+=== letter_post_dunstan
+~: Dear
+~: (That's all there is. There's a crease in the paper, about the size of a forehead.)
+
+=== letter_post_ambrose
+~: Dear lamplighter,
+~: I told the bees that I was writing to you. They'd like it known that the lavender's out, that they've forgiven the wasp, and that there's a new queen, and she's called Friday.
+~: They've sent you some honey. I only do the envelope.
+~: Ambrose
+
+=== letter_post_hester
+~: {hero},
+~: Your cup's still here. I dust it.
+~: Odie's asleep in the chair. She'd be cross if she knew that I was telling you. She sleeps with her mouth open, just like she did when she was four.
+~: Come on Friday. I'm doing dumplings.
+~: Hester
+
+=== letter_post_posy
+~: (It's a drawing. There's a green door, with three people in front of it. There's a goose, which is bigger than the door.)
+~: (There are arrows. "MUM. DAD. ME. GOOSE." And then there's somebody with a lantern, up in the corner, where other people would put the sun. "YOU.")
+
+=== letter_post_pottle
+~: My dear friend,
+~: I've bought a second hat. It's for indoors. I had NO idea that there were hats for indoors.
+~: Do scratch your nose, whenever you feel like it. One forgets what a privilege it is.
+~: Yours, at ease, Mister Pottle
+
+=== letter_post_halden
+~: Nothing to report.
+~: I've never been able to write that before. I had to look up how you spell "nothing".
+~: The path's very quiet. I walk it once a day, for the view. All the way to the end, and then back again. It goes both ways. Did you know that?
+~: Halden
+
+=== letter_post_polish
+~: Morning.
+~: I read you out today. Between Penny and the place where I stop for breath. "Still up there. Doing fine."
+~: It's nice to have one that I don't have to be sad about. I might start a second list.
+~: Hollis

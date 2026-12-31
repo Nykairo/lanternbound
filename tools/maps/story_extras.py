@@ -37,7 +37,7 @@ def lanternvale(m):
     m.npc("goose", 28, 22, "left", "if:quest.t_goose_3,!goose.raced", "look:goose_bag")
     m.npc("goose", 28, 22, "left", "if:quest.t_goose_8,!goose.finish", "look:goose_bag")
     m.npc("goose", 24, 22, "right", "if:quest.t_goose_6,!goose.letter", "look:goose_bag")
-    m.npc("goose", 24, 20, "down", "if:goose.over", "look:goose_hat")
+    m.npc("goose", 24, 20, "down", "if:goose.over", "look:goose_hat", "post:goose.over,!daily.post")
     m.npc("linnet", 27, 22, "left", "if:goose.home")
     path(m, "goose_a", GOOSE_A)
     path(m, "goose_b", GOOSE_B)
@@ -78,6 +78,9 @@ def home(m):
     m.npc("odile", 15, 7, "left", "if:quest.t_ama_11")
     m.prop_if("wall_painting", 12, 5, "still.over")
     m.use("painting", 13, 5, "home_painting", "Look closer", "still.over")
+    # every letter the goose has brought
+    m.prop_if("shoebox", 18, 9, "goose.over")
+    m.use("shoebox", 18, 9, "home_letters", "Read letters", "goose.over")
 
 
 def haybarrow(m):

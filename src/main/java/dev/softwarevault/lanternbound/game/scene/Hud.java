@@ -211,7 +211,7 @@ public final class Hud {
 	// --- quests -------------------------------------------------------------------------
 
 	private void tracker(Canvas g, SaveGame save, int right) {
-		List<QuestState> active = save.quests.active;
+		List<QuestState> active = save.quests.shown();
 		if (active.isEmpty()) {
 			return;
 		}
@@ -221,19 +221,43 @@ public final class Hud {
 		int x = right - w;
 		int y = 4;
 		int shown = Math.min(3, active.size());
-		g.rect(x, y, w, 6 + shown * 21, 0x99120D1C);
-		g.rect(x, y, 2, 6 + shown * 21, Colors.GOLD_DARK);
+		// the pinned one says what there is to do
+		QuestState first = active.get(0);
+		QuestDef firstDef = game.core.quests.get(first.id);
+		List<String> what = List.of();
+		String numbers = "";
+		if (first.pinned && !first.done && firstDef != null && first.target.length > 0) {
+			int goal = first.nextGoal(firstDef);
+			double target = first.target[goal];
+			what = f.wrap(first.goals(firstDef).get(goal).brief(target < 0 ? -1 : target), w - 12);
+			what = what.subList(0, Math.min(3, what.size()));
+			numbers = target > 1 ? Mth.compact((long) first.total(goal)) + "/" + Mth.compact((long) target) : "";
+		}
+		int extra = what.size() * 10 + (what.isEmpty() ? 0 : 2);
+		int h = 6 + shown * 21 + extra;
+		g.rect(x, y, w, h, 0x99120D1C);
+		g.rect(x, y, 2, h, Colors.GOLD_DARK);
+		if (first.pinned) {
+			g.rect(x, y, 2, 23 + extra, Colors.GOLD_LIGHT);
+		}
+		int qy = y + 4;
 		for (int i = 0; i < shown; i++) {
 			QuestState q = active.get(i);
 			QuestDef def = game.core.quests.get(q.id);
 			if (def == null) {
 				continue;
 			}
-			int qy = y + 4 + i * 21;
 			String stars = def.rank.starString();
 			String name = clip(f, def.title, w - 14 - f.width(stars));
 			f.shadow(g, name, x + 6, qy, q.done ? Colors.GOLD_LIGHT : Colors.TEXT);
 			f.draw(g, stars, x + w - 4 - f.width(stars), qy, def.rank.color);
+			if (i == 0) {
+				for (String l : what) {
+					qy += 10;
+					f.draw(g, l, x + 6, qy, Colors.TEXT_DIM);
+				}
+				qy += what.isEmpty() ? 0 : 2;
+			}
 			float frac = q.fraction(def);
 			if (q.done) {
 				float p = 0.5f + 0.5f * (float) Math.sin(game.time() * 5);
@@ -241,14 +265,16 @@ public final class Hud {
 			} else if (q.calibrating()) {
 				f.draw(g, "Waiting for SkyBlock", x + 6, qy + 10, Colors.TEXT_FAINT);
 			} else {
-				game.ui().bar(g, x + 7, qy + 12, w - 44, 3, frac, def.rank.color, 0xFF1A1426);
-				String pct = q.percent(def) + "%";
+				String pct = i == 0 && !numbers.isEmpty() ? numbers : q.percent(def) + "%";
+				int room = Math.max(26, f.width(pct));
+				game.ui().bar(g, x + 7, qy + 12, w - 18 - room, 3, frac, def.rank.color, 0xFF1A1426);
 				f.draw(g, pct, x + w - 6 - f.width(pct), qy + 9, Colors.TEXT_DIM);
 			}
+			qy += 21;
 		}
 		if (active.size() > shown) {
 			String more = "+" + (active.size() - shown) + " more";
-			f.draw(g, more, right - 4 - f.width(more), y + 7 + shown * 21, Colors.TEXT_FAINT);
+			f.draw(g, more, right - 4 - f.width(more), y + 1 + h, Colors.TEXT_FAINT);
 		}
 	}
 

@@ -38,7 +38,8 @@ class ContentTest {
 			"unlock", "slots", "choice", "travel", "boss", "sound", "music", "bark", "wait", "face", "heroface", "emote", "walk",
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
-			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour");
+			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
+			"post", "enclosed", "letterbook");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
 	/** Deed keys the game itself reports; anything else has to come from a "! deed" line in the story. */
@@ -181,6 +182,7 @@ class ContentTest {
 			case "did" -> check(a.length == 1 && a[0].contains(".") && questWants(a[0].replaceFirst("\\.", ":")),
 					where + ": !did " + (a.length > 0 ? a[0] : "?") + " that no quest is waiting for");
 			case "letter" -> check(a.length == 1 && script.has("letter_" + a[0]), where + ": !letter without a letter_ label");
+			case "post" -> check(a.length == 0 || a.length == 1 && DailyPost.all().stream().anyMatch(l -> l.id().equals(a[0])), where + ": !post nobody writes that");
 			case "melody" -> check(a.length == 1 && !cmd.target().isEmpty(), where + ": !melody TUNE -> LABEL");
 			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");
 			case "put" -> check(a.length == 3 && Npcs.exists(a[0]) && a[1].matches("\\d+") && a[2].matches("\\d+"), where + ": !put WHO X Y");
@@ -584,5 +586,31 @@ class ContentTest {
 		}
 		finish();
 		assertTrue(problems.isEmpty());
+	}
+
+	/** The daily post: every letter has words, whoever sends it has a face, and it can come at all. */
+	@Test
+	void everyLetterIsWrittenAndCanCome() {
+		java.util.Set<String> written = new java.util.TreeSet<>();
+		script.all().keySet().stream().filter(l -> l.startsWith("letter_post_")).forEach(written::add);
+		java.util.Set<String> set = new java.util.HashSet<>();
+		script.all().values().forEach(lines -> lines.forEach(l -> {
+			if (l instanceof Script.Cmd c && c.name().equals("flag")) {
+				set.add(c.args()[0]);
+			}
+		}));
+		Bosses.all().forEach(b -> set.add("boss." + b.id()));
+		for (DailyPost.Letter l : DailyPost.all()) {
+			check(written.remove("letter_" + l.label()), "nobody has written " + l.label());
+			check(l.face().isEmpty() || Npcs.exists(l.face()), l.id() + " is from somebody unknown");
+			check(l.gift().isEmpty() || l.gift().equals("glimmers") || dev.softwarevault.lanternbound.game.data.Items.exists(l.gift()), l.id() + " comes with an unknown gift");
+			check(l.gift().isEmpty() == (l.count() == 0), l.id() + " can't count");
+			for (String f : l.when().split(",")) {
+				check(f.isEmpty() || set.contains(f), l.id() + " waits for " + f + ", which never happens");
+			}
+			check(DailyPost.all().stream().filter(o -> o.id().equals(l.id())).count() == 1, l.id() + " is there twice");
+		}
+		check(written.isEmpty(), "nobody sends " + written);
+		finish();
 	}
 }

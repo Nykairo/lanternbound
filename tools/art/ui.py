@@ -328,6 +328,18 @@ def interface(sprites):
         p.set(x, 4, INK)
         p.set(x, 5, INK)
     sprites["ui.mark_tale"] = (done(p).img, 5, 11)
+    # there is a letter: an envelope with its flap down and a drop of red wax on it
+    p = Pix(15, 13)
+    p.rect(1, 1, 13, 9, rgba("fffaec"))
+    for i in range(6):
+        p.set(2 + i, 1 + i, rgba("cbb88e"))
+        p.set(12 - i, 1 + i, rgba("cbb88e"))
+    p.hline(1, 13, 9, rgba("e2d4b0"))
+    p.rect(6, 5, 3, 3, rgba("d23a4a"))
+    p.set(6, 5, rgba("ff8a92"))
+    for y in (10, 11):
+        p.hline(4, 14 - y + 1, y, rgba("fffaec"))
+    sprites["ui.marker_post"] = (done(p).img, 7, 12)
     p = Pix(8, 8)
     p.rect(0, 0, 8, 8, rgba("ff00ff"))
     p.rect(0, 0, 4, 4, INK)

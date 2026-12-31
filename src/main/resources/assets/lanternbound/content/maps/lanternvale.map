@@ -107,7 +107,7 @@ npc goose 24 17 left if:quest.t_goose_1,!goose.caught look:goose_bag
 npc goose 28 22 left if:quest.t_goose_3,!goose.raced look:goose_bag
 npc goose 28 22 left if:quest.t_goose_8,!goose.finish look:goose_bag
 npc goose 24 22 right if:quest.t_goose_6,!goose.letter look:goose_bag
-npc goose 24 20 down if:goose.over look:goose_hat
+npc goose 24 20 down if:goose.over look:goose_hat post:goose.over,!daily.post
 npc linnet 27 22 left if:goose.home
 place goose_a1 24 17
 place goose_a2 42 14

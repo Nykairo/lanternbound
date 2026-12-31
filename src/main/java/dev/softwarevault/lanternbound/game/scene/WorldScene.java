@@ -643,11 +643,14 @@ public final class WorldScene extends Scene {
 			boolean present = !story.flag("hide." + npc.def.id());
 			String mark = "";
 			String look = "";
+			boolean post = false;
 			for (String rule : e.getValue()) {
 				if (rule.startsWith("if:")) {
 					present &= story.allFlags(rule.substring(3));
 				} else if (rule.startsWith("mark:") && story.allFlags(rule.substring(5))) {
 					mark = "!";
+				} else if (rule.startsWith("post:")) {
+					post = story.allFlags(rule.substring(5));
 				} else if (rule.startsWith("still:") && story.allFlags(rule.substring(6))) {
 					look = "npc." + npc.def.id() + "_still";
 				} else if (rule.startsWith("look:")) {
@@ -659,7 +662,7 @@ public final class WorldScene extends Scene {
 			npc.hidden = !present;
 			npc.solid = present && (npc != pursuit.runner());
 			npc.main = !mark.isEmpty();
-			npc.marker = present ? mark.isEmpty() && wanted.contains(npc.def.id()) ? "!" : mark : "";
+			npc.marker = !present ? "" : !mark.isEmpty() || wanted.contains(npc.def.id()) ? "!" : post ? "post" : "";
 			npc.look = look;
 		}
 		if (home != null && home.map.id.equals("wickby")) {

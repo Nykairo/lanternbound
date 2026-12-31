@@ -2,6 +2,7 @@ package dev.softwarevault.lanternbound.game.scene;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import dev.softwarevault.lanternbound.game.Game;
 import dev.softwarevault.lanternbound.game.Scene;
@@ -27,6 +28,21 @@ public final class LetterScene extends Scene {
 	private static final Paper VIGIL = new Paper(0xFFF2E6C8, 0xFFA88848, 0xFF4A3420, 0, "");
 	private static final Paper LINNET = new Paper(0xFFF6EFE0, 0xFF9A8468, 0xFF1F3B2C, 0, "bird");
 	private static final Paper POST = new Paper(0xFFF6EFE0, 0xFF9A8468, 0xFF3A2618, 0, "goose");
+	/** What some people write on, for want of paper or because they have better. */
+	private static final Map<String, Paper> OWN = Map.ofEntries(
+			Map.entry("post_burlap", new Paper(0xFFCDB07A, 0xFF8A6A3C, 0xFF4A2E18, 0, "goose")),
+			Map.entry("post_grandmother", new Paper(0xFFAEC484, 0xFF5A7A3C, 0xFF24401C, 0, "")),
+			Map.entry("post_nix", new Paper(0xFFF2F0F8, 0xFFA8A0C0, 0xFF4A3A68, 0, "goose")),
+			Map.entry("post_vey", new Paper(0xFFF2F0F8, 0xFFA8A0C0, 0xFF4A3A68, 0, "goose")),
+			Map.entry("post_orrin", new Paper(0xFFEADFC4, 0xFFB08A40, 0xFF5A2A14, 0xFFB03A34, "goose")),
+			Map.entry("post_lumen", new Paper(0xFFF4F0FF, 0xFFB8A8F0, 0xFF6A58C8, 0, "goose")),
+			Map.entry("post_accord", new Paper(0xFFF2D8B8, 0xFFB05A30, 0xFF7A2A14, 0, "goose")),
+			Map.entry("post_moon", new Paper(0xFFE6EAF8, 0xFF8C98C8, 0xFF3A4470, 0, "goose")),
+			Map.entry("post_twelve", new Paper(0xFF2C2044, 0xFFC89A50, 0xFFFFE07A, 0, "goose")),
+			Map.entry("post_hoar", new Paper(0xFFDCEFF8, 0xFF88B4D0, 0xFF35587A, 0, "")),
+			Map.entry("post_nocturne", new Paper(0xFF1E1A38, 0xFF5A4E8C, 0xFFD8D4F0, 0, "")),
+			Map.entry("post_sun", new Paper(0xFFFFEAA6, 0xFFE8A030, 0xFF8C4A10, 0, "goose")),
+			Map.entry("post_posy", new Paper(0xFFFAF4E4, 0xFFB89868, 0xFF2F6B8C, 0, "goose")));
 	/** Not paper at all: cut into the wall above a forge. */
 	private static final Paper STONE = new Paper(0xFF8C8898, 0xFF3C384C, 0xFF241F30, 0, "");
 
@@ -49,7 +65,8 @@ public final class LetterScene extends Scene {
 	}
 
 	public LetterScene(Game game, String id) {
-		this(game, id.startsWith("ama") ? AMA : id.equals("vigil") ? VIGIL : id.equals("tamsin") ? LINNET : id.equals("anvil") ? STONE : POST, words(game, id), null);
+		this(game, id.startsWith("ama") ? AMA : id.equals("vigil") ? VIGIL : id.equals("tamsin") ? LINNET : id.equals("anvil") ? STONE : OWN.getOrDefault(id, POST),
+				words(game, id), null);
 		tune = paper == AMA || paper == VIGIL || paper == LINNET;
 	}
 
@@ -65,7 +82,7 @@ public final class LetterScene extends Scene {
 		this.after = after;
 	}
 
-	private static List<String> words(Game game, String id) {
+	public static List<String> words(Game game, String id) {
 		List<String> out = new ArrayList<>();
 		for (Script.Line line : game.script().label("letter_" + id)) {
 			if (line instanceof Script.Say say) {

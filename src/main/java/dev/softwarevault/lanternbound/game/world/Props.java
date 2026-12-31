@@ -327,6 +327,7 @@ public final class Props {
 		add(standing("washing_line").animated(4, 0.24f));
 		add(solid("lamp_cold", -2, -3, 4, 3));
 		add(standing("straw_friend"));
+		add(solid("shoebox", -8, -5, 16, 5));
 		add(solid("candle_stall", -23, -12, 46, 12).lit(30, WARM).animated(4, 0.18f));
 		add(solid("flower_row", -23, -9, 46, 9));
 		add(solid("hive_row", -27, -6, 54, 6));

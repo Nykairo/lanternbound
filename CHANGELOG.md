@@ -14,6 +14,8 @@ saves carry on where they are.
   blocks of rock as everywhere else. Lull has a card he can be proud of.
 - Grandmother Oak has got the face she always should have had, with a branch for a nose and moss for a beard.
 - Jelly moulds, steam wisps and worries are drawn again too.
+- 23 more things to carry: the books and journals, the music box with its little knight, the snow globe, a die that lands on
+  six, a slice of New Year cake with the coin in it.
 
 ## 1.7.0: Drawn Anew
 

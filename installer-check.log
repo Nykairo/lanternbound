@@ -1,0 +1,33 @@
+installer check 2026-12-31T15:07:47.9343550+00:00
+ok: setup exe exists (Lanternbound-1.7.1-Setup.exe, 41.6 MB)
+ok: setup exit code 0
+ok: exactly one new Lanternbound jar (lanternbound-1.7.1+26.2.jar)
+ok: came along: skyblock-api-4.3.11-26.2.jar
+ok: came along: fabric-api-0.161.1+26.2.jar
+ok: came along: fabric-language-kotlin-1.14.4+kotlin.2.5.0.jar
+ok: what came along is written down
+ok: no copies left behind
+ok: Fabric version fabric-loader-0.20.1-26.2 inherits from 26.2
+ok: placeholder version jar
+ok: launcher profile points at fabric-loader-0.20.1-26.2
+ok: launcher profile has its icon
+ok: existing profiles and settings kept
+ok: uninstaller written
+ok: setup exit code 0
+ok: second install leaves one jar
+ok: and one of each mod it needs
+ok: second install leaves one profile
+ok: uninstaller exit code 0
+ok: uninstall removed the mod and what came with it
+ok: uninstall removed only our profile
+ok: saved stories untouched
+ok: setup exit code 0
+mods: fabric-api-0.150.0+26.2.jar.old, fabric-api-0.161.1+26.2.jar, Kotlin for Fabric.jar, lanternbound-1.7.1+26.2.jar, skyblock-api-4.3.11-26.2.jar, skyblock-api-99.0.0-26.9.jar.old, sodium.jar
+ok: the old Fabric API made room for a newer one
+ok: a newer Kotlin stays, whatever its file is called
+ok: an API for another Minecraft is set aside
+ok: other mods are left alone
+mods: fabric-api-0.150.0+26.2.jar.old, fabric-api-0.161.1+26.2.jar, Kotlin for Fabric.jar, skyblock-api-99.0.0-26.9.jar, sodium.jar
+ok: the API for another Minecraft is back
+ok: libraries stay as long as other mods are there
+all good

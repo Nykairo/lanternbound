@@ -17,6 +17,7 @@ import dev.softwarevault.lanternbound.game.save.SaveGame;
 import dev.softwarevault.lanternbound.game.save.SaveStore;
 import dev.softwarevault.lanternbound.game.story.Chapters;
 import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.util.Rng;
 import dev.softwarevault.lanternbound.game.world.Sky;
 
 /** The title screen: three story slots under a sky full of rising lanterns. */
@@ -38,10 +39,16 @@ public final class TitleScene extends Scene {
 	public TitleScene(Game game) {
 		super(game);
 		for (int i = 0; i < LANTERNS; i++) {
-			lx[i] = game.rng.range(0f, 1f);
+			lx[i] = beside(game.rng);
 			ly[i] = game.rng.range(0f, 1.2f);
 			ls[i] = game.rng.range(0.6f, 1.4f);
 		}
+	}
+
+	/** Somewhere to the left or to the right, so that no lantern ever rises through the words in the middle. */
+	static float beside(Rng rng) {
+		float x = rng.range(0.01f, 0.26f);
+		return rng.chance(0.5) ? x : 1 - x;
 	}
 
 	@Override
@@ -67,7 +74,7 @@ public final class TitleScene extends Scene {
 			ly[i] -= dt * 0.018f * ls[i];
 			if (ly[i] < -0.1f) {
 				ly[i] = 1.1f;
-				lx[i] = game.rng.range(0f, 1f);
+				lx[i] = beside(game.rng);
 			}
 		}
 		Input in = game.input();

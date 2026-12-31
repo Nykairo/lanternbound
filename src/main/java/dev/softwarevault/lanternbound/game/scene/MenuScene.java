@@ -204,7 +204,8 @@ public final class MenuScene extends Scene {
 	}
 
 	private int listWidth() {
-		return 150;
+		// stories have longer names than anything else
+		return tab == Tab.TALES ? 174 : 150;
 	}
 
 	/** Five places for gear on the left, four skills on the right; one cursor goes through all nine. */

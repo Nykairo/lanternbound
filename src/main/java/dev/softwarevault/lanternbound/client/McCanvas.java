@@ -24,10 +24,14 @@ import dev.softwarevault.lanternbound.game.gfx.Sprite;
 final class McCanvas implements Canvas {
 	/** A painted picture leaves video memory when it wasn't drawn for this many frames. */
 	private static final int IDLE_FRAMES = 240;
+	/** A page of sprites stays a good deal longer, because reading it again takes a moment. */
+	private static final int IDLE_PAGE = 5400;
 
 	private final Identifier[] pages;
 	private final int[] pageW;
 	private final int[] pageH;
+	/** The frame each page was last drawn from, 0 for never or not any more. */
+	private final int[] pageDrawn;
 	private final Map<Picture, Painted> painted = new IdentityHashMap<>();
 	private GuiGraphicsExtractor g;
 	private int width;
@@ -50,6 +54,7 @@ final class McCanvas implements Canvas {
 		pages = new Identifier[n];
 		pageW = new int[n];
 		pageH = new int[n];
+		pageDrawn = new int[n];
 		for (int i = 0; i < n; i++) {
 			pages[i] = Identifier.fromNamespaceAndPath("lanternbound", "textures/atlas/" + atlas.pageFile(i));
 			pageW[i] = atlas.pageWidth(i);
@@ -65,16 +70,24 @@ final class McCanvas implements Canvas {
 		this.grain = k;
 		frame++;
 		if (frame % IDLE_FRAMES == 0) {
-			forget(frame - IDLE_FRAMES);
+			// not now: something in this very frame may still be drawn from one of them
+			int now = frame;
+			LanternboundClient.nextTick(() -> forget(now - IDLE_FRAMES, now - IDLE_PAGE));
 		}
 	}
 
-	/** Gives back the video memory of every picture. They are uploaded again when they are drawn again. */
+	/** Gives back the video memory of every picture and every page. They come back when they are drawn again. */
 	void release() {
-		forget(Integer.MAX_VALUE);
+		forget(Integer.MAX_VALUE, Integer.MAX_VALUE);
 	}
 
-	private void forget(int before) {
+	private void forget(int before, int pagesBefore) {
+		for (int i = 0; i < pages.length; i++) {
+			if (pageDrawn[i] > 0 && pageDrawn[i] < pagesBefore) {
+				pageDrawn[i] = 0;
+				Minecraft.getInstance().getTextureManager().release(pages[i]);
+			}
+		}
 		painted.values().removeIf(p -> {
 			if (p.drawn >= before) {
 				return false;
@@ -117,6 +130,7 @@ final class McCanvas implements Canvas {
 			return;
 		}
 		int page = s.page();
+		pageDrawn[page] = frame;
 		g.blit(RenderPipelines.GUI_TEXTURED, pages[page], px, py, s.u(), s.v(), w, h, s.w(), s.h(), pageW[page], pageH[page], argb);
 	}
 

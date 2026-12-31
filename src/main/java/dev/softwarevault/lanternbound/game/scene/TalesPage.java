@@ -173,7 +173,7 @@ final class TalesPage {
 			f.shadow(g, Hud.clip(f, Chapters.name(ch), w), x, y, Colors.GOLD_LIGHT);
 			f.draw(g, "Chapter " + (ch + 1) + " of " + Chapters.count(), x, y + 11, Colors.TEXT_FAINT);
 			int ly = words(g, Recaps.text(s, ch), x, y + 26, w, 9, Colors.TEXT_DIM) + 5;
-			words(g, whereTo(), x, ly, w, 3, Colors.GOLD);
+			words(g, whereTo(), x, ly, w, 5, Colors.GOLD);
 			hint(g, "Read it all", x, bottom);
 			face(g, leads.isEmpty() ? "" : leads.get(0).who(), x + w, bottom - 2);
 			return;

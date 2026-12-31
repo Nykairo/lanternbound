@@ -31,7 +31,7 @@ public final class MemorialScene extends Scene {
 				})));
 		menu.add("Back", this::close);
 		for (int i = 0; i < lx.length; i++) {
-			lx[i] = game.rng.range(0f, 1f);
+			lx[i] = TitleScene.beside(game.rng);
 			ly[i] = game.rng.range(0f, 1.2f);
 			ls[i] = game.rng.range(0.5f, 1f);
 		}

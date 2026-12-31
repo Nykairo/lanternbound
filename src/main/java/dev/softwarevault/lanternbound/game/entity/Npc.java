@@ -1,13 +1,9 @@
 package dev.softwarevault.lanternbound.game.entity;
 
-import java.util.List;
-
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
-import dev.softwarevault.lanternbound.game.gfx.Font;
 import dev.softwarevault.lanternbound.game.gfx.Sprite;
-import dev.softwarevault.lanternbound.game.util.Mth;
 import dev.softwarevault.lanternbound.game.world.Level;
 
 /** A person (or tree, or moth) you can talk to. */
@@ -38,14 +34,7 @@ public final class Npc extends Entity {
 	/** A light it carries, drawn in dark places: colour and radius, 0 for none. */
 	public int glowColor;
 	public int glowRadius;
-	/** Something said in passing, floating over the head for a moment. */
-	private String said = "";
-	private List<String> saidLines;
-	private int saidScale = 1;
-	private boolean saidBelow;
-	private float saidTime;
-	private float saidAge;
-	private static final int BUBBLE_W = 118;
+	private final Bubble bubble = new Bubble();
 	/** Somebody a chase is steering: it goes this way this tick, in pixels a second, and thinks of nothing else. */
 	private boolean driven;
 	private float driveX;
@@ -129,25 +118,21 @@ public final class Npc extends Entity {
 
 	/** Says something out loud without stopping anyone: a bubble over the head, gone again in a moment. */
 	public void say(String text) {
-		said = text;
-		saidLines = null;
-		saidAge = 0;
-		// long enough to read it walking past
-		saidTime = 2.2f + text.length() * 0.055f;
+		bubble.say(text);
 	}
 
 	public void hush() {
-		saidTime = 0;
+		bubble.hush();
 	}
 
 	/** Whether a bubble is up right now. */
 	public boolean saying() {
-		return saidTime > 0 && !hidden;
+		return bubble.up() && !hidden;
 	}
 
 	/** What the bubble says, or "" without one. */
 	public String said() {
-		return saying() ? said : "";
+		return saying() ? bubble.text() : "";
 	}
 
 	@Override
@@ -156,10 +141,7 @@ public final class Npc extends Entity {
 		moodAge += dt;
 		speaking -= dt;
 		tickEmote(dt);
-		if (saidTime > 0) {
-			saidTime -= dt;
-			saidAge += dt;
-		}
+		bubble.tick(dt);
 		if (talkLock > 0) {
 			talkLock -= dt;
 			walking = false;
@@ -272,6 +254,15 @@ public final class Npc extends Entity {
 		return s == null ? atlas.get(base + "d" + frame) : s;
 	}
 
+	private float aglow = 1;
+
+	/** Once more on top of the darkness, faintly: a face is worth more light than the ground it stands on. */
+	public void renderAglow(Canvas g, Level level, float ix, float iy, float much) {
+		aglow = much;
+		render(g, level, ix, iy);
+		aglow = 1;
+	}
+
 	@Override
 	public void render(Canvas g, Level level, float ix, float iy) {
 		if (hidden || level.standsIn(def.id())) {
@@ -290,6 +281,9 @@ public final class Npc extends Entity {
 			// they come and go a little, like somebody breathing
 			tint = Math.round(228 + 26 * (float) Math.sin(clock * 1.7f)) << 24 | 0xFFFFFF;
 		}
+		if (aglow < 1) {
+			tint = Math.round((tint >>> 24) * aglow) << 24 | tint & 0xFFFFFF;
+		}
 		g.sprite(s, g.snap(ix) - s.ox(), g.snap(iy + bob) - s.oy(), 1, tint);
 		if (level.posing) {
 			return;
@@ -304,62 +298,13 @@ public final class Npc extends Entity {
 
 	@Override
 	public void renderLit(Canvas g, Level level, float camX, float camY, float alpha) {
-		if (!saying() || level.posing) {
+		if (!saying()) {
 			return;
 		}
-		Font f = level.game.font();
-		boolean fresh = saidLines == null;
-		if (fresh) {
-			saidLines = f.wrap(said, BUBBLE_W);
-			saidScale = level.game.settings().bigText ? 2 : 1;
-		}
-		int k = saidScale;
-		int w = 0;
-		for (String l : saidLines) {
-			w = Math.max(w, f.width(l) * k);
-		}
-		w += 10;
-		int h = saidLines.size() * 10 * k + 6;
-		float a = Mth.clamp(Math.min(saidAge * 7, saidTime * 4), 0, 1);
-		float tip = g.snap(lerpX(alpha) - camX);
-		// the bubble keeps inside the window, its tail stays over the speaker
-		float x = Math.max(3, Math.min(g.width() - w - 3, tip - w / 2));
-		float feet = g.snap(lerpY(alpha) - camY - lift);
-		if (fresh) {
-			// with the hero right behind the speaker it would hide them, so then it hangs under the feet;
-			// settled once per bubble, or it would jump about as the hero walks past
-			Hero h2 = level.hero;
-			float hx = h2 == null ? -999 : h2.lerpX(alpha) - camX;
-			float hy = h2 == null ? -999 : h2.lerpY(alpha) - camY;
-			boolean room = feet + 10 + h < g.height() - 30;
-			saidBelow = room && (feet - 34 - h < 3 || hx + 9 > x && hx - 9 < x + w && hy > feet - 34 - h && hy - 26 < feet - 31);
-		}
-		float slide = g.snap((1 - a) * 4);
-		float y = saidBelow ? feet + 9 - slide : feet - 34 - h + slide;
-		int ink = Mth.withAlpha(0xFF1B1426, a * 0.92f);
-		int paper = Mth.withAlpha(0xFFF7F0DE, a * 0.96f);
-		g.rect(x + 1, y, w - 2, h, ink);
-		g.rect(x, y + 1, w, h - 2, ink);
-		g.rect(x + 1, y + 1, w - 2, h - 2, paper);
-		tip = Math.max(x + 5, Math.min(x + w - 6, tip));
-		// the tail grows out of the edge that is nearer to the speaker
-		float edge = saidBelow ? y : y + h - 1;
-		int out = saidBelow ? -1 : 1;
-		g.rect(tip - 2, edge, 5, 1, paper);
-		g.rect(tip - 1, edge + out, 3, 1, paper);
-		g.rect(tip, edge + out * 2, 1, 1, paper);
-		g.rect(tip - 3, edge, 1, 1, ink);
-		g.rect(tip + 3, edge, 1, 1, ink);
-		g.rect(tip - 2, edge + out, 1, 1, ink);
-		g.rect(tip + 2, edge + out, 1, 1, ink);
-		g.rect(tip - 1, edge + out * 2, 1, 1, ink);
-		g.rect(tip + 1, edge + out * 2, 1, 1, ink);
-		g.rect(tip, edge + out * 3, 1, 1, ink);
-		float ly = y + 4;
-		for (String l : saidLines) {
-			f.rich(g, l, x + 5, ly, k, Mth.withAlpha(0xFF3A2618, a), Integer.MAX_VALUE, 0, false);
-			ly += 10 * k;
-		}
+		Hero h = level.hero;
+		float hx = h == null ? -999 : h.lerpX(alpha) - camX;
+		float hy = h == null ? -999 : h.lerpY(alpha) - camY;
+		bubble.draw(g, level, g.snap(lerpX(alpha) - camX), g.snap(lerpY(alpha) - camY - lift), hx, hy);
 	}
 
 	@Override

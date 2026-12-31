@@ -14,6 +14,7 @@ import dev.softwarevault.lanternbound.game.entity.Entity;
 import dev.softwarevault.lanternbound.game.entity.Fx;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Npc;
+import dev.softwarevault.lanternbound.game.entity.Passer;
 import dev.softwarevault.lanternbound.game.gfx.Atlas;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
@@ -704,6 +705,17 @@ public final class Level {
 		return false;
 	}
 
+	/** Where every one of these stands. */
+	public List<float[]> where(String prop) {
+		List<float[]> out = new ArrayList<>();
+		for (PropInstance p : props) {
+			if (p.def.name().equals(prop)) {
+				out.add(new float[] {p.x, p.y});
+			}
+		}
+		return out;
+	}
+
 	/** A great foe that has always stood here as part of the place gets up, or sits down again. */
 	public void rouse(String boss, boolean up) {
 		for (PropInstance p : props) {
@@ -856,8 +868,20 @@ public final class Level {
 	/** Lets the camera go this far up past the top of the map. */
 	public void roomAbove(int px) {
 		camera.above = px;
-		groundPicture.above = px;
+		groundPicture.beyond = Math.max(groundPicture.beyond, px);
 	}
+
+	/** Somebody may be talking down at the edge of this map, and the words take up room as well. */
+	public void roomForWords() {
+		groundPicture.beyond = Math.max(groundPicture.beyond, WORDS);
+	}
+
+	/** @param much 0 while nobody is talking, 1 while somebody is */
+	public void talking(float much) {
+		camera.below = WORDS * much;
+	}
+
+	private static final int WORDS = 64;
 
 	public void snapCamera() {
 		firstTick = true;
@@ -902,7 +926,7 @@ public final class Level {
 		int bottom = (int) cy + viewH + 96;
 
 		for (PropInstance d : decals) {
-			if (d.x > left && d.x < right && d.y > top && d.y < bottom) {
+			if (d.seen(cx, cy, viewW, viewH)) {
 				d.render(g, d.x - cx, d.y - cy, time);
 			}
 		}
@@ -919,7 +943,7 @@ public final class Level {
 
 		drawList.clear();
 		for (PropInstance p : props) {
-			if (p.x > left - 32 && p.x < right + 32 && p.y > top && p.y < bottom) {
+			if (p.seen(cx, cy, viewW, viewH)) {
 				p.renderShadow(g, game.atlas(), p.x - cx, p.y - cy);
 				drawList.add(p);
 			}
@@ -983,6 +1007,11 @@ public final class Level {
 		if (dark > 0.05f) {
 			// whoever the fight is about is never only half seen, except when the lights are out on purpose
 			for (Entity e : entities) {
+				if (e instanceof Npc n && !n.hidden) {
+					n.renderAglow(g, this, g.snap(e.lerpX(alpha) - cx), g.snap(e.lerpY(alpha) - cy), Math.min(0.5f, dark * 0.7f) * (1 - blackoutShown));
+				} else if (e instanceof Passer p) {
+					p.renderAglow(g, this, g.snap(e.lerpX(alpha) - cx), g.snap(e.lerpY(alpha) - cy), Math.min(0.4f, dark * 0.55f) * (1 - blackoutShown));
+				}
 				if (e instanceof Boss b) {
 					b.renderAglow(g, this, g.snap(e.lerpX(alpha) - cx), g.snap(e.lerpY(alpha) - cy), dark * 0.8f * (1 - blackoutShown));
 					if (hero != null && hero.y > b.y && Math.abs(hero.x - b.x) < 80) {

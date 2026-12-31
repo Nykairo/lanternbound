@@ -18,7 +18,9 @@ import dev.softwarevault.lanternbound.game.content.Sagas;
 import dev.softwarevault.lanternbound.game.data.Items;
 import dev.softwarevault.lanternbound.game.data.Npcs;
 import dev.softwarevault.lanternbound.game.data.Regions;
+import dev.softwarevault.lanternbound.game.content.Wildlife;
 import dev.softwarevault.lanternbound.game.entity.Actor;
+import dev.softwarevault.lanternbound.game.entity.Animal;
 import dev.softwarevault.lanternbound.game.entity.Apparition;
 import dev.softwarevault.lanternbound.game.entity.Hero;
 import dev.softwarevault.lanternbound.game.entity.Npc;
@@ -630,6 +632,18 @@ public final class StoryHost implements ScriptRunner.Host, Sagas.Flags {
 							(float) Math.hypot(level.pw, level.ph));
 				}
 				game.audio().play("colour", 0.9f, 1f);
+			}
+			case "critter" -> {
+				// critter KIND X Y puts an animal there; critter KIND sends every one of them running
+				if (a.length > 1) {
+					level.add(new Animal(Wildlife.get(a[0]), new Wildlife.Peace(), Integer.parseInt(a[1]) * Level.T + Level.T / 2f, Integer.parseInt(a[2]) * Level.T + Level.T - 2, 0.6f));
+				} else {
+					level.entities.forEach(e -> {
+						if (e instanceof Animal beast && beast.kind.id().equals(a[0]) && beast.distTo(level.hero) < 200) {
+							beast.startle(level, level.hero.x, level.hero.y);
+						}
+					});
+				}
 			}
 			case "lift" -> {
 				Npc npc = level.npc(a[0]);

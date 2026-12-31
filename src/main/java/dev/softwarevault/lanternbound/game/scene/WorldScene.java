@@ -60,6 +60,7 @@ public final class WorldScene extends Scene {
 	private final StoryHost story;
 	private final Hud hud;
 	private final Sideshow side;
+	private final Locals locals = new Locals(this);
 	private final Pursuit pursuit;
 	private Arena arena;
 	private Level overworld;
@@ -193,9 +194,11 @@ public final class WorldScene extends Scene {
 			save.world.flags.add("ama.gone");
 		}
 		side.leave();
+		locals.leave();
 		pursuit.leave();
 		level = new Level(game, data, region, save.seed ^ regionId.hashCode());
 		level.hushed(!story.flag("lit." + regionId));
+		level.roomForWords();
 		if (regionId.equals("stillcourt")) {
 			level.roomAbove(96); // to see how big it is, the sun that somebody is holding up
 		}
@@ -294,6 +297,7 @@ public final class WorldScene extends Scene {
 		Festival festival = Festoons.dress(level, game.atlas(), regionId, festivals, game.core.perk() == Mayors.Perk.FAIR);
 		level.tick(0);
 		side.dress(level);
+		locals.dress(level, regionId);
 		level.tick(0);
 		level.snapCamera();
 		placeLucky();
@@ -583,7 +587,7 @@ public final class WorldScene extends Scene {
 			home.skyNow = !story.flag("lit.stillcourt") ? "held" : story.flag("morning") ? "day" : "dusk";
 		}
 		// once found, the sun walks with you everywhere until it rises, up in the isles too
-		boolean want = story.flag("sun.with") && !story.flag("sun.away") && !story.flag("morning");
+		boolean want = story.flag("sun.with") && !story.flag("sun.away") && !story.flag("morning") && !story.flag("hide.sun");
 		if (!want) {
 			if (sun != null) {
 				sun.removed = true;
@@ -978,6 +982,9 @@ public final class WorldScene extends Scene {
 			cardTime = 3.4f;
 		}
 		side.tick(onTop && arena == null && pendingScript == null, dt);
+		if (arena == null) {
+			locals.tick(dt);
+		}
 		if (onTop && arena == null && pendingScript == null) {
 			pursuit.tick(dt);
 			if (game.top() != this) {
@@ -1074,6 +1081,7 @@ public final class WorldScene extends Scene {
 			veil = Mth.approach(veil, 0, dt * 1.3f);
 		}
 		aside = Mth.approach(aside, talking ? 1 : 0, dt * 4.5f);
+		level.talking(arena == null ? aside : 0);
 		bars = Mth.approach(bars, cinema && !onTop ? 1 : 0, dt * 3.2f);
 	}
 

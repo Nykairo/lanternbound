@@ -77,6 +77,14 @@ public final class PropInstance {
 		return pick == 0 ? name : name + "~" + pick;
 	}
 
+	/** Whether any of it is on the screen, with a little to spare for its shadow and its smoke. */
+	boolean seen(float cx, float cy, int viewW, int viewH) {
+		Sprite s = frames[0];
+		float l = x - s.ox() - cx;
+		float t = y - s.oy() - cy;
+		return l < viewW + 12 && l + s.w() > -12 && t < viewH + 12 && t + s.h() > (chimneys == null ? -12 : -40);
+	}
+
 	float wide() {
 		return frames[0].w();
 	}

@@ -29,7 +29,7 @@ def sounds():
                 i += 1
             ids.update(re.findall(r'"([a-z0-9_]+)"', src[m.end():i]))
         # handed over by name: notices, voices, footsteps and what a pet says
-        ids.update(re.findall(r'"(quest_done_big|quest_done|trophy|blip_[a-z]+|step_[a-z]+|pet_(?:chirp|purr|boop))"', src))
+        ids.update(re.findall(r'"(quest_done_big|quest_done|trophy|blip_[a-z]+|step_[a-z]+|wild_[a-z]+|pet_(?:chirp|purr|boop))"', src))
     ids.discard("bark_")
     ids.discard("_")  # the joiner in "bark_" + id + "_" + n
     # footsteps per terrain

@@ -12,14 +12,16 @@ public final class Camera {
 	public boolean steady;
 	/** How far the view may go up past the top of the map, so somebody very tall fits in it. */
 	public float above;
+	/** And down past the bottom of it, so nobody has to talk from behind their own words. */
+	public float below;
 	private float shake;
 	private float shakeX;
 	private float shakeY;
 	private final Rng rng = new Rng(7);
 
 	public void snap(float tx, float ty, int viewW, int viewH, int mapW, int mapH) {
-		x = clampAxis(tx - viewW / 2f, viewW, mapW, 0);
-		y = clampAxis(ty - viewH / 2f, viewH, mapH, above);
+		x = clampAxis(tx - viewW / 2f, viewW, mapW, 0, 0);
+		y = clampAxis(ty - viewH / 2f, viewH, mapH, above, below);
 		prevX = x;
 		prevY = y;
 	}
@@ -27,8 +29,8 @@ public final class Camera {
 	public void follow(float tx, float ty, int viewW, int viewH, int mapW, int mapH, float dt) {
 		prevX = x;
 		prevY = y;
-		float wantX = clampAxis(tx - viewW / 2f, viewW, mapW, 0);
-		float wantY = clampAxis(ty - viewH / 2f, viewH, mapH, above);
+		float wantX = clampAxis(tx - viewW / 2f, viewW, mapW, 0, 0);
+		float wantY = clampAxis(ty - viewH / 2f, viewH, mapH, above, below);
 		float k = 1 - (float) Math.exp(-dt * 7.5);
 		x += (wantX - x) * k;
 		y += (wantY - y) * k;
@@ -41,11 +43,12 @@ public final class Camera {
 		}
 	}
 
-	private static float clampAxis(float v, int view, int map, float spare) {
+	private static float clampAxis(float v, int view, int map, float before, float after) {
 		if (map <= view) {
-			return Math.max(Math.min(-spare, (map - view) / 2f), Math.min((map - view) / 2f, v));
+			float middle = (map - view) / 2f;
+			return Math.max(Math.min(-before, middle), Math.min(middle + after, v));
 		}
-		return Math.max(-spare, Math.min(map - view, v));
+		return Math.max(-before, Math.min(map - view + after, v));
 	}
 
 	public void shake(float amount) {

@@ -31,8 +31,8 @@ final class Ground {
 	private int left;
 	private int top;
 	private List<int[]> puddles = List.of();
-	/** How far the camera may go up past the map. */
-	int above;
+	/** How far the camera may go up or down past the map. */
+	int beyond;
 
 	Ground(MapData map, List<PropInstance> props) {
 		this.map = map;
@@ -61,7 +61,7 @@ final class Ground {
 
 	private void paint(int viewW, int viewH) {
 		int mx = margin(viewW - map.width * Level.T);
-		int my = margin(Math.max(viewH - map.height * Level.T, 2 * above));
+		int my = margin(Math.max(viewH - map.height * Level.T, 2 * beyond));
 		if (land != null && -left >= mx && -top >= my) {
 			return;
 		}

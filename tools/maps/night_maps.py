@@ -239,6 +239,9 @@ def owlwood():
           "mark:done.t_talon_2,!tale.talon3", "mark:done.t_talon_3,!tale.talon_done", "mark:quest.t_lark_1,!choir.talon")
     # the sun, hung up in a hunter's cage by the fire until the trial is won
     m.npc("caged_sun", 21, 9, "down", "if:sun.away,h5.met")
+    # crumbs of sunlight, all the way to the fire
+    for (x, y) in ((7, 23), (10, 22), (13, 21), (16, 19), (19, 17), (22, 16), (25, 17), (28, 18), (30, 16), (27, 14), (24, 14)):
+        m.prop_if("spark_glint", x, y, "h5.arrived,!h5.met")
     m.npc("burrow", 9, 27, "up", "mark:h5.met,!h5.burrow")
     m.npc("rue", 33, 27, "left", "mark:h5.met,!h5.rue")
     m.board(13, 18)

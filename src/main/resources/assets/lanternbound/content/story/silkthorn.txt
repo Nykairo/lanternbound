@@ -97,7 +97,9 @@ vey(angry): How dare you. How DARE you.
 -> vey_fight
 
 === vey_fight
-! loom vey 23 30
+! loom vey 23 29
+! cam vey 0.9
+! wait 0.5
 vey(angry): If I have to wrap you up too, little light, then so be it. Into the web.
 ! emote vey anger
 ! sound vey_hiss
@@ -107,7 +109,8 @@ vey(angry): If I have to wrap you up too, little light, then so be it. Into the 
 
 === vey_after
 ! music silk
-! loom vey 23 30
+! loom vey 23 29
+! cam vey 0.9
 ! wait 0.7
 ! fade vey
 ~: Matron Vey sinks down onto the floor of the hollow. Her legs go still for the first time in years.

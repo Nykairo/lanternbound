@@ -1121,6 +1121,36 @@
    "lanternbound:sfx/whisper"
   ]
  },
+ "wild_baa": {
+  "sounds": [
+   "lanternbound:sfx/wild_baa"
+  ]
+ },
+ "wild_caw": {
+  "sounds": [
+   "lanternbound:sfx/wild_caw"
+  ]
+ },
+ "wild_cluck": {
+  "sounds": [
+   "lanternbound:sfx/wild_cluck"
+  ]
+ },
+ "wild_croak": {
+  "sounds": [
+   "lanternbound:sfx/wild_croak"
+  ]
+ },
+ "wild_flutter": {
+  "sounds": [
+   "lanternbound:sfx/wild_flutter"
+  ]
+ },
+ "wild_squeak": {
+  "sounds": [
+   "lanternbound:sfx/wild_squeak"
+  ]
+ },
  "wolf_howl": {
   "sounds": [
    "lanternbound:sfx/wolf_howl"

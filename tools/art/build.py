@@ -20,6 +20,7 @@ import javadata
 import memories
 import nighttold
 import chapters
+import crowd
 import pack
 import people
 import pets
@@ -32,6 +33,7 @@ import skies
 import standing
 import storypictures
 import ui
+import wildlife
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(ROOT, "src/main/resources/assets/lanternbound")
@@ -53,6 +55,8 @@ def main():
     hats.build(sprites)
     foes.build(sprites, javadata.enemies(), javadata.bosses())
     nighttold.finishing(sprites)
+    wildlife.build(sprites)
+    crowd.build(sprites)
     ui.build(sprites, javadata.items(), javadata.boss_bullets())
     scenes.build(sprites)
     skies.build(sprites)
@@ -122,6 +126,7 @@ def check(sprites):
     need += ["npc.%s_still.%s%d" % (n, d, f) for n in sagafolk.STILL for d in "dulr" for f in (0, 1)]
     need += ["npc.%s.%s%d" % (n, d, f) for n in ("goose_bag", "goose_hat") for d in "dulr" for f in range(6)]
     need += ["p.%s.grey" % n for n in sagaprops.GREYED]
+    need += ["crit.%s.%s%s" % (n, d, f) for n in wildlife.CHARTS for d in "lr" for f in wildlife.POSES] + ["crit.flutter_%s.%d" % (n, f) for n in wildlife.WINGS for f in range(4)]
     need += ["boss.gulp.hungry%s" % f for f in (0, 1, 2, 3, "wind", "act")]
     need += ["fx.%s.%s%d" % (n, d, f) for n in ("nightmoth", "huntowl", "huntfox") for d in "lr" for f in (0, 1)]
     for v in memories.VISIONS:

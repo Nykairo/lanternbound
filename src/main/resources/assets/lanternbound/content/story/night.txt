@@ -272,6 +272,7 @@ sun(happy): I'm all here. I'm ALL here!
 ! fx light sun
 ! glow 3 FFE0A0
 ! cam sun 0.8
+! hide sun
 ! fly sun sun sky 2
 ~: {sun} lifts off the rim. Higher. Higher. The gate stands open behind it, and through the gate the sky goes grey, then pink, then gold.
 ! vision morning

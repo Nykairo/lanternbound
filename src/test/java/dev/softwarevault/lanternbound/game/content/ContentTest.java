@@ -39,8 +39,14 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll", "loom", "fade", "lift");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer", "dark", "fly", "stroll", "loom", "fade", "lift", "critter");
 	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey", "moths", "notes", "leaves", "hunt");
+	private static final Set<String> WILD = new java.util.HashSet<>();
+
+	static {
+		Wildlife.kinds().forEach(k -> WILD.add(k.id()));
+	}
+
 	/** The names in sounds.json, each in its quotes. */
 	private static final String SOUNDS = sounds();
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
@@ -225,6 +231,7 @@ class ContentTest {
 			case "glow" -> check(a.length >= 1 && a[0].matches("\\d+(\\.\\d+)?") && (a.length == 1 || a[1].matches("[0-9A-Fa-f]{6}")), where + ": !glow SECONDS [COLOUR]");
 			case "loom" -> check(a.length >= 2 && a.length <= 4 && Bosses.exists(a[0]) && (a.length == 2 || a[1].matches("\\d+") && a[2].matches("\\d+"))
 					&& (a.length == 3 || Set.of("idle", "wind", "act", "hungry", "hungryact", "hungrywind").contains(a[a.length - 1])), where + ": !loom BOSS X Y [POSE] or !loom BOSS POSE");
+			case "critter" -> check((a.length == 1 || a.length == 3 && spot(a, 1) == 3) && WILD.contains(a[0]), where + ": !critter KIND [X Y]");
 			case "sound" -> check(a.length >= 1 && SOUNDS.contains("\"" + a[0] + "\""), where + ": no such sound " + a[0]);
 			case "lift" -> check(a.length == 2 && Npcs.exists(a[0]) && a[1].matches("\\d+"), where + ": !lift WHO PIXELS");
 			case "fade" -> check(a.length >= 1 && Bosses.exists(a[0]) && (a.length == 1 || a.length == 2 && Set.of("up", "smoke").contains(a[1])), where + ": !fade BOSS [up|smoke]");

@@ -22,7 +22,13 @@ pip(angry): PIP!
 === ow_trail1
 ! flag h5.trail1
 ~: The crumbs lead deeper in. They're bits of sunlight, flaked off and scattered, already going dim on the moss.
+! critter foxkit 22 15
+! cam 21 15 0.5
+! wait 0.6
 ~: A small fox kit is sitting beside the path, staring at one of them with enormous eyes. When it sees you, it squeaks and dives into a hole.
+! critter foxkit
+! wait 0.5
+! cam
 pip(angry): Pip pip!
 ~: Pip doesn't care about foxes. Pip wants the sun back. This way.
 

@@ -234,3 +234,60 @@ def _humming():
         mouth = bandpass(saw(f, t), 180, 620) + 0.5 * sine(f, t)
         out += mouth * env(t, [(0, 0), (0.7 + i * 0.08, 1), (2.3, 0.9), (t, 0)]) * level
     return reverb(lowpass(out, 900) * 0.55, 2.6, 0.34)
+
+
+# --- everything that runs away when you come too close -----------------------------------------------------
+
+@sound("wild_flutter")
+def _wild_flutter():
+    """A small bird deciding to be somewhere else."""
+    out = []
+    for i in range(7):
+        d = 0.05
+        out.append(at(bandpass(noise(d), 700 + i * 60, 3800) * env(d, [(0, 0), (0.012, 1), (d, 0)]) * (0.9 - i * 0.1), i * 0.052 + 0.004 * (i % 2)))
+    chirp = sine(glide(3100, 4300, 0.05), 0.05) * env(0.05, [(0, 0), (0.01, 1), (0.05, 0)])
+    return reverb(layer(*out, chirp * 0.25, at(chirp * 0.2, 0.09)), 0.4, 0.1)
+
+
+@sound("wild_cluck")
+def _wild_cluck():
+    parts = []
+    for i, (f, d) in enumerate(((520, 0.045), (560, 0.045), (780, 0.12))):
+        x = _reed(glide(f, f * (1.35 if i < 2 else 0.8), d), d, [(0, 0), (0.006, 1), (d * 0.5, 0.7), (d, 0)], nose=(1100, 2300, 3400), rough=0.05)
+        parts.append(at(x, (0, 0.09, 0.19)[i]))
+    return reverb(layer(*parts), 0.35, 0.08)
+
+
+@sound("wild_croak")
+def _wild_croak():
+    d = 0.2
+    f = glide(150, 118, d)
+    gate = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 34 * np.arange(n_of(d)) / float(RATE)))
+    src = lowpass(gate, 300) * (pulse(f, d, 0.2) * 0.7 + saw(f * 2, d) * 0.3)
+    return reverb((bandpass(src, 380, 820) + 0.5 * bandpass(src, 1100, 1700)) * env(d, [(0, 0), (0.02, 1), (0.14, 0.8), (d, 0)]), 0.4, 0.12)
+
+
+@sound("wild_caw")
+def _wild_caw():
+    parts = []
+    for i in range(2):
+        d = 0.19
+        x = _reed(np.concatenate([glide(420, 540, 0.05), glide(540, 400, d - 0.05)])[: n_of(d)], d, [(0, 0), (0.015, 1), (0.1, 0.8), (d, 0)], nose=(1200, 1900, 2900), rough=0.12)
+        parts.append(at(x * (1 - i * 0.25), i * 0.25))
+    return reverb(layer(*parts), 0.8, 0.2)
+
+
+@sound("wild_squeak")
+def _wild_squeak():
+    a = sine(glide(2100, 2900, 0.06), 0.06) * env(0.06, [(0, 0), (0.008, 1), (0.06, 0)])
+    b = sine(glide(2700, 2200, 0.05), 0.05) * env(0.05, [(0, 0), (0.008, 0.8), (0.05, 0)])
+    return reverb(layer(a, at(b, 0.08), at(a * 0.5, 0.15)), 0.3, 0.1)
+
+
+@sound("wild_baa")
+def _wild_baa():
+    d = 0.52
+    f = vibrato(glide(330, 285, d), d, 11, 0.035, 0.03)
+    src = saw(f, d) * 0.7 + pulse(f, d, 0.25) * 0.4
+    voice = bandpass(src, 520, 900) + 0.6 * bandpass(src, 1300, 1900) + 0.25 * bandpass(src, 2500, 3200)
+    return reverb(voice * env(d, [(0, 0), (0.04, 1), (0.36, 0.8), (d, 0)]), 0.5, 0.12)

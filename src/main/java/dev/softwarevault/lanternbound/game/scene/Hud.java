@@ -56,7 +56,12 @@ public final class Hud {
 				partnerPlate(g, partner, left, 46);
 			}
 			if (!world.inArena()) {
-				tracker(g, save, g.width() - 4 + Math.round(out * 170));
+				float make = Math.max(out, onTop ? room(g, bannerTime, title, sub) : 0);
+				LayoutProbe.passing = make > 0;
+				if (make < 1) {
+					tracker(g, save, g.width() - 4 + Math.round(make * 170));
+				}
+				LayoutProbe.passing = out > 0;
 			} else {
 				combatMode(g, left, partner != null ? 68 : 46);
 			}
@@ -217,14 +222,28 @@ public final class Hud {
 
 	// --- quests -------------------------------------------------------------------------
 
+	/** How far the list steps aside for big letters that need its place, 0 to 1. */
+	private float room(Canvas g, float time, String title, String sub) {
+		int[] box = bannerBox(g, time, title, sub);
+		if (box == null || box[2] < g.width() - 4 - trackerWidth(g)) {
+			return 0;
+		}
+		float t = Mth.clamp(Math.min((3.2f - time) / 0.25f, time / 0.45f), 0, 1);
+		return t * t * (3 - 2 * t);
+	}
+
+	private static int trackerWidth(Canvas g) {
+		// a wide window has room for whole titles
+		return Mth.clamp(g.width() / 3 - 4, 126, 164);
+	}
+
 	private void tracker(Canvas g, SaveGame save, int right) {
 		List<QuestState> active = save.quests.shown();
 		if (active.isEmpty()) {
 			return;
 		}
 		Font f = game.font();
-		// a wide window has room for whole titles
-		int w = Mth.clamp(g.width() / 3 - 4, 126, 164);
+		int w = trackerWidth(g);
 		int x = right - w;
 		int y = 4;
 		int shown = Math.min(3, active.size());

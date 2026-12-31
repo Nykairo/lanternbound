@@ -13,6 +13,7 @@ import dev.softwarevault.lanternbound.game.entity.Pet;
 import dev.softwarevault.lanternbound.game.gfx.Canvas;
 import dev.softwarevault.lanternbound.game.gfx.Colors;
 import dev.softwarevault.lanternbound.game.gfx.Font;
+import dev.softwarevault.lanternbound.game.gfx.LayoutProbe;
 import dev.softwarevault.lanternbound.game.gfx.Ui;
 import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.quest.QuestDef;
@@ -48,6 +49,7 @@ public final class Hud {
 		if (aside < 1) {
 			float out = aside * aside * (3 - 2 * aside);
 			int left = 4 - Math.round(out * 170);
+			LayoutProbe.passing = out > 0;
 			heroPlate(g, hero, save, left, 4);
 			Companion partner = world.partner();
 			if (partner != null) {
@@ -59,6 +61,7 @@ public final class Hud {
 				combatMode(g, left, partner != null ? 68 : 46);
 			}
 			boosts(g, hero, left, partner != null ? world.inArena() ? 86 : 68 : world.inArena() ? 64 : 46);
+			LayoutProbe.passing = false;
 		}
 		if (!onTop) {
 			return; // a dialog box or a popup owns the middle and the bottom of the screen

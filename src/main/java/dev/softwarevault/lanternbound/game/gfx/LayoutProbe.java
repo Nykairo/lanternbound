@@ -22,6 +22,8 @@ public final class LayoutProbe {
 	public static volatile Listener listener;
 	/** True while the level itself is drawing (names, damage numbers), not the HUD or menus. */
 	public static boolean world;
+	/** True while something is on its way off the screen on purpose: nobody has to be able to read that. */
+	public static boolean passing;
 	/** Which scene in the stack is drawing, counted from the bottom. */
 	public static int layer;
 
@@ -30,7 +32,7 @@ public final class LayoutProbe {
 
 	static void text(Font f, String text, float x, float y, float scale, int argb) {
 		Listener l = listener;
-		if (l == null || text.isEmpty()) {
+		if (l == null || passing || text.isEmpty()) {
 			return;
 		}
 		int lines = 1;
@@ -51,7 +53,7 @@ public final class LayoutProbe {
 
 	static void panel(float x, float y, float w, float h) {
 		Listener l = listener;
-		if (l != null) {
+		if (l != null && !passing) {
 			l.panel(x, y, w, h, layer);
 		}
 	}
@@ -59,7 +61,7 @@ public final class LayoutProbe {
 	/** Called by test canvases for solid rectangles and sprites. */
 	public static void cover(float x, float y, float w, float h) {
 		Listener l = listener;
-		if (l != null) {
+		if (l != null && !passing) {
 			l.cover(x, y, w, h, layer);
 		}
 	}

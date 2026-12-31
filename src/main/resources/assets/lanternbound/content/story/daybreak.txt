@@ -93,9 +93,8 @@ nocturne: A thousand years of waiting, and you're going to make me wait until to
 ~: She stands up, and turns, and puts one long pale hand on the lock of stars.
 nocturne: This is the part I hate. This is the part I've always hated.
 nocturne(happy): ...Good morning, little sun.
-! sound relight
 ! shake 4
-~: The lock turns. The great gate opens. And through it, at the very bottom of the sky, there is a line of light.
+! vision gate
 -> dawn_choice
 
 === talk_nocturne

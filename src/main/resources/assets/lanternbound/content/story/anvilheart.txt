@@ -90,10 +90,10 @@ orrin(worried): It will not let itself be lit without a fight. I would face it m
 ! music mines
 ~: The forge spirit sinks back into its iron shell, steaming. The cold is gone from its eyes.
 ~: Pip dives into the furnace mouth with a happy chirp. For one breathless second, nothing. Then...
-! sound relight
+! wait 0.8
 ! shake 4
-~: FWOOM. The great forge roars to life. Light floods the cavern, and every hammer in Anvilheart starts to ring at once.
 ! flag lit.anvilheart
+! vision forge
 ~: (King Orrin is waiting by the forge.)
 
 === cold_forge_retreat

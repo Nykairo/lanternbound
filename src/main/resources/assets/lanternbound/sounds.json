@@ -1106,6 +1106,11 @@
    "lanternbound:sfx/wave"
   ]
  },
+ "whale": {
+  "sounds": [
+   "lanternbound:sfx/whale"
+  ]
+ },
  "whisper": {
   "sounds": [
    "lanternbound:sfx/whisper"

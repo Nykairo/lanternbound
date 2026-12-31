@@ -119,11 +119,8 @@ vigil(sad): If it sets, you'll be gone.
 ama(happy): I've been gone for a thousand years, dear heart. But I'm still in every evening you ever loved. You can't lose that. Nobody can.
 ama: Now. I'd very much like to see the stars. Will you watch them with me?
 ~: Vigil looks at her for a long, long time. Then, very slowly, he opens his hands.
-! sound sunset
 ! shake 2
-~: The sun goes down.
-! wait 1.5
-~: It's the most ordinary thing in the world. It takes about a minute. The light turns red, then violet, then soft blue.
+! vision sunset
 ~: The frozen people on the path blink, and breathe, and finish their laughs and catch their hats. And above them, one by one, come the stars.
 ! vision dawn
 vigil(happy): Oh. I forgot. I forgot how beautiful they are.

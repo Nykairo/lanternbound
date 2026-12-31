@@ -132,9 +132,8 @@ brakka: It's time. Walk to the pit, north of the camps. Qorrath will come up to 
 ! music cinder
 ~: Qorrath sinks back into the lava with a long, deep sigh, the angry fire burned out of it.
 ~: On both sides of the ash, clan warriors and archivists lower their weapons and their books.
-! sound relight
-~: Pip flies up to the great brazier between the two camps. The last flame of Cinder Reach takes the spark, and burns clean and white.
 ! flag lit.cinder
+! vision flame
 ~: (Chieftain Brakka wants a word.)
 
 === qorrath_retreat

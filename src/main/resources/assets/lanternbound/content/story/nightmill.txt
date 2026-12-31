@@ -109,8 +109,8 @@ grist(angry): MOTHS! In the ENGINE! That's HER doing, that is! Lamplighter, stop
 
 === dawnmaker_after
 ! music mill
-~: The Dawnmaker coughs out the last of the moths in a long grey puff. They flutter off into the dark, looking embarrassed. Then the engine settles, and purrs, and the glass tubes glow a clean, warm gold.
-~: Out of the end of it rolls a loaf. A small, round, golden loaf, so warm it steams.
+~: The Dawnmaker coughs out the last of the moths in a long grey puff. They flutter off into the dark, looking embarrassed.
+! vision mill
 ~: (Talk to Foreman Grist.)
 
 === grist_engine_won

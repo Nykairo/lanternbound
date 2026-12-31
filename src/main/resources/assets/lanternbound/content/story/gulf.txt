@@ -35,8 +35,7 @@ pip(angry): PIP!
 === bl_arrive
 ! flag h7.in
 ~: It's warm in here. Warm and wet and red-dark, like the inside of your eyelids on a summer day. And it's big. It's very, very big.
-~: Everything the Gulp ever swallowed is in here. You can see a ship, lying on its side. Old lanterns, dozens of them, all out. Somebody's umbrella. A whole stretch of fence.
-~: There's a light ahead. A small warm one, the colour of a candle. And a voice, reading out loud to itself.
+! vision belly
 
 === talk_hollis
 ?flag boss.gulp -> hollis_out
@@ -107,7 +106,7 @@ pip(angry): PIP! PIP PIP PIP!
 ~: {sun} lands on top of you. Pip lands on top of {sun}. Everyone is fine. Everyone is extremely sticky.
 ~: And the Gulp? The Gulp is shrinking. Smaller and smaller, until the great dark mouth is just a little black blob on the stones, about the size of a cat, with two tiny eyes and a big sad mouth.
 sun(sad): It was only cold. It was cold all the way through, and it wanted something warm.
-~: The little blob shivers. {sun} drifts down, very carefully, and lets it lean against its side. The blob stops shivering, and starts, very quietly, to purr.
+! vision gulf
 ! flag hollis.home
 ~: Behind you, a mouse with a pocket watch is climbing out of an upside-down teacup, blinking. (Talk to Tock.)
 

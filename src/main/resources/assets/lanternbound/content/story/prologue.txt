@@ -2,11 +2,7 @@
 
 === prologue_start
 ! music none
-~: Long ago the sky was full of lanterns. One for every isle, so that nobody would ever be lost in the dark.
-~: Lamplighters kept them burning. Then, one by one, the lanterns began to go out.
-~: Where they went dark, a grey hush crept in, and things there simply stopped. The wind. The water. The people.
-~: At the very bottom of the sky, in a meadow called Hearthstead, an old lamplighter still kept one lantern lit.
-~: She had an apprentice. That's you.
+! vision long_ago
 ! title Prologue The Fallen Lantern
 ! music home
 ! wait 0.4

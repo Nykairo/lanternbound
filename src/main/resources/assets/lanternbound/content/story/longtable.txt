@@ -204,9 +204,7 @@ ladle: Seconds, dear. Something grown or caught or brewed, with a bit of fight i
 ! flag sun.s2
 ! unlock storybook
 ! chapter 15
-~: The second supper is even better than the first. Nobody is gobbled. Grumbleton laughs, once, and pretends it was a cough.
-~: {sun} eats until it's round as a pumpkin, and then it glows: properly, warmly, enough to light up the whole table from one end to the other.
-! sound relight
+! vision supper
 ladle(happy): THERE she is. Look at her! That's a sun that's been fed.
 ladle: The Third Hour is down the end of the table, past the pantry. Storytime. Nan Hush will want to meet you.
 ladle(worried): And dear? That moth lady. Nocturne. She's not a bad sort, I don't think. Just a lonely one. Lonely sorts make bad decisions at supper.

@@ -339,10 +339,9 @@ sexton(angry): And now the bell won't stop! It's inside me. It rings in my teeth
 sexton(sad): I... I'm sorry. I held on so hard that I forgot what I was holding on for.
 sexton: Take the light back to the lantern. Let the dead rest. I think they've been waiting for someone to tell them they could.
 ~: You lift your lantern towards the great lamp in the square. Pip leaps out, a streak of gold across the dusk.
-! sound relight
 ! shake 3
-~: Lanternvale's great lantern blazes back to life. The humming stops. Somewhere in town, a baby laughs.
 ! flag lit.lanternvale
+! vision town
 pip(happy): Pip! Pip pip!
 ~: Pip comes back to your lantern, a little brighter than before. It seems to like this work.
 ~: (The Mayor will want to hear about this. And hard patrols are open in Lanternvale now.)

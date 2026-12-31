@@ -245,8 +245,8 @@ nan: That's the one. That'll write anything. Now walk down to the bottom of the 
 ! flag h3.done
 ! unlock dreamsea
 ! chapter 16
-! sound relight
 nan(happy): The end! Every single story in the vale, tucked up with an ending. Do you hear that? That's the sound of a thousand years of nobody sleeping, finally sleeping.
+! vision bedtime
 nan: The Fourth Hour's past the gate. First sleep. The Sea of Sleep, where everybody's dreams go swimming. You'll need a boat. You'll need Nell.
 nan: Off you go, dearie. And {sun}? Sleep tight. Mind the bedbugs. They're mostly metaphorical down here.
 sun(happy): Goodnight, Nan Hush!

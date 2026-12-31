@@ -29,6 +29,7 @@ import sagaprops
 import scenes
 import skies
 import standing
+import storypictures
 import ui
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -121,6 +122,7 @@ def check(sprites):
     need += ["p.%s.grey" % n for n in sagaprops.GREYED]
     for v in memories.VISIONS:
         need.append("vision." + v)
+    need += ["vision." + v for v in storypictures.LAYERS]
     need += ["card." + c for c in chapters.CARDS]
     return [n for n in need if n not in sprites]
 

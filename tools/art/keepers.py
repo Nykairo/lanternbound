@@ -231,9 +231,9 @@ def ink_wolf(pose):
     return p, 40, g
 
 
-DREAM = ramp("120e28", "201a44", "33276a", "4c3f92", "6f60ba", "a294dc")
+DREAM = ramp("06050e", "0d0b1a", "17142c", "242044", "3a3468", "5e5896")
 SILVER = ramp("4a4e70", "7a80a4", "a8b0d0", "d6dcf0", "ffffff")
-SKY = ramp("0b0a22", "18164a", "2a2874", "4a46a8", "8a86e0")
+SKY = ramp("05040e", "0e0b22", "1b173c", "302a60", "544c92")
 
 
 def starry(p, x0, y0, x1, y1, n, seed, colour, only):
@@ -246,9 +246,9 @@ def starry(p, x0, y0, x1, y1, n, seed, colour, only):
 
 
 def night_mare(pose):
-    """It gallops through dreams. The mane and the tail are pieces of the sky it runs under."""
-    c = Clay(100, 80)
-    g = 75
+    """A tall black horse with no face at all, only a mane of moving shadow. Where it treads there is a hole in the light."""
+    c = Clay(104, 90)
+    g = 85
     act, wind = pose == "act", pose == "wind"
     s = 1.1
     (nx, ny), (tx, ty) = beast(c, DREAM, pose, 42 - (3 if wind else 0), g, s, legs=27, reach=3 if act else 0, crouch=1 if act else 0,
@@ -276,21 +276,21 @@ def night_mare(pose):
         c.limb([(tx + 3, ty, 2.6), (tx - 5, ty - 2 + k * 2 - blow, 3.0), (tx - 12, ty + 5 + k * 3 - blow * 1.6, 2.6), (tx - 17 - k % 2 * 3, ty + 13 + k * 3 - blow * 2.4, 0.6)],
                SKY, z=-6 + k * 0.6, mid=2.3 + (k % 2) * 0.6, part=230 + k)
     p = c.done(rgba("7a6cc4"))
-    ex, ey = int(hx + 1), int(hy + 1)
-    p.rect(ex, ey, 3, 2, rgba("ff9ad8"))
-    p.set(ex + 1, ey, W)
-    p.hline(ex - 1, ex + 2, ey - 1, DREAM[0])
-    p.set(int(hx + 11), int(hy + 8 - (3 if act else 0)), DREAM[0])
+    # where a face would be there is only a sheen, like on wet slate
+    for k in range(4):
+        q = p.get(int(hx + 1 + k * 2), int(hy + k))
+        if q[3]:
+            p.set(int(hx + 1 + k * 2), int(hy + k), mix(q, rgba("8a84c0"), 0.4))
     if act or wind:
-        for k in range(4):
-            p.set(int(hx + 14 + k * 2), int(hy + 9 - (3 if act else 0) - k % 2), rgba("f8b8e8", 210 - k * 40))
+        for k in range(6):
+            p.set(int(hx + 13 + k * 2), int(hy + 9 - (3 if act else 0) - k % 2), rgba("1a1636", 230 - k * 34))
     sky = set()
     for r in (SKY,):
         for i in range(len(r) - 1):
             for q in range(3):
                 sky.add(mix(r[i], r[i + 1], q / 2.0))
-    starry(p, 0, 0, c.w, c.h, 240, 11, rgba("ffe9a0"), sky)
-    starry(p, 0, 0, c.w, c.h, 120, 31, W, sky)
+    starry(p, 0, 0, c.w, c.h, 60, 11, rgba("8c86d0"), sky)
+    starry(p, 0, 0, c.w, c.h, 40, 31, rgba("c8c4f0"), sky)
     # dreams that come loose and drift off
     up = {0: 0, 1: 1, 2: 2, 3: 3}.get(pose, 2)
     for (bx, by, r) in ((nx - 20, ny - 21 - up, 3.0), (nx - 32, ny - 27 - up * 0.6, 2.2), (nx - 11, ny - 31 - up * 0.8, 1.7)):
@@ -831,9 +831,11 @@ def qorrath(pose):
     p = c.done(rgba("140810"))
     for side in (-1, 1):
         x, y = int(hx + side * 6.5 - 1.5), int(hy)
-        p.hline(x - (side < 0), x + 2 + (side > 0), y, MAGMA[5])
-        p.hline(x, x + 2, y + 1, rgba("ffffff") if act else rgba("fff2b8"))
-        p.set(x + 1, y + 1, rgba("7a1408"))
+        # like two setting suns
+        p.hline(x - 1, x + 3, y, rgba("ff8a2c"))
+        p.hline(x - 1, x + 3, y + 1, rgba("ffffff") if act else rgba("ffe07a"))
+        p.hline(x, x + 2, y - 1, rgba("ffc050"))
+        p.hline(x, x + 2, y + 2, rgba("ff6a20"))
         p.set(int(hx + side * 3), int(hy + 5), MAGMA[0])
         p.set(int(hx + side * 3), int(hy + 4), MAGMA[1])
     for k in range(-3, 4):
@@ -842,6 +844,19 @@ def qorrath(pose):
         n = 3 if abs(k) == 2 else 2
         for q in range(n):
             p.set(x, y + q, P.BONE[4] if q < n - 1 else P.BONE[3])
+    # a crown, and nobody has ever dared to ask who gave it to him
+    for k in range(-5, 6):
+        n = [15, 9, 13, 8, 11, 6][abs(k)] + (seq + k) % 3 + (5 if act else 3 if wind else 0)
+        x = hx + k * 1.9
+        for r in range(int(n)):
+            t = r / n
+            w = (1 - t) * 1.7
+            sway2 = math.sin(r * 0.5 + k + seq * 1.6) * t * 1.6
+            for z in range(int(-w), int(w) + 1):
+                col = MAGMA[5] if t < 0.35 else MAGMA[4] if t < 0.65 else MAGMA[3]
+                yy = int(hy - 6.5 + abs(k) * 0.45 - r)
+                if p.get(int(x + z + sway2), yy)[3] == 0 or t < 0.3:
+                    p.set(int(x + z + sway2), yy, col)
     # cracks where the heat shows through, and sparks
     for i in range(42):
         x, y = int(cx - 30 + hash2(i, 5, 61) * 60), int(hy + 14 + hash2(i, 9, 61) * (g - hy - 20))
@@ -1120,55 +1135,95 @@ def prism_heart(pose):
 RIME = ramp("2c4c70", "4f7fa8", "86b6d8", "bcdef2", "e6f6ff", "ffffff")
 
 
+def flake(p, x, y, r, colour, core):
+    """A snow crystal with six arms."""
+    for k in range(6):
+        a = k * math.pi / 3 + math.pi / 6
+        for q in range(1, int(r) + 1):
+            xx, yy = x + math.cos(a) * q, y + math.sin(a) * q
+            p.set(int(round(xx)), int(round(yy)), colour)
+            if q == int(r * 0.6):
+                for d in (-0.9, 0.9):
+                    p.set(int(round(xx + math.cos(a + d) * 1.6)), int(round(yy + math.sin(a + d) * 1.6)), colour)
+    p.set(int(round(x)), int(round(y)), core)
+
+
 def hoarwing(pose):
-    """The coldest hour, with wings. Everything under them goes quiet and white."""
+    """A moth as big as a barn, white as frost. You can see the stars through its wings, all in the wrong places."""
     c = Clay(154, 104)
     cx, g = 77, 96
     act, wind = pose == "act", pose == "wind"
     b = breath(pose)
-    beat = {0: 0.0, 1: 0.16, 2: 0.34, 3: 0.18}.get(pose, 0.62 if act else -0.7)
-    hy = 27 - b * 1.6 + (5 if act else -1 if wind else 0)
-    # a tail of icicles
-    for k in range(7):
-        a = 1.57 + (k - 3) * 0.17
-        n = 25 + (3 - abs(k - 3)) * 3
-        c.limb([(cx + (k - 3) * 1.6, hy + 40, 2.4), (cx + (k - 3) * 1.8 + math.cos(a) * n * 0.6, hy + 40 + n * 0.6, 2.0), (cx + (k - 3) * 2 + math.cos(a) * n, hy + 40 + n, 0.5)], RIME, z=-4 - abs(k - 3) * 0.4,
-               mid=2.2 + (k % 2) * 0.7)
-    for side in (-1, 1):
-        wing(c, (cx + side * 8, hy + 16), -0.42 + beat, 45, side, 10, RIME, -8, droop=1.25, mid=2.7, part=700 + (side > 0) * 200)
-    # talons tucked up, or out in front
-    for side in (-1, 1):
-        x, y = cx + side * 5, hy + 42
-        c.limb([(x, y - 4, 3.6), (x + side * 1.5, y + 4, 2.0)], RIME, z=8, mid=2.6)
-        for k in (-1, 0, 1):
-            d = 6 if act else 3.5
-            c.limb([(x + side * 1.5, y + 4, 1.2), (x + side * 1.5 + k * 2.6, y + 4 + d, 0.6)], ramp("27304a", "46557a", "7a8cb4"), z=11, mid=1.6)
-    # a breast like fresh snow with a dark throat
-    c.ball(cx, hy + 27, 13, 18.5, RIME, z=2, mid=3.1, look=both(scales(0.75, 5, 4, 71), rough(0.35, 4, 72)))
-    c.ball(cx, hy + 11, 9.6, 8.5, RIME, z=6, mid=3.0, look=fur(1.57, 0.8, 73, long=5))
-    c.ball(cx, hy, 10.4, 9.2, RIME, z=14, mid=3.3, look=rough(0.3, 3, 74))
-    for side in (-1, 1):
-        # a hard brow, and discs round the eyes
-        c.ball(cx + side * 4.6, hy + 0.5, 4.4, 4.2, RIME, z=22, rz=1.5, mid=3.9, look=lambda x, y, s=side: np.where(np.hypot(x - cx - s * 4.6, y - hy - 0.5) > 3.4, -1.0, 0))
-        c.limb([(cx + side * 9, hy - 6, 1.6), (cx + side * 1.6, hy - 1.6, 1.4)], RIME, z=26, mid=2.4)
-    for k in range(7):
-        t = k / 6.0 - 0.5
-        spike(c, cx + t * 13, hy - 6.5 + abs(t) * 4, t * 13, -9 - (1 - abs(t) * 2) * 6 - (2 if wind else 0), 1.9, FROST, z=12, mid=2.8 + (k % 2) * 0.8)
-    beak = 3.5 if act else 0
-    c.slab([(cx - 2.6, hy + 1.5), (cx + 2.6, hy + 1.5), (cx + 0.4, hy + 9)], ramp("27304a", "46557a", "7a8cb4", "b0c0dc"), z=28, mid=2.2, across=1.6)
-    if beak:
-        c.slab([(cx - 2, hy + 7), (cx + 2, hy + 7), (cx + 0.3, hy + 9 + beak)], ramp("27304a", "46557a", "7a8cb4"), z=27, mid=1.0)
-    p = c.done(rgba("1a2c48"))
-    for side in (-1, 1):
-        x, y = int(cx + side * 4.6 - 1), int(hy)
-        p.rect(x, y, 3, 3, rgba("0e2038"))
-        p.rect(x, y, 2, 2, rgba("5ad0ff") if not act else W)
-        p.set(x, y, W)
-    # rime falling off the wings
+    beat = {0: 0.0, 1: 0.12, 2: 0.24, 3: 0.12}.get(pose, 0.42 if act else -0.24)
     seq = pose if isinstance(pose, int) else 2
-    for i in range(16):
-        x = cx - 60 + (i * 47) % 121
-        y = hy + 22 + (i * 29 + seq * 7) % 44
+    hy = 30 - b * 1.6 + (5 if act else 5 if wind else 0)
+    root = hy + 16
+
+    def pane(x, y):
+        # leaded like a window: ribs from the shoulder outwards, and a bar across them now and then
+        r = np.hypot(x - cx, y - root)
+        a = np.arctan2(y - root, np.abs(x - cx))
+        ribs = np.abs(((a * 5.2 + 40) % 1) - 0.5) * r / 5.2 < 0.55
+        bars = np.abs((r + 4 * np.sin(a * 9)) % 15 - 7) < 0.7
+        return np.where(ribs, -1.5, np.where(bars & (r > 18), -0.9, 0)) + np.where(np.sin((x + y) * 0.22 + a * 2) > 0.72, 0.8, 0) + rough(0.35, 7, 71)(x, y)
+
+    spots = []
+    for side in (-1, 1):
+        def lobe(a, n, wide, z, mid, part, at):
+            x1, y1 = cx + side * math.cos(a) * n, root + math.sin(a) * n
+            c.ball((cx + side * 5 + x1) / 2, (root + y1) / 2, n * 0.55, wide, RIME, z=z, rz=3, turn=math.atan2(y1 - root, x1 - cx - side * 5), mid=mid, gain=1.7, look=pane, part=part)
+            spots.append((cx + side * math.cos(a) * n * at, root + math.sin(a) * n * at))
+        lobe(0.66 + beat * 0.7, 52, 15, -14, 2.5, 780 + side, 0.66)
+        lobe(-0.30 + beat, 71, 19, -10, 3.1, 790 + side, 0.66)
+        lobe(-0.86 + beat * 0.8, 50, 12, -12, 2.8, 800 + side, 0.7)
+        # ice hanging off the edge of the lower wing
+        low = 0.66 + beat * 0.7
+        ex, ey = cx + side * (5 + math.cos(low) * 52) / 2, root + math.sin(low) * 26
+        for k in range(6):
+            t = -0.15 + k * 0.3
+            u, v = 28.6 * math.cos(t), 15 * math.sin(t)
+            x, y = ex + side * (u * math.cos(low) - v * math.sin(low)), ey + u * math.sin(low) + v * math.cos(low)
+            c.limb([(x - side * 1.4, y - 3, 1.9), (x - side * 0.6, y + 4 + (k % 2) * 4, 0.5)], FROST, z=-9, mid=2.8 + (k % 2) * 0.7)
+        # legs tucked up, or let down to land on somebody
+        for k in range(3):
+            x, y = cx + side * (4 + k), hy + 20 + k * 6
+            d = 7 if act else 3
+            c.limb([(x, y, 1.3), (x + side * (6 + k), y + 3, 1.0), (x + side * (5 + k * 1.5), y + 5 + d, 0.6)], ramp("27304a", "46557a", "7a8cb4"), z=3, mid=1.9)
+        # feathers for feelers
+        fx, fy = cx + side * 4, hy - 7
+        tip = (cx + side * (19 + b), hy - 21 - (3 if wind else 0) + (5 if act else 0))
+        c.limb([(fx, fy, 1.1), ((fx + tip[0]) / 2 + side * 1.5, (fy + tip[1]) / 2 - 4, 1.0), tip + (0.6,)], RIME, z=22, mid=2.2)
+        for k in range(8):
+            t = 0.22 + k * 0.1
+            x = fx + (tip[0] - fx) * t + side * 1.5 * math.sin(t * math.pi)
+            y = fy + (tip[1] - fy) * t - 4 * math.sin(t * math.pi)
+            n = 6.4 * math.sin(min(1, t + 0.12) * math.pi) + 1
+            c.limb([(x, y, 0.8), (x + side * n * 0.3, y - n, 0.5)], RIME, z=21, mid=4.0)
+            c.limb([(x, y, 0.8), (x + side * n * 0.8, y + n * 0.7, 0.5)], RIME, z=21, mid=3.4)
+    # a long soft body with rings on it
+    c.limb([(cx, hy + 16, 8.4), (cx, hy + 32, 7.6), (cx, hy + 52 - b, 3.0)], RIME, z=2, mid=3.0, look=both(plates(0.8, 5), fur(1.57, 0.5, 73, long=4)))
+    c.ball(cx, hy + 15, 11.5, 10, RIME, z=6, mid=3.4, look=fur(1.57, 1.1, 74, long=6))
+    # the ruff, thick as a snowdrift
+    for k in range(9):
+        a = math.pi * (0.06 + 0.11 * k)
+        c.ball(cx + math.cos(a) * 9.6, hy + 7 + math.sin(a) * 4.4, 4.2, 4.6, RIME, z=12, mid=3.9, look=fur(a, 0.9, 75 + k, long=4))
+    c.ball(cx, hy, 8.0, 7.2, RIME, z=17, mid=3.5, look=fur(1.57, 0.5, 76, long=3))
+    for side in (-1, 1):
+        c.ball(cx + side * 5.2, hy + 0.6, 3.5, 4.0, ramp("060c1c", "101e3c", "1e3a68", "3c74ac"), z=24, mid=1.5, gain=2.6, shine=1.2)
+    p = c.done(rgba("1a2c48"))
+    for i, (x, y) in enumerate(spots):
+        if p.get(int(x), int(y))[3]:
+            flake(p, x, y, 8 if i % 3 == 1 else 5, W, rgba("5ad0ff"))
+    for side in (-1, 1):
+        x, y = int(cx + side * 5.2), int(hy)
+        p.rect(x - 1, y - 1, 2, 2, W if not act else rgba("5ad0ff"))
+        p.set(x + 1, y + 2, rgba("7ad8ff"))
+    if act:
+        p.ellipse(cx, hy + 6, 2, 1.6, rgba("0e2038"))
+    # every scale on it is a snowflake, and it never quite stops losing them
+    for i in range(18):
+        x = cx - 62 + (i * 47) % 125
+        y = hy + 14 + (i * 29 + seq * 7) % 52
         if p.get(int(x), int(y))[3] == 0:
             p.set(int(x), int(y), rgba("e6f6ff", 220))
             if i % 3 == 0:
@@ -1181,44 +1236,76 @@ VEIL = ramp("4e485e", "7a7390", "a59fbc", "cdc8e0", "ebe7f8", "ffffff")
 
 
 def the_hush(pose):
-    """The silence before dawn. The notes round its head are the ones it took away."""
-    c = Clay(92, 108)
-    cx, g = 46, 101
+    """A white owl with no beak at all, only a smooth face like a mask. The notes round its head are the ones it took."""
+    c = Clay(150, 116)
+    cx, g = 75, 108
     act, wind = pose == "act", pose == "wind"
     b = breath(pose)
-    hy = 31 - b * 1.2 + (3 if act else -2 if wind else 0)
-    # robes down to a hem that is only mist
-    c.cloth([(hy + 11, cx - 9, cx + 9), (hy + 24, cx - 11, cx + 11), (hy + 44, cx - 15, cx + 15), (g, cx - 23 - b, cx + 23 + b)], VEIL, folds=8, deep=0.9, sway=0.3 + b * 0.4, mid=2.6,
-            hem=ragged(17, 11, 2.2))
-    # a stole with a stave on it, and no notes
-    c.cloth([(hy + 12, cx - 4, cx + 4), (hy + 62, cx - 6, cx + 6)], VEIL, z=8, mid=3.6, gain=1.2,
-            look=lambda x, y: np.where((np.floor(y - hy) % 14 < 9) & (np.floor(y - hy) % 14 % 2 == 0), -1.5, 0))
-    # the veil over head and shoulders
-    c.cloth([(hy - 7, cx - 6, cx + 6), (hy - 1, cx - 9.5, cx + 9.5), (hy + 9, cx - 11, cx + 11), (hy + 17, cx - 17, cx + 17), (hy + 27 + b, cx - 19 - b * 0.5, cx + 19 + b * 0.5)], VEIL, z=6, mid=3.1, folds=6, deep=0.6,
-            phase=1.0, hem=ragged(21, 4, 3))
-    c.ball(cx, hy - 3, 9.6, 9.6, VEIL, z=12, mid=3.4)
-    c.ball(cx, hy + 1.5, 6.6, 8.2, ramp("8d86a4", "bbb4cf", "dcd7ea", "f4f1fc", "ffffff"), z=17, mid=2.7, gain=1.7)
-    # sleeves: a finger to where the lips would be; the other hand asks for more quiet
-    c.limb([(cx + 13, hy + 18, 5), (cx + 16, hy + 27, 5.4), (cx + 7, hy + 20, 3.4), (cx + 4, hy + 16, 2.4)], VEIL, z=22, mid=3.0)
-    c.limb([(cx + 3.6, hy + 15, 1.9), (cx + 1.2, hy + 10, 1.0), (cx + 0.6, hy + 6, 0.8)], ramp("8d86a4", "bbb4cf", "dcd7ea", "f4f1fc", "ffffff"), z=30, mid=3.2)
-    ha = (cx - 27, hy + 10) if act else (cx - 20, hy + 40) if wind else (cx - 22, hy + 31 + b)
-    c.limb([(cx - 13, hy + 18, 5), (cx - 19, (hy + 20 + ha[1]) / 2 + 3, 5.6), (ha[0] + 2, ha[1], 4.4)], VEIL, z=20, mid=3.1)
-    for k in range(4):
-        a = (-2.2 if act else 2.2) + k * 0.28 * (1 if act else -1)
-        c.limb([(ha[0], ha[1], 1.5), (ha[0] + math.cos(a) * 6.5, ha[1] + math.sin(a) * 6.5, 0.7)], ramp("8d86a4", "bbb4cf", "dcd7ea", "f4f1fc", "ffffff"), z=26, mid=3.0)
+    beat = {0: 0.0, 1: 0.14, 2: 0.3, 3: 0.16}.get(pose, 0.55 if act else -0.42)
+    hy = 41 - b * 1.6 + (5 if act else 1 if wind else 0)
+    mask = ramp("a8a2be", "cfcadf", "e8e5f2", "f8f7fd", "ffffff")
+    # a fan of a tail, feathered into nothing
+    for k in range(9):
+        a = 1.57 + (k - 4) * 0.15
+        n = 27 - abs(k - 4) * 1.6
+        x = cx - (k - 4) * 1.5
+        c.limb([(x, hy + 34, 2.8), (x + math.cos(a) * n * 0.55, hy + 34 + n * 0.55, 3.2), (x + math.cos(a) * n, hy + 34 + n, 1.2)], VEIL, z=-6 - abs(k - 4) * 0.4,
+               mid=2.0 + (k % 2) * 0.8, part=600 + k)
+    # broad round wings, like a hand held up for quiet
+    for side in (-1, 1):
+        up = -0.42 + beat * 1.25
+        x0, y0 = cx + side * 9, hy + 15
+        ex, ey = x0 + side * math.cos(up) * 21, y0 + math.sin(up) * 21
+        a2 = up + 0.42
+        wx, wy = ex + side * math.cos(a2) * 15, ey + math.sin(a2) * 15
+        for row, (long, wide, mid, z) in enumerate(((1.0, 3.2, 2.0, -9), (0.62, 3.0, 2.7, -5), (0.34, 2.8, 3.3, -2))):
+            for k in range(11):
+                t = k / 10.0
+                if t < 0.55:
+                    x, y = x0 + (ex - x0) * t / 0.55, y0 + (ey - y0) * t / 0.55
+                else:
+                    x, y = ex + (wx - ex) * (t - 0.55) / 0.45, ey + (wy - ey) * (t - 0.55) / 0.45
+                a = up * (0.35 + 0.65 * t) + 1.5 * (1 - t) ** 0.8 + 0.22 * t
+                n = (21 + 11 * math.sin(t * 2.3)) * long
+                c.limb([(x, y, wide * 0.8), (x + side * math.cos(a) * n * 0.6, y + math.sin(a) * n * 0.6, wide), (x + side * math.cos(a) * n, y + math.sin(a) * n, wide * 0.45)], VEIL,
+                       z=z + t * 1.6, mid=mid + (k % 2) * 0.55, part=700 + (side > 0) * 100 + row * 20 + k)
+        c.limb([(x0, y0, 4.8), (ex, ey, 3.2), (wx, wy, 1.8)], VEIL, z=0, mid=3.2, part=690 + side, look=fur(1.2, 0.8, 75, long=5))
+    # soft all the way down: nothing on it could rustle
+    down = VEIL[1:] + [rgba("ffffff")]
+    c.ball(cx, hy + 25, 14.5, 18, down, z=2, mid=2.4, look=both(scales(0.5, 5, 5, 71), rough(0.3, 5, 72)))
+    c.ball(cx, hy + 12, 14.5, 10, down, z=5, mid=2.6, look=fur(1.57, 0.6, 73, long=6))
+    c.ball(cx, hy - 1, 15.5, 13, down, z=8, rz=9, mid=2.6, look=rough(0.25, 4, 74))
+    # the mask: two halves that meet in the middle, like a heart, and nothing under them
+    for side in (-1, 1):
+        c.ball(cx + side * 5.4, hy - 1.6, 7.6, 8.4, VEIL, z=16, rz=4, turn=side * 0.25, mid=1.3, gain=0.8, part=639)
+        c.ball(cx + side * 5.2, hy - 1.4, 6.4, 7.2, mask, z=20, rz=3, turn=side * 0.25, mid=3.0, gain=0.9, part=640)
+    c.ball(cx, hy + 4.4, 7.4, 7.0, VEIL, z=16, rz=4, mid=1.3, gain=0.8, part=639)
+    c.ball(cx, hy + 3.8, 6.2, 6.0, mask, z=20, rz=3, mid=2.9, gain=0.9, part=640)
+    for side in (-1, 1):
+        x, y = cx + side * 5, hy + 40
+        c.limb([(x, y - 4, 3.4), (x + side * 1.2, y + 3, 1.8)], VEIL, z=8, mid=2.4)
+        for k in (-1, 0, 1):
+            c.limb([(x + side * 1.2, y + 3, 1.0), (x + side * 1.2 + k * 2.4, y + 3 + (6 if act else 3), 0.5)], mask, z=10, mid=1.2)
     p = c.done(rgba("2e2a3e"))
     for side in (-1, 1):
-        x = int(cx + side * 3.2 - 1)
-        p.hline(x - 1, x + 1, int(hy + 1), VEIL[0])
-        p.set(x - side - (1 if side > 0 else -1) * 0, int(hy + 2), VEIL[1])
+        x, y = int(cx + side * 5 - 0.5), int(hy - 1)
         if act:
-            p.hline(x - 1, x + 1, int(hy), rgba("1b1426"))
-            p.hline(x - 1, x + 1, int(hy + 1), rgba("1b1426"))
+            p.ellipse(x + 0.5, y + 0.5, 2.6, 2.8, rgba("2a2438"))
+            p.set(x, y, rgba("ffffff"))
+        elif pose == 3:
+            p.hline(x - 1, x + 2, y + 1, VEIL[1])
+        else:
+            p.rect(x - 1, y - 1, 3, 3, rgba("2a2438"))
+            p.set(x - 1, y - 1, VEIL[2])
+            p.set(x + 1, y + 1, VEIL[2])
+            p.set(x - 1, y + 1, VEIL[2])
+    p.vline(int(cx), int(hy - 5), int(hy + 4), mask[1])
+    p.set(int(cx), int(hy + 5), mask[1])
     # notes in a ring, each struck through
     turn = (pose if isinstance(pose, int) else 1.5) * 0.06
     for k in range(9):
         a = -math.pi * 0.98 + k * math.pi * 0.96 / 8 + turn
-        x, y = int(round(cx + math.cos(a) * 27)), int(round(hy + 3 + math.sin(a) * 24))
+        x, y = int(round(cx + math.cos(a) * 30)), int(round(hy + 2 + math.sin(a) * 25))
         p.vline(x + 1, y - 5, y, VEIL[4])
         p.rect(x - 1, y - 1, 3, 2, VEIL[4])
         if k % 2:
@@ -1826,104 +1913,108 @@ WARDROBE = ramp("2a1614", "482620", "6e3c2a", "96573a", "c07c52", "e2a878")
 VELVET = ramp("2a0c1e", "4e1630", "7c2444", "a83c5c")
 
 
+TIN = ramp("2c3446", "4a566e", "74829c", "a6b2c6", "d6deea", "ffffff")
+
+
 def lot_thirteen(pose):
-    """Nobody ever bid on it. It has decided to take that personally."""
-    c = Clay(108, 104)
-    cx, g = 50, 98
+    """A music box as tall as a wardrobe, with a little tin knight on top. Nobody ever bid on it. It has decided to take that personally."""
+    c = Clay(112, 122)
+    cx, g = 52, 116
     act, wind = pose == "act", pose == "wind"
     b = breath(pose)
     seq = pose if isinstance(pose, int) else 2
     lean = {0: -0.4, 1: 0.2, 2: 0.6, 3: 0.2}.get(pose, 0)
-    top = g - 78
+    top = g - 74
+
     def grain(x, y):
         return (noise(x * 1.9, y * 0.28, 2.6, 141) - 0.5) * 1.5 + (noise(x, y, 7, 142) - 0.5) * 0.5
     # claw feet
     for side in (-1, 1):
-        c.limb([(cx + side * 22, g - 8, 4), (cx + side * 24, g - 3, 3.6)], WARDROBE, z=2, mid=2.6)
+        c.limb([(cx + side * 24, g - 8, 4), (cx + side * 26, g - 3, 3.6)], WARDROBE, z=2, mid=2.6)
         for k in (-1, 0, 1):
-            c.ball(cx + side * 24 + k * 2.6, g - 1.6, 1.9, 1.7, P.GOLD, z=6, mid=2.4)
-    # inside: velvet, coats that are not coats, and a dark that goes back too far
-    c.slab([(cx - 23, top + 12), (cx + 23, top + 12), (cx + 23, g - 10), (cx - 23, g - 10)], VELVET, z=-6, mid=0.7, down=-0.9, look=lambda x, y: np.where(np.floor(x) % 7 < 2, -0.7, 0))
-    # the carcass
+            c.ball(cx + side * 26 + k * 2.6, g - 1.6, 1.9, 1.7, P.GOLD, z=6, mid=2.4)
+    # the case, broad at the bottom, with a brass edge to every side of it
+    c.slab([(cx - 27, top + 8), (cx + 27, top + 8), (cx + 29, g - 6), (cx - 29, g - 6)], WARDROBE, z=6, mid=2.7, across=1.4, bevel=0.7, look=grain)
     for side in (-1, 1):
-        c.slab([(cx + side * 28, top + 9), (cx + side * 22, top + 9), (cx + side * 22, g - 7), (cx + side * 28, g - 7)], WARDROBE, z=6, mid=2.9 if side < 0 else 2.0, across=0.8, bevel=0.6, look=grain)
-    c.slab([(cx - 29, g - 13), (cx + 29, g - 13), (cx + 30, g - 5), (cx - 30, g - 5)], WARDROBE, z=8, mid=2.7, across=1.2, bevel=0.8, look=grain)
-    # doors on creaking hinges
-    swing = 0.36 if act else 0.93 if wind else 0.97 - 0.04 * b
-    for side in (-1, 1):
-        inner = cx + side * (23 - 22.6 * swing)
-        drop = (1 - swing) * 7
-        q = [(cx + side * 23, top + 12), (inner, top + 12 + drop), (inner, g - 13 + drop), (cx + side * 23, g - 13)]
-        c.slab(q, WARDROBE, z=10, mid=3.0 if side < 0 else 2.6, across=0.9, bevel=0.7, look=grain)
-        for (v0, v1) in ((0.07, 0.40), (0.47, 0.93)):
-            def at(u, v, side=side, inner=inner, drop=drop):
-                x = cx + side * 23 + (inner - cx - side * 23) * u
-                y0 = top + 12 + drop * u
-                return x, y0 + (g - 13 - top - 12) * v
-            c.slab([at(0.16, v0), at(0.84, v0), at(0.84, v1), at(0.16, v1)], WARDROBE, z=11, mid=2.2 if side < 0 else 1.8, across=0.7, down=-0.5, bevel=-0.9, look=grain)
-        x, y = at(0.9, 0.5)
-        c.ball(x, y, 1.9, 1.9, P.GOLD, z=14, mid=2.8)
-    # a cornice with a carved crest
-    c.slab([(cx - 31, top + 5), (cx + 31, top + 5), (cx + 28, top + 12), (cx - 28, top + 12)], WARDROBE, z=12, mid=3.2, across=1.3, bevel=0.8, look=grain)
-    c.slab([(cx - 33, top + 1), (cx + 33, top + 1), (cx + 32, top + 5), (cx - 32, top + 5)], WARDROBE, z=13, mid=3.7, across=1.3, bevel=0.6, look=grain)
-    for side in (-1, 1):
-        c.limb([(cx + side * 3 + math.cos(t * 0.75) * side * (8 - t * 0.7) + side * 9, top - 3 - math.sin(t * 0.75) * (6.5 - t * 0.6), 2.0 - t * 0.12) for t in range(9)], WARDROBE, z=12, mid=3.4, part=760 + side)
-        c.limb([(cx + side * 30, top, 2.4), (cx + side * 30, top - 7, 2.6), (cx + side * 30, top - 11, 0.8)], P.GOLD, z=12, mid=2.5)
-    c.ball(cx, top - 4, 6.5, 6.5, WARDROBE, z=14, mid=3.2)
-    c.ball(cx, top - 4, 4.4, 4.4, P.GOLD, z=20, rz=1, mid=2.4)
-    # arms: coat sleeves with nobody in them
-    if act:
-        for side in (-1, 1):
-            c.limb([(cx + side * 9, top + 34, 5), (cx + side * 26, top + 40, 5.4), (cx + side * 36, top + 54, 4.6)], VELVET if side < 0 else ramp("16243a", "24405e", "3c6488", "6a98b8"), z=20, mid=1.9, look=fur(0.4, 0.5, 143))
-            for k in range(4):
-                a = 1.2 + (k - 1.5) * 0.4 - side * 0.2
-                c.limb([(cx + side * 37, top + 57, 1.7), (cx + side * 37 + math.cos(a) * 8, top + 57 + math.sin(a) * 8, 0.7)], ramp("c8c0d0", "f0ecf6", "ffffff"), z=22, mid=1.2)
-    # the ticket
-    tx, ty = cx + 35 + lean, top + 44 + (4 if act else 0)
-    c.slab([(tx - 2, ty - 6), (tx + 13, ty - 6), (tx + 13, ty + 6), (tx - 2, ty + 6), (tx - 6, ty)], ramp("8a6e48", "d2b886", "f2e2b8", "fff8e0"), z=26, mid=2.3, across=0.6, bevel=0.5)
-    p = c.done()
+        c.limb([(cx + side * 27, top + 8, 1.6), (cx + side * 29, g - 6, 1.6)], OLDGOLD, z=9, mid=2.6 if side < 0 else 1.9)
+        for y in (top + 9, g - 9):
+            c.ball(cx + side * (27 if y < g - 20 else 28.6), y, 3.2, 3.2, OLDGOLD, z=11, mid=2.9)
+    # a round window with the works behind it
+    wy = top + 31
+    c.ball(cx, wy, 20.5, 20.5, OLDGOLD, z=8, rz=3, mid=2.9, gain=2.4)
+    c.ball(cx, wy, 17.5, 17.5, [rgba("140812"), rgba("2a1020"), rgba("42182c")], z=13, rz=1, mid=0.9, gain=0.5)
+    turn = seq * 0.7
+    c.limb([(cx - 14, wy - 3, 6.4), (cx + 14, wy - 3, 6.4)], OLDGOLD, z=12, mid=2.7, gain=2.8, look=lambda x, y: np.where((np.floor(x * 0.8) * 7 + np.floor(y * 0.7 + turn * 4) * 5) % 11 == 0, 1.8, 0) + np.where(np.floor(x) % 9 == 0, -0.5, 0))
+    # the comb, one tooth to a note; when it sings the teeth go up like a row of teeth
     for k in range(13):
-        t = k / 12.0
-        p.set(int(cx + 21 + (tx - 5 - cx - 21) * t), int(top + 38 + (ty - top - 38) * t + 4 * math.sin(t * math.pi)), rgba("e6d6a8"))
-    X, Y = int(tx), int(ty - 3)
-    for (dx, dy) in ((1, 1), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (1, 6), (2, 6), (3, 6)):
+        x = cx - 13.2 + k * 2.2
+        n = 6 + (3 if act and k % 2 else 0) - abs(k - 6) * 0.35 + (1.6 if (k + seq) % 4 == 0 else 0)
+        c.slab([(x - 0.8, wy + 14 - n), (x + 0.8, wy + 14 - n), (x + 0.8, wy + 14.5), (x - 0.8, wy + 14.5)], TIN, z=20, mid=3.4 - (k % 2) * 0.9)
+    # a drawer at the bottom, with the number on it
+    c.slab([(cx - 19, g - 20), (cx + 19, g - 20), (cx + 19, g - 10), (cx - 19, g - 10)], WARDROBE, z=8, mid=3.1, across=0.8, bevel=0.8, look=grain)
+    c.ball(cx - 11, g - 15, 1.8, 1.8, P.GOLD, z=14, mid=2.9)
+    c.ball(cx + 11, g - 15, 1.8, 1.8, P.GOLD, z=14, mid=2.9)
+    c.slab([(cx - 6, g - 18.5), (cx + 6, g - 18.5), (cx + 6, g - 11.5), (cx - 6, g - 11.5)], ramp("8a6e48", "d2b886", "f2e2b8", "fff8e0"), z=12, mid=2.4)
+    # the key in its side turns by itself
+    kx, ky = cx + 34, top + 32
+    c.limb([(cx + 27, ky, 1.7), (kx, ky, 1.7)], OLDGOLD, z=4, mid=2.6)
+    wide = abs(math.cos(seq * 0.8 + (0.5 if act else 0))) * 7 + 1.4
+    for s2 in (-1, 1):
+        c.ball(kx + 4.5, ky + s2 * wide * 0.78, 4.4, wide * 0.62 + 1.2, OLDGOLD, z=6, rz=2, mid=3.2 if s2 < 0 else 2.4)
+    # the lid, and a stage for one
+    c.slab([(cx - 31, top + 3), (cx + 31, top + 3), (cx + 28, top + 10), (cx - 28, top + 10)], WARDROBE, z=12, mid=3.2, across=1.3, bevel=0.8, look=grain)
+    c.slab([(cx - 32, top - 1), (cx + 32, top - 1), (cx + 32, top + 3), (cx - 32, top + 3)], WARDROBE, z=13, mid=3.8, across=1.3, bevel=0.6, look=grain)
+    c.ball(cx, top - 1, 13, 3.6, OLDGOLD, z=14, rz=2, mid=3.2)
+    # the little tin knight
+    kn = top - 3 - (2 if act else 0) + (1 if wind else 0)
+    sway = lean * 1.4
+    for side in (-1, 1):
+        c.limb([(cx + side * 2.4, kn - 7, 2.0), (cx + side * 2.8, kn, 1.8)], TIN, z=16, mid=2.2)
+        c.ball(cx + side * 3.2, kn + 0.4, 2.2, 1.4, TIN, z=18, mid=2.0)
+    c.limb([(cx, kn - 9, 4.4), (cx + sway * 0.4, kn - 16, 5.0)], TIN, z=18, mid=2.9, shine=0.8)
+    c.ball(cx + sway * 0.6, kn - 24, 4.8, 5.0, TIN, z=20, mid=3.2, shine=0.8)
+    c.limb([(cx + sway * 0.6, kn - 29, 1.5), (cx + sway * 0.6 - 4, kn - 33, 1.4), (cx + sway * 0.6 - 7, kn - 31, 0.7)], ramp("5a1220", "9c2434", "d84a4c", "f88a78"), z=19, mid=2.6)
+    # his shield, and his sword: at his side, or up
+    c.ball(cx - 7 + sway * 0.4, kn - 12, 4.0, 4.8, ramp("5a1220", "9c2434", "d84a4c", "f88a78"), z=24, rz=2, mid=2.6)
+    sx, sy = cx + 6 + sway * 0.4, kn - 13
+    a = -1.9 if wind else -0.5 if act else -1.15
+    c.limb([(cx + 4.4, kn - 16, 2.0), (sx, sy, 1.7)], TIN, z=23, mid=2.8)
+    c.limb([(sx, sy, 1.0), (sx + math.cos(a) * 15, sy + math.sin(a) * 15, 0.8)], TIN, z=25, mid=4.4)
+    c.limb([(sx + math.cos(a) * 2 - 2.4 * math.sin(a), sy + math.sin(a) * 2 + 2.4 * math.cos(a), 0.9), (sx + math.cos(a) * 2 + 2.4 * math.sin(a), sy + math.sin(a) * 2 - 2.4 * math.cos(a), 0.9)], P.GOLD, z=26, mid=2.8)
+    p = c.done()
+    # the visor, with something alight behind it
+    x, y = int(cx + sway * 0.6), int(kn - 24)
+    p.hline(x - 3, x + 3, y, rgba("141a28"))
+    p.hline(x - 3, x + 3, y + 2, TIN[1])
+    p.set(x - 2, y, P.LANTERN[4] if not act else P.RED[4])
+    p.set(x + 2, y, P.LANTERN[4] if not act else P.RED[4])
+    # 13, on the ticket in the drawer
+    X, Y = int(cx - 4), int(g - 18)
+    for (dx, dy) in ((1, 1), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (1, 5), (2, 5), (3, 5)):
         p.set(X + dx, Y + dy, P.RED[2])
-    for (dx, dy) in ((6, 0), (7, 0), (8, 0), (9, 1), (9, 2), (7, 3), (8, 3), (9, 4), (9, 5), (6, 6), (7, 6), (8, 6)):
+    for (dx, dy) in ((5, 0), (6, 0), (7, 1), (6, 2), (7, 3), (7, 4), (5, 5), (6, 5)):
         p.set(X + dx, Y + dy, P.RED[2])
-    # what is in there
-    if act:
-        for (dx, dy, r) in ((-6, 21, 2.6), (6, 21, 2.6)):
-            p.ellipse(cx + dx, top + dy + 6, r + 1.2, r + 1, INK)
-            p.ellipse(cx + dx, top + dy + 6, r, r - 0.4, P.LANTERN[4])
-            p.set(int(cx + dx), int(top + dy + 6), INK)
-            p.set(int(cx + dx) - 1, int(top + dy + 5), W)
-        for k in range(17):
-            x = int(cx - 8 + k)
-            y = int(top + 41 + 5 * math.sin(k / 16.0 * math.pi))
-            p.set(x, y, P.BONE[4])
-            p.set(x, y + (2 if k % 2 else 1), P.BONE[4] if k % 2 else P.BONE[2])
-            p.set(x, y - 1, INK)
-    else:
-        gap = int(round(22.6 * (1 - swing) * 1.0))
-        x = int(cx)
-        for y in range(int(top + 13), int(g - 13)):
-            for dx in range(-max(1, gap), max(1, gap) + 1):
-                if abs(dx) <= gap or dx in (0,):
-                    p.set(x + dx, y, rgba("0c0510"))
-        if seq != 3:
-            p.set(x, int(top + 30), P.LANTERN[4])
-            p.set(x, int(top + 31), P.LANTERN[5])
-            p.set(x, int(top + 32), P.LANTERN[3])
-        if wind:
-            p.vline(x - 1, int(top + 29), int(top + 33), P.LANTERN[3])
-            p.vline(x + 1, int(top + 29), int(top + 33), P.LANTERN[3])
-    p.rect(int(cx) - 2, int(top - 6), 1, 5, P.GOLD[0])
-    p.rect(int(cx), int(top - 6), 3, 1, P.GOLD[0])
-    p.rect(int(cx) + 1, int(top - 4), 2, 1, P.GOLD[0])
-    p.rect(int(cx), int(top - 2), 3, 1, P.GOLD[0])
-    p.set(int(cx) + 2, int(top - 5), P.GOLD[0])
-    p.set(int(cx) + 2, int(top - 3), P.GOLD[0])
-    # dust it has collected
+    # the glass over the works, and the light in there when it plays
+    if act or wind:
+        for yy in range(-17, 18):
+            for xx in range(-17, 18):
+                d = math.hypot(xx, yy)
+                if d < 17 and (xx + yy) % 2 == 0:
+                    q = p.get(int(cx + xx), int(wy + yy))
+                    p.set(int(cx + xx), int(wy + yy), mix(q, P.LANTERN[4] if not act else P.RED[4], 0.34))
+    for k in range(9):
+        p.set(int(cx - 12 + k), int(wy - 5 - k), rgba("ffffff", 120))
+        p.set(int(cx - 11 + k), int(wy - 3 - k), rgba("ffffff", 60))
+    # a tune, coming out in bits
+    for k in range(3 if not act else 6):
+        t = (k * 0.37 + seq * 0.19) % 1
+        nx, ny = int(cx - 30 - t * 14 + (k % 3) * 34), int(top + 6 - t * 26 - k * 2)
+        c2 = (P.LANTERN[4], P.LANTERN[5], P.PINK[3])[k % 3]
+        if p.get(nx, ny)[3] == 0:
+            p.vline(nx + 1, ny - 4, ny, c2)
+            p.rect(nx - 1, ny, 2, 2, c2)
+            p.set(nx + 2, ny - 4, c2)
+    # dust, on its dust
     for i in range(9):
         x, y = cx - 36 + (i * 41) % 73, top - 8 + (i * 27 + seq * 3) % 60
         if p.get(int(x), int(y))[3] == 0:
@@ -1931,27 +2022,37 @@ def lot_thirteen(pose):
     return p, cx, g
 
 
-GULLET = ramp("25331a", "3d5426", "5e7a34", "88a048", "b4c870", "dcec9c")
-GUMS = ramp("3a0a1a", "6e1a30", "a8324a", "d8606c", "f49a96")
+GULLET = ramp("07060f", "0e0c1c", "17142c", "242042", "38325e", "5a5488")
+GUMS = ramp("1c0a18", "381426", "5c2438", "844050", "b0707a")
 
 
 def gulp(pose):
-    """The seventh hour is dinner time. It is mostly mouth, and the rest of it is waiting to be."""
-    c = Clay(124, 100)
-    cx, g = 62, 92
+    """Nothing but dark, with a mouth in it as wide as a table and teeth like grey stones. What it has just swallowed won't go out."""
+    c = Clay(124, 108)
+    cx, g = 62, 100
     act, wind = pose == "act", pose == "wind"
     b = breath(pose)
     seq = pose if isinstance(pose, int) else 2
     half = 45 + b * 0.8 - (3 if act else 0) + (2 if wind else 0)
     tall = 34 - b * 0.6 + (6 if act else -4 if wind else 0)
     cy = g - tall + 6
-    warts = both(rough(0.6, 6, 151), lambda x, y: np.where(noise(x, y, 4.5, 152) > 0.78, 0.9, 0))
+    warts = both(rough(0.5, 11, 151), rough(0.35, 5, 152))
     # it spreads over the floor
     c.ball(cx, g - 4, half + 5, 7, GULLET, z=-8, rz=4, mid=1.8, look=rough(0.6, 5, 153))
     for k in range(5):
         x = cx - half + 6 + k * (half * 2 - 12) / 4.0
         c.ball(x, g - 2 + (k % 2), 8, 4, GULLET, z=2, rz=3, mid=2.3, look=rough(0.5, 4, 154))
-    c.ball(cx, cy, half, tall, GULLET, z=0, rz=26, mid=2.8, gain=2.7, look=warts)
+    c.ball(cx, cy, half, tall, GULLET, z=0, rz=26, mid=2.4, gain=2.4, look=warts)
+    # its edges won't stay where they are: it billows, and it comes off in wisps
+    for k in range(13):
+        a = math.pi * 0.98 + k * math.pi * 1.04 / 12
+        n = 8.5 + 3.5 * hash2(k, 3, 157) + 0.9 * math.sin(seq * 1.6 + k * 1.9)
+        c.ball(cx + math.cos(a) * half * 0.9, cy + math.sin(a) * tall * 0.9, n * 1.15, n, GULLET, z=-4 + (k % 3) * 1.5, rz=n * 0.7, mid=1.7 + (k % 2) * 0.5, gain=2.0, look=rough(0.4, 5, 158), part=800 + k)
+    for k in range(6):
+        a = math.pi * 1.1 + k * math.pi * 0.8 / 5
+        x, y = cx + math.cos(a) * (half + 4), cy + math.sin(a) * (tall + 5)
+        bend = math.sin(seq * 1.57 + k * 2.1)
+        c.limb([(x, y + 3, 3.4), (x + math.cos(a) * 3 + bend * 1.5, y - 4, 2.6), (x + math.cos(a) * 5 - bend * 2.4, y - 10, 1.6), (x + math.cos(a) * 5 + bend * 2, y - 15, 0.5)], GULLET, z=-7, mid=2.1, part=830 + k)
     # folds of chin
     for k in range(2):
         c.limb([(cx - half * 0.72, g - 12 + k * 5, 2.6), (cx, g - 5 + k * 3, 4.2), (cx + half * 0.72, g - 12 + k * 5, 2.6)], GULLET, z=22 + k * 2, mid=2.5, look=rough(0.4, 4, 155))
@@ -1965,46 +2066,46 @@ def gulp(pose):
         c.ball(cx, my + 2, mw * 0.5, mh * 0.55, [rgba("08020a"), rgba("12040c")], z=31, rz=1, mid=0.5, gain=0.4)
         c.ball(cx - 1, my + mh * 0.68, mw * 0.55, mh * 0.42, GUMS, z=33, rz=3, mid=2.5, look=lambda x, y: np.where(np.abs(x - cx + 1) < 0.8, -1.0, 0) + rough(0.5, 2.5, 156)(x, y))
         c.limb([(cx, my - mh + 1, 2.0), (cx, my - mh + 5 + (3 if act else 0), 2.6)], GUMS, z=33, mid=2.4)
-    # eyes on stalks, not a pair
-    for (dx, dy, r, z) in ((-17, -3, 6.4, 20), (13, -6, 5.0, 20), (25, 1, 3.4, 18)):
-        c.limb([(cx + dx * 0.9, cy - tall + 12, r * 0.8), (cx + dx, cy - tall + 5 + dy, r * 0.72)], GULLET, z=z - 6, mid=2.6)
-        c.ball(cx + dx, cy - tall + 2 + dy, r + 1.2, r + 1, GULLET, z=z, mid=3.0)
-        c.ball(cx + dx, cy - tall + 2.4 + dy, r - 0.6, r - 0.8, ramp("a89c6a", "e8dfb0", "fffbe0", "ffffff"), z=z + 7, rz=3, mid=2.2)
-    p = c.done(rgba("12180e"))
-    n = 15
+    p = c.done(rgba("3a3468"))
+    n = 11
     for row in (-1, 1):
         for k in range(n):
             t = (k + 0.5) / n * 2 - 1
-            x = cx + t * (mw - 1.5)
+            x = cx + t * (mw - 1)
             y = my + row * mh * math.sqrt(max(0, 1 - t * t))
-            ln = [6, 4, 7, 3, 5][(k * 2 + (row > 0)) % 5] * (1.25 if act else 0.8 if wind else 1)
-            for q in range(int(ln)):
-                w = 3 if q < ln * 0.4 else 2 if q < ln * 0.75 else 1
-                for z in range(w):
-                    yy = int(round(y - row * (q - 1)))
+            wide = [6, 5, 7, 5, 6, 4][(k * 5 + (row > 0) * 2) % 6]
+            tall2 = [7, 5, 8, 6, 5][(k * 3 + (row > 0)) % 5] * (1.2 if act else 0.75 if wind else 1)
+            for u in range(int(tall2)):
+                for v in range(wide):
+                    # rounded at the end, like pebbles
+                    f = u / max(1.0, tall2 - 1)
+                    if f > 0.6 and (v == 0 or v == wide - 1):
+                        continue
+                    xx, yy = int(round(x - wide / 2.0 + v)), int(round(y - row * (u - 1)))
                     if abs(yy - my) < mh + 2:
-                        p.set(int(x - w / 2.0 + z + 0.5), yy, P.BONE[4] if z == 0 or w == 1 else P.BONE[3] if q else P.BONE[2])
-    for i, (dx, dy, r) in enumerate(((-17, -3, 3), (13, -6, 2), (25, 1, 1))):
-        look = ((0, 1), (1, 0), (0, -1), (-1, 0))[(seq + i) % 4]
-        x, y = int(cx + dx + look[0]), int(cy - tall + 2.4 + dy + look[1])
-        for yy in range(-r, r + 1):
-            for xx in range(-r, r + 1):
-                if xx * xx + yy * yy <= r * r + 0.5:
-                    p.set(x + xx, y + yy, INK if abs(xx) <= r // 2 else P.RED[3] if act else rgba("c8d84a"))
-        p.set(x - 1, y - 1, W)
-    # drool, and somebody's hat
-    for k, x in enumerate((-22, -8, 11, 24)):
-        t = math.sqrt(max(0, 1 - (x / (mw + 1.0)) ** 2))
-        y0 = int(my + mh * t)
-        for q in range(4 + (k * 3 + seq * 2) % 6):
-            p.set(int(cx + x), y0 + q, rgba("c8f078", 215 - q * 12))
-        p.set(int(cx + x), y0 + 5 + (k * 3 + seq * 2) % 6, rgba("e8ffb0"))
-    if not act:
-        hx, hy = int(cx - 6), int(my + mh * 0.42)
-        if mh > 10:
-            p.rect(hx, hy, 9, 1, rgba("3a2a4a"))
-            p.rect(hx + 2, hy - 4, 5, 4, rgba("5c4470"))
-            p.rect(hx + 2, hy - 1, 5, 1, P.RED[3])
+                        lit = 4 if v < wide * 0.4 else 3 if v < wide * 0.75 else 2
+                        if u == 0 or (row < 0 and f > 0.8):
+                            lit -= 1
+                        if hash2(xx, yy, 158) > 0.86:
+                            lit -= 1
+                        p.set(xx, yy, P.STONE[max(1, lit)])
+    # a long way down, small and gold: the sun, and a spark holding on to it
+    if mh > 6:
+        sx, sy = int(cx), int(my + 1)
+        r = 5.4 if mh > 10 else 3.4
+        for yy in range(-9, 10):
+            for xx in range(-13, 14):
+                d = math.hypot(xx, yy * 1.1)
+                if abs(yy) < mh - 2 and d < 13 and (d < r or (xx + yy + seq) % 2 == 0):
+                    q = p.get(sx + xx, sy + yy)
+                    if d < r:
+                        p.set(sx + xx, sy + yy, P.LANTERN[5] if d < r * 0.5 else P.LANTERN[4] if d < r * 0.8 else P.LANTERN[3])
+                    else:
+                        p.set(sx + xx, sy + yy, mix(q, P.EMBER[4], 0.5 * (1 - (d - r) / (13 - r))))
+        p.set(sx - 2, sy - 1, INK)
+        p.set(sx + 1, sy - 1, INK)
+        p.rect(sx + int(r) + 1, sy - 3 + seq % 2, 2, 2, W)
+        p.set(sx + int(r) + 3, sy - 3 + seq % 2, P.LANTERN[4])
     return p, cx, g
 
 
@@ -2055,6 +2156,15 @@ def dawnmaker(pose):
         n = 18.5 if k % 2 else 21.5 + (3 if act else 0)
         c.slab(turned([(9, -3.6), (n, 0), (9, 3.6)], cx, sy, a), P.LANTERN, z=36, mid=2.6 + (k % 2) * 0.8, part=770 + k)
     c.ball(cx, sy, 13, 13, P.LANTERN, z=38, rz=5, mid=3.7, gain=1.9)
+    # brass pipes round the back, and a row of glass tubes that ought to be full of gold
+    for side in (-1, 1):
+        c.limb([(cx + side * 26, g - 16, 2.6), (cx + side * 35, g - 24, 2.6), (cx + side * 35, top + 34, 2.6), (cx + side * 27, top + 14, 2.6)], OLDGOLD, z=-2, mid=2.6, shine=0.6, look=plates(0.5, 9))
+        c.ball(cx + side * 35, g - 32, 3.6, 2.4, OLDGOLD, z=2, mid=3.0)
+        for k in range(2):
+            x = cx + side * (18.5 + k * 6)
+            c.limb([(x, top + 16, 2.5), (x, top + 34, 2.5)], P.LANTERN, z=31, mid=2.6 + (0.9 if act else 0.5 if wind else b * 0.35), gain=1.8, shine=0.9)
+            for y in (top + 15, top + 35):
+                c.limb([(x - 2.4, y, 1.2), (x + 2.4, y, 1.2)], OLDGOLD, z=34, mid=2.8)
     # iron arms: a peel in one hand and a rolling pin in the other
     for side in (-1, 1):
         if wind:

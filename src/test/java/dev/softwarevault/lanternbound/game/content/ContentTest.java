@@ -39,7 +39,7 @@ class ContentTest {
 			"herowalk", "hide", "show", "shake", "title", "vision", "shop", "board", "patrol", "smith", "inn", "heal", "save",
 			"retire", "refresh", "banner", "end", "image", "deed", "secret", "daily", "greet", "fest", "allowance",
 			"hats", "rematch", "menu", "did", "letter", "melody", "race", "put", "colour",
-			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow");
+			"post", "enclosed", "letterbook", "feel", "cam", "fx", "glow", "now", "air", "layer");
 	private static final Set<String> EFFECTS = Set.of("sparks", "ring", "poof", "hearts", "embers", "splash", "dust", "light", "frost", "grey");
 	private static final Set<String> TESTS = Set.of("flag", "level", "item", "glimmers", "quest", "questdone", "done", "chapter",
 			"choice", "coop", "region", "slots", "lamps", "errand");
@@ -162,7 +162,7 @@ class ContentTest {
 	}
 
 	/** Visions run on their own little host that only knows pictures, sounds and pauses. */
-	private static final Set<String> VISION_COMMANDS = Set.of("image", "sound", "wait", "end");
+	private static final Set<String> VISION_COMMANDS = Set.of("image", "sound", "wait", "end", "now", "air", "layer");
 
 	private void checkCommand(String where, Script.Cmd cmd) {
 		String[] a = cmd.args();
@@ -171,7 +171,7 @@ class ContentTest {
 		if (vision) {
 			check(VISION_COMMANDS.contains(cmd.name()), where + ": !" + cmd.name() + " can't be used inside a vision");
 		} else {
-			check(!cmd.name().equals("image"), where + ": !image only works inside a vision");
+			check(!Set.of("image", "now", "air", "layer").contains(cmd.name()), where + ": !" + cmd.name() + " only works inside a vision");
 		}
 		if (cmd.name().equals("image")) {
 			check(a.length == 1 && dev.softwarevault.lanternbound.game.gfx.Atlas.load().find("vision." + a[0]) != null,
@@ -196,6 +196,21 @@ class ContentTest {
 			case "feel" -> check(a.length == 2 && Npcs.exists(a[0]) && Set.of("happy", "sad", "angry", "surprised", "worried").contains(a[1]), where + ": !feel WHO MOOD");
 			case "cam" -> check(a.length == 0 || spot(a, 0) > 0 && (a.length == spot(a, 0) || a.length == spot(a, 0) + 1 && a[a.length - 1].matches("[01]?(\\.\\d+)?")),
 					where + ": !cam WHO [MUCH] or !cam X Y [MUCH]");
+			case "air" -> check(a.length == 1 && dev.softwarevault.lanternbound.game.scene.VisionScene.AIRS.contains(a[0]), where + ": !air KIND");
+			case "layer" -> {
+				check(a.length == 2, where + ": !layer NAME CHOICE");
+				int ways = 0;
+				for (List<Script.Line> lines : script.all().values()) {
+					for (Script.Line l : lines) {
+						if (l instanceof Script.Cmd c && c.name().equals("choice") && c.args()[0].equals(a[1])) {
+							ways++;
+							String sprite = "vision." + a[0] + "_" + c.args()[1];
+							check(dev.softwarevault.lanternbound.game.gfx.Atlas.load().find(sprite) != null, where + ": no picture " + sprite);
+						}
+					}
+				}
+				check(ways > 1, where + ": nobody ever chooses " + a[1]);
+			}
 			case "fx" -> check(a.length > 1 && EFFECTS.contains(a[0]) && spot(a, 1) == a.length, where + ": !fx KIND WHO or !fx KIND X Y");
 			case "glow" -> check(a.length >= 1 && a[0].matches("\\d+(\\.\\d+)?") && (a.length == 1 || a[1].matches("[0-9A-Fa-f]{6}")), where + ": !glow SECONDS [COLOUR]");
 			case "race" -> check(a.length == 1 && Chases.exists(a[0]) && Chases.get(a[0]).kind() == Chases.Kind.RACE, where + ": !race with no such race");

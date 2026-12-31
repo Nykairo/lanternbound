@@ -73,7 +73,7 @@ talon(happy): I am looking forward to this. Do not disappoint me.
 ! music hunt
 ~: Lady Talon drops to the ground, wings spread, breathing hard. Around the fire the hunters are silent. Then a fox starts thumping its tail. Then they're all doing it, and the owls are clacking their beaks.
 talon: ...Well. A thousand years, and the first one is a lamplighter. Go on, then. Take it.
-~: She snaps a branch with her beak, and the cage of branches unweaves itself. {sun} floats out, and bumps into you, hard, the way a dog does when you've been away too long.
+! vision hunt
 ! unflag sun.away
 ! refresh
 sun(happy): {hero}! You came! I knew you'd come! I told them you'd come, and they didn't believe me, and you came!

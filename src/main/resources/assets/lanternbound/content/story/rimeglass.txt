@@ -127,7 +127,7 @@ hoar: There. Now go to the far shore, by the last brazier. That moth will come d
 === hoarwing_after
 ! music rime
 ~: Hoarwing crashes onto the ice and slides, and slides, and stops. Its wings crack like windows, and the cold goes out of it all at once. It's just a big white moth now, tired and blinking.
-~: It looks at {sun}, all gold and glowing in its frost coat. Then it flutters up, slowly, and off into the dark towards the east. Towards her.
+! vision frost
 ~: (Talk to Old Hoar.)
 
 === hoar_moth_won

@@ -49,11 +49,8 @@ quenna: The cracks are holding. For now. The seraph waits at the far edge, north
 === seraph_after
 ! music starfall
 ~: The seraph folds its wings. Its cracked eyes close, and when they open again, they're clear and gold.
-~: It bows its head to you, then turns and spreads itself along the edge of the world like a great white wall.
-~: The leaking stops. The threads of light curl back up over the Rim and run home into the ground.
-! sound relight
-~: Pip shoots up to the obelisk, and a lantern you hadn't noticed at its tip flickers alight, cold and silver.
 ! flag lit.starfall
+! vision rim
 ~: (Seer Quenna is waiting.)
 
 === seraph_retreat

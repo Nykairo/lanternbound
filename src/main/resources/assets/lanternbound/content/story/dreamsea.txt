@@ -129,8 +129,7 @@ nell(happy): And if you meet that horse in there, give her one from me.
 ! music dream
 ~: The Night-Mare rears up, and up, and comes apart like smoke in the wind. Where it was, the sunrise floods back in.
 ~: You wake up with sand in your hair. Beside you, very slowly, an eye the size of a door is opening.
-! sound boss_roar
-~: Lull is awake. He breathes in, long and deep, and then he sings: one long low note that you feel in your teeth, and every dream on the sea glows at once.
+! vision lull
 ~: (Talk to Nell.)
 
 === nell_mare_won

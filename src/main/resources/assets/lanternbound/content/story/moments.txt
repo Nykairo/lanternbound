@@ -1,0 +1,185 @@
+# The big moments of the road, as pictures. Each one is shown by its chapter with "! vision NAME".
+# "! now" means that it's happening right now and isn't somebody's memory, "! air KIND" is what drifts through it.
+
+=== vision_long_ago
+! now
+! image long_ago_1
+! air stars
+~: Long ago the sky was full of lanterns. One for every isle, so that nobody would ever be lost in the dark.
+! image long_ago_2
+~: Lamplighters kept them burning. Then, one by one, the lanterns began to go out.
+! image long_ago_3
+! air ash
+~: Where they went dark, a grey hush crept in, and things there simply stopped. The wind. The water. The people.
+! image long_ago_4
+! air motes
+~: At the very bottom of the sky, in a meadow called Hearthstead, an old lamplighter still kept one lantern lit.
+~: She had an apprentice. That's you.
+
+=== vision_town
+! now
+! image town_1
+! air motes
+! sound relight
+~: Lanternvale's great lantern blazes back to life. The humming stops. Somewhere in town, a baby laughs.
+~: All over the square, shutters open. People come out in their slippers, look up, and forget what they were cross about.
+
+=== vision_harvest
+! now
+! image harvest_1
+! air leaves
+! sound relight
+~: Haybarrow's lantern, long cold on its pole by the barn, flares awake.
+~: Across every field, the green stalks turn gold before your eyes, heavy and swaying.
+
+=== vision_seeds
+! now
+! image seeds_1
+! air motes
+~: They drift back into the forest like seeds on the wind.
+! sound relight
+~: Pip spirals up into the canopy and the Whisperwood lantern, hidden in the oldest branches, glows green-gold.
+
+=== vision_silk
+! now
+! image silk_1
+! air motes
+! sound relight
+~: Pip drifts out of your lantern and settles on the old silk lantern above the loom. It catches, and the whole hollow turns gold.
+~: At the edge of the light stands Nix, with half a sock on her needles, listening. The loom isn't clicking any more.
+
+=== vision_forge
+! now
+! image forge_1
+! air embers
+! sound relight
+~: FWOOM. The great forge roars to life. Light floods the cavern, and every hammer in Anvilheart starts to ring at once.
+
+=== vision_lake
+! now
+! image lake_1
+! air motes
+! sound relight
+~: Pip leaps from your lantern to the old lantern on Coil's dock. Light spills across the water like warm honey.
+~: And out in the shallows, everybody who had waded in to sleep stands up, dripping, and asks whose idea this was.
+
+=== vision_flame
+! now
+! image flame_1
+! air embers
+! sound relight
+~: Pip flies up to the great brazier between the two camps. The last flame of Cinder Reach takes the spark, and burns clean and white.
+
+=== vision_rim
+! now
+! image rim_1
+! air stars
+~: It bows its head to you, then turns and spreads itself along the edge of the world like a great white wall.
+~: The leaking stops. The threads of light curl back up over the Rim and run home into the ground.
+! sound relight
+~: Pip shoots up to the obelisk, and a lantern you hadn't noticed at its tip flickers alight, cold and silver.
+
+=== vision_sunset
+! now
+! image sunset_1
+! air motes
+! sound sunset
+! wait 0.8
+~: The sun goes down.
+~: It's the most ordinary thing in the world. It takes about a minute. The light turns red, then violet, then soft blue.
+
+=== vision_stars
+! now
+! image stars_1
+! air stars
+! sound relight
+~: The sixth star catches. All along the stair, the posts glow together, and for a moment the whole Gloaming hums like a struck bell.
+~: At the bottom of the stair, the sun opens its eyes.
+
+=== vision_supper
+! now
+! image supper_1
+! air motes
+~: The second supper is even better than the first. Nobody is gobbled. Grumbleton laughs, once, and pretends it was a cough.
+! sound relight
+~: {sun} eats until it's round as a pumpkin, and then it glows: properly, warmly, enough to light up the whole table from one end to the other.
+
+=== vision_bedtime
+! now
+! image bedtime_1
+! layer end_knight end.knight
+! layer end_wenna end.wenna
+! layer end_moon end.moon
+! air stars
+! sound relight
+~: Nan shuts the book. All over the vale, three stories turn over, and sigh, and go to sleep, each with the ending that you gave it.
+~: {sun} very nearly goes with them. It says that it was only resting its eyes.
+
+=== vision_lull
+! now
+! image lull_1
+! air bubbles
+! sound whale
+~: Lull is awake. He breathes in, long and deep, and then he sings: one long low note that you feel in your teeth, and every dream on the sea glows at once.
+
+=== vision_hunt
+! now
+! image hunt_1
+! air embers
+~: She snaps a branch with her beak, and the cage of branches unweaves itself.
+~: {sun} floats out, and bumps into you, hard, the way a dog does when you've been away too long.
+
+=== vision_market
+! now
+! image market_1
+! air motes
+! sound relight
+~: Mister Twelve rings a little brass bell. Just once. The whole market stops, puts down what it's holding, and starts packing up, yawning.
+
+=== vision_belly
+! now
+! image belly_1
+! air motes
+~: Everything the Gulp ever swallowed is in here. You can see a ship, lying on its side. Old lanterns, dozens of them, all out. Somebody's umbrella. A whole stretch of fence.
+~: There's a light ahead. A small warm one, the colour of a candle. And a voice, reading out loud to itself.
+
+=== vision_gulf
+! now
+! image gulf_1
+! air motes
+~: The little blob shivers. {sun} drifts down, very carefully, and lets it lean against its side. The blob stops shivering, and starts, very quietly, to purr.
+
+=== vision_mill
+! now
+! image mill_1
+! air petals
+! sound relight
+~: Then the engine settles, and purrs, and the glass tubes glow a clean, warm gold.
+~: Out of the end of it rolls a loaf. A small, round, golden loaf, so warm it steams.
+
+=== vision_worry
+! now
+! image worry_1
+! air ash
+~: The mist lies in the field for a moment. Then, so quietly you almost miss it, it whispers one last thing. "...What if it's fine?"
+! sound relight
+~: It blows away. Up on the hill, the cracked clock tower gives a terrible grinding creak, and its hands move. Three. Five past. Ten past.
+
+=== vision_frost
+! now
+! image frost_1
+! air snow
+~: It looks at {sun}, all gold and glowing in its frost coat. Then it flutters up, slowly, and off into the dark towards the east. Towards her.
+
+=== vision_chorus
+! now
+! image chorus_1
+! air notes
+~: The noise is incredible. It's wonderful. Somewhere in the middle of it, Maestro Lark is crying and waving his baton like a madman.
+
+=== vision_gate
+! now
+! image gate_1
+! air stars
+! sound relight
+~: The lock turns. The great gate opens. And through it, at the very bottom of the sky, there is a line of light.

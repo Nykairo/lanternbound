@@ -75,7 +75,9 @@ public final class Script {
 			// the long stories, told alongside all of it
 			"goosepost", "amasround", "wickby", "brass", "stillfolk",
 			// and what comes of it: a letter a day
-			"post"};
+			"post",
+			// the big moments, painted
+			"moments"};
 
 	public static Script loadAll() {
 		Script s = new Script();

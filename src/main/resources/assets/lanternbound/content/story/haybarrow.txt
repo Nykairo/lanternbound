@@ -56,11 +56,10 @@ tuck(sad): I think it's still trying. Trying to bring in a harvest that never co
 ! music fields
 ~: The Thresher sputters, coughs out a cloud of chaff, and sits down heavily, like an old dog after a long walk.
 ~: Outside, the sky changes colour. The light goes long and golden. Somewhere, a cricket starts up, delighted.
-! sound relight
-~: You raise your lantern and Pip flies out over the fields. Haybarrow's lantern, long cold on its pole by the barn, flares awake.
+~: You raise your lantern and Pip flies out over the fields.
 ! flag lit.haybarrow
+! vision harvest
 tuck(surprised): Summer. It's summer! Look at the wheat! Look at it go!
-~: Across every field, the green stalks turn gold before your eyes, heavy and swaying.
 tuck(happy): I'm going to bring in a harvest. A real one. I'm going to complain about my back for a week. It'll be wonderful.
 
 === tuck_after

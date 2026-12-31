@@ -1,5 +1,6 @@
 package dev.softwarevault.lanternbound.game.scene;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import dev.softwarevault.lanternbound.game.Game;
@@ -13,10 +14,13 @@ import dev.softwarevault.lanternbound.game.input.Input.Button;
 import dev.softwarevault.lanternbound.game.story.Script;
 import dev.softwarevault.lanternbound.game.story.ScriptRunner;
 import dev.softwarevault.lanternbound.game.util.Mth;
+import dev.softwarevault.lanternbound.game.util.Noise;
 
 /**
- * A memory or a dream: painted panels with captions, played from a "vision_ID" label.
- * Inside it, "! image NAME" swaps the picture (sprite vision.NAME) with a slow dissolve.
+ * A memory, a dream or a big moment: painted panels with captions, played from a "vision_ID" label.
+ * Inside it, "! image NAME" swaps the picture (sprite vision.NAME) with a slow dissolve, "! air KIND" says what
+ * drifts through it, and "! now" that this is happening right now and isn't somebody's memory. "! layer NAME CHOICE"
+ * lays the sprite vision.NAME_whatever-was-chosen over it, so a picture can show how the player decided.
  */
 public final class VisionScene extends Scene implements ScriptRunner.Host {
 	private final ScriptRunner runner;
@@ -30,6 +34,9 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 	private int length;
 	private float wait;
 	private float leaving = -1;
+	private boolean now;
+	private String air = "";
+	private final List<Sprite> layers = new ArrayList<>();
 
 	public VisionScene(Game game, String id) {
 		super(game);
@@ -38,8 +45,12 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 
 	@Override
 	public void enter() {
-		game.audio().play("vision", 0.7f, 1f);
 		next();
+		if (now) {
+			game.audio().play("page", 0.5f, 0.8f);
+		} else {
+			game.audio().play("vision", 0.7f, 1f);
+		}
 	}
 
 	private void next() {
@@ -85,7 +96,17 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 				previous = image;
 				image = game.atlas().get("vision." + a[0]);
 				swap = 0;
+				layers.clear();
 			}
+			case "layer" -> {
+				WorldScene w = game.world();
+				String chosen = w == null ? null : game.save().world.choices.get(a[1]);
+				if (chosen != null) {
+					layers.add(game.atlas().get("vision." + a[0] + "_" + chosen));
+				}
+			}
+			case "now" -> now = true;
+			case "air" -> air = a.length == 0 ? "" : a[0];
 			case "sound" -> game.audio().play(a[0], a.length > 1 ? Float.parseFloat(a[1]) : 0.7f, 1f);
 			case "wait" -> {
 				wait = Float.parseFloat(a[0]);
@@ -153,6 +174,12 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 		}
 		if (image != null) {
 			g.sprite(image, ix, iy, scale, Mth.withAlpha(0xFFFFFFFF, a * swap));
+			for (Sprite s : layers) {
+				g.sprite(s, ix, iy, scale, Mth.withAlpha(0xFFFFFFFF, a * swap));
+			}
+		}
+		if (image != null && !air.isEmpty()) {
+			air(g, ix, iy, scale, a * swap);
 		}
 		// soft vignette edges sell the "memory" look
 		for (int i = 0; i < 6; i++) {
@@ -173,8 +200,89 @@ public final class VisionScene extends Scene implements ScriptRunner.Host {
 				g.sprite(game.atlas().get("ui.next"), cx - 3, y + 2 + Math.round(Math.sin(game.time() * 5)), 1, Mth.withAlpha(0xFFFFFFFF, a));
 			}
 		}
-		if (age < 3) {
+		if (age < 3 && !now) {
 			game.font().draw(g, "memory", 6, g.height() - 12, Mth.withAlpha(Colors.TEXT_FAINT, a * Math.max(0, 1 - age / 3)));
+		}
+	}
+
+	/** What can drift through a picture. */
+	public static final List<String> AIRS = List.of("motes", "embers", "snow", "stars", "petals", "leaves", "notes", "bubbles", "ash");
+
+	/** Little things that move, in the picture's own pixels, so that it isn't only a picture. */
+	private void air(Canvas g, float ix, float iy, float scale, float alpha) {
+		boolean calm = game.settings().calm;
+		int n = calm ? 8 : switch (air) {
+			case "snow", "ash" -> 30;
+			case "notes", "bubbles" -> 10;
+			default -> 20;
+		};
+		for (int i = 0; i < n; i++) {
+			float u = Noise.unit(i, 3, 91), v = Noise.unit(i, 7, 91), w = Noise.unit(i, 11, 91);
+			float life = 4.5f + w * 5;
+			float t = age / life + v;
+			int turn = (int) t;
+			t -= turn;
+			// it comes back somewhere else every time
+			float x = 6 + 180 * Noise.unit(i, turn, 92);
+			float sway = (float) Math.sin(age * (0.7f + u) + i * 2.1f);
+			float show = (float) Math.sin(t * Math.PI) * alpha;
+			float y;
+			Sprite s = null;
+			int c = 0xFFFFFFFF;
+			switch (air) {
+				case "embers" -> {
+					y = 104 - t * (50 + 40 * u);
+					x += sway * 4;
+					c = w > 0.5f ? 0xFFFFC860 : 0xFFFF8A3C;
+				}
+				case "snow", "ash" -> {
+					y = 4 + t * 98;
+					x += sway * 5;
+					c = air.equals("ash") ? 0xFFB8AEC4 : 0xFFF4F8FF;
+				}
+				case "stars" -> {
+					x = 6 + 180 * u;
+					y = 5 + 46 * w;
+					show = alpha * Math.max(0, (float) Math.sin(age * (1.1f + v * 1.7f) + i * 1.7f));
+					s = i % 3 == 0 ? game.atlas().get("fx.star") : null;
+					c = 0xFFFFF6D8;
+				}
+				case "petals", "leaves" -> {
+					y = 6 + t * 90;
+					x += t * 22 + sway * 5;
+					s = game.atlas().get(air.equals("petals") ? "fx.petal" : "fx.leaf");
+				}
+				case "notes" -> {
+					y = 92 - t * 62;
+					x += sway * 5;
+					s = game.atlas().get("fx.note." + i % 2);
+				}
+				case "bubbles" -> {
+					y = 100 - t * 70;
+					x += sway * 3;
+					c = i % 3 == 0 ? 0xFFFFD0F0 : 0xFFD6F0FF;
+				}
+				default -> {
+					y = 14 + 84 * u - t * 14;
+					x += sway * 6;
+					c = 0xFFFFE9A8;
+				}
+			}
+			if (x < 3 || x > 188 || y < 3 || y > 104 || show <= 0.02f) {
+				continue;
+			}
+			float px = ix + Math.round(x) * scale, py = iy + Math.round(y) * scale;
+			if (s != null) {
+				g.sprite(s, px, py, scale, Mth.withAlpha(c, show));
+			} else if (air.equals("bubbles")) {
+				int soft = Mth.withAlpha(c, show * 0.85f);
+				g.rect(px, py - scale, scale, scale, soft);
+				g.rect(px - scale, py, scale, scale, soft);
+				g.rect(px + scale, py, scale, scale, soft);
+				g.rect(px, py + scale, scale, scale, soft);
+			} else {
+				g.rect(px, py, scale, scale, Mth.withAlpha(c, show * 0.9f));
+			}
 		}
 	}
 

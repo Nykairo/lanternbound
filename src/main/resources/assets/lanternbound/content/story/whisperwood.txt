@@ -99,10 +99,8 @@ grandmother(worried): It is awake now. I can feel it, coiled in the grey grove. 
 === hollowbark_after
 ! music forest
 ~: Hollowbark crumbles into dry leaves. For a moment the air is full of voices, thousands of them, every memory it ever stole.
-~: They drift back into the forest like seeds on the wind.
-! sound relight
-~: Pip spirals up into the canopy and the Whisperwood lantern, hidden in the oldest branches, glows green-gold.
 ! flag lit.whisperwood
+! vision seeds
 ~: (Grandmother Oak is waiting for you in the clearing.)
 
 === hollowbark_retreat

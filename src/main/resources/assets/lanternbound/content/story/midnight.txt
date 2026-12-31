@@ -153,8 +153,7 @@ twelve: A proper day's work, my friend. Then I ring the bell and everybody goes 
 ! flag h6.done
 ! unlock gulf
 ! chapter 19
-! sound relight
-~: Mister Twelve rings a little brass bell. Just once. The whole market stops, puts down what it's holding, and starts packing up, yawning.
+! vision market
 twelve(happy): Midnight! Properly midnight, for the first time in a thousand years! The night's half done, my friend. It's all downhill from here.
 ~: The two hands on his clock face, which have pointed straight up all night, tick forward one tiny step. Past twelve.
 twelve(worried): The Seventh Hour's past the gate. The dark part. The darkest part. Nobody comes back from the Gulf with a good story.

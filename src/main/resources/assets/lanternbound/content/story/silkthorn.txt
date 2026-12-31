@@ -99,9 +99,8 @@ vey(angry): If I have to wrap you up too, little light, then so be it. Into the 
 ~: Matron Vey sinks down onto the floor of the hollow. Her legs go still for the first time in years.
 vey(sad): I couldn't stop. If I stopped weaving, it would get in. That's what I told myself, every hour of every day.
 vey: But it was already in. It was in me. The fear was the grey all along.
-~: Pip drifts out of your lantern and settles on the old silk lantern above the loom. It catches, and the whole hollow turns gold.
-! sound relight
 ! flag lit.silkthorn
+! vision silk
 vey: Take this thread. It's the first I ever spun, and the strongest. It will hold a bridge to Anvilheart, under the mountain.
 ! give matron_thread
 vey(happy): And tell my daughter I'm sorry. No. I'll tell her myself. That's the point, isn't it.

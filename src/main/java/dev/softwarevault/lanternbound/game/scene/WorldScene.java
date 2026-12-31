@@ -1007,7 +1007,7 @@ public final class WorldScene extends Scene {
 
 	/** What the screen does around a talk: the numbers step aside, a scene of the story gets its black bars. */
 	private void staging(boolean onTop, float dt) {
-		boolean talking = game.top() instanceof DialogScene;
+		boolean talking = game.top() instanceof DialogScene || game.top() instanceof VisionScene;
 		if (onTop) {
 			camera = null;
 			cinema = false;

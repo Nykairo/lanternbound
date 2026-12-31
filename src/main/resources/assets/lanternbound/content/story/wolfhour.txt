@@ -130,9 +130,7 @@ fret: It wants you to be afraid. That's all it ever wants. Don't let it.
 === wolf_at_three_after
 ! music worry
 ~: The Wolf at Three staggers. The shape of you comes off it like a coat, and underneath there's nothing but grey mist.
-~: The mist lies in the field for a moment. Then, so quietly you almost miss it, it whispers one last thing. "...What if it's fine?"
-~: It blows away. Up on the hill, the cracked clock tower gives a terrible grinding creak, and its hands move. Three. Five past. Ten past.
-! sound relight
+! vision worry
 ~: (Talk to Fret.)
 
 === fret_wolf_won

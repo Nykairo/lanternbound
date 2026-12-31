@@ -802,6 +802,9 @@ VISIONS = {
 
 def build(sprites):
     import sagamemories  # the long stories bring a few of their own
+    import storypictures  # and the big moments of the road get one each
     VISIONS.update(sagamemories.PICTURES)
+    VISIONS.update(storypictures.PICTURES)
     for name, fn in VISIONS.items():
         sprites["vision." + name] = (fn(sprites).img, 0, 0)
+    storypictures.layers(sprites)

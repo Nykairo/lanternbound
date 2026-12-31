@@ -97,7 +97,7 @@ lark(angry): YOU. Not this time. Not THIS time. Lamplighter, it's the Hush! Get 
 === the_hush_after
 ! music choir_full
 ~: The Hush tumbles out of the air, and as it falls the silence goes with it, and all the sound it ever took comes pouring back out at once: a thousand years of birdsong, every note it ever stole.
-~: The noise is incredible. It's wonderful. Somewhere in the middle of it, Maestro Lark is crying and waving his baton like a madman.
+! vision chorus
 ~: (Talk to Maestro Lark.)
 
 === lark_hush_won

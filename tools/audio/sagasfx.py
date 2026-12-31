@@ -208,3 +208,17 @@ def _boo():
     voice = vowel * env(d, [(0, 0), (0.03, 1), (0.25, 0.9), (d, 0)])
     straw = highpass(noise(0.5), 3200) * (0.3 + 0.7 * (lowpass(np.abs(rng().standard_normal(n_of(0.5))), 70) > 0.8)) * env(0.5, [(0, 0), (0.05, 1), (0.5, 0)])
     return reverb(layer(voice, straw * 0.25, thump(120, 50, 0.3, 0.1) * 0.7), 1.2, 0.22)
+
+
+@sound("whale")
+def _whale():
+    """Lull sings one note. It starts somewhere under your feet and ends somewhere over your head."""
+    t = 4.2
+    f = np.concatenate([glide(58, 74, 1.1), glide(74, 71, 1.2), glide(71, 112, 0.9, 1.4), glide(112, 104, 1.0)])[: n_of(t)]
+    f = vibrato(f, len(f) / float(RATE), 3.1, 0.012, 0.6)
+    shape = [(0, 0), (0.5, 0.7), (1.6, 1), (2.9, 0.95), (3.5, 0.6), (t, 0)]
+    low = (sine(f, t) + 0.55 * triangle(f * 2, t) + 0.16 * sine(f * 3.01, t)) * env(t, shape)
+    voice = bandpass(saw(f * 4, t), 260, 900) * env(t, [(0, 0), (1.3, 0.2), (2.3, 1), (3.0, 0.8), (t, 0)])
+    far = sine(np.concatenate([glide(420, 560, 0.5), glide(560, 390, 0.7)])[: n_of(1.2)], 1.2) * env(1.2, [(0, 0), (0.4, 1), (1.2, 0)])
+    lights = sparkle(1.8, 12, 1400, 4200) * 0.16
+    return reverb(layer(low * 0.7, voice * 0.22, at(far * 0.1, 2.6), at(lights, 2.2)), 3.4, 0.42)

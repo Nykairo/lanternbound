@@ -97,11 +97,9 @@ gloam: Six posts, lamplighter. Light them all. I'll be here, cheering. Quietly. 
 ~: Five stars. The stair is starting to look like somewhere you'd want to go. One more.
 
 === gl_all_stars
-~: The sixth star catches. All along the stair, the posts glow together, and for a moment the whole Gloaming hums like a struck bell.
-! sound relight
 ! shake 2
-~: At the bottom of the stair, the sun opens its eyes.
 ! flag h1.stars
+! vision stars
 -> gl_wake
 
 === gl_wake

@@ -7,7 +7,7 @@ import math
 from px import Pix, rgba, mix, hash2, smooth_noise
 import palette as P
 import houses
-from houses import ramp, tone, CREAM, THATCH, TIMBER, GLOW
+from houses import ramp, tone, CREAM, TIMBER, GLOW
 from memories import isle, tuft, NIGHT
 from painter import Easel, rolling, crowns, pines, lit, put, halo, flame
 
@@ -329,11 +329,7 @@ def house(snow=False):
     houses.frame(p, 6, 66, 34, base, (6, 64), rails=(38,))
     houses.thatch(p, 0, 71, 9, 37, 11)
     # a little window under the ridge, where somebody will one day keep their apples
-    for y in range(16, 28):
-        half = min(7, (y - 13) * 0.8)
-        for x in range(int(24 - half - 2), int(24 + half) + 3):
-            inside = abs(x - 24) <= half - 1 and y > 18
-            p.set(x, y, tone(CREAM, 2.4 - (x - 24) * 0.06) if inside else tone(THATCH, 3.6 - (x - 24) * 0.1 - (y - 16) * 0.1))
+    houses.eyebrow(p, 24, 27, 9, 9)
     for y in range(20, 27):
         for x in range(21, 28):
             if (x - 24) ** 2 + (y - 23) ** 2 <= 9.5:
@@ -359,8 +355,8 @@ def house(snow=False):
     for x in range(cx - 8, cx + 9):
         p.set(x, base, P.STONE[4])
         p.set(x, base - 1, P.STONE[5] if x < cx + 3 else P.STONE[4])
-    houses.window(p, 11, 45, 9, 9, flowers=None if snow else (P.RED[3], P.LANTERN[4], P.PINK[4]))
-    houses.window(p, 54, 45, 9, 9, flowers=None if snow else (P.LANTERN[4], P.PINK[4], P.RED[3]))
+    houses.window(p, 11, 45, 9, 9, flowers=None if snow else (P.RED[3], P.LANTERN[4], P.PINK[4]), cloth=P.TEAL)
+    houses.window(p, 54, 45, 9, 9, flowers=None if snow else (P.LANTERN[4], P.PINK[4], P.RED[3]), behind="cat")
     # its lantern hangs on a proper bracket
     lx = cx + 13
     p.hline(lx - 1, lx + 3, 40, TIMBER[0])
@@ -371,6 +367,10 @@ def house(snow=False):
             p.set(x, y, P.STONE[1] if rim else P.LANTERN[5] if x == lx + 1 else P.LANTERN[4])
     if not snow:
         houses.ivy(p, ((8, 38, 14), (10, 38, 8)), 4)
+        houses.pot(p, 22, base, "tree")
+        houses.pot(p, 50, base, "flowers", (P.PINK[4], P.LANTERN[4], P.BONE[4]))
+    else:
+        houses.firewood(p, 48, base, 13, 3)
     p.outline(INK)
     if snow:
         q = snowed(p.img, 5, 3)

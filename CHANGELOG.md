@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.7.1: Somebody at Home
+
+The houses had changed the least in 1.7.0, so they got a day of their own. Nothing else is different, and your
+saves carry on where they are.
+
+- All the houses and big buildings are drawn again: slates with a light of their own, proper dormers that throw a
+  shadow on the roof, moss in cushions, snow in drifts. Windows have curtains, or something on the sill, and
+  their light lies on the wall around them.
+- People live there, and it shows: flower pots, firewood, a crate of apples in front of the shop, a stack of books by
+  the library, today's catch under the houses in the swamp, a pickaxe by the dwarf's door, flour sacks at the mill.
+- The islands on the chapter cards, in the painted memories and in the evening sky at the very end hang on the same
+  blocks of rock as everywhere else. Lull has a card he can be proud of.
+- Grandmother Oak has got the face she always should have had, with a branch for a nose and moss for a beard.
+- Jelly moulds, steam wisps and worries are drawn again too.
+
 ## 1.7.0: Drawn Anew
 
 The pictures of the whole game, gone through one by one. About 10,000 of the 11,300 have

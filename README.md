@@ -278,12 +278,12 @@ everything else, and stay in your save on your computer.
 
 Close Minecraft first.
 
-**Windows:** run `Lanternbound-1.7.0-Setup.exe`. It finds your `.minecraft` folder,
+**Windows:** run `Lanternbound-1.7.1-Setup.exe`. It finds your `.minecraft` folder,
 puts the mod and the three it needs in `mods`, adds Fabric Loader and gives the Minecraft
 Launcher a **Lanternbound** profile. Uninstall it from Windows settings like any other
 program; your saved stories stay.
 
-**Linux:** unzip `Lanternbound-1.7.0.zip` and double-click `install.sh` (or run it in a
+**Linux:** unzip `Lanternbound-1.7.1.zip` and double-click `install.sh` (or run it in a
 terminal). It opens its own window, finds the official launcher, the Flatpak launcher and
 Prism or MultiMC instances, and asks which one to use. `./install.sh --help` lists the
 options, `./install.sh --remove` takes it out again.
@@ -293,7 +293,7 @@ too old, or made for another Minecraft, is set aside as `.jar.old`, and removing
 brings back what it can.
 
 **Any other launcher** (Prism, MultiMC, Modrinth App and friends): make a Minecraft 26.2
-instance with Fabric Loader 0.20.1 or newer, then copy `lanternbound-1.7.0+26.2.jar` from the
+instance with Fabric Loader 0.20.1 or newer, then copy `lanternbound-1.7.1+26.2.jar` from the
 ZIP's `files` folder and the three jars from `files/needs` into its `mods` folder. Without
 them Fabric tells you what is missing instead of starting.
 

@@ -270,30 +270,6 @@ def dream_coral():
     return p, 12, 24
 
 
-def lull_whale(frame):
-    p = Pix(98, 42)
-    body = ramp("10183a", "1a2654", "263870", "344c8a", "4a66a6")
-    lift = 1 if frame else 0
-    shaded_blob(p, 48, 24 - lift, 44, 14 + lift, body, seed=51, rough=0.05)
-    p.ellipse(52, 31 - lift, 34, 6, rgba("8aa4cc"))
-    for x in range(26, 80, 4):
-        p.vline(x, 28 - lift, 34 - lift, rgba("6e88b4"))
-    # the sleepy eye and the tail fluke at the back
-    p.hline(20, 25, 20 - lift, INK)
-    p.set(19, 19 - lift, INK)
-    for (x, y) in ((88, 14), (92, 10), (94, 8), (90, 18)):
-        p.ellipse(x, y - lift, 4, 3, body[3])
-    p.ellipse(12, 26, 4, 2, rgba("8aa4cc"))
-    # z
-    zx, zy = 16, 6 - lift * 2
-    p.hline(zx, zx + 3, zy, rgba("e0ccf6"))
-    p.line(zx + 3, zy, zx, zy + 3, rgba("e0ccf6"))
-    p.hline(zx, zx + 3, zy + 3, rgba("e0ccf6"))
-    return finish(p), 48, 40
-
-
-# --- Owlwatch Wood --------------------------------------------------------------------
-
 # --- the Midnight Market --------------------------------------------------------------
 
 def auction_stage():

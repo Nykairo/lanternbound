@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from clay import Clay, Mini
-from px import Pix, rgba
+from px import Pix, mix, rgba
 import palette as P
 
 INK = P.INK
@@ -462,8 +462,171 @@ def dream_jelly(pose):
     return p
 
 
+def jelly_mold(pose):
+    """Pudding that has been left to think. Two tiers, fluted, with fruit in it and a cherry that it is proud of."""
+    p = Pix(28, 31)
+    r = pal("5a0e28", "8c1a38", "bc2e4c", "e25266", "fa8a8e", "ffc8c0", "fff0ea")
+    squash = {0: 0.0, 1: 1.0, "wind": 3.4, "act": -3.6}[pose]
+    lean = {0: -0.4, 1: 0.5, "wind": -1.6, "act": 1.8}[pose]
+    base, high = 27, 14.0 - squash
+    top = base - high
+    fruit = {(0.62, -0.5): P.LANTERN[4], (0.78, 0.42): P.GRASS[4], (0.3, 0.3): P.LANTERN[4], (0.86, -0.18): P.VIOLET[4]}
+    for y in range(int(math.ceil(top)), base):
+        t = (y - top) / high
+        tier = t < 0.42
+        half = (3.9 + t * 3.0 if tier else 6.0 + (t - 0.42) * 4.4) + squash * 0.42 + math.sin(t * 5 + squash) * 0.25
+        if t < 0.1:
+            half -= 1.0
+        mid = 14 + lean * (1 - t) ** 1.4
+        for x in range(int(math.ceil(mid - half - 0.5)), int(math.floor(mid + half - 0.5)) + 1):
+            u = max(-1.0, min(1.0, (x + 0.5 - mid) / half))
+            flute = math.cos(math.asin(u) * (6.5 if tier else 8.5) + (0 if tier else 0.6))
+            k = 2.9 - u * 1.15 + flute * 0.95
+            # light gets into it from above and collects at the foot
+            k += 0.8 if t < 0.12 or abs(t - 0.5) < 0.05 else -1.2 if abs(t - 0.42) < 0.04 else 0
+            k += max(0.0, t - 0.78) * 4.2
+            p.set(x, y, r[max(0, min(6, int(round(k))))])
+        for (ft, fu), c in fruit.items():
+            if abs(t - ft) < 0.055:
+                fx = int(mid + fu * half)
+                p.set(fx, y, c)
+                p.set(fx + 1, y, mix(c, r[1], 0.35))
+    cx = 14 + lean
+    ty = int(math.ceil(top))
+    # cream, and the cherry
+    for (dx, dy, k) in ((-3, 0, 5), (-2, -1, 6), (-1, -1, 6), (0, -1, 6), (1, -1, 5), (2, -1, 5), (3, 0, 4), (-2, 0, 6), (-1, 0, 6), (0, 0, 5), (1, 0, 5), (2, 0, 4), (-3, 1, 5), (2, 1, 5)):
+        p.set(int(cx + dx - 0.5), ty + dy, W if k > 5 else rgba("f0e2e6") if k > 4 else rgba("cdb8c6"))
+    for (dx, dy, c) in ((-1, -3, 4), (0, -3, 3), (-1, -2, 3), (0, -2, 2), (1, -2, 2), (1, -3, 3), (0, -4, 3)):
+        p.set(int(cx + dx - 0.5), ty + dy, P.RED[c])
+    p.set(int(cx - 1.5), ty - 3, rgba("ffd0c8"))
+    p.set(int(cx + 0.5), ty - 5, P.GRASS[2])
+    p.set(int(cx + 1.5), ty - 6, P.GRASS[3])
+    # the plate it came on
+    w = int(10 + squash * 0.5)
+    for x in range(14 - w, 14 + w):
+        p.set(x, base, rgba("e8ecf6") if x < 16 else rgba("bcc4da"))
+        if 14 - w + 2 <= x < 14 + w - 2:
+            p.set(x, base + 1, rgba("8e98b8"))
+    p.outline(INK)
+    ey = int(top + high * 0.6)
+    for dx in (-4, 2):
+        for k in range(2 if pose != "wind" else 1):
+            p.set(int(14 + lean * 0.3) + dx, ey + k, INK)
+            p.set(int(14 + lean * 0.3) + dx + 1, ey + k, INK)
+        if pose != "wind":
+            p.set(int(14 + lean * 0.3) + dx, ey, W)
+    mx = int(14 + lean * 0.3) - 1
+    if pose == "act":
+        for (dx, dy) in ((-1, 3), (0, 3), (1, 3), (-1, 4), (0, 4), (1, 4), (0, 5)):
+            p.set(mx + dx, ey + dy, INK if dy < 5 else r[0])
+    else:
+        for dx in range(-1, 2):
+            p.set(mx + dx, ey + 3 - (1 if dx == 0 and pose == 1 else 0), r[0])
+    return p
+
+
+def steam_wisp(pose):
+    """What is left of a kettle once it has boiled dry: warm, light, and quick to take offence."""
+    puff = {0: 0.0, 1: 0.8, "wind": -1.2, "act": 1.6}[pose]
+    c = Clay(28, 34)
+    r = pal("6e7690", "98a2ba", "c2cbdc", "e2e8f2", "f8fbff", "ffffff")
+    lean = 2.5 if pose == "act" else -1.5 if pose == "wind" else 0
+    # a tail that curls up out of nothing
+    c.limb([(10, 31.4, 0.7), (7.6, 29.4, 1.0), (9, 27, 1.7), (13.4, 25.8, 2.5), (15 + lean * 0.3, 22.4, 3.4), (13.6 + lean * 0.6, 18.4, 4.4)], r, z=0, mid=2.6, gain=2.2)
+    c.ball(14 + lean, 15.8 - puff * 0.4, 7.2 + puff * 0.4, 6.2 + puff * 0.4, r, z=4, mid=3.1, gain=2.2)
+    # its hair goes up, because all of it does
+    for (dx, dy, q) in ((-4.6, -5.0, 2.6), (-0.4, -7.0, 3.2), (4.2, -5.2, 2.7), (1.6, -9.6 - puff, 1.7), (-2.6, -8.8 - puff * 0.6, 1.4), (4.6, -8.6 - puff * 1.4, 1.1)):
+        c.ball(14 + lean + dx, 15.8 + dy - puff * 0.3, q, q * 0.92, r, z=5 if q > 2 else 3, mid=3.2, gain=2.1)
+    for s in (-1, 1):
+        lift = {0: 1.0, 1: -0.6, "wind": 2.4, "act": -4.0}[pose]
+        c.limb([(14 + lean + s * 5.6, 17.9, 2.0), (14 + lean + s * 8.6, 18.8 + lift * 0.6, 1.6), (14 + lean + s * 10.6 + (1.0 if pose == "act" else 0), 17 + lift, 0.9)], r, z=6, mid=2.9, gain=1.8)
+    p = c.done(line=0.3, outline=rgba("4c5470"), ink=rgba("4c5470"))
+    x0, y0 = int(14 + lean), int(15.4 - puff * 0.4)
+    dark = rgba("2c3048")
+    for dx in (-2, 3):
+        p.set(x0 + dx, y0, dark)
+        p.set(x0 + dx, y0 + 1, dark)
+        if pose in ("wind", "act"):
+            p.set(x0 + dx + (-1 if dx < 0 else 1), y0 - 1, dark)
+    p.set(x0 - 3, y0 + 2, rgba("f0b4a4"))
+    p.set(x0 + 4, y0 + 2, rgba("f0b4a4"))
+    if pose == "wind":
+        p.set(x0, y0 + 3, dark)
+        p.set(x0 + 1, y0 + 3, dark)
+    elif pose == "act":
+        for (dx, dy) in ((0, 2), (1, 2), (0, 3), (1, 3), (0, 4), (1, 4)):
+            p.set(x0 + dx, y0 + dy, dark)
+    else:
+        p.set(x0, y0 + 3, dark)
+        p.set(x0 + 1, y0 + 3, dark)
+        p.set(x0 + 2, y0 + 2, dark)
+    return p
+
+
+def worry(pose):
+    """A thought that has gone round so often that it has become a ball. It has legs now, and nowhere to be."""
+    p = Pix(26, 30)
+    bob = {0: 0, 1: -1, "wind": 1, "act": -2}[pose] + 4
+    cx, cy = 11.5, 11.5 + bob
+    r = pal("16121e", "2a2438", "423a58", "625880", "8a80aa", "b8b0d0")
+    for y in range(p.h):
+        for x in range(p.w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            if math.hypot(dx, dy) <= 7.6:
+                p.set(x, y, r[2] if dx + dy < -4 else r[1] if dx + dy < 5 else r[0])
+    # the same line, round and round, never quite in the same place
+    turn = 0.25 if pose == 1 else 0.0
+    for i, (rx, ry, tilt) in enumerate(((7.9, 4.0, 0.5), (7.7, 5.4, 1.9), (7.9, 3.0, -0.9), (6.2, 7.6, 0.2), (4.6, 3.6, 1.2))):
+        for n in range(72):
+            t = n / 72.0 * math.tau
+            u, v = rx * math.cos(t), ry * math.sin(t)
+            q = tilt + turn
+            dx, dy = u * math.cos(q) - v * math.sin(q), u * math.sin(q) + v * math.cos(q)
+            x, y = int(cx + dx), int(cy + dy)
+            shade = 4 if dx + dy < -2.5 else 3 if dx + dy < 4 else 2
+            p.set(x, y, r[max(1, shade - (i % 2))])
+    # ends of it that stick out
+    for (pts, k) in ((((5, 6), (3, 3), (4, 1)), 3), (((16, 4), (18, 1), (20, 2)), 3), (((9, 3), (8, 0)), 2)):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            p.line(x0, y0 + bob, x1, y1 + bob, r[k])
+    step = {0: 0, 1: 1, "wind": 0, "act": 2}[pose]
+    foot = 27 if pose != "act" else 26
+    for (hx, fx) in ((9, 8 - step), (14, 14 + step)):
+        p.line(hx, int(cy + 7), fx, foot - 1, r[2])
+        p.hline(fx, fx + 1, foot, r[3])
+    # hands, wrung
+    if pose == "act":
+        p.line(4, int(cy + 2), 1, int(cy - 2), r[3])
+        p.line(19, int(cy + 2), 22, int(cy - 2), r[3])
+    else:
+        p.line(5, int(cy + 5), 9, int(cy + 6), r[3])
+        p.line(18, int(cy + 5), 13, int(cy + 6), r[3])
+    p.outline(INK)
+    ey = int(cy) - 2
+    look = 1 if pose in (0, "act") else 0
+    for x0 in (7, 13):
+        tall = 5 if pose == "act" else 4
+        for y in range(tall):
+            for x in range(4):
+                if (x in (0, 3) and y in (0, tall - 1)):
+                    continue
+                p.set(x0 + x, ey + y, W if x < 3 else rgba("d8d4e8"))
+        p.set(x0 + 1 + look, ey + 2, INK)
+        p.set(x0 + 1 + look, ey + 1, INK)
+    # brows that meet in the middle and go up there
+    for (x, y) in ((7, 0), (8, -1), (9, -1), (10, -2), (13, -2), (14, -1), (15, -1), (16, 0)):
+        p.set(x, ey - 1 + y, INK)
+    for i in range(5):
+        p.set(9 + i, ey + 6 + (i % 2), INK)
+    # a bead of sweat, on its way down
+    drop = {0: 0, 1: 2, "wind": 1, "act": -1}[pose]
+    for (dx, dy, c) in ((0, 0, "bfe6ff"), (0, 1, "8ac8ff"), (1, 1, "5a9ae0"), (0, 2, "5a9ae0")):
+        p.set(20 + dx, 5 + bob + dy + drop, rgba(c))
+    return p
+
+
 FOES = {
     "lampwisp": lampwisp, "old_lamppost": lamppost, "vigil_lamp": vigil_lamp, "wickling": wickling, "grim_quill": grim_quill, "what_if": what_if,
-    "gutworm": gutworm, "dream_jelly": dream_jelly,
+    "gutworm": gutworm, "dream_jelly": dream_jelly, "jelly_mold": jelly_mold, "steam_wisp": steam_wisp, "worry": worry,
     "mireleech": lambda pose: eel("mireleech", pose), "gulf_eel": lambda pose: eel("gulf_eel", pose), "lantern_eel": lambda pose: eel("lantern_eel", pose),
 }

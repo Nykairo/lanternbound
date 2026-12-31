@@ -105,6 +105,54 @@ def whale(frame):
     return p, 95, 76
 
 
+def small_whale():
+    """Lull from a long way off, for the card of his chapter."""
+    c = Mini(190, 84, 0.56)
+    skin = both(rough(0.3, 4, 4), rough(0.2, 1.8, 9))
+    c.limb([(146, 62, 13), (162, 52, 8), (170, 40, 5.6), (172, 33, 4.8)], WHALE, z=-6, mid=2.5, look=skin)
+    c.limb([(172, 33, 5), (162, 25, 5.6), (148, 22, 2.2)], WHALE, z=-3, mid=3.0, look=skin)
+    c.limb([(172, 33, 5), (180, 26, 5), (188, 26, 2)], WHALE, z=-4, mid=2.4, look=skin)
+    c.ball(84, 56, 78, 36, WHALE, z=0, rz=30, mid=2.7, gain=2.6, look=skin)
+    c.ball(40, 58, 37, 26, WHALE, z=8, rz=24, mid=2.8, gain=2.3, look=skin)
+    c.ball(48, 72, 40, 15, BELLY, z=16, rz=14, mid=2.7, gain=1.8)
+    s, p = c.s, c.done()
+    w, h = p.w, p.h
+    for x in range(int(12 * s), int(88 * s)):
+        for y in range(int(58 * s), h):
+            q = p.get(x, y)
+            if q[3] and q[2] > 120 and q[0] > 80 and (x - y // 3) % 4 == 0:
+                p.set(x, y, mix(q, BELLY[0], 0.5))
+    for i in range(25):
+        x, y = 4 + i, int(34 - math.sin(i / 24 * 1.7) * 3)
+        if p.get(x, y)[3]:
+            p.set(x, y, WHALE[0])
+    ex, ey = 33, 29
+    for i in range(-3, 4):
+        p.set(ex + i, ey + (1 if abs(i) < 3 else 0), INK)
+        q = p.get(ex + i, ey - 2)
+        p.set(ex + i, ey - 2, mix(q, WHALE[5], 0.4))
+    for (x, y) in ((52, 17), (55, 19), (58, 15), (17, 23), (68, 21), (41, 15)):
+        p.set(x, y, P.BONE[4])
+        p.set(x + 1, y, P.BONE[2])
+    line = [int(43 + math.sin(x * 0.22) * 0.9) for x in range(w)]
+    for x in range(w):
+        for y in range(h):
+            q = p.get(x, y)
+            under = y - line[x]
+            if q[3] and under >= 0:
+                m = mix(q, rgba("3a3478"), 0.55)
+                p.p[x, y] = (0, 0, 0, 0) if under > 3 else (m[0], m[1], m[2], 150 - under * 36)
+            elif q[3] and under == -1:
+                p.set(x, y, mix(q, rgba("c8c4f4"), 0.75))
+    # what he dreams
+    for k, (zx, zy) in enumerate(((20, 13), (13, 6))):
+        n = 2 + k
+        p.hline(zx, zx + n, zy, rgba("e0ccf6"))
+        p.line(zx + n, zy, zx, zy + n, rgba("e0ccf6"))
+        p.hline(zx, zx + n, zy + n, rgba("e0ccf6"))
+    return p, w // 2, 44
+
+
 # --- the Long Table --------------------------------------------------------------------------------------
 
 LINEN = ramp("8f8474", "b8ab95", "d8ccb4", "efe6d2", "fbf6ea")
@@ -876,6 +924,16 @@ def clock_tower(on, frame=0):
             d = (x - cx) / half
             k = 2.3 - d * 1.0 + (hash2(xx // 10, row, 6) - 0.5) * 0.7 - (1.0 if (base - y) % 6 == 5 or xx % 10 == 0 else 0)
             p.set(x + lean(y), y, tone(NIGHT_STONE, k + 0.5))
+    for y in range(33, base + 1):
+        for x in range(p.w):
+            q = p.get(x, y)
+            if q[3]:
+                much = max(0.0, (x - lean(y) - cx - 8) * 0.045)
+                for ledge in (35, 68):
+                    if 0 <= y - ledge < 4:
+                        much += 0.36 - (y - ledge) * 0.09
+                if much > 0:
+                    p.set(x, y, mix(q, INK, min(0.5, much)))
     # a crack from the clock to the door that nobody has had the nerve to mention
     x = cx + 3
     for y in range(58, 108):
@@ -889,8 +947,7 @@ def clock_tower(on, frame=0):
     for y in range(4, 33):
         half = (y - 3) * 0.62
         for x in range(int(cx - half), int(cx + half) + 1):
-            d = (x - cx) / max(1.0, half)
-            p.set(x + lean(y), y, tone(red, 2.8 - d * 1.2 - (0.9 if (33 - y) % 4 == 0 else 0) + (hash2(int(d * 5 + 6), y // 4, 4) - 0.5) * 0.6))
+            p.set(x + lean(y), y, tone(red, H.spire(x - cx, half, 33 - y, 4) - 0.2))
     p.vline(cx + lean(3), 0, 4, P.STONE[3])
     p.hline(cx - 2 + lean(3), cx + 2 + lean(3), 2, P.STONE[3])
     for y in (33, 34, 66, 67):

@@ -4,7 +4,7 @@ a slice of cake, with the houses, trees and lamps from the maps standing on it.
 import math
 
 from px import Pix, rgba, mix, hash2, smooth_noise
-import nightprops
+import aloft
 import nighttold
 import palette as P
 from houses import ramp, tone
@@ -39,36 +39,35 @@ SNOW = ramp("6a84b0", "90a8cc", "b8cce4", "dce8f4", "f2f8ff", "ffffff")
 CLIFF = ramp("5a4a64", "7c6880", "a48c98", "c8b0a8", "e6d0b8", "fbeccc")
 
 
-def slab(p, cx, cy, w, top, rock, seed, deep=0.33, lit_below=None):
-    """The land itself: flat on top, seen a little from above, with roots of rock hanging down."""
+def slab(p, cx, cy, w, top, rock, seed, deep=0.36, lit_below=None):
+    """The land itself: flat on top, seen a little from above, with ribs of rock hanging down under a lip of turf."""
     rx, ry = w / 2.0, w * 0.15
-    for x in range(int(cx - rx), int(cx + rx) + 1):
-        t = (x + 0.5 - cx) / rx
-        if abs(t) >= 1:
-            continue
+    x0, x1 = int(cx - rx), int(cx + rx)
+
+    def edges(x):
+        t = max(-0.9999, min(0.9999, (x + 0.5 - cx) / rx))
         side = math.sqrt(1 - t * t)
         ragged = (smooth_noise(x, 3, 5, seed) - 0.5) * 3.4 + (smooth_noise(x, 9, 2, seed) - 0.5) * 1.6
-        back, front = cy - ry * side + ragged * 0.3, cy + ry * side + ragged * 0.55
-        long = side ** 1.2 * w * deep * (0.24 + 0.76 * smooth_noise(x, 0, w / 9.0, seed + 1)) + 3 * smooth_noise(x, 7, 2, seed)
-        end = int(front + 3 + long)
-        for y in range(int(front), end + 1):
-            d = (y - front) / max(1.0, long)
-            vein = smooth_noise(x + y * 0.5, y * 0.3, 5.0, seed + 2) * 0.7 + smooth_noise(x, y, 2.2, seed + 5) * 0.3
-            k = 3.5 - d * 2.0 + (vein - 0.5) * 3.2 - t * 0.9
-            k = math.floor(k * 2 + ((x * 2 + y * 3) % 4 + 0.5) / 4) / 2
-            c = tone(rock, k)
-            if lit_below is not None and d > 0.45:
-                c = mix(c, lit_below, (d - 0.45) * 1.1)
-            if y == end or y < end and y >= end - 1 and abs(t) > 0.93:
-                c = INK
-            p.set(x, y, c)
-        for y in range(int(back), int(front) + 3):
-            k = 3.0 - t * 0.5 - (y - cy) / ry * 0.45 + (smooth_noise(x, y * 1.9, 4.4, seed + 3) - 0.5) * 1.7 + (hash2(x, y, seed) - 0.5) * 0.5
-            if y >= int(front):
-                k = 1.7 - (y - int(front)) * 0.5 + (hash2(x // 2, 5, seed) - 0.5) * 1.2
-            elif y == int(back):
-                k += 0.9
-            p.set(x, y, tone(top, k))
+        return cy - ry * side + ragged * 0.3, cy + ry * side + ragged * 0.55, t
+
+    aloft.ribs(p, x0 + 1, x1 - 1, lambda x: int(edges(x)[1]), w * deep, rock, seed, wide=10.5, rim=lit_below, much=0.62, lobes=3.0)
+    for x in range(x0, x1 + 1):
+        back, front, t = edges(x)
+        for y in range(int(back), int(front) + 1):
+            down = (y - cy) / ry
+            # the ground in a few clear patches, lighter to the left and at the back
+            k = 3.15 - t * 0.45 - down * 0.4
+            n = smooth_noise(x, y * 2.0, 7.5, seed + 3) * 0.7 + smooth_noise(x, y * 2.0, 3.0, seed + 11) * 0.3
+            k += 0.55 if n > 0.6 else -0.5 if n < 0.38 else 0
+            if hash2(x, y, seed) > 0.93:
+                k += 0.5 if hash2(y, x, seed) > 0.5 else -0.5
+            if y == int(back):
+                k += 0.8
+            elif y >= int(front) - 1:
+                k += 0.35
+            p.set(x, y, aloft.step(top, k))
+    aloft.drape(p, x0 + 1, x1 - 1, lambda x: int(edges(x)[1]) + 1, top, seed, long=5, shade=rock[0])
+    p.outline(mix(rock[0], INK, 0.5))
 
 
 def tufts(p, cx, cy, w, colours, seed, n=26):
@@ -110,7 +109,7 @@ def small(img, k):
 
 
 # --- the places ------------------------------------------------------------------------------------------
-# (ground, rock, what stands on it: name, x from the middle, y from the middle; a minus in front flips it)
+# (ground, rock, what stands on it: name, x from the middle, y from the middle; a < in front puts it behind the isle)
 
 CARDS = {
     "prologue": (GRASS, ROCK, [("p.hearth_house", 4, -7), ("p.tree_oak", -44, -5), ("p.well", 42, 2), ("p.lamp", -20, 8), ("p.beehive", 58, 3), ("p.flowers_a", -36, 10), ("p.flowers_b", 26, 14)]),
@@ -129,10 +128,10 @@ CARDS = {
     "chapter_xii": (NIGHT, DARK, [("p.hour_gate_1", 0, -5), ("p.star_post", -38, 0), ("p.star_post_lit", 38, 0), ("p.night_tree", -58, -1), ("p.star_post_lit", 60, 4), ("p.pillar_broken", -20, 12)]),
     "chapter_xiii": (PLUM, DARK, [("p.long_table", 0, 6), ("p.night_tree", -46, -5), ("p.night_tree", 44, -7), ("p.soup_pot", 30, 13), ("p.table_chair", -22, 15), ("p.table_chair", -2, 17), ("p.lamp_hang", 14, -6), ("p.lamp_hang", -20, -8), ("p.flowers_c", 58, 6)]),
     "chapter_xiv": (PAPER, WARM, [("p.giant_book", -4, 4), ("p.ink_tree", 40, -4), ("p.ink_tree", -46, -4), ("p.rocking_chair", 28, 13), ("p.lighthouse_small", 60, 3), ("p.lost_page", -30, 13), ("p.lantern_ground", 12, 16)]),
-    "chapter_xv": (SAND, DARK, [("mini.whale", 4, 2), ("p.dream_coral", -52, 4), ("p.dream_coral", 60, 7), ("p.dream_bubble", -30, -10), ("p.dream_bubble", 36, -13), ("p.rock_mossy", -34, 13)]),
+    "chapter_xv": (SAND, DARK, [("mini.whale", 4, 8), ("p.dream_coral", -56, 5), ("p.dream_coral", 62, 7), ("p.dream_bubble", -46, -14), ("p.dream_bubble", 22, -30), ("p.lily", -34, 14), ("p.rock_s", 40, 17)]),
     "chapter_xvi": (WOODS, DARK, [("p.owl_tree", -22, -3), ("p.tree_pine", 20, -8), ("p.tree_pine", 40, -4), ("p.tree_pine", -52, 1), ("p.campfire", 12, 11), ("p.tent_red", 50, 9), ("p.mushroom_glow", -40, 14), ("p.hunter_a", -8, 14), ("p.hunter_b", 30, 15)]),
     "chapter_xvii": (PLUM, DARK, [("p.auction_stage", 0, -5), ("p.stall_masks", -47, 2), ("p.stall_hours", 49, 2), ("p.lantern_ground", -22, 12), ("p.lantern_ground", 24, 13), ("p.crate", 60, 9), ("p.balloons", -62, 3)]),
-    "chapter_xviii": (NIGHT, DARK, [("p.gulf_fang", -46, 3), ("p.gulf_fang", 50, 3), ("p.lantern_lost", 0, 10), ("p.gulf_tooth", -18, -6), ("p.rock_l", 26, 10), ("p.gulf_tooth", 22, -8)]),
+    "chapter_xviii": (NIGHT, DARK, [("<p.gulf_fang", -46, 5), ("<p.gulf_fang", 50, 5), ("p.lantern_lost", 0, 10), ("p.gulf_tooth", -18, -6), ("p.rock_l", 26, 10), ("p.gulf_tooth", 22, -8)]),
     "chapter_xix": (SLATE, WARM, [("p.mill_wheel", -8, -3), ("p.dawn_oven", 32, 2), ("p.mist_loom", -46, 3), ("p.dew_press", 58, 4), ("p.sack_pile", 8, 14), ("p.crate", -24, 13)]),
     "chapter_xx": (MARSH, DARK, [("p.crooked_house", 0, -5), ("p.worry_tree", -46, -1), ("p.worry_tree", 48, 0), ("p.fence_h", -28, 13), ("p.fence_h", -12, 13), ("p.broken_clock", 26, 13), ("p.tree_dead", 62, 4)]),
     "chapter_xxi": (SNOW, COLD, [("p.snow_house", -8, -5), ("p.tree_snow", 42, -5), ("p.ice_spike", -48, 1), ("p.ice_window", 24, 11), ("p.tree_snow", 60, 2), ("p.frost_fern", -24, 13), ("p.frozen_star", 6, 16)]),
@@ -163,6 +162,12 @@ def card(name, S):
     p = Pix(W, H)
     cx, cy, w = W / 2.0, 108, 152
     seed = sum(map(ord, name)) % 97
+    minis = {"mini.whale": nighttold.small_whale(), "mini.gate": nighttold.small_gate()} if any(t[0].startswith("mini.") for t in things) else {}
+    S = {**S, **{k: (v[0].img, v[1], v[2]) for k, v in minis.items()}}
+    for (what, dx, dy) in things:
+        if what[0] == "<":
+            put(p, lit(S[what[1:]][0], rgba("16122e"), 0.24, keep=205) if name in AT_NIGHT else S[what[1:]][0], cx + dx, cy + dy)
+    things = [t for t in things if t[0][0] != "<"]
     slab(p, cx, cy, w, ground, rock, seed, lit_below=P.EMBER[4] if name == "chapter_vii" else None)
     if name in ("chapter_vi",):
         pool(p, cx + 6, cy + 9, 36, 8, P.WATER, ground[5])
@@ -170,9 +175,9 @@ def card(name, S):
         road(p, cx, cy, w, ramp("7a5a40", "9c7850", "c09a66", "dcbc84") if name != "chapter_iv" and name != "chapter_x" else ground[2:6], 0.5 if name != "chapter_i" else 0)
     if ground in (GRASS, WOODS, MARSH):
         tufts(p, cx, cy, w, ground[1:4], seed)
+    if name == "chapter_xv":
+        pool(p, cx + 4, cy + 5, 60, 13, ramp("1c1a4c", "2a2a6a", "3a4088", "5460a8", "8a90cc"), ground[4])
     dim = name in AT_NIGHT
-    minis = {"mini.whale": nightprops.lull_whale(0), "mini.gate": nighttold.small_gate()} if any(t[0].startswith("mini.") for t in things) else {}
-    S = {**S, **{k: (v[0].img, v[1], v[2]) for k, v in minis.items()}}
     for (what, dx, dy) in sorted(things, key=lambda t: t[2]):
         if what not in S:
             print("  no such prop for a card:", name, what)
@@ -183,18 +188,20 @@ def card(name, S):
         if dim:
             img = lit(img, rgba("16122e"), 0.24, keep=205)
         x, y = cx + dx, cy + dy
-        # what it stands on, a little darker
-        half = min(img.size[0] * 0.36, 30)
-        for xx in range(int(x - half), int(x + half) + 1):
-            for yy in (int(y) - 1, int(y), int(y) + 1):
-                c = p.get(xx, yy)
-                if c[3]:
-                    p.set(xx, yy, mix(c, INK, 0.26))
+        # its shadow, longer on the right
+        half = min(img.size[0] * 0.44, 34)
+        if what != "mini.whale":
+            for xx in range(int(x - half), int(x + half * 1.25) + 2):
+                for yy in range(int(y) - 3, int(y) + 3):
+                    e = ((xx + 0.5 - x - half * 0.12) / (half * 1.12)) ** 2 + ((yy + 0.5 - y + 0.4) / 2.6) ** 2
+                    c = p.get(xx, yy)
+                    if e < 1 and c[3]:
+                        p.set(xx, yy, mix(c, INK, 0.34 if e < 0.55 else 0.2))
         put(p, img, x, y)
     for (what, dx, dy) in things:
         if what in GLOWS:
             gx, gy, r = GLOWS[what]
-            halo(p, cx + dx + gx, cy + dy + gy, r, r * 0.85, P.LANTERN[3], 0.4 if dim else 0.24)
+            halo(p, cx + dx + gx, cy + dy + gy, r, r * 0.85, {"p.dream_bubble": P.VIOLET[4], "p.mushroom_glow": P.TEAL[4]}.get(what, P.LANTERN[3]), 0.4 if dim else 0.24)
     if name == "the_sixteenth_isle":
         p.img = grey(p.img)
         p.p = p.img.load()

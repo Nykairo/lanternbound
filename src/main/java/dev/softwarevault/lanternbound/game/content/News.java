@@ -27,8 +27,8 @@ public final class News {
 							+ "The great ones have been gone over as well, and there is room for their wings now. Mind the wings.",
 					"brin"),
 			new Item("Every isle",
-					"Trees have boughs, bark and roots, and no two of them grow alike. Hedges are made of leaves, and the leaves take on the colour of the place.\n\n"
-							+ "The twelve gates of the night look like the hours they stand for, and islands hang on real rock.",
+					"Trees have boughs, bark and roots, and no two of them grow alike. Hedges are made of leaves, and islands hang on real rock.\n\n"
+							+ "Houses have curtains, flowers by the door, and somebody on the windowsill. It is usually the cat.",
 					"rue"),
 			new Item("In your hands",
 					"The notice board is cork in a wooden frame. Books are bound in leather. And a letter comes on whatever somebody had lying about: torn paper, a piece of a sack, a slab of stone.\n\n"

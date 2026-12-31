@@ -1300,61 +1300,131 @@ def burlap(mood):
 
 
 def grandmother(mood):
-    """The oak: bark, moss, and two knotholes with something kind in them."""
+    """The oak: a round trunk in plates of bark, a sawn branch for a nose, moss for a beard, leaves for hair, and two
+    knotholes with something kind in them."""
     p = Pix(PW, PW)
-    bark = ramp("24130e", "3f2417", "5e3a24", "825634", "a87a4e", "caa272")
+    bark = ramp("24130e", "3f2417", "5e3a24", "825634", "a87a4e", "caa272", "e6c698")
+
+    def seam(i, y):
+        return -2 + i * 5.4 + math.sin(y * 0.17 + i * 1.9) * 1.3 + (smooth_noise(y, i * 9, 5, 4) - 0.5) * 2.4
+
     for y in range(PW):
         for x in range(PW):
-            bend = math.sin(y * 0.16) * 1.6 + (smooth_noise(x, y, 9, 4) - 0.5) * 5
-            groove = math.sin((x + bend) * 1.05)
-            k = 2.7 + groove * 1.1 + (smooth_noise(x * 2.2, y * 0.7, 5, 8) - 0.5) * 1.7 - (x - 14) * 0.035
+            u = (x - 19.5) / 20.0
+            k = 3.5 - u * 1.0 - max(0.0, abs(u) - 0.62) * 4.2
+            for i in range(9):
+                d = x - seam(i, y)
+                if -0.6 <= d < 0.7:
+                    k -= 1.7
+                elif 0.7 <= d < 1.7:
+                    k += 0.7
+                elif -1.6 <= d < -0.6:
+                    k -= 0.6
+            plate = sum(1 for i in range(9) if x >= seam(i, y))
+            if (y + int(hash2(plate, 3, 6) * 9)) % 9 == 0 and hash2(plate, y // 9, 5) > 0.35:
+                k -= 1.2
             p.set(x, y, tone(bark, k))
-    # brow ridges and a nose, all of it bark
-    for (cx, cy, rx, ry, up) in ((12.5, 12.5, 7.5, 2.6, 0.9), (26.5, 12.5, 7.5, 2.6, 0.9), (19.5, 21, 3.4, 6.2, 0.9), (19.5, 25, 4.8, 2.8, 0.8)):
+
+    def lump(cx, cy, rx, ry, k0, cut=None):
         for y in range(PW):
             for x in range(PW):
-                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                if d <= 1:
-                    k = 2.9 + up * (1 - d) - (y - cy) / ry * 0.9 - (x - cx) / rx * 0.5 + (hash2(x // 2, y, 5) - 0.5) * 0.9
+                d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+                if d <= 1 and not (cut and cut(x, y)):
+                    k = k0 - (y + 0.5 - cy) / ry * 1.25 - (x + 0.5 - cx) / rx * 0.7
                     p.set(x, y, tone(bark, k))
-    tilt = {"angry": 1, "sad": -1, "worried": -1}.get(mood, 0)
+                elif 1 < d <= 1.45 and y > cy and p.get(x, y)[3]:
+                    p.set(x, y, mix(p.get(x, y), bark[0], 0.4))
+
+    # cheeks, and brows as thick as an arm
+    if mood == "happy":
+        lump(8.5, 25.5, 4.6, 2.6, 3.7)
+        lump(31.5, 25.5, 4.6, 2.6, 3.3)
+    tilt = {"angry": 1.7, "sad": -1.6, "worried": -1.3}.get(mood, 0.0)
+    high = {"surprised": -2.2, "happy": -0.8}.get(mood, 0.0)
     for s in (-1, 1):
-        ex = 19.5 + s * 7.5
-        tall = {"happy": 1.5, "surprised": 5.0}.get(mood, 3.6)
+        ex = 20 + s * 8
+        tall = {"happy": 2.0, "surprised": 5.0}.get(mood, 4.0)
+        # a knothole: rings around the outside, dark inside
         for y in range(PW):
             for x in range(PW):
-                d = ((x - ex) / 4.8) ** 2 + ((y - 18) / (tall + 1.2)) ** 2
-                if d <= 1:
-                    cut = tilt and y < 18 - tall * 0.3 - tilt * s * (x - ex) * -0.35 - 1
-                    if cut:
-                        continue
-                    p.set(x, y, bark[0] if d > 0.62 else INK)
-        if mood != "happy":
-            r = 1.7 if mood != "surprised" else 2.2
+                d = math.hypot((x + 0.5 - ex) / 5.2, (y + 0.5 - 18.5) / (tall + 1.3))
+                if d <= 1.24:
+                    if d > 1.0:
+                        p.set(x, y, tone(bark, 4.6 if y > 18 else 1.4))
+                    else:
+                        p.set(x, y, bark[0] if d > 0.78 else INK)
+        if mood == "happy":
+            for x in range(-3, 4):
+                yy = 19 - (2 if abs(x) < 2 else 1 if abs(x) == 2 else 0)
+                p.set(int(ex) + x, yy, P.LANTERN[4])
+                p.set(int(ex) + x, yy + 1, P.LANTERN[2])
+        else:
+            r = 1.75 if mood != "surprised" else 2.3
             for y in range(-3, 4):
                 for x in range(-3, 4):
-                    if math.hypot(x, y) <= r:
-                        p.set(int(ex + 0.5) + x - (1 if s > 0 else 0), 18 + y, P.LANTERN[4 if y < 1 else 3])
-            p.set(int(ex + 0.5) - 1 - (1 if s > 0 else 0), 17, P.WHITE)
-        else:
-            for x in range(-3, 4):
-                p.set(int(ex) + x, 18 - (1 if abs(x) < 2 else 0), P.LANTERN[3])
-    curve = {"happy": 3.4, "neutral": 1.2, "surprised": 0, "angry": -1.6, "sad": -2.4, "worried": -1.2}[mood]
-    for x in range(9, 31):
-        t = (x - 19.5) / 10.5
-        y = int(round(32 - curve * t * t + curve * 0.4))
-        for k in range(3 if mood == "surprised" and abs(t) < 0.5 else 2 if abs(t) < 0.8 else 1):
-            p.set(x, y + k, INK if k == 0 else bark[0])
-        p.set(x, y - 1, bark[4]) if abs(t) < 0.7 else None
-    # moss for hair, a few leaves, a snail
-    for x in range(PW):
-        long = 4 + int(hash2(x // 2, 1, 2) * 4) + (2 if x < 6 or x > 33 else 0)
-        for y in range(long):
-            p.set(x, y, tone(LEAF, 3.2 - y * 0.35 + (hash2(x, y, 4) - 0.5) * 1.6))
-    for (x, y, c) in ((4, 5, 4), (5, 5, 3), (5, 6, 3), (33, 7, 4), (34, 7, 3), (34, 8, 3), (22, 3, 4), (23, 3, 4), (23, 4, 3)):
-        p.set(x, y, LEAF[c])
-    for (x, y, c) in ((35, 28, BRASS[2]), (36, 28, BRASS[3]), (36, 29, BRASS[1]), (35, 29, BRASS[2]), (34, 30, LINEN[2]), (35, 30, LINEN[2]), (36, 30, LINEN[2]), (33, 29, LINEN[3])):
+                    d = math.hypot(x, y)
+                    if d <= r + 1.1:
+                        q = p.get(int(ex) + x, 18 + y)
+                        p.set(int(ex) + x, 18 + y, P.LANTERN[4 if y < 1 else 3] if d <= r else mix(q, P.LANTERN[2], 0.35))
+            p.set(int(ex) - 1, 17, P.WHITE)
+        for i in range(-6, 7):
+            y0 = 12.6 + high + tilt * (-s * i / 6.0) + (i / 6.0) ** 2 * 1.2
+            for k in range(4):
+                p.set(int(ex) + i, int(round(y0)) + k, tone(bark, (4.9, 3.9, 2.7, 1.2)[k] - (0.5 if s > 0 else 0) - (0.8 if (i + 20) % 5 == 0 and k else 0)))
+    # a branch that somebody sawed off long ago
+    lump(19.5, 21.5, 2.8, 4.4, 3.8)
+    p.ellipse(20, 25, 4.2, 3.7, bark[1])
+    p.ellipse(19.8, 24.8, 3.5, 3.0, bark[5])
+    p.ellipse(19.9, 24.9, 2.4, 2.0, bark[4])
+    p.ellipse(19.8, 24.8, 1.6, 1.3, bark[5])
+    p.set(19, 24, bark[3])
+    p.set(17, 23, bark[6])
+    p.set(18, 22, bark[6])
+    curve = {"happy": 3.6, "neutral": 1.6, "surprised": 0, "angry": -1.8, "sad": -2.4, "worried": -1.2}[mood]
+    wide = 6.5 if mood == "surprised" else 10.5
+    for x in range(int(19.5 - wide), int(20.5 + wide) + 1):
+        t = (x - 19.5) / wide
+        y = int(round(31.6 - curve * t * t + curve * 0.35))
+        deep = 4 if mood == "surprised" and abs(t) < 0.6 else 3 if mood == "happy" and abs(t) < 0.7 else 2 if abs(t) < 0.85 else 1
+        p.set(x, y - 1, bark[4] if abs(t) < 0.8 else bark[2])
+        for k in range(deep):
+            p.set(x, y + k, INK if k < deep - 1 or deep == 1 else bark[0])
+        p.set(x, y + deep, tone(bark, 4.7 - t * 0.6))
+    if curve > 0:
+        for (x, y) in ((8, 27), (8, 28), (9, 29), (31, 27), (31, 28), (30, 29)):
+            p.set(x, y, bark[1])
+    # moss for a beard: cushions, light on top
+    moss_ = ramp("2a3a1e", "3f5327", "5b7231", "7f9440", "a9b85a", "cfdc86")
+    for i, (cx, cy, r) in enumerate(((4, 39, 4.6), (36, 39.5, 4.4), (11, 40.5, 4.8), (29, 40.6, 4.8), (20, 41.5, 5.0), (1, 33, 2.6), (38.5, 34, 2.4))):
+        for y in range(PW):
+            for x in range(PW):
+                d = math.hypot((x + 0.5 - cx) / 1.15, y + 0.5 - cy) / r + (hash2(x, y, 9) - 0.5) * 0.16
+                if d <= 1:
+                    p.set(x, y, tone(moss_, 3.0 - (y + 0.5 - cy) / r * 1.6 - (x + 0.5 - cx) / r * 0.5 + (hash2(x, y, i) > 0.84) * 0.8))
+                elif d < 1.22 and y > cy - r * 0.5:
+                    p.set(x, y, mix(p.get(x, y), bark[0], 0.35))
+    # leaves for hair, one clump over the other, and a few that never listen
+    for i, (cx, cy, r) in enumerate(((2, 3, 5.4), (38, 3, 5.4), (9, 1, 5.6), (31, 1.4, 5.6), (17, 0, 5.4), (24, 0.4, 5.2), (5, 7.6, 3.6), (35.4, 8, 3.6), (13.5, 4.2, 3.4), (27, 4.8, 3.2), (20.4, 3.4, 3.0))):
+        for y in range(0, 16):
+            for x in range(PW):
+                d = math.hypot((x + 0.5 - cx) / 1.1, y + 0.5 - cy) / r + (hash2(x // 2, y // 2, 11 + i) - 0.5) * 0.22
+                if d <= 1:
+                    k = 2.5 - (y + 0.5 - cy) / r * 1.5 - (x + 0.5 - cx) / r * 0.6
+                    if (x * 2 + y * 3 + i) % 7 == 0:
+                        k += 0.9
+                    p.set(x, y, tone(LEAF, k))
+                elif d < 1.24 and y > cy:
+                    p.set(x, y, mix(p.get(x, y), bark[0], 0.5))
+    for (x, y, k) in ((9, 11, 3), (10, 11, 4), (10, 12, 3), (11, 12, 2), (22, 8, 4), (23, 8, 3), (23, 9, 3), (24, 9, 2), (30, 10, 4), (31, 10, 3), (31, 11, 2)):
+        p.set(x, y, LEAF[k])
+    # lodgers: a snail, and two toadstools that pay no rent
+    for (x, y, c) in ((34, 27, BRASS[2]), (35, 27, BRASS[3]), (36, 27, BRASS[3]), (34, 28, BRASS[3]), (35, 28, BRASS[1]), (36, 28, BRASS[4] if len(BRASS) > 4 else BRASS[3]), (37, 28, BRASS[2]),
+                      (34, 29, BRASS[2]), (35, 29, BRASS[2]), (36, 29, BRASS[1]), (32, 30, LINEN[3]), (33, 30, LINEN[3]), (34, 30, LINEN[2]), (35, 30, LINEN[2]), (36, 30, LINEN[2]), (37, 30, LINEN[1]),
+                      (32, 29, LINEN[3]), (31, 28, LINEN[2])):
         p.set(x, y, c)
+    for (x0, y0) in ((2, 25), (5, 28)):
+        for (dx, dy, c) in ((1, 0, P.RED[4]), (2, 0, P.RED[3]), (0, 1, P.RED[3]), (1, 1, P.WHITE), (2, 1, P.RED[3]), (3, 1, P.RED[2]), (1, 2, LINEN[3]), (2, 2, LINEN[1])):
+            p.set(x0 + dx, y0 + dy, c)
     return p
 
 

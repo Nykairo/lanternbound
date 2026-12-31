@@ -5,11 +5,12 @@ import math
 
 import numpy as np
 
-from px import rgba, mix, darker, hash2
+from px import Pix, rgba, mix, darker, hash2, smooth_noise
 import palette as P
 from clay import Clay, fur
 from houses import ramp, tone
-from painter import Easel, rolling, crowns, pines, lit, put, halo, flame, soft, across
+from painter import Easel, rolling, crowns, pines, lit, put, halo, flame, across
+import aloft
 import title
 
 VW, VH = 192, 108
@@ -185,25 +186,33 @@ def post(p, x, base, tall, on, size=1):
 
 
 def isle(e, cx, y, w, grass, rock, seed, air, much, deep=0.8, under=None):
-    """Another island floating a long way off, painted into the air of the scene."""
-    xs = np.arange(e.w) + 0.5
-    t = np.clip((xs - cx) / (w / 2), -1, 1)
-    side = np.sqrt(np.clip(1 - t * t, 0, 1))
-    top = y - side * w * 0.05 + (soft(xs, xs * 0, max(2.0, w / 6), seed) - 0.5) * w * 0.07
-    long = side ** 1.2 * w * deep * (0.35 + 0.5 * soft(xs, xs * 0 + 9, max(2.0, w / 7), seed + 1))
-    d = e.y - top[None, :]
-    on = (np.abs(xs - cx)[None, :] < w / 2) & (d >= 0) & (d <= long[None, :] + 1.5)
-    cap = max(1.5, w * 0.06)
-    k = np.where(d < cap, 2.6 - d / cap * 0.9 - t[None, :] * 0.5, 0)
-    c = across(grass, np.clip(np.round(k * 2) / 2, 0, len(grass) - 1) / (len(grass) - 1))
-    kr = 2.2 - np.clip(d / np.maximum(long, 1)[None, :], 0, 1) * 1.3 + (soft(e.x + e.y * 0.4, e.y * 0.4, 4.5, seed + 2) - 0.5) * 1.8 - t[None, :] * 0.5
-    r = across(rock, np.clip(np.round(kr * 2) / 2, 0, len(rock) - 1) / (len(rock) - 1))
-    c = np.where((d < cap)[..., None], c, r)
-    if under is not None:
-        c = c + (np.array(rgba(under)[:3]) - c) * (np.clip(1 - (long[None, :] - d) / 4, 0, 1) * 0.6 * (d > cap))[..., None]
-    c = c + (np.array(rgba(air)[:3], dtype=float) - c) * much
-    e.c[on] = c[on]
-    return lambda x: top[max(0, min(e.w - 1, int(x)))]
+    """Another island floating a long way off: the same ribs of rock and lip of turf as everywhere, seen through the
+    air of the scene."""
+    seed = int(seed)
+    x0, x1 = int(cx - w / 2), int(cx + w / 2)
+    cap = max(1, int(round(w * 0.05)))
+
+    def top(x):
+        t = max(-0.999, min(0.999, (x + 0.5 - cx) / (w / 2)))
+        return y - math.sqrt(1 - t * t) * w * 0.05 + (smooth_noise(x, 1, max(2.0, w / 6.0), seed) - 0.5) * w * 0.07
+
+    p = Pix(e.w, e.h)
+    aloft.ribs(p, x0 + 1, x1 - 1, lambda x: int(top(x)) + cap, w * deep * 0.62, rock, seed, wide=max(3.0, w / 11.0), rim=rgba(under) if under else None,
+               much=0.62, lobes=2.6)
+    for x in range(x0, x1 + 1):
+        t = (x + 0.5 - cx) / (w / 2)
+        for yy in range(int(top(x)), int(top(x)) + cap + 1):
+            k = len(grass) - 1.1 - t * 0.5 - (yy - int(top(x))) * 0.6 + (0.5 if hash2(x // 2, 3, seed) > 0.7 else 0)
+            p.set(x, yy, aloft.step(grass, k))
+    aloft.drape(p, x0 + 1, x1 - 1, lambda x: int(top(x)) + cap, grass, seed, long=max(2, int(w / 18)), shade=rock[0])
+    far = np.array(rgba(air)[:3], dtype=float)
+    for x in range(max(0, x0 - 1), min(e.w, x1 + 2)):
+        for yy in range(max(0, int(y - w * 0.2)), min(e.h, int(y + w * deep) + 6)):
+            q = p.p[x, yy]
+            if q[3]:
+                c = np.array(q[:3], dtype=float)
+                e.c[yy, x] = c + (far - c) * much
+    return lambda x: top(max(0, min(e.w - 1, int(x))))
 
 
 def heads(p, x0, x1, y, seed, r, colours, much=1.0):

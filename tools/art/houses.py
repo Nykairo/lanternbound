@@ -38,21 +38,29 @@ def finish(p):
 # --- roofs ------------------------------------------------------------------------------
 
 def shingle(x, y, x0, x1, y0, y1, r, seed, wide=6, tall=4):
-    """One pixel of a roof laid in overlapping rows, counted from the eave up."""
+    """One pixel of a roof laid in overlapping rows, counted from the eave up. Every slate has a lip that
+    catches the light, round corners below and a gap beside it, and some have weathered more than others."""
     row = (y1 - y) // tall
     dy = tall - 1 - (y1 - y) % tall
     xx = x - x0 + (row % 2) * (wide // 2) + 600
     col, dx = xx // wide, xx % wide
-    k = 2.55 + (hash2(col, row, seed) - 0.5) * 0.8
-    k += (0.5 - (x - x0) / max(1.0, x1 - x0)) * 0.9 + (0.45 - (y - y0) / max(1.0, y1 - y0)) * 0.6
+    own = hash2(col, row, seed)
+    across, down = (x - x0) / max(1.0, x1 - x0), (y - y0) / max(1.0, y1 - y0)
+    k = 2.55 + (own - 0.5) * 0.6 + (0.46 - across) * 1.2 + (0.42 - down) * 0.8
+    if own > 0.93:
+        k += 0.5
+    elif own < 0.07:
+        k -= 0.5
     if dy == 0:
-        k -= 0.75
+        k -= 0.9
     elif dy == tall - 1:
-        k += 0.35
+        k += 0.5
     if dx == 0:
-        k -= 0.85
-    if dy == tall - 1 and dx in (0, wide - 1):
-        k -= 0.6
+        k -= 0.65 if dy < tall - 1 else 1.6
+    elif dx == wide - 1 and dy == tall - 1:
+        k -= 1.0
+    elif dx == 1 and dy:
+        k += 0.2
     return tone(r, k)
 
 
@@ -62,15 +70,83 @@ def slope(p, x0, x1, y0, y1, r, seed=0, inset=0, wide=6, tall=4, trim=TIMBER, ri
         cut = int(round((y1 - y) / max(1.0, y1 - y0) * inset))
         for x in range(x0 + cut, x1 - cut + 1):
             p.set(x, y, shingle(x, y, x0, x1, y0, y1, r, seed, wide, tall))
-        if trim and not inset:
+        if inset:
+            # the hips: a row of capping tiles down either side
+            lit = (y1 - y) % 3
+            p.set(x0 + cut, y, tone(r, 4.3 if lit else 3.0))
+            p.set(x0 + cut + 1, y, tone(r, 3.4 if lit else 2.2))
+            p.set(x1 - cut, y, tone(r, 1.6 if lit else 0.8))
+            p.set(x1 - cut - 1, y, tone(r, 2.2 if lit else 1.2))
+        elif trim:
             for i, c in ((0, trim[3]), (1, trim[1])):
                 p.set(x0 + i, y, c)
                 p.set(x1 - i, y, trim[2] if i == 0 else trim[0])
+            if y < y1:
+                c = p.get(x0 + 2, y)
+                p.set(x0 + 2, y, darker(c, 0.3))
     if ridge:
         for x in range(x0 + inset, x1 - inset + 1):
-            p.set(x, y0, tone(r, 4.2 if (x // 3) % 2 else 3.6))
-            p.set(x, y0 + 1, tone(r, 3 if (x // 3) % 2 else 2.4))
-            p.set(x, y0 + 2, tone(r, 0.8))
+            i = (x - x0 - inset) % 5
+            fade = (x - x0) / max(1.0, x1 - x0) * 0.9
+            p.set(x, y0, tone(r, (3.2 if i == 0 else 4.9 if i in (1, 2) else 4.2) - fade))
+            p.set(x, y0 + 1, tone(r, (1.4 if i == 0 else 3.5) - fade))
+            p.set(x, y0 + 2, tone(r, 0.7))
+
+
+def dormer(p, cx, top, base, half, r, wall=None, light="square", seed=0, trim=TIMBER):
+    """A window that looks out of the roof, under a little roof of its own: the ridge runs back from the peak
+    into the big roof, one side of it is lit and the other is not, and it throws a shadow on the slates."""
+    wall = wall or CREAM
+    peak = top + max(5, half // 2 + 2)
+    low = peak + int(round(half * 0.8))
+    # what it throws on the roof behind it
+    for y in range(low - 2, base + 2):
+        for x in range(cx + half - 1, cx + half + 3 - max(0, y - base)):
+            c = p.get(x, y)
+            if c[3]:
+                p.set(x, y, darker(c, 0.34))
+    for y in range(top, low + 1):
+        out = (y - top) / max(1.0, low - top) * half
+        inn = (y - peak) / max(1.0, low - peak) * half if y >= peak else -1
+        for x in range(int(math.floor(cx - out)), int(math.ceil(cx + out)) + 1):
+            d = abs(x - cx)
+            if d < inn:
+                continue
+            row = (low - y) % 3
+            k = (3.75 if x < cx else 1.55) + (0.35 if row == 0 else -0.5 if row == 2 else 0)
+            if d > out - 0.9:
+                k = 0.6 if x > cx else 1.1
+            elif x == cx:
+                k = 4.5
+            p.set(x, y, tone(r, k))
+    # the front
+    for y in range(peak + 2, base + 1):
+        w = min(half - 2, int((y - peak) / max(1.0, low - peak) * half) - 1)
+        for x in range(cx - w, cx + w + 1):
+            k = 3.0 - (x - cx + w) / max(1.0, 2.0 * w) * 0.9
+            if y <= low and abs(x - cx) > w - 2:
+                k -= 1.1
+            p.set(x, y, tone(wall, k))
+        if y > low:
+            p.set(cx - w, y, trim[3])
+            p.set(cx + w, y, trim[1])
+    for y in range(peak, low + 1):
+        e = (y - peak) / max(1.0, low - peak) * half
+        for (side, bright, dark) in ((-1, trim[4], trim[2]), (1, trim[3], trim[0])):
+            x = int(round(cx + side * e))
+            p.set(x, y, bright)
+            p.set(x - side, y, dark)
+            p.set(x, y + 1, dark)
+    p.set(cx, peak, trim[4])
+    if light == "round":
+        yy = (peak + base) / 2 + 2.2
+        p.ellipse(cx + 0.5, yy, 3.1, 3.1, trim[1])
+        p.ellipse(cx + 0.5, yy, 2.2, 2.2, GLOW[2])
+        p.ellipse(cx + 0.1, yy - 0.4, 1.4, 1.4, GLOW[3])
+        p.set(cx, int(yy) - 1, GLOW[4])
+    for x in range(cx - half + 1, cx + half):
+        c = p.get(x, base + 1)
+        p.set(x, base + 1, darker(c, 0.45))
 
 
 def thatch(p, x0, x1, y0, y1, seed=0, inset=4):
@@ -95,6 +171,19 @@ def thatch(p, x0, x1, y0, y1, seed=0, inset=4):
         p.set(x, y0 + 1 + min(z, 5 - z), tone(THATCH, 1))
 
 
+def eyebrow(p, cx, base, rx, high, wall=CREAM):
+    """Where a small window looks out of the thatch: the straw goes up and over it in one curve, thick at the rim."""
+    for x in range(cx - rx, cx + rx + 1):
+        lift = int(round(math.sqrt(max(0, 1 - ((x - cx) / (rx + 0.5)) ** 2)) * high))
+        for y in range(base - lift, base + 1):
+            p.set(x, y, tone(wall, min(2.7, 0.7 + (y - base + lift) * 0.45)))
+        for k, v in enumerate((0.5, 2.1, 3.3, 4.0, 4.7)):
+            if lift > 0:
+                p.set(x, base - 1 - lift - k, tone(THATCH, v - (x - cx) * 0.05 - (0.7 if (x + k) % 4 == 0 and k else 0)))
+        p.set(x, base + 1, tone(THATCH, 0.7))
+        p.set(x, base + 2, tone(THATCH, 3.7 - (x - cx) * 0.04))
+
+
 def gable(p, cx, half, y0, y1, r, band=7, seed=0, trim=TIMBER):
     """A roof seen from its end: two slopes that meet at a peak, with the wall between them left open."""
     for y in range(y0, y1 + 1):
@@ -106,11 +195,17 @@ def gable(p, cx, half, y0, y1, r, band=7, seed=0, trim=TIMBER):
                 continue
             side = -1 if x < cx else 1
             along = (out - d)
-            k = (3.0 if side < 0 else 2.1) + (hash2(int(y // 3), side, seed) - 0.5) * 0.7
-            if y % 3 == 0:
-                k -= 0.9
+            course = int(along // 3)
+            notch = (y + course * 2) % 4
+            k = (3.1 if side < 0 else 1.9) + (hash2((y + course * 2) // 4, course * side, seed) - 0.5) * 0.7
+            if notch == 0:
+                k -= 0.95
+            elif notch == 3:
+                k += 0.4
             if along < 1.5:
-                k += 0.8
+                k += 0.9
+            elif d - inner < 1.6:
+                k -= 0.7
             p.set(x, y, tone(r, k))
         if trim and inner > 0:
             for side in (-1, 1):
@@ -118,6 +213,24 @@ def gable(p, cx, half, y0, y1, r, band=7, seed=0, trim=TIMBER):
                 p.set(int(round(cx + side * (inner - 1))), y, trim[1])
     p.set(cx, y0 - 1, tone(r, 4))
     p.set(cx, y0, tone(r, 4))
+
+
+def spire(dx, w, up, seed=0):
+    """How light a pointed round roof is: dx from the middle, w its half width there, up counted from the eave."""
+    d = dx / max(1.0, w)
+    row, dy = int(up // 4), up % 4
+    # the tiles get narrower toward the edge, as they do when they go round
+    turn = math.asin(max(-1.0, min(1.0, d))) / math.pi + 0.5
+    col = turn * 9 + (row % 2) * 0.5
+    own = hash2(int(col), row, seed)
+    k = 3.05 - d * 1.35 - max(0.0, d - 0.6) * 0.9 + (own - 0.5) * 0.55
+    if dy == 0:
+        k += 0.5
+    elif dy == 3:
+        k -= 0.85
+    if col % 1 < 0.16 and w > 5:
+        k -= 0.7
+    return k
 
 
 def eave(p, x0, x1, y, r, shade_to=4):
@@ -240,9 +353,28 @@ def plinth(p, x0, x1, y, tall=4, r=P.STONE, seed=5):
 
 # --- windows and doors --------------------------------------------------------------------
 
-def window(p, x, y, w=9, h=9, wood=TIMBER, shutters=None, flowers=None, arched=False, glow=GLOW, dark=False):
-    """A window with its corner at (x, y); shutters and the flower box lie outside of w and h."""
+SILL = {
+    "cat": ["x.x...", "xxx..x", "xxx..x", "xxxxx."],
+    "plant": ["x.x.x", ".xxx.", "..x..", ".xxx."],
+    "candle": ["o", "x", "x"],
+    "books": ["x.x.", "xxx.", "xxxx"],
+    "jug": [".xx.", "xxxx", "xx.x", "xxx."],
+}
+
+def window(p, x, y, w=9, h=9, wood=TIMBER, shutters=None, flowers=None, arched=False, glow=GLOW, dark=False, behind=None, cloth=None):
+    """A window with its corner at (x, y); shutters and the flower box lie outside of w and h.
+    behind: what stands on the sill inside (cat, plant, candle, books, jug). cloth: the colour of its curtains."""
     lit = SLATE if dark else glow
+    if not dark:
+        # light gets out and lies on the wall around it
+        for yy in range(-2, h + 4):
+            for xx in range(-2, w + 2):
+                if 0 <= xx < w and 0 <= yy < h:
+                    continue
+                c = p.get(x + xx, y + yy)
+                far = max(0, -xx, xx - w + 1) + max(0, -yy, yy - h + 1)
+                if c[3] == 255 and far <= 2:
+                    p.set(x + xx, y + yy, mix(c, glow[min(3, len(glow) - 1)], 0.18 if far <= 1 else 0.08))
     for yy in range(h):
         for xx in range(w):
             edge = xx in (0, w - 1) or yy in (0, h - 1)
@@ -257,8 +389,18 @@ def window(p, x, y, w=9, h=9, wood=TIMBER, shutters=None, flowers=None, arched=F
             elif xx == w // 2 or yy == h // 2:
                 c = wood[2]
             else:
-                c = tone(lit, 3.4 - (xx + yy) / (w + h) * 2.6)
+                c = tone(lit, 3.5 - (xx + yy) / (w + h) * 2.6)
+                if cloth and (xx in (1, w - 2) or yy == 1 or (yy == 2 and xx in (2, w - 3))):
+                    c = mix(c, tone(cloth, 3.4 if xx < w // 2 else 2.6), 0.72)
             p.set(x + xx, y + yy, c)
+    rows = SILL.get(behind)
+    if rows and not dark:
+        # whatever stands on the sill is in front of the light, and of the crossbar
+        for i, row in enumerate(reversed(rows)):
+            for j, ch in enumerate(row):
+                xx, yy = w - 1 - len(row) + j, h - 2 - i
+                if 0 < xx < w - 1 and 0 < yy < h - 1 and ch != ".":
+                    p.set(x + xx, y + yy, GLOW[4] if ch == "o" else mix(glow[0], INK, 0.62))
     p.hline(x - 1, x + w, y + h, wood[3])
     p.hline(x - 1, x + w, y + h + 1, wood[0])
     if shutters:
@@ -267,13 +409,22 @@ def window(p, x, y, w=9, h=9, wood=TIMBER, shutters=None, flowers=None, arched=F
             for yy in range(h):
                 for i in range(4):
                     k = 2.6 + (0.6 if i == 0 else -0.7 if i == 3 else 0) - (0.9 if yy % 3 == 2 else 0)
+                    if yy in (0, h - 1):
+                        k -= 0.5
                     p.set(sx + i, y + yy, tone(shutters, k))
     if flowers:
         for i in range(-1, w + 1):
             p.set(x + i, y + h + 1, P.LEAF[3] if (i + x) % 3 else P.LEAF[4])
-            p.set(x + i, y + h + 2, P.WOOD[2] if i % 4 else P.WOOD[1])
+            p.set(x + i, y + h + 2, P.WOOD[3] if i in (-1, 3, 7) else P.WOOD[2])
+            p.set(x + i, y + h + 3, P.WOOD[0])
             if (i * 7 + x) % 3 != 1:
                 p.set(x + i, y + h + (0 if (i + x) % 2 else 1), flowers[(i + x) % len(flowers)])
+            elif i % 2:
+                p.set(x + i, y + h, P.LEAF[4])
+        for i in (0, w - 2):
+            # something always hangs over the edge
+            p.set(x + i, y + h + 2, P.LEAF[3])
+            p.set(x + i, y + h + 3, P.LEAF[2])
 
 
 def door(p, cx, base, w=10, h=15, wood=TIMBER, leaf=P.WOOD, arched=True, step=True, glass=False):
@@ -287,20 +438,26 @@ def door(p, cx, base, w=10, h=15, wood=TIMBER, leaf=P.WOOD, arched=True, step=Tr
             if edge:
                 c = wood[4] if xx < w // 2 and yy else wood[3] if yy == 0 else wood[1]
             else:
-                k = 2.2 + (0.4 if xx < w // 2 else -0.3) - (0.9 if xx % 3 == 0 else 0)
+                k = 2.35 + (0.45 if xx < w // 2 else -0.25) - (1.0 if xx % 3 == 0 else -0.25 if xx % 3 == 1 else 0)
+                if yy <= (2 if arched else 1):
+                    k -= 0.9
+                elif xx == 1:
+                    k -= 0.5
                 c = tone(leaf, k)
             p.set(x0 + xx, y, c)
     if glass:
         for (dx, dy) in ((3, 4), (4, 4), (5, 4), (6, 4), (3, 5), (4, 5), (5, 5), (6, 5)):
             if dx < w - 2:
                 p.set(x0 + dx, base - h + 1 + dy, GLOW[3 if dx < 5 else 2])
+        p.hline(x0 + 3, x0 + min(6, w - 3), base - h + 7, tone(leaf, 0.8))
     p.set(x0 + w - 3, base - h // 2 + 1, P.GOLD[4])
     p.set(x0 + w - 3, base - h // 2 + 2, P.GOLD[1])
     for y in (base - h + 5, base - 3):
         p.set(x0 + 1, y, P.STONE[1])
-        p.set(x0 + 2, y, P.STONE[1])
+        p.set(x0 + 2, y, P.STONE[2])
     if step:
         p.hline(x0 - 1, x0 + w, base, P.STONE[4])
+        p.hline(x0 + 1, x0 + w - 2, base, mix(P.STONE[4], GLOW[3], 0.25))
         p.hline(x0 - 1, x0 + w, base + 1, P.STONE[2])
 
 
@@ -364,11 +521,82 @@ def ivy(p, spots, seed=0):
 
 
 def moss(p, x0, x1, y0, y1, seed=0, much=0.66, r=P.MOSS):
+    """Moss grows in cushions: light on top, dark where it ends, with loose bits around the edge."""
+    def grown(x, y):
+        return smooth_noise(x, y, 5, seed) + (hash2(x, y, seed + 3) - 0.5) * 0.12 > much
+
+    top = len(r) - 1
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            n = smooth_noise(x, y, 5, seed)
-            if n > much and p.get(x, y)[3]:
-                p.set(x, y, r[3] if smooth_noise(x, y - 1, 5, seed) <= much else r[2])
+            if not p.get(x, y)[3]:
+                continue
+            if grown(x, y):
+                k = 2.6
+                if not grown(x, y - 1):
+                    k = top - 0.6
+                elif not grown(x, y + 1) or not grown(x + 1, y):
+                    k = 1.2
+                elif hash2(x, y, seed + 7) > 0.8:
+                    k = 3.4
+                p.set(x, y, tone(r, k))
+            elif grown(x, y - 1):
+                p.set(x, y, darker(p.get(x, y), 0.32))
+
+
+# --- what people leave by their doors ----------------------------------------------------------
+
+CLAY = ramp("4e2018", "783222", "a04a30", "c46a44", "e29468")
+
+
+def pot(p, x, base, plant="flowers", petals=None):
+    """A clay pot, five wide, that stands on row base. The plant in it is a ball, a tuft or a small tree."""
+    for y, (a, b) in ((base - 3, (-2, 2)), (base - 2, (-2, 2)), (base - 1, (-1, 1)), (base, (-1, 1))):
+        for i in range(a, b + 1):
+            p.set(x + i, y, tone(CLAY, (4 if y == base - 3 else 2.8) - (i - a) * 0.5))
+    if plant == "tree":
+        p.vline(x, base - 7, base - 4, P.WOOD[2])
+        for (dx, dy, k) in ((0, -12, 4), (-1, -11, 4), (0, -11, 4), (1, -11, 3), (-2, -10, 4), (-1, -10, 4), (0, -10, 3), (1, -10, 3), (2, -10, 2),
+                            (-2, -9, 3), (-1, -9, 3), (0, -9, 3), (1, -9, 2), (2, -9, 2), (-1, -8, 2), (0, -8, 2), (1, -8, 1)):
+            p.set(x + dx, base + dy, P.LEAF[k])
+        return
+    for (dx, dy, k) in ((-2, -5, 3), (-1, -5, 3), (0, -5, 2), (1, -5, 2), (2, -5, 2), (-1, -6, 4), (0, -6, 3), (1, -6, 3), (-2, -6, 4), (0, -7, 4), (2, -6, 2),
+                        (-2, -4, 2), (2, -4, 1), (-1, -4, 2), (0, -4, 2), (1, -4, 1)):
+        p.set(x + dx, base + dy, P.LEAF[k])
+    if plant == "flowers":
+        petals = petals or (P.RED[3], P.LANTERN[4], P.PINK[4])
+        for i, (dx, dy) in enumerate(((-2, -6), (0, -7), (2, -6), (-1, -5), (1, -5))):
+            p.set(x + dx, base + dy, petals[i % len(petals)])
+
+
+def firewood(p, x, base, wide=9, rows=3):
+    """Split logs, stacked with their ends out."""
+    for r in range(rows):
+        for i in range((wide - (r % 2)) // 3 + (0 if r % 2 else 0)):
+            lx, ly = x + i * 3 + (1 if r % 2 else 0), base - r * 3
+            for (dx, dy, k) in ((0, 0, 2), (1, 0, 1), (2, 0, 0), (0, -1, 4), (1, -1, 3), (2, -1, 1), (0, -2, 3), (1, -2, 4), (2, -2, 2)):
+                p.set(lx + dx, ly + dy, (P.WOOD[0], TIMBER[1], P.WOOD[3], THATCH[2], THATCH[3])[k])
+
+
+def broom(p, x, base):
+    p.vline(x, base - 13, base - 5, P.WOOD[4])
+    p.vline(x + 1, base - 12, base - 5, P.WOOD[1])
+    for y in range(base - 4, base + 1):
+        for i in range(-1 - (y > base - 2), 3 + (y > base - 2)):
+            p.set(x + i, y, tone(THATCH, 1.4 if y == base - 4 else 3.8 - (i + 1) * 0.6 - (0.9 if (i + y) % 2 else 0)))
+
+
+def tub(p, x, base, petals):
+    """Half a barrel with flowers in it, nine wide."""
+    for y in range(base - 4, base + 1):
+        for i in range(9 if y < base - 1 else 7):
+            xx = x + i + (0 if y < base - 1 else 1)
+            k = 3.4 - i * 0.28 - (0.8 if i % 3 == 2 else 0)
+            p.set(xx, y, P.STONE[2] if y in (base - 3, base) else tone(P.WOOD, k))
+    for i in range(9):
+        for d in range(1 + (i * 5) % 3):
+            p.set(x + i, base - 5 - d, P.LEAF[4 if d else 3 if i < 6 else 2])
+        if i % 2 == 0:
+            p.set(x + i, base - 6 - (i * 5) % 3, petals[(i // 2) % len(petals)])
 
 
 # --- one by one ---------------------------------------------------------------------------
@@ -382,21 +610,15 @@ def hearth_house():
     plaster(p, 3, 54, 34, base, PLASTER, 4)
     frame(p, 3, 54, 34, base, (3, 19, 36, 52), rails=(36,), braces=((6, 55, 18, 38), (51, 55, 39, 38)))
     slope(p, 0, 57, 8, 33, blue, 3)
-    # a little gable in the roof with a round window
-    gable(p, 20, 9, 9, 22, blue, 4, 8)
-    for y in range(15, 24):
-        for x in range(20 - (y - 13) + 3, 20 + (y - 13) - 2):
-            if 13 < x < 27:
-                p.set(x, y, tone(PLASTER, 2.6))
-    p.ellipse(20.5, 19.5, 3, 3, TIMBER[2])
-    p.ellipse(20.5, 19.5, 2, 2, GLOW[3])
-    p.set(20, 19, GLOW[4])
+    dormer(p, 20, 10, 25, 10, blue, PLASTER, "round")
     eave(p, 0, 57, 34, blue)
     plinth(p, 2, 55, base, 3)
-    window(p, 8, 41, flowers=(P.PINK[3], P.PINK[4], P.LANTERN[4]))
-    window(p, 41, 41, flowers=(P.LANTERN[4], P.RED[3], P.PINK[4]))
+    window(p, 8, 41, flowers=(P.PINK[3], P.PINK[4], P.LANTERN[4]), cloth=P.RED)
+    window(p, 41, 41, flowers=(P.LANTERN[4], P.RED[3], P.PINK[4]), behind="cat")
     door(p, 29, base, 11, 16, leaf=P.TEAL, glass=True)
     wall_lamp(p, 37, 41)
+    pot(p, 21, base, "tree")
+    pot(p, 38, base, "flowers", (P.PINK[4], P.LANTERN[4], P.VIOLET[4]))
     ivy(p, ((53, 35, 14), (51, 35, 8)), 3)
     return finish(p), 29, base + 1
 
@@ -409,24 +631,29 @@ def house_cottage():
     plaster(p, 4, 53, 30, base, CREAM, 9)
     frame(p, 4, 53, 30, base, (4, 51), rails=(43,), braces=((8, 52, 14, 45), (49, 52, 43, 45)))
     thatch(p, 0, 57, 7, 32, 5)
-    # the straw curls up over the door
-    for x in range(21, 38):
-        lift = int(round(math.sqrt(max(0, 1 - ((x - 29) / 8.5) ** 2)) * 5))
-        for y in range(33 - lift, 34):
-            p.set(x, y, tone(CREAM, 1.8))
-        for k in range(3):
-            p.set(x, 32 - lift - k, tone(THATCH, 2.2 + k * 0.7))
+    # the straw curls up over the door, thick as an eyebrow, and the wall under it is in its shadow
+    for x in range(18, 41):
+        lift = int(round(math.sqrt(max(0, 1 - ((x - 29) / 11.5) ** 2)) * 7))
+        for y in range(34 - lift, 37):
+            deep = y - (34 - lift)
+            p.set(x, y, tone(CREAM, min(2.6, 0.7 + deep * 0.42)))
+        for k, v in enumerate((0.6, 2.0, 3.0, 3.9, 4.7)):
+            if lift > 0:
+                c = v - (x - 29) * 0.035 - (0.7 if (x + k) % 4 == 0 and k else 0)
+                p.set(x, 33 - lift - k, tone(THATCH, c))
     for x in range(2, 56):
-        if not 20 < x < 38:
+        if not 18 <= x <= 40:
             for k in range(1, 4):
                 c = p.get(x, 33 + k)
                 if c[3]:
                     p.set(x, 33 + k, darker(c, 0.4 - k * 0.1))
     plinth(p, 3, 54, base, 3)
-    window(p, 9, 38, 8, 8, shutters=P.RED, flowers=(P.RED[3], P.LANTERN[4]))
-    window(p, 41, 38, 8, 8, shutters=P.RED, flowers=(P.LANTERN[4], P.RED[3]))
+    window(p, 9, 38, 8, 8, shutters=P.RED, flowers=(P.RED[3], P.LANTERN[4]), behind="plant")
+    window(p, 41, 38, 8, 8, shutters=P.RED, flowers=(P.LANTERN[4], P.RED[3]), cloth=P.BONE)
     door(p, 29, base, 10, 16, leaf=P.RED)
+    wall_lamp(p, 29, 32)
     ivy(p, ((5, 34, 12),), 8)
+    firewood(p, 38, base, 13, 2)
     return finish(p), 29, base + 1
 
 
@@ -441,19 +668,20 @@ def house_town():
     frame(p, 3, 62, 36, 49, (3, 16, 31, 46, 60), rails=(48,), braces=((6, 47, 15, 38), (59, 47, 49, 38)))
     slope(p, 0, 65, 9, 35, v, 7)
     for cx in (17, 48):
-        gable(p, cx, 8, 13, 24, v, 4, cx)
-        p.rect(cx - 4, 20, 9, 8, tone(CREAM, 2.4))
-        window(p, cx - 3, 19, 7, 8)
+        dormer(p, cx, 11, 29, 8, v)
+        window(p, cx - 3, 20, 7, 8, cloth=P.BONE if cx < 30 else None, behind="candle")
     eave(p, 0, 65, 36, v, 3)
     for x in range(3, 63):
         p.set(x, 50, darker(p.get(x, 50), 0.4))
-    window(p, 20, 39, 8, 7)
-    window(p, 36, 39, 8, 7)
-    window(p, 9, 53, 9, 7)
-    window(p, 48, 53, 9, 7)
+    window(p, 20, 39, 8, 7, cloth=P.RED)
+    window(p, 36, 39, 8, 7, behind="plant")
+    window(p, 9, 53, 9, 7, cloth=P.TEAL)
+    window(p, 48, 53, 9, 7, behind="jug")
     door(p, 33, base, 11, 14, leaf=v)
-    wall_lamp(p, 24, 52)
-    wall_lamp(p, 42, 52)
+    wall_lamp(p, 24, 51)
+    wall_lamp(p, 42, 51)
+    pot(p, 24, base, "flowers", (P.VIOLET[5] if len(P.VIOLET) > 5 else P.VIOLET[4], P.BONE[4], P.PINK[4]))
+    pot(p, 42, base, "flowers", (P.VIOLET[5] if len(P.VIOLET) > 5 else P.VIOLET[4], P.BONE[4], P.PINK[4]))
     return finish(p), 33, base + 1
 
 
@@ -476,7 +704,14 @@ def house_shop():
     p.line(20, 27, 32, 17, TIMBER[2])
     p.line(47, 27, 35, 17, TIMBER[2])
     gable(p, 33, 33, 4, 34, r, 8, 6)
-    window(p, 29, 17, 9, 8, arched=True)
+    # what the roof throws on the wall under it
+    for y in range(16, 35):
+        e = (y - 4) / 30 * 33 - 8
+        for x in range(4, 62):
+            d = e - abs(x - 33)
+            if 1 <= d < 3.4 and p.get(x, y)[3]:
+                p.set(x, y, darker(p.get(x, y), 0.26 if d < 2.2 else 0.13))
+    window(p, 29, 17, 9, 8, arched=True, cloth=P.TEAL)
     # awning
     for x in range(5, 61):
         c = P.BONE if ((x - 5) // 5) % 2 else r
@@ -491,12 +726,31 @@ def house_shop():
             q = p.get(x, y)
             if q[3] and y > 43 + drop:
                 p.set(x, y, darker(q, 0.38 - (y - 44) * 0.08))
+    # a painted board says what they sell, for those who can read and for those who cannot
+    board(p, 33, 28, 30, "bag", P.TEAL)
+    for (x, w) in ((21, 3), (25, 2), (38, 2), (41, 3), (45, 1)):
+        p.hline(x, x + w - 1, 31, P.BONE[4])
+        p.hline(x, x + w - 1, 33, P.BONE[3])
     window(p, 8, 47, 18, 9, wood=P.WOOD)
-    for i, c in enumerate((P.RED[3], P.LANTERN[3], P.GRASS[4], P.PINK[3], P.TEAL[4])):
-        p.rect(10 + i * 3, 53, 2, 2, c)
-    window(p, 46, 48, 10, 8, wood=P.WOOD, flowers=(P.PINK[3], P.LANTERN[4]))
+    # jars, a loaf, apples and a teapot on the shelf behind the glass
+    for (x, y, w, h, c, lid) in ((9, 52, 2, 3, P.RED, 1), (12, 53, 3, 2, P.LANTERN, 0), (15, 51, 1, 4, P.TEAL, 1), (18, 53, 2, 2, P.GRASS, 0),
+                                 (20, 52, 2, 3, P.PINK, 1), (23, 53, 2, 2, P.VIOLET, 0)):
+        for yy in range(h):
+            for xx in range(w):
+                p.set(x + xx, y + yy, tone(c, 3.6 - xx * 0.8 - yy * 0.3))
+        if lid:
+            p.hline(x, x + w - 1, y - 1, P.WOOD[1])
+    window(p, 46, 48, 10, 8, wood=P.WOOD, flowers=(P.PINK[3], P.LANTERN[4]), behind="jug")
     plinth(p, 2, 63, base, 3)
     door(p, 36, base, 11, 15, leaf=r, glass=True)
+    # a crate of apples outside, because somebody always buys one
+    for y in range(base - 3, base + 1):
+        for x in range(12, 26):
+            k = 3.6 - (x - 12) * 0.1 - (1.5 if y == base - 1 else 0) - (0.9 if x in (12, 18, 25) else 0)
+            p.set(x, y, tone(P.WOOD, k))
+    for i, x in enumerate(range(13, 25, 2)):
+        for (dx, dy, k) in ((0, 0, 3), (1, 0, 2), (0, -1, 4), (1, -1, 3)):
+            p.set(x + dx, base - 4 + dy, tone(P.RED if i % 3 else P.GRASS, k))
     return finish(p), 33, base + 1
 
 
@@ -513,8 +767,12 @@ def house_bank():
         w = int((y - 13) * 2.0)
         for x in range(33 - w, 34 + w):
             if 0 <= x <= 65:
-                edge = abs(x - 33) > w - 3 or y > 28
-                p.set(x, y, tone(pale, 3.7 if edge and x < 33 else 2.9 if edge else 2.2))
+                d = w - abs(x - 33)
+                edge = d < 3 or y > 28
+                k = 3.9 if edge and x < 33 else 3.0 if edge else 2.1 - (0.9 if d < 5 else 0.4 if d < 7 else 0)
+                if y == 30:
+                    k = 1.6
+                p.set(x, y, tone(pale, k))
     p.ellipse(33.5, 24, 5, 4.6, g[1])
     p.ellipse(33.5, 24, 4, 3.6, g[3])
     p.set(32, 22, g[4])
@@ -532,11 +790,16 @@ def house_bank():
         p.hline(cx - 3, cx + 3, 33, pale[4])
         p.hline(cx - 3, cx + 3, 34, pale[2])
         p.hline(cx - 3, cx + 3, base - 2, pale[3])
-    window(p, 10, 39, 7, 11, wood=g, arched=True)
-    window(p, 47, 39, 7, 11, wood=g, arched=True)
+    window(p, 10, 39, 7, 11, wood=g, arched=True, cloth=P.RED)
+    window(p, 47, 39, 7, 11, wood=g, arched=True, cloth=P.RED)
     plinth(p, 1, 64, base, 3, pale)
     door(p, 32, base, 13, 18, wood=g, leaf=P.WOOD)
     p.vline(32, base - 15, base - 1, TIMBER[0])
+    p.set(30, base - 8, P.GOLD[4])
+    p.set(30, base - 7, P.GOLD[1])
+    # laurel in clay, very respectable
+    pot(p, 13, base, "flowers", (P.BONE[4], P.LEAF[4]))
+    pot(p, 50, base, "flowers", (P.BONE[4], P.LEAF[4]))
     return finish(p), 33, base + 1
 
 
@@ -550,9 +813,17 @@ def house_library():
     slope(p, 0, 50, 13, 39, t, 9)
     eave(p, 0, 50, 40, t, 3)
     for x in (6, 17, 35):
-        window(p, x, 45, 8, 14, arched=True)
+        window(p, x, 45, 8, 14, arched=True, behind="books")
     door(p, 30, base, 9, 15, leaf=t, arched=True)
     plinth(p, 2, 49, base, 3)
+    # the ones that did not fit inside
+    for (y, x0, w, c) in ((base, 37, 8, P.RED), (base - 2, 38, 7, P.GOLD), (base - 4, 37, 7, P.VIOLET)):
+        for i in range(w):
+            p.set(x0 + i, y - 1, tone(c, 3.5 - i * 0.15))
+            p.set(x0 + i, y, P.BONE[4] if 0 < i < w - 1 and False else tone(c, 1.9 - i * 0.1))
+        p.set(x0 + w - 1, y - 1, P.BONE[4])
+        p.set(x0 + w - 1, y, P.BONE[3])
+    pot(p, 21, base, "tree")
     # the tower
     ashlar(p, 47, 63, 26, base, lilac, 7, 6, 5, 2.9)
     for x in range(47, 64):
@@ -565,9 +836,7 @@ def house_library():
     for y in range(3, 27):
         w = (y - 3) * 10.4 / 23
         for x in range(int(55.5 - w), int(55.5 + w) + 1):
-            d = (x - 55.5) / max(1.0, w)
-            k = 2.9 - d * 1.2 - (0.9 if (26 - y) % 4 == 0 else 0) + (hash2(int(d * 3 + 4), y // 4, 2) - 0.5) * 0.6
-            p.set(x, y, tone(t, k))
+            p.set(x, y, tone(t, spire(x - 55.5, w, 26 - y, 2)))
     p.set(55, 2, P.GOLD[3])
     p.set(55, 1, P.GOLD[4])
     for x in range(46, 65):
@@ -575,8 +844,8 @@ def house_library():
         p.set(x, 27, t[0])
         p.set(x, 28, darker(c, 0.4))
         p.set(x, 29, darker(p.get(x, 29), 0.25))
-    window(p, 52, 33, 7, 10, arched=True)
-    window(p, 52, 50, 7, 9, arched=True)
+    window(p, 52, 33, 7, 10, arched=True, behind="candle")
+    window(p, 52, 50, 7, 9, arched=True, behind="books")
     plinth(p, 46, 64, base, 3)
     board(p, 30, 42, 13, "book")
     ivy(p, ((4, 41, 18), (62, 30, 20)), 12)
@@ -590,6 +859,10 @@ def house_smith():
     chimney(p, 8, 5, 30, 12, P.STONE)
     ashlar(p, 3, 62, 34, base, SLATE, 4, 8, 5, 3)
     slope(p, 0, 65, 11, 33, SLATE, 13)
+    for y in range(14, 26):
+        for x in range(20, 24 + (y - 14) // 5):
+            p.set(x, y, darker(p.get(x, y), 0.36))
+    p.hline(9, 21, 23, darker(SLATE[1], 0.3))
     chimney(p, 8, 5, 22, 12, P.STONE)
     for (x, y) in ((10, 1), (13, 0), (16, 1), (12, 2), (15, 2)):
         p.set(x, y, P.EMBER[4])
@@ -609,11 +882,38 @@ def house_smith():
         p.set(29, y, TIMBER[1])
     p.rect(14, base - 6, 10, 3, INK)
     p.rect(17, base - 3, 4, 3, INK)
-    window(p, 48, 42, 9, 8, glow=P.EMBER)
-    door(p, 39, base, 11, 15, leaf=SLATE, arched=False)
+    # coals, and sparks that go up
+    for i in range(18):
+        x = 10 + int(hash2(i, 3, 5) * 17)
+        p.set(x, base - 1 - int(hash2(i, 4, 5) * 2), P.EMBER[5 if i % 3 else 3])
+    for (x, y) in ((12, 46), (15, 43), (22, 45), (25, 49), (18, 48), (20, 42)):
+        p.set(x, y, P.EMBER[5])
+    # the stones around the mouth are warm
+    for y in range(36, base):
+        for x in range(1, 40):
+            if 7 <= x <= 29 and y >= 40:
+                continue
+            far = max(0, 7 - x, x - 29) + max(0, 40 - y)
+            c = p.get(x, y)
+            if c[3] and far < 7:
+                p.set(x, y, mix(c, P.EMBER[3], 0.36 * (1 - far / 7)))
+    # tongs and a hammer on their nails
+    for (x, y, c) in ((32, 38, 4), (33, 38, 4), (32, 39, 3), (33, 39, 3), (34, 38, 2), (34, 39, 2)):
+        p.set(x, y, P.STONE[c])
+    p.vline(33, 40, 43, P.WOOD[3])
+    window(p, 49, 47, 9, 6, glow=P.EMBER)
+    door(p, 39, base, 11, 14, leaf=SLATE, arched=False)
+    for (x, y) in ((38, 41), (37, 42), (37, 43), (41, 41), (41, 42), (41, 43), (38, 44), (40, 44), (39, 40), (40, 40)):
+        p.set(x, y, P.STONE[4 if x < 40 else 3])
     sign(p, 46, 35, "anvil")
     plinth(p, 30, 63, base, 3)
     p.hline(3, 29, base, P.STONE[1])
+    # the barrel things are quenched in
+    for y in range(base - 6, base + 1):
+        for i in range(7):
+            k = 3.3 - i * 0.35 - (0.7 if i % 3 == 2 else 0) + (0.4 if y in (base - 4, base - 3) else 0)
+            p.set(57 + i, y, P.STONE[2] if y in (base - 5, base - 1) else tone(P.WOOD, k))
+    p.hline(58, 62, base - 7, P.WATER[4])
     return finish(p), 33, base + 1
 
 
@@ -629,15 +929,15 @@ def house_inn():
     frame(p, 3, 78, 36, 54, (3, 21, 39, 58, 76), rails=(37, 53),
           braces=((6, 52, 20, 40), (75, 52, 61, 40)))
     slope(p, 0, 81, 9, 35, m, 15)
-    gable(p, 41, 14, 8, 27, m, 5, 3)
-    for y in range(16, 30):
-        w = min(8, (y - 14))
-        for x in range(41 - w, 41 + w + 1):
-            p.set(x, y, tone(CREAM, 2.7))
-    window(p, 37, 19, 9, 9, arched=True)
+    for cx in (18, 64):
+        dormer(p, cx, 13, 29, 7, m)
+        window(p, cx - 3, 21, 7, 7, cloth=P.BONE)
+    dormer(p, 41, 10, 31, 11, m)
+    window(p, 37, 21, 9, 9, arched=True, behind="cat")
     eave(p, 0, 81, 36, m, 3)
     for x in (9, 26, 45, 64):
-        window(p, x, 41, 9, 9, flowers=(P.RED[3], P.LANTERN[4], P.PINK[4]) if x in (9, 64) else None)
+        window(p, x, 41, 9, 9, flowers=(P.RED[3], P.LANTERN[4], P.PINK[4]) if x in (9, 64) else None,
+               cloth={9: P.RED, 45: P.RED}.get(x), behind={26: "jug", 64: "candle"}.get(x))
     for x in range(3, 79):
         p.set(x, 55, darker(p.get(x, 55), 0.35))
     window(p, 11, 57, 10, 8, wood=TIMBER)
@@ -647,6 +947,8 @@ def house_inn():
     wall_lamp(p, 51, 58)
     sign(p, 53, 55, "mug")
     plinth(p, 3, 78, base, 2)
+    tub(p, 23, base, (P.PINK[3], P.LANTERN[4], P.BONE[4]))
+    firewood(p, 66, base, 11, 3)
     return finish(p), 41, base + 1
 
 
@@ -663,16 +965,26 @@ def town_hall():
     for y in range(3, 21):
         w = (y - 2) * 14 / 18
         for x in range(int(49 - w), int(49 + w) + 1):
-            d = (x - 49) / max(1.0, w)
-            k = 3 - d * 1.2 - (0.9 if (20 - y) % 4 == 0 else 0) + (hash2(int(d * 3 + 4), y // 4, 4) - 0.5) * 0.6
-            p.set(x, y, tone(v, k))
+            p.set(x, y, tone(v, spire(x - 49, w, 20 - y, 4)))
     p.vline(49, 0, 3, P.GOLD[2])
     p.set(50, 0, P.RED[3])
     p.set(51, 0, P.RED[3])
     p.set(50, 1, P.RED[2])
     for x in range(35, 64):
         p.set(x, 21, v[0])
-        p.set(x, 22, darker(p.get(x, 22), 0.4) if p.get(x, 22)[3] else None)
+        for k in range(3):
+            c = p.get(x, 22 + k)
+            if 38 <= x <= 60:
+                p.set(x, 22 + k, darker(c, 0.42 - k * 0.13))
+    # the tower is round enough to have a dark side, and it throws a shadow on the roof next to it
+    for y in range(22, base - 2):
+        for x in range(55, 61):
+            p.set(x, y, darker(p.get(x, y), 0.07 * (x - 54)))
+    for y in range(24, 46):
+        for x in range(61, 65 + (y - 24) // 6):
+            c = p.get(x, y)
+            if c[3]:
+                p.set(x, y, darker(c, 0.34))
     p.ellipse(49.5, 32.5, 9, 9, P.GOLD[1])
     p.ellipse(49.5, 32.5, 8, 8, P.GOLD[3])
     p.ellipse(49.5, 32.5, 6.6, 6.6, P.BONE[4])
@@ -686,15 +998,21 @@ def town_hall():
     for x in range(37, 62):
         p.set(x, 46, pale[4])
         p.set(x, 47, pale[1])
-    for x in (9, 23, 67, 81):
-        window(p, x, 53, 9, 16, arched=True)
-    for (x, c) in ((18, P.RED), (76, P.RED)):
-        for y in range(50, 70):
-            for i in range(4):
-                if y < 67 + (i in (0, 3)) + 2 * (i in (1, 2)) - 1:
-                    p.set(x + i, y, tone(c, 3.2 - i * 0.6))
-        p.set(x + 1, 56, P.GOLD[4])
-        p.set(x + 2, 57, P.GOLD[3])
+    for x in (7, 24, 65, 82):
+        window(p, x, 53, 9, 16, arched=True, behind="candle" if x in (24, 82) else "books")
+    # banners with a lantern on them
+    for x in (17, 75):
+        for y in range(49, 71):
+            for i in range(6):
+                if y >= 68 and i in (2, 3) or y == 70 and i in (1, 4):
+                    continue
+                k = 3.5 - i * 0.42 - (0.35 if (y + i) % 7 == 0 else 0)
+                p.set(x + i, y, tone(P.RED, k) if 0 < i < 5 else tone(P.GOLD, 3.2 - i * 0.3))
+        p.hline(x - 1, x + 6, 48, TIMBER[3])
+        p.hline(x - 1, x + 6, 49, TIMBER[1])
+        for (dx, dy, c) in ((2, 54, 3), (3, 54, 2), (1, 55, 3), (4, 55, 2), (1, 56, 3), (2, 56, 5), (3, 56, 4), (4, 56, 2), (1, 57, 3), (2, 57, 4), (3, 57, 4),
+                            (4, 57, 2), (1, 58, 3), (2, 58, 2), (3, 58, 2), (4, 58, 1), (2, 53, 2), (3, 53, 2), (2, 55, 4), (3, 55, 4)):
+            p.set(x + dx, dy + 2, P.GOLD[min(c, len(P.GOLD) - 1)])
     for cx in (41, 58):
         for y in range(50, base - 3):
             for i, k in enumerate((3.4, 4, 3, 1.6)):
@@ -708,6 +1026,10 @@ def town_hall():
     plinth(p, 62, 95, base, 4, pale)
     for k in range(3):
         p.hline(38 - k * 2, 60 + k * 2, base - 2 + k, pale[4 - k])
+    wall_lamp(p, 36, 63)
+    wall_lamp(p, 63, 63)
+    tub(p, 26, base, (P.RED[3], P.LANTERN[4], P.BONE[4]))
+    tub(p, 64, base, (P.RED[3], P.LANTERN[4], P.BONE[4]))
     return finish(p), 49, base + 1
 
 
@@ -722,12 +1044,22 @@ def barn():
     for y in range(4, 34):
         w = min(40, 20 + (y - 4) * 1.55 if y < 16 else 29 + (y - 14) * 0.62)
         for x in range(int(41 - w), int(41 + w) + 1):
-            if abs(x - 41) > w - 7:
+            d = abs(x - 41)
+            if d > w - 7:
                 side = x < 41
-                k = (3.1 if side else 2.2) - (0.9 if y % 4 == 0 else 0) + (hash2(x // 4, y // 4, 5) - 0.5) * 0.5
+                dy = y % 4
+                xx = x + (y // 4 % 2) * 2
+                k = (3.2 if side else 2.0) + (hash2(xx // 4, y // 4, 5) - 0.5) * 0.7
+                k += -0.9 if dy == 0 else 0.45 if dy == 3 else 0
+                if xx % 4 == 0:
+                    k -= 0.5
+                if d > w - 1.5:
+                    k += 0.5
                 p.set(x, y, tone(P.WOOD, k))
             else:
-                k = 2.6 + (hash2((x - 4) // 5, 1, 5) - 0.5) * 0.6 - (1.3 if (x - 4) % 5 == 4 else 0)
+                k = 2.6 + (hash2((x - 4) // 5, 1, 5) - 0.5) * 0.6 - (1.3 if (x - 4) % 5 == 4 else 0) + (0.4 if (x - 4) % 5 == 0 else 0)
+                # the roof keeps the light off the boards next to it
+                k -= max(0.0, 1.15 - (w - 9 - d) * 0.33) + (0.5 if y < 8 else 0)
                 p.set(x, y, tone(r, k + (0.2 if x < 41 else -0.2)))
         for s in (-1, 1):
             e = int(41 + s * (w - 7))
@@ -743,6 +1075,18 @@ def barn():
             p.set(x, y, tone(THATCH, 3.4 - (y - top) * 0.3 + hash2(x, y, 3) * 0.8))
     p.hline(31, 51, 31, TIMBER[1])
     p.hline(31, 51, 30, white[4])
+    for x in (36, 39, 44, 46):
+        p.set(x, 29, tone(THATCH, 3.4))
+        p.set(x, 30, tone(THATCH, 2.8))
+    # the beam and the hook that lift the bales
+    p.hline(38, 44, 10, P.WOOD[4])
+    p.hline(38, 44, 11, P.WOOD[1])
+    p.vline(41, 12, 18, THATCH[4])
+    p.set(41, 19, P.STONE[4])
+    p.set(42, 20, P.STONE[4])
+    p.set(41, 21, P.STONE[3])
+    for x in range(33, 50):
+        p.set(x, 17, INK if 34 <= x <= 48 else white[2])
     # doors
     for (x0, x1) in ((24, 40), (42, 58)):
         for y in range(41, base):
@@ -761,8 +1105,25 @@ def barn():
             p.set(x, y, white[4] if x == 3 else white[2])
             p.set(x + 1, y, white[2] if x == 3 else white[1])
     window(p, 9, 45, 9, 9, wood=white)
-    window(p, 64, 45, 9, 9, wood=white)
+    window(p, 64, 45, 9, 9, wood=white, behind="cat")
     p.hline(4, 77, base, r[0])
+    # nails, a lamp over the doors, and the hay that never quite makes it inside
+    for x in range(8, 76, 5):
+        for y in (35, 62):
+            if p.get(x, y)[3] and not (22 < x < 60 and y > 40) and hash2(x, y, 2) > 0.2:
+                p.set(x, y, r[1])
+    wall_lamp(p, 41, 34)
+    for i in range(26):
+        x = 22 + int(hash2(i, 1, 31) * 38)
+        p.set(x, base - (i % 3 == 0), tone(THATCH, 2.6 + hash2(i, 2, 31) * 2))
+    for y in range(base - 7, base + 1):
+        for i in range(12):
+            if y == base - 7 and i in (0, 11):
+                continue
+            k = 3.8 - i * 0.12 - (base - y) * -0.05 + (hash2(i, y * 3, 8) - 0.5) * 1.5
+            if i in (3, 8):
+                k = 1.2
+            p.set(62 + i, y, tone(THATCH, k))
     return finish(p), 41, base + 1
 
 
@@ -864,10 +1225,31 @@ def dwarf_house():
         p.ellipse(x + 3.4, 36.4, 2, 2, GLOW[3])
         p.vline(x + 3, 33, 40, P.GOLD[1])
         p.hline(x, x + 7, 37, P.GOLD[1])
-    p.hline(19, 21, 31, P.GOLD[2])
     for (x, y) in ((28, 29), (30, 29), (27, 30), (29, 30), (31, 30), (28, 31), (30, 31)):
         p.set(x, y, P.GOLD[3])
-    p.hline(19, 21, 31, P.STONE[2])
+    for x in range(16, 44):
+        if not 21 <= x <= 37:
+            continue
+        p.set(x, base + 1, P.STONE[2])
+    for y in range(base + 1, p.h):
+        for x in range(p.w):
+            if p.get(x, y)[3] and not (21 <= x <= 37 and y == base + 1):
+                p.p[x, y] = (0, 0, 0, 0)
+    wall_lamp(p, 17, 35)
+    wall_lamp(p, 41, 35)
+    # what he brought home today, and what he brought it home with
+    heap = ("....s...", "..sgsd..", ".sstssd.", "ssgsstsd")
+    for j, row in enumerate(heap):
+        for i, ch in enumerate(row):
+            c = {"s": P.STONE[4], "d": P.STONE[1], "g": P.GOLD[4], "t": P.TEAL[4]}.get(ch)
+            if c:
+                p.set(43 + i, base - 3 + j, P.STONE[2] if ch == "s" and (i + j) % 2 else c)
+    for i in range(12):
+        p.set(8 + i // 2, base - i, P.WOOD[4])
+        p.set(9 + i // 2, base - i, P.WOOD[1])
+    for (x, y, k) in ((9, 9, 5), (10, 10, 5), (11, 11, 5), (12, 12, 5), (13, 12, 4), (14, 12, 4), (15, 12, 4), (16, 11, 3), (17, 10, 3), (18, 9, 3)):
+        p.set(x, base - y, P.WHITE if k == 5 else P.STONE[k])
+        p.set(x, base - y + 1, P.STONE[0])
     return finish(p), 29, base + 1
 
 
@@ -903,13 +1285,23 @@ def stilt_house():
     window(p, 9, 28, 8, 7)
     window(p, 41, 28, 8, 7)
     door(p, 29, 38, 9, 12, step=False, leaf=P.MOSS)
-    p.set(3, 28, P.STONE[1])
-    p.vline(3, 26, 28, P.STONE[1])
-    p.rect(2, 29, 3, 3, GLOW[3])
+    wall_lamp(p, 20, 28)
+    pot(p, 38, 38, "flowers", (P.LANTERN[4], P.PINK[3]))
+    # today's catch hangs under the floor, and so does the net
+    for (x, n, c) in ((11, 3, P.ICE), (15, 2, P.LANTERN)):
+        p.vline(x, 42, 42 + n, P.BONE[2])
+        for (dx, dy, k) in ((0, 1, 2), (0, 2, 3), (-1, 3, 4), (0, 3, 3), (1, 3, 2), (-1, 4, 4), (0, 4, 3), (1, 4, 2), (0, 5, 3), (-1, 6, 2), (1, 6, 2)):
+            p.set(x + dx, 42 + n + dy, c[min(k, len(c) - 1)])
+    for i in range(10):
+        drop = int(round(math.sin(i / 9 * math.pi) * 5)) + 2
+        for k in range(drop):
+            if (i + k) % 2 == 0:
+                p.set(39 + i, 42 + k, P.BONE[3 if i < 5 else 2])
     for x in (4, 18, 34, 48):
         p.hline(x, x + 6, base, P.MOSS[1])
-        p.set(x + 1, base - 1, P.MOSS[3])
-        p.set(x + 5, base - 2, P.MOSS[2])
+        for (dx, n, k) in ((0, 3, 2), (1, 5, 4), (2, 2, 3), (4, 3, 3), (5, 6, 3), (6, 2, 2)):
+            for j in range(n):
+                p.set(x + dx, base - 1 - j, P.MOSS[max(1, k - (j < n - 2))])
     return finish(p), 29, base + 1
 
 
@@ -989,9 +1381,16 @@ def snow_house():
         t = (y - 7) / 24
         cut = int(round(3 * (1 - math.sqrt(min(1, t * 2)))))
         for x in range(cut, 58 - cut):
-            k = 3.3 + (0.5 - x / 58) * 1.6 - t * 1.1 + (smooth_noise(x, y * 1.4, 7, 5) - 0.5) * 1.4
-            if t < 0.12:
-                k = 4.8
+            k = 3.5 + (0.45 - x / 58) * 1.5 - t * 0.7
+            # wind has pushed it into long low waves
+            wave = (y + math.sin(x / 7.0 + 1) * 1.6 + smooth_noise(x, y, 9, 5) * 5) % 8
+            k += 0.75 if wave < 1.2 else 0.3 if wave < 2.6 else -0.55 if wave > 6.6 else 0
+            if t < 0.1:
+                k = 5
+            elif y > 28:
+                k = (4.9, 3.6, 2.4)[y - 29] - x / 58 * 0.6
+            if hash2(x, y, 77) > 0.985:
+                k = 5
             p.set(x, y, tone(w, k))
     for x in range(0, 58):
         bump = int(smooth_noise(x, 0, 6, 8) * 3)
@@ -1003,8 +1402,8 @@ def snow_house():
         if x % 5 == 2 and hash2(x, 6, 1) > 0.25:
             for k in range(2 + int(hash2(x, 7, 1) * 4)):
                 p.set(x, 32 + bump + k, P.ICE[4 if k < 2 else 3])
-    window(p, 9, 40, 9, 8)
-    window(p, 41, 40, 9, 8)
+    window(p, 9, 40, 9, 8, cloth=P.RED)
+    window(p, 41, 40, 9, 8, cloth=P.RED, behind="candle")
     for x in (9, 41):
         p.hline(x - 1, x + 9, 48, P.WHITE)
         p.hline(x, x + 8, 47, w[3])
@@ -1012,6 +1411,8 @@ def snow_house():
     p.ellipse(29, 45.5, 2.4, 2.4, P.LEAF[3])
     p.set(28, 45, P.LEAF[1])
     p.set(29, 47, P.RED[4])
+    wall_lamp(p, 21, 39)
+    firewood(p, 41, base, 12, 2)
     for x in range(3, 55):
         if not 23 < x < 35:
             n = 1 + int(smooth_noise(x, 3, 5, 9) * 3)
@@ -1050,7 +1451,11 @@ def crooked_house():
     window(q, 31, 38, 8, 8, dark=True)
     q.line(30, 37, 39, 46, P.WOOD[2])
     q.line(39, 37, 30, 46, P.WOOD[1])
-    door(q, 23, base, 10, 14, leaf=grey, step=False)
+    door(q, 23, base, 10, 14, leaf=ramp("241c2e", "3a2c48", "544066", "6e5884", "8c76a2"), step=False)
+    wall_lamp(q, 17, 36)
+    # a spider has the corner to itself
+    for (x, y) in ((40, 32), (39, 33), (38, 34), (41, 34), (39, 35), (41, 36), (37, 32), (36, 33), (40, 34)):
+        q.set(x, y, mix(q.get(x, y), P.SILK[4], 0.55))
     p = Pix(58, 58)
     # lean every row a little more the higher it is
     for y in range(q.h):
@@ -1132,9 +1537,7 @@ def bell_tower():
     for y in range(4, 21):
         w = (y - 3) * 17.5 / 17
         for x in range(int(18.5 - w), int(18.5 + w) + 1):
-            d = (x - 18.5) / max(1.0, w)
-            k = 3 - d * 1.2 - (0.9 if (20 - y) % 4 == 0 else 0) + (hash2(int(d * 4 + 5), y // 4, 4) - 0.5) * 0.6
-            p.set(x, y, tone(v, k))
+            p.set(x, y, tone(v, spire(x - 18.5, w, 20 - y, 4)))
     p.vline(18, 1, 4, P.GOLD[3])
     p.hline(17, 19, 2, P.GOLD[3])
     window(p, 14, 46, 8, 10, arched=True, dark=True)
@@ -1166,10 +1569,38 @@ def windmill(frame):
             d = (x - cx) / max(1, hw)
             p.set(x, y, tone(P.RED, 3.1 - d * 1.2 - (0.8 if (35 - y) % 4 == 0 else 0)))
     p.hline(cx - 12, cx + 12, 36, P.RED[0])
-    window(p, cx - 4, 46, 8, 8, arched=True)
-    window(p, cx - 4, 60, 8, 7)
+    for y in range(37, 41):
+        for x in range(cx - 12, cx + 13):
+            if p.get(x, y)[3]:
+                p.set(x, y, darker(p.get(x, y), 0.4 - (y - 37) * 0.1))
+    window(p, cx - 4, 43, 8, 8, arched=True)
+    window(p, cx - 4, 61, 8, 7, behind="jug")
+    # the gallery, from which the miller turns the cap and shouts at the birds
+    for x in range(cx - 15, cx + 16):
+        d = (x - cx) / 15
+        bow = int(round((1 - d * d) * 1.6))
+        for k in range(3):
+            c = p.get(x, 57 + bow + k)
+            if c[3]:
+                p.set(x, 57 + bow + k, darker(c, 0.4 - k * 0.1))
+        p.set(x, 55 + bow, tone(P.WOOD, 3.9 - d * 0.7))
+        p.set(x, 56 + bow, tone(P.WOOD, 1.7 - d * 0.5))
+        p.set(x, 51 + bow, tone(P.WOOD, 3.5 - d * 0.7))
+        if (x - cx) % 4 == 2 or abs(x - cx) >= 14:
+            for k in range(52 + bow, 55 + bow):
+                p.set(x, k, tone(P.WOOD, 2.6 - d * 0.6))
     plinth(p, cx - 19, cx + 19, base, 3)
     door(p, cx, base, 10, 15)
+    # flour
+    for (x, k0) in ((cx + 8, 0), (cx + 13, 0.5)):
+        for y in range(base - 6, base + 1):
+            for i in range(5):
+                if y == base - 6 and i in (0, 4):
+                    continue
+                p.set(x + i, y, tone(P.BONE, 4.2 - i * 0.45 - k0 - (base - 6 - y) * -0.12))
+        p.hline(x + 1, x + 3, base - 6, P.WOOD[3])
+        p.set(x + 2, base - 7, P.BONE[4])
+        p.set(x + 1, base - 7, P.BONE[3])
     p.outline(INK)
     # sails: a spar, and a lattice on one side of it with cloth over the outer part
     hub = (cx, 32)

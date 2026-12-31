@@ -5,13 +5,14 @@ Same rules as props.py and houses.py: 3/4 view from above, lit from the upper le
 """
 import math
 
-from px import Pix, rgba, mix, darker, lighter, hash2, smooth_noise
+from px import Pix, rgba, mix, darker, hash2, smooth_noise
 import palette as P
 import houses as H
-from houses import tone, THATCH, TIMBER, CREAM, PLASTER, GLOW, SLATE, BRICK
+from houses import tone, THATCH, TIMBER, CREAM, GLOW, SLATE, BRICK
 import things as T
 from things import IRON, BRASS, plank, post, cylinder, tufts, lantern_box
-from props import finish, shaded_blob, foliage, bole, shade_under
+from props import finish
+import trees
 
 INK = P.INK
 
@@ -707,26 +708,11 @@ def memory_sapling():
     for (x, y) in ((9, 23), (9, 22), (9, 21), (10, 20), (10, 19), (10, 18), (9, 17), (9, 16)):
         p.set(x, y, P.WOOD[3])
         p.set(x + 1, y, P.WOOD[1])
-    foliage(p, [(9.5, 11, 5.5, 5.0), (6, 14, 3.2, 2.8), (13.4, 13.4, 3.2, 2.8)], MEMORY, 4, 3.0)
+    trees.crown(p, [(10, 11, 6, 4.8), (6, 14, 3.6, 2.8), (14, 13.4, 3.6, 2.8), (9, 8.6, 4, 3.2)], trees.REMEMBERED, 4, 3.0)
     for x in range(4, 16):
         p.set(x, 24, P.EARTH[2 if x % 3 else 3])
     p.hline(6, 13, 23, P.EARTH[3])
     return finish(p), 10, 25
-
-
-def tree_memory():
-    """As tall as somebody standing at a gate, waiting for you to come home."""
-    p = Pix(40, 54)
-    ax = 20
-    bole(p, ax - 2, 30, 51, 4, ramp("4a4452", "766e80", "a8a0b0", "d8d2dc"))
-    shade_under(p, 30, 37)
-    foliage(p, [(ax, 19, 14, 13), (ax - 8, 25, 7.6, 6.6), (ax + 8, 24, 7.6, 6.6), (ax - 2, 14, 10, 8.4), (ax + 1, 28, 7, 5)], MEMORY, 21)
-    # leaves that aren't quite leaves: small lit windows, a kettle, a door
-    for (x, y) in ((12, 14), (24, 11), (29, 21), (9, 24), (19, 22), (26, 28), (15, 30), (21, 7)):
-        p.set(x, y, P.LANTERN[5])
-        p.set(x + 1, y, P.LANTERN[4])
-        p.set(x, y + 1, P.LANTERN[3])
-    return finish(p), ax, 52
 
 
 # --- the Still Court, Whisperwood, Hearth House -------------------------------------------------------------------------
@@ -801,8 +787,9 @@ def oak_door():
     for (x, w) in ((ax - 21, 6), (ax + 15, 7)):
         for i in range(w):
             p.vline(x + i, 85 - (i if x < ax else w - i) // 2, 86, tone(bark, 2.2))
-    shade_under(p, 40, 52, 0.55)
-    foliage(p, [(38, 24, 32, 20), (18, 34, 15, 11), (58, 33, 15, 11), (30, 18, 22, 15), (42, 36, 14, 9)], [rgba("222f1c"), rgba("34461f"), rgba("4d632a"), rgba("6b8236"), rgba("8fa548"), rgba("b8c566")], 13, 4.2)
+    trees.under(p, 38, 54, 0.6)
+    trees.crown(p, [(38, 25, 31, 18), (15, 33, 13, 9), (61, 32, 13, 9), (22, 21, 15, 11), (54, 20, 15, 11), (44, 11, 16, 9.5), (30, 12, 15, 9.6), (28, 37, 13, 7.4), (50, 38, 13, 7), (39, 27, 13, 8.6)],
+                trees.MOSSY, 13, 4.4, leaves=0.08)
     # what's left of the house: a frame, a door gone grey, a step, and a knocker that somebody used to polish
     for y in range(55, 87):
         for x in range(29, 47):
@@ -1148,7 +1135,7 @@ def made():
             "crypt_window": crypt_window(), "hive_house_a": hive_house(P.TEAL, 1), "hive_house_b": hive_house(P.RED, 2, True),
             "hive_house_c": hive_house(POST_BLUE, 3), "wickery": wickery(), "hive_row": hive_row(), "lantern_cold": lantern_cold(),
             "lone_gate": lone_gate(), "white_sign": white_sign(), "mooring_post": mooring_post(), "friday_crate": friday_crate(),
-            "memory_sapling": memory_sapling(), "tree_memory": tree_memory(), "picnic": picnic(), "easel": easel(False), "easel_done": easel(True),
+            "memory_sapling": memory_sapling(), "picnic": picnic(), "easel": easel(False), "easel_done": easel(True),
             "oak_door": oak_door(), "wall_painting": wall_painting(), "second_throne": second_throne(), "name_wall": name_wall(),
             "name_wall_whole": name_wall(True), "dwarf_chair": dwarf_chair(), "old_wall": old_wall(), "flower_row": flower_row(), "lamp_cold": lamp_cold(), "straw_friend": straw_friend(), "shoebox": shoebox()}
 
@@ -1161,6 +1148,6 @@ def animated():
 def greyed(sprites):
     """Every picture of these things once more without its colours, standing still."""
     from sagafolk import grey
-    for name in GREYED:
+    for name in [n[2:] for n in sprites if n.startswith("p.") and n[2:].split("~")[0] in GREYED]:
         img, ox, oy = sprites["p." + name]
         sprites["p.%s.grey" % name] = (grey(img), ox, oy)

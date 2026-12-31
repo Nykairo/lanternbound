@@ -22,6 +22,25 @@ final class Soil {
 			{".....", ".p.q.", ".oij.", "....."},
 			{".....", ".jj..", "..jj.", "....."},
 			{"......", "..p...", "q.o.p.", ".ooij.", "..ii.."},
+			{"...r...", "q..q.r.", ".p.p.q.", ".oponj.", "..iji.."},
+			{".r..", "q.r.", ".pq.", ".oij", "..i."},
+			{"......", ".q..q.", "..pp..", "..ij.."},
+			{"..r....", "q.q..q.", ".pp.p..", ".oijoj.", "..i.i.."},
+	};
+	/** Clover and other small leaves, in twos and threes. */
+	private static final String[][] LEAVES = {
+			{".rq...", "rqpq..", ".pj.rq", "..iqpj", "....i."},
+			{".qr.", "qrpp", ".pji", "..i."},
+			{"..rq..", ".rqpj.", "rq.jqr", "pji.pj", ".i...i"},
+	};
+	/** Trodden earth: flat flecks a shade off, so that a path isn't one colour. */
+	private static final String[][] FLECKS = {
+			{".nnn.", "nnnnn", "..nn."},
+			{"lll..", ".llll", "...l."},
+			{"nn...", ".nnn."},
+			{"..ll.", "lll.."},
+			{"l.", "ll"},
+			{".n", "nn"},
 	};
 	private static final String[][] PEBBLES = {
 			{".rr.", "qooj", ".ih."},
@@ -148,8 +167,16 @@ final class Soil {
 	// --- grounds ------------------------------------------------------------------------
 
 	private int grass(int x, int y) {
-		int t = patches(x, y);
-		int s = stamp(TUFTS, x, y, 12, 9, 110, 14);
+		// the edge between a lighter and a darker patch is made of blades, not of a line
+		float rough = (Noise.unit(x, y >> 1, seed + 12) - 0.5f) * 0.13f;
+		float n = wide.at(x, y) + rough * 0.6f;
+		float m = fine.at(x, y) + rough;
+		int t = n > 0.6f ? MID + 1 : n < 0.4f ? MID - 1 : MID;
+		t += m > 0.68f ? 1 : m < 0.32f ? -1 : 0;
+		int s = stamp(TUFTS, x, y, 12, 9, 118, 14);
+		if (s == 0) {
+			s = stamp(LEAVES, x, y, 37, 27, 96, 15);
+		}
 		if (s == 0) {
 			int r = Noise.hash(x, y, seed + 17) & 255;
 			s = r == 0 ? 3 : r == 1 ? -2 : 0;
@@ -181,12 +208,14 @@ final class Soil {
 	}
 
 	private int dirt(int x, int y) {
-		return patches(x, y) + stamp(PEBBLES, x, y, 14, 12, 100, 33);
+		int stone = stamp(PEBBLES, x, y, 14, 12, 92, 33);
+		return patches(x, y) + (stone != 0 ? stone : stamp(FLECKS, x, y, 11, 6, 120, 34));
 	}
 
 	private int path(int x, int y) {
 		int t = patches(x, y);
-		return t + stamp(PEBBLES, x, y, 14, 11, 104, 44);
+		int stone = stamp(PEBBLES, x, y, 14, 11, 96, 44);
+		return t + (stone != 0 ? stone : stamp(FLECKS, x, y, 11, 6, 120, 45));
 	}
 
 	private int cobble(int x, int y) {

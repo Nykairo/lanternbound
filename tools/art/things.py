@@ -59,8 +59,22 @@ def boulder(p, cx, cy, rx, ry, r, seed=0):
             p.set(x, y, tone(r, k))
 
 
+# what lies about the feet of things: grass, and where none grows a pebble or a bit of snow (props.build draws all three)
+FOOT = "grass"
+
+
 def tufts(p, y, spots, r=P.LEAF):
     """Grass that has grown up around the foot of something."""
+    if FOOT == "bare":
+        for x in spots[::2]:
+            p.set(x, y, P.STONE[3])
+            p.set(x + 1, y, P.STONE[1])
+        return
+    if FOOT == "snow":
+        for x in spots:
+            for (dx, dy, c) in ((-1, 0, 0), (0, 0, 1), (1, 0, 1), (2, 0, 0), (0, -1, 2), (1, -1, 1)):
+                p.set(x + dx, y + dy, (rgba("a9c0e0"), rgba("d6e4f4"), rgba("f6faff"))[c])
+        return
     for x in spots:
         p.set(x, y, r[2])
         p.set(x, y - 1, r[3])
@@ -584,13 +598,13 @@ def fence(kind):
     return finish(p), 3, 29
 
 
-def stump():
+def stump(shape=0):
     p = Pix(22, 18)
     for y in range(6, 16):
         half = 7 + (1.6 if y > 13 else 0)
         for x in range(int(10 - half), int(10 + half) + 1):
             d = (x - 10) / half
-            p.set(x, y, tone(P.WOOD, 2.4 - d * 1.2 - (0.9 if smooth_noise(x * 2, y * 0.5, 2, 3) > 0.66 else 0)))
+            p.set(x, y, tone(P.WOOD, 2.4 - d * 1.2 - (0.9 if smooth_noise(x * 2, y * 0.5, 2, 3 + shape) > 0.66 else 0)))
     p.ellipse(10.5, 6, 7.4, 3.4, P.WOOD[1])
     p.ellipse(10.5, 6, 6.4, 2.7, P.EARTH[5])
     p.ellipse(10.5, 6, 4.4, 1.8, P.EARTH[4])
@@ -598,10 +612,20 @@ def stump():
     p.set(10, 5, P.EARTH[3])
     p.set(10, 6, P.EARTH[3])
     p.line(12, 5, 16, 4, P.EARTH[3])
-    for (x, y) in ((4, 11), (5, 12), (4, 12)):
-        p.set(x, y, MOSSY[3])
-    p.hline(14, 16, 12, P.MUSHROOM[4])
-    p.hline(14, 16, 11, P.MUSHROOM[3])
+    if shape:
+        # a new shoot on the old wood
+        for (x, y, c) in ((14, 4, 2), (14, 3, 3), (14, 2, 3), (13, 1, 4), (12, 1, 4), (15, 1, 5), (16, 1, 4), (13, 0, 5), (15, 0, 5)):
+            p.set(x, y, P.LEAF[c])
+        for (x, y) in ((13, 12), (14, 11), (15, 11), (15, 12), (14, 12), (16, 13)):
+            p.set(x, y, MOSSY[3 if y < 12 else 2])
+        p.set(6, 10, P.WOOD[0])
+        p.set(6, 11, P.WOOD[0])
+        p.set(7, 10, P.WOOD[1])
+    else:
+        for (x, y) in ((4, 11), (5, 12), (4, 12)):
+            p.set(x, y, MOSSY[3])
+        p.hline(14, 16, 12, P.MUSHROOM[4])
+        p.hline(14, 16, 11, P.MUSHROOM[3])
     p.set(3, 16, P.WOOD[1])
     p.set(18, 16, P.WOOD[0])
     return finish(p), 10, 16
@@ -956,11 +980,26 @@ def frog_statue():
     return finish(p), cx, base + 1
 
 
-def grave(kind):
+def grave(kind, shape=0):
     p = Pix(20, 26)
     cx, base = 9, 23
     r = P.STONE
-    if kind == "gravestone":
+    if kind == "gravestone" and shape:
+        # square shoulders, sunk in on one side, with a star over the name
+        for y in range(3, base + 1):
+            half = 6 if y > 6 else 4
+            slip = int((base - y) * 0.09)
+            for x in range(cx - half + slip, cx + half + 1 + slip):
+                d = (x - cx - slip) / 6.0
+                k = 3.0 - d * 1.2 - (0.8 if d > 0.8 else 0) + (0.8 if y in (3, 7) and d < 0.6 else 0) + (hash2(x, y, 8) - 0.5) * 0.4
+                p.set(x, y, tone(r, k))
+        for (x, y) in ((cx + 1, 6), (cx, 7), (cx + 1, 7), (cx + 2, 7), (cx + 1, 8)):
+            p.set(x, y, r[1])
+        p.hline(cx - 2, cx + 4, 11, r[1])
+        p.hline(cx - 1, cx + 2, 13, r[1])
+        p.line(cx - 4, 12, cx - 2, 17, r[0])
+        p.set(cx - 3, 13, r[4])
+    elif kind == "gravestone":
         for y in range(3, base + 1):
             half = 6 if y > 8 else 6 * math.sqrt(max(0, 1 - ((8.5 - y) / 6.0) ** 2))
             for x in range(int(round(cx - half)), int(round(cx + half)) + 1):
@@ -984,10 +1023,10 @@ def grave(kind):
     p.ellipse(cx + 0.5, base, 9, 2, P.EARTH[1])
     p.ellipse(cx + 0.5, base - 0.4, 8, 1.4, P.EARTH[2])
     tufts(p, base, (2, 6, 15))
-    for (x, y, c) in ((12, base - 2, P.PINK), (14, base - 3, P.LANTERN)):
+    for (x, y, c) in ((12, base - 2, P.PINK), (14, base - 3, P.LANTERN)) if not shape else ((4, base - 2, P.VIOLET), (7, base - 1, P.PINK)):
         p.set(x, y, c[3])
         p.set(x, y + 1, P.LEAF[3])
-    for (x, y) in ((cx - 5, 17), (cx - 5, 18), (cx - 4, 18), (cx - 5, 19)) if kind == "gravestone" else ((cx - 1, 18), (cx - 1, 19), (cx, 19)):
+    for (x, y) in ((cx - 5, 17), (cx - 5, 18), (cx - 4, 18), (cx - 5, 19)) if kind == "gravestone" and not shape else ((cx + 5, 19), (cx + 5, 20), (cx + 4, 20), (cx + 6, 21)) if shape else ((cx - 1, 18), (cx - 1, 19), (cx, 19)):
         p.set(x, y, MOSSY[3])
     return finish(p), cx, base + 1
 
@@ -1072,30 +1111,41 @@ def mine_cart():
     return finish(p), cx, 24
 
 
-def rock(kind):
+def rock(kind, shape=0):
     lava = ramp("140e10", "221a1c", "322628", "463438", "5e484e", "7a6268")
     if kind == "basalt":
         p = Pix(22, 30)
-        for i, (x, top, w) in enumerate(((8, 6, 4), (2, 13, 4), (14, 11, 4), (5, 18, 4), (11, 17, 4))):
+        for i, (x, top, w) in enumerate((((8, 6, 4), (2, 13, 4), (14, 11, 4), (5, 18, 4), (11, 17, 4)), ((4, 8, 4), (13, 4, 4), (9, 10, 4), (1, 17, 4), (15, 16, 4), (6, 20, 4)))[shape]):
             for y in range(top, 28):
                 for xx in range(x, x + w + 1):
                     k = 3.2 - (xx - x) * 0.55 + (1.2 if y < top + 2 else 0) - (0.4 if y > 24 else 0)
                     p.set(xx, y, tone(lava, k))
                 p.set(x, y, lava[1]) if y > top + 1 else None
+                p.set(x + 1, y, lava[4]) if y > top + 1 and hash2(i, y // 4, 3) > 0.45 else None
         return finish(p), 10, 28
     sizes = {"rock_s": (22, 18), "rock_l": (36, 28), "rock_mossy": (36, 28), "ore_rock": (26, 22), "lava_rock": (28, 22)}
     w, h = sizes[kind]
     p = Pix(w, h)
     r = lava if kind == "lava_rock" else P.STONE
     cx = w / 2.0
+    seed = {"rock_s": (2, 6, 1), "rock_l": (1, 6, 18), "rock_mossy": (5, 17, 12), "ore_rock": (9, 4), "lava_rock": (4, 10)}[kind][shape]
     if w > 30:
-        boulder(p, cx + 8, h * 0.62, 7, 7, r, 7)
-    boulder(p, cx - (2 if w > 30 else 0), h / 2.0 + 0.5, w / 2.0 - (5 if w > 30 else 2), h / 2.0 - 2.5, r, {"rock_s": 2, "rock_l": 1, "rock_mossy": 5, "ore_rock": 9, "lava_rock": 4}[kind])
+        boulder(p, cx + (9 if shape != 1 else -10), h * 0.62, 7, 7, r, seed + 6)
+    boulder(p, cx - ((2, -3, 2)[shape] if w > 30 else 0), h / 2.0 + 0.5, w / 2.0 - (5 if w > 30 else 2), h / 2.0 - 2.5, r, seed)
+    if w > 30:
+        # a crack, and a few spots of lichen
+        x, y = cx - 6 + shape * 4, h * 0.3
+        for k in range(6):
+            p.set(int(x), int(y), r[1]) if p.get(int(x), int(y))[3] else None
+            x, y = x + (hash2(k, seed, 21) - 0.35) * 1.8, y + 1
+        for k in range(5):
+            x, y = int(cx - 10 + hash2(k, seed, 22) * 16), int(h * 0.35 + hash2(k, seed, 23) * 8)
+            if p.get(x, y)[3]:
+                p.set(x, y, MOSSY[4] if k % 2 else P.BONE[3])
     if kind == "rock_mossy":
         for x in range(w):
             for y in range(h):
                 c = p.get(x, y)
-                up = p.get(x, y - 1)[3]
                 if c[3]:
                     deep = 0
                     while deep < 9 and p.get(x, y - deep)[3]:
@@ -1103,16 +1153,19 @@ def rock(kind):
                     if deep < 2.5 + smooth_noise(x, 1, 4, 7) * 5:
                         p.set(x, y, MOSSY[4 if deep == 1 else 3 if deep < 4 else 2])
     if kind == "ore_rock":
-        for (x, y, c) in ((8, 8, P.GOLD), (14, 6, P.GOLD), (17, 11, P.CRYSTAL), (10, 13, P.CRYSTAL), (6, 12, P.GOLD)):
+        for (x, y, c) in (((8, 8, P.GOLD), (14, 6, P.GOLD), (17, 11, P.CRYSTAL), (10, 13, P.CRYSTAL), (6, 12, P.GOLD)),
+                          ((6, 9, P.CRYSTAL), (11, 6, P.GOLD), (16, 8, P.GOLD), (13, 12, P.GOLD), (8, 14, P.CRYSTAL), (19, 13, P.CRYSTAL)))[shape]:
             p.rect(x, y, 2, 2, c[2])
             p.set(x, y, c[4])
             p.set(x + 1, y + 1, c[1])
     if kind == "lava_rock":
-        for (x0, y0, x1, y1) in ((6, 9, 11, 13), (11, 13, 17, 9), (17, 9, 21, 12), (11, 13, 10, 17)):
+        veins, hot, dim = ((((6, 9, 11, 13), (11, 13, 17, 9), (17, 9, 21, 12), (11, 13, 10, 17)), ((11, 13), (17, 9), (12, 12)), ((7, 10), (13, 12), (19, 11))),
+                           (((5, 12, 10, 8), (10, 8, 14, 12), (14, 12, 22, 10), (14, 12, 15, 17)), ((10, 8), (14, 12), (15, 13)), ((7, 11), (12, 11), (19, 11))))[shape]
+        for (x0, y0, x1, y1) in veins:
             p.line(x0, y0, x1, y1, P.EMBER[4])
-        for (x, y) in ((11, 13), (17, 9), (12, 12)):
+        for (x, y) in hot:
             p.set(x, y, P.LANTERN[4])
-        for (x, y) in ((7, 10), (13, 12), (19, 11)):
+        for (x, y) in dim:
             p.set(x, y + 1, P.EMBER[2])
     elif kind != "ore_rock":
         base = max(y for y in range(h) for x in range(w) if p.get(x, y)[3])
@@ -1121,15 +1174,18 @@ def rock(kind):
     return finish(p), int(cx), base + 1
 
 
-def crystal(kind):
+def crystal(kind, shape=0):
     big = kind == "crystal_l"
     r = {"crystal_violet": P.VIOLET}.get(kind, ramp("2a2f6b", "3e4fa3", "5d7fd6", "8db5f0", "cce4ff", "ffffff"))
     w, h = (32, 38) if big else (24, 28)
     p = Pix(w, h)
     cx, base = w // 2 - 1, h - 3
     # (foot x, lean, half width, height), the ones at the back first
-    shards = ((cx - 6, -5, 3, 18), (cx + 6, 5, 3, 16), (cx + 1, 1, 4.4, 32), (cx - 4, -2, 3, 22), (cx + 5, 3, 3, 11)) if big \
-        else ((cx - 5, -4, 2.4, 12), (cx + 5, 3, 2.4, 13), (cx, 0, 3.4, 23), (cx - 3, -2, 2, 9))
+    shards = ((cx - 6, -5, 3, 18), (cx + 6, 5, 3, 16), (cx + 1, 1, 4.4, 32), (cx - 4, -2, 3, 22), (cx + 5, 3, 3, 11)) if big and not shape \
+        else ((cx - 7, -4, 2.8, 13), (cx + 5, 4, 3.4, 25), (cx - 3, -3, 4.2, 30), (cx + 7, 5, 2.6, 13), (cx + 1, 1, 3, 15)) if big \
+        else (((cx - 5, -4, 2.4, 12), (cx + 5, 3, 2.4, 13), (cx, 0, 3.4, 23), (cx - 3, -2, 2, 9)),
+              ((cx + 5, 4, 2.6, 17), (cx - 6, -3, 2.2, 10), (cx - 2, -2, 3.2, 21), (cx + 3, 1, 2.2, 10)),
+              ((cx - 4, -4, 2.8, 18), (cx + 6, 3, 2, 9), (cx + 2, 1, 3.2, 20), (cx - 1, 0, 2.2, 11)))[shape]
     for (fx, lean, half, tall) in shards:
         for y in range(base - tall, base + 1):
             t = (base - y) / float(tall)
@@ -1148,11 +1204,12 @@ def crystal(kind):
     return finish(p), cx, base + 2
 
 
-def ice_spike():
+def ice_spike(shape=0):
     p = Pix(26, 32)
     r = ramp("4a6c94", "6b93ba", "94bdd9", "c4e0f0", "eef8ff", "ffffff")
     cx, base = 12, 29
-    for (fx, lean, half, tall) in ((cx - 6, -2, 2.6, 15), (cx + 6, 2, 2.8, 17), (cx, 0, 3.6, 27), (cx + 3, 2, 2, 9), (cx - 3, -1, 2, 8)):
+    for (fx, lean, half, tall) in (((cx - 6, -2, 2.6, 15), (cx + 6, 2, 2.8, 17), (cx, 0, 3.6, 27), (cx + 3, 2, 2, 9), (cx - 3, -1, 2, 8)),
+                                   ((cx + 5, 3, 3, 21), (cx - 7, -2, 2.2, 11), (cx - 3, -2, 3.4, 25), (cx + 2, 1, 2.4, 13), (cx + 8, 2, 1.8, 8)))[shape]:
         for y in range(base - tall, base + 1):
             t = (base - y) / float(tall)
             hw = half * (1 - t) ** 0.8
@@ -1186,24 +1243,36 @@ def beehive():
     return finish(p), cx, 25
 
 
-def pumpkin():
-    p = Pix(22, 20)
-    cx = 10
-    r = ramp("6e2a10", "a8451a", "d9691f", "f08f2e", "ffb84e", "ffd98a")
-    for (dx, half) in ((-6, 3.6), (6, 3.6), (-3, 4), (3, 4), (0, 4)):
-        for y in range(5, 18):
-            t = (y - 11.4) / 6.4
-            hw = half * math.sqrt(max(0, 1 - t * t))
-            for x in range(int(round(cx + dx - hw)), int(round(cx + dx + hw)) + 1):
-                d = (x - cx) / 10.0
-                e = (x - cx - dx) / half
-                p.set(x, y, tone(r, 3.5 - d * 1.4 - abs(e) * 1.7 - t * 0.6))
-    p.rect(cx, 2, 2, 4, P.LEAF[2])
-    p.set(cx, 2, P.LEAF[4])
-    p.set(cx + 2, 2, P.LEAF[3])
-    for (x, y) in ((cx + 3, 5), (cx + 4, 4), (cx + 5, 4), (cx + 6, 5), (cx + 5, 5)):
-        p.set(x, y, P.LEAF[3])
-    return finish(p), cx, 18
+def pumpkin(shape=0):
+    """Ribs, from the outer ones in. No two in a row should look alike, so there are three."""
+    p = Pix(24, 22)
+    cx = 11
+    r = ramp("5e2114", "9c3d1a", "cf611c", "ee8a2a", "ffb648", "ffdc8c")
+    wide, y0, y1, ribs = ((10, 6, 18, (-6.4, 6.4, -3.4, 3.4, 0)), (8.4, 3.6, 18, (-5, 5, -2.6, 2.6, 0)), (9, 8, 18, (-6, 6, -3, 3, 0.4)))[shape]
+    mid, half_tall = (y0 + y1) / 2.0, (y1 - y0) / 2.0
+    for dx in ribs:
+        half = wide * 0.4
+        for y in range(int(y0) - 1, int(y1) + 1):
+            t = (y + 0.5 - mid) / half_tall
+            if abs(t) >= 1:
+                continue
+            hw = half * math.sqrt(1 - t * t) * (1 - 0.06 * abs(dx) / 3)
+            for x in range(int(round(cx + dx - hw)), int(round(cx + dx + hw))):
+                d, e = (x + 0.5 - cx) / wide, (x + 0.5 - cx - dx) / half
+                k = 3.5 - d * 1.5 - t * 1.1 - (1.3 if e > 0.55 else 0.5 if e > 0.2 else -0.5 if -0.5 < e < -0.1 and t < 0.2 else 0)
+                p.set(x, y, tone(r, k))
+    top = int(y0)
+    # the stalk is dry and bent, with one leaf and a bit of vine left on it
+    bend = (1, -1, 1)[shape]
+    for (dx, dy, c) in ((0, 0, 1), (1, 0, 0), (0, -1, 2), (1, -1, 1), (0, -2, 3), (1, -2, 1), (bend, -3, 4), (bend + 1, -3, 2)):
+        p.set(cx - 1 + dx, top + dy, (P.LEAF[1], P.LEAF[2], P.LEAF[3], P.LEAF[4], P.LEAF[5])[c])
+    leaf = ((3, -1, 4), (4, -2, 5), (5, -2, 4), (6, -1, 3), (4, -1, 4), (5, -1, 3), (5, 0, 2), (6, 0, 2))
+    for (dx, dy, c) in leaf if shape != 2 else ():
+        p.set(cx - 1 + (dx if bend > 0 else 1 - dx), top + dy, P.LEAF[c])
+    if shape == 2:
+        for (dx, dy) in ((-2, -1), (-3, -2), (-4, -2), (-5, -1), (-5, 0), (-4, 0)):
+            p.set(cx - 1 + dx, top + dy, P.LEAF[4 if dy < -1 else 3])
+    return finish(p), cx, 19
 
 
 def garden_bed():
@@ -1413,81 +1482,27 @@ def portal(frame):
 
 # --- small green things ---------------------------------------------------------------------------
 
-def plants(name, kind=0):
-    if name == "wheat":
-        # a clump as wide as a tile: straw standing close at the foot, three rows of ears over it
-        p = Pix(20, 26)
-        r = ramp("7a5a22", "9c7830", "bf9840", "dcb858", "f0d684", "fdeebc")
-        q = kind * 40
-        for x in range(1, 19):
-            top = 12 + int(hash2(x, 3 + q, 1) * 3)
-            for y in range(top, 26):
-                p.set(x, y, tone(r, (1.9 if x % 3 == 0 else 1.1 if x % 3 == 1 else 0.6) - max(0, y - 21) * 0.12))
-        for row, (y0, start, k0) in enumerate(((1, 2, 2.5), (5, 0, 3.1), (9, 2, 3.7))):
-            for i in range(5):
-                x = 1 + start // 2 + i * 4 + int(hash2(i, row + q, 5) * 2) - (row == 1)
-                y = y0 + int(hash2(i, row + q, 7) * 3)
-                lean = 1 if hash2(i, row + q, 9) > 0.45 else -1
-                for k in range(7):
-                    xx = x + (lean if k < 2 else 0)
-                    p.set(xx, y + k, tone(r, k0 + 0.8 - (k % 2) * 0.35))
-                    if 0 < k < 6:
-                        p.set(xx + 1, y + k, tone(r, k0 - 0.5 - (k % 2) * 0.35))
-                p.set(x + lean, y - 1, tone(r, k0 + 1.0))
-        return p, 9, 25
-    if name == "cattail":
-        p = Pix(18, 28)
-        g = P.GRASS
-        for i, (x, tall, bend) in enumerate(((3, 15, -1), (6, 21, 0), (9, 17, 1), (12, 23, 0), (14, 14, 1), (8, 11, -1))):
-            for k in range(tall):
-                xx = x + (bend if k > tall * 0.6 else 0)
-                p.set(xx, 27 - k, g[2 if i % 2 else 3])
-                if i % 2 == 0 and k < tall * 0.8:
-                    p.set(xx + 1, 27 - k, g[1])
-            if i in (1, 3):
-                for k in range(6):
-                    p.set(x, 27 - tall + k + 1, P.WOOD[2])
-                    p.set(x + 1, 27 - tall + k + 1, P.WOOD[1])
-                p.set(x, 27 - tall, P.WOOD[4])
-        return p, 8, 27
-    if name == "fern":
-        p = Pix(24, 20)
-        g = P.LEAF
-        for (ang, length, k) in ((-2.75, 10, 2), (-0.4, 10, 2), (-2.35, 11, 3), (-0.8, 11, 3), (-1.95, 11, 4), (-1.2, 11, 4), (-1.57, 12, 4)):
-            for i in range(length):
-                t = i / float(length)
-                x = 11 + math.cos(ang) * i * (0.7 + t * 0.5)
-                y = 18 + math.sin(ang) * i * (1.15 - t * 0.65)
-                p.set(int(round(x)), int(round(y)), g[k])
-                if i > 2 and i % 2 == 0:
-                    for s in (-1, 1):
-                        p.set(int(round(x - math.sin(ang) * s * 1.6)), int(round(y + math.cos(ang) * s * 1.2)), g[k if s < 0 else k - 1])
-        return finish(p), 11, 19
-    p = Pix(18, 14)
-    g = P.GRASS
-    for i, (x, tall, bend) in enumerate(((2, 6, -1), (5, 9, -1), (8, 11, 0), (10, 8, 1), (13, 9, 1), (15, 6, 1), (6, 6, 1), (11, 5, -1))):
-        for k in range(tall):
-            xx = x + (bend if k > tall * 0.55 else 0) + (bend if k > tall * 0.85 else 0)
-            p.set(xx, 13 - k, g[5 if k >= tall - 2 else 4 if k > tall * 0.4 else 3 if k else 2])
-    return p, 8, 13
-
-
-def flowers(variant):
-    """A handful of flowers with stems and leaves, not just dots."""
-    p = Pix(20, 18)
-    pal = ((P.PINK[3], P.PINK[4], P.LANTERN[4]), (P.LANTERN[4], P.LANTERN[5], P.LANTERN[2]), (P.VIOLET[4], P.VIOLET[5], P.LANTERN[4]))[variant]
-    for i, (x, y) in enumerate(((4, 6), (12, 4), (8, 10), (16, 9), (3, 13), (13, 13))):
-        x += int(hash2(i, variant, 1) * 3) - 1
-        y += int(hash2(i, variant, 2) * 3) - 1
-        p.vline(x, y + 1, y + 4, P.GRASS[2])
-        p.set(x - 1, y + 3, P.GRASS[3])
-        p.set(x + 1, y + 4, P.GRASS[3])
-        for (dx, dy) in ((-1, 0), (0, -1)):
-            p.set(x + dx, y + dy, pal[1])
-        for (dx, dy) in ((1, 0), (0, 1)):
-            p.set(x + dx, y + dy, pal[0])
-        p.set(x, y, pal[2])
-    return p, 9, 16
+def wheat(kind=0):
+    # a clump as wide as a tile: straw standing close at the foot, three rows of ears over it
+    p = Pix(20, 26)
+    r = ramp("7a5a22", "9c7830", "bf9840", "dcb858", "f0d684", "fdeebc")
+    q = kind * 40
+    for x in range(1, 19):
+        top = 12 + int(hash2(x, 3 + q, 1) * 3)
+        for y in range(top, 26):
+            p.set(x, y, tone(r, (1.9 if x % 3 == 0 else 1.1 if x % 3 == 1 else 0.6) - max(0, y - 21) * 0.12))
+    for row, (y0, start, k0) in enumerate(((1, 2, 2.5), (5, 0, 3.1), (9, 2, 3.7))):
+        for i in range(5):
+            x = 1 + start // 2 + i * 4 + int(hash2(i, row + q, 5) * 2) - (row == 1)
+            y = y0 + int(hash2(i, row + q, 7) * 3)
+            lean = 1 if hash2(i, row + q, 9) > 0.45 else -1
+            for k in range(7):
+                xx = x + (lean if k < 2 else 0)
+                p.set(xx, y + k, tone(r, k0 + 0.8 - (k % 2) * 0.35))
+                if 0 < k < 6:
+                    p.set(xx + 1, y + k, tone(r, k0 - 0.5 - (k % 2) * 0.35))
+            p.set(x + lean, y - 1, tone(r, k0 + 1.0))
+    return p, 9, 25
 
 
 def cactus():
@@ -1519,10 +1534,10 @@ def cactus():
 def made():
     out = {"sign": sign(), "well": well(), "crate": crate(), "barrel": barrel(), "haybale": haybale(), "scarecrow": scarecrow(),
            "bench": bench(), "notice_board": notice_board(), "patrol_post": patrol_post(), "cart": cart(), "trough": trough(),
-           "beehive": beehive(), "pumpkin": pumpkin(), "anvil": anvil(), "mine_cart": mine_cart(), "support_beam": support_beam(),
+           "beehive": beehive(), "anvil": anvil(), "mine_cart": mine_cart(), "support_beam": support_beam(),
            "sarcophagus": sarcophagus(), "tent_red": tent(), "banner": banner(), "chest": chest(False), "chest_open": chest(True),
            "bed": bed(), "garden_bed": garden_bed(), "rocking_chair": rocking_chair(), "lantern_ground": lantern_ground(),
-           "stump": stump(), "log": log(), "frog_statue": frog_statue(), "ice_spike": ice_spike(), "cactus": cactus()}
+           "log": log(), "frog_statue": frog_statue(), "cactus": cactus()}
     for n in ("pillar", "pillar_broken", "end_pillar"):
         out[n] = pillar(n)
     for n in ("statue", "still_statue"):
@@ -1531,19 +1546,17 @@ def made():
         out[n] = fence(n)
     for n in ("gravestone", "grave_cross"):
         out[n] = grave(n)
+    out["gravestone~1"] = grave("gravestone", 1)
     for n in ("stall_fruit", "stall_cloth"):
         out[n] = stall(n)
-    for n in ("rock_s", "rock_l", "rock_mossy", "ore_rock", "lava_rock", "basalt"):
-        out[n] = rock(n)
-    for n in ("crystal_s", "crystal_l", "crystal_violet"):
-        out[n] = crystal(n)
-    for n in ("grass_tuft", "fern", "wheat", "cattail"):
-        out[n] = plants(n)
-    # a field of one shape looks stamped, so wheat comes in a few (the game picks by where it stands)
-    for kind in (1, 2, 3):
-        out["wheat~%d" % kind] = plants("wheat", kind)
-    for i, n in enumerate(("flowers_a", "flowers_b", "flowers_c")):
-        out[n] = flowers(i)
+    # one shape over and over looks stamped, so what stands about in numbers comes in a few (the game picks by where it stands)
+    for (n, draw, count) in (("rock_s", rock, 3), ("rock_l", rock, 3), ("rock_mossy", rock, 3), ("ore_rock", rock, 2), ("lava_rock", rock, 2), ("basalt", rock, 2),
+                             ("crystal_s", crystal, 3), ("crystal_l", crystal, 2), ("crystal_violet", crystal, 3)):
+        for kind in range(count):
+            out[n if kind == 0 else "%s~%d" % (n, kind)] = draw(n, kind)
+    for (n, draw, count) in (("wheat", wheat, 4), ("pumpkin", pumpkin, 3), ("stump", stump, 2), ("ice_spike", ice_spike, 2)):
+        for kind in range(count):
+            out[n if kind == 0 else "%s~%d" % (n, kind)] = draw(kind)
     return out
 
 

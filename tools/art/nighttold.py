@@ -832,8 +832,8 @@ def cold_oven():
 
 
 def still_wheel():
-    import nightprops
-    return nightprops.mill_wheel(0)
+    import gates
+    return gates.great_cog(0)
 
 
 def mill_belt(on, frame):

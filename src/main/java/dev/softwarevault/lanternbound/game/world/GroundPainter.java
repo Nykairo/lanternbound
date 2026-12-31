@@ -615,24 +615,30 @@ final class GroundPainter {
 			return r[dx == 1 ? t + 1 : Noise.smooth(x * 2, f * 0.35f + board * 9, 2.2f, seed + 218) > 0.7f ? t - 1 : t];
 		}
 
-		/** The top of a hedge: leaves in clumps, each with its own light and shadow. */
+		/** The top of a hedge: round clumps with their own light and shadow, made of small leaves with theirs. */
 		private int crown(int[] r, int x, int y) {
-			cells.look(x, y, 9, 7.5f, 0.9f, seed + 220);
-			if (cells.seam() < 1.3f) {
-				return r[cells.dy > 0 ? 1 : 3];
-			}
-			float lit = cells.dx + cells.dy * 1.2f;
-			int t = lit < -3.4f ? 13 : lit < -0.6f ? 10 : lit < 2.4f ? 8 : 5;
-			return r[(Noise.hash(x, y, seed + 221) & 15) == 0 ? t - 2 : t];
+			// the edge of a clump is ragged, and only its lower right side lies in the shade of the next
+			cells.look(x + 5 * Noise.smooth(x, y, 5, seed + 223), y + 4 * Noise.smooth(x, y, 5, seed + 224), 16, 12, 0.9f, seed + 220);
+			float round = cells.dx / 8f + cells.dy / 4.8f;
+			float seam = cells.seam();
+			int t = Math.round(8.6f - round * 2.6f) - (seam < 2.2f && round > 0.1f ? 4 : seam < 1.3f ? 2 : 0);
+			return r[Math.max(1, Math.min(15, t + leaf(x, y)))];
+		}
+
+		/** Where in a leaf this is: lit at its upper left, dark where the next one lies over it. */
+		private int leaf(int x, int y) {
+			cells.look(x, y, 4.4f, 3.5f, 0.85f, seed + 221);
+			float at = cells.dx + cells.dy * 1.3f;
+			return at < -1.7f ? 2 : at > 1.9f ? -2 : cells.seam() < 0.6f ? -1 : 0;
 		}
 
 		private int leaves(int[] r, int x, int y, int f) {
-			cells.look(x, f + (y >> 5) * 60, 8.5f, 6.5f, 0.9f, seed + 222);
-			if (cells.seam() < 1.3f) {
-				return r[0];
-			}
-			int t = f < 3 ? 11 : f < 6 ? 8 : f < 9 ? 6 : 4;
-			return r[cells.dx + cells.dy < -2 ? t + 2 : cells.dy > 1.6f ? t - 2 : t];
+			int yy = f + (y >> 5) * 60;
+			cells.look(x + 5 * Noise.smooth(x, yy, 5, seed + 223), yy + 4 * Noise.smooth(x, yy, 5, seed + 224), 13, 10, 0.85f, seed + 222);
+			float round = cells.dx / 7f + cells.dy / 4.4f;
+			boolean gap = cells.seam() < 2 && round > 0.1f;
+			int t = (f < 3 ? 11 : f < 6 ? 8 : f < 9 ? 6 : 4) - Math.round(round * 1.5f);
+			return r[Math.max(0, Math.min(15, (gap ? t - 3 : t) + leaf(x, yy)))];
 		}
 
 		// --- water ----------------------------------------------------------------------

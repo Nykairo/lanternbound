@@ -95,7 +95,6 @@ prop tree_dead 38 15
 prop tree_dead 24 7
 prop tree_dead 13 17
 prop worry_tree 31 15
-prop worry_tree 29 15
 prop tree_dead 9 13
 prop worry_tree 3 2
 prop rock_s 42 8
@@ -113,7 +112,7 @@ prop tree_dead 17 21
 prop worry_tree 4 29
 prop worry_tree 25 3
 prop tree_dead 7 31
-prop leaves 3 11
+prop rock_s 3 11
 prop leaves 11 29
 prop leaves 6 31
 prop leaves 43 13
@@ -127,3 +126,4 @@ prop leaves 25 31
 prop leaves 4 10
 prop leaves 4 11
 prop leaves 24 6
+prop leaves 5 5

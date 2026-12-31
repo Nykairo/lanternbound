@@ -231,7 +231,7 @@ public final class Props {
 		add(solid("teacup_house", -10, -6, 20, 6).lit(30, WARM));
 		add(standing("lantern_lost"));
 		// eighth hour: the Night Mill
-		add(solid("mill_wheel", -16, -8, 32, 8).animated(4, 0.2f));
+		add(solid("mill_wheel", -16, -8, 32, 8).animated(8, 0.1f));
 		add(solid("dawn_oven", -14, -8, 28, 8).lit(52, EMBER).animated(3, 0.15f));
 		add(solid("dew_press", -10, -6, 20, 6));
 		add(solid("mist_loom", -12, -6, 24, 6));

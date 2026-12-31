@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 from px import Pix, rgba, mix, hash2, smooth_noise
+import attire
 import palette as P
 from clay import Clay, fur, rough, scales, both, noise
 from houses import ramp, tone
@@ -84,7 +85,8 @@ def lock(angle=1.45, much=0.75, seed=1):
 # --- the bust ------------------------------------------------------------------------------------------
 
 def shoulders(c, colours, folds=5, deep=0.5, wide=0):
-    c.cloth([(28.5, 15, 25), (30.5, 9 - wide, 31 + wide), (33.5, 4 - wide, 36 + wide), (40, 1 - wide, 39 + wide)], colours, z=1, folds=folds, deep=deep,
+    """They bulge toward us, so they start far back: whatever somebody has on lies in front of them."""
+    c.cloth([(28.5, 15, 25), (30.5, 9 - wide, 31 + wide), (33.5, 4 - wide, 36 + wide), (40, 1 - wide, 39 + wide)], colours, z=-5, folds=folds, deep=deep,
             mid=2.5, gain=1.8, look=rough(0.25, 4, 5))
 
 
@@ -100,6 +102,39 @@ def head(c, skin, wide=0.0):
     return part
 
 
+def locks_of(c):
+    """Five steps for hair. White and very fair hair needs the room below it, or it has no shadows at all."""
+    r = hues(c)
+    light = (c[0] * 3 + c[1] * 6 + c[2]) / 10.0
+    if light > 170:
+        cool = mix(c, rgba("8c86b4"), 0.5) if max(c[:3]) - min(c[:3]) < 40 else mix(c, rgba("a86a3c"), 0.42)
+        r = [mix(cool, CLOTH_DARK, 0.4), cool, mix(c, cool, 0.45), c, mix(c, P.WHITE, 0.6)]
+    return r
+
+
+def strands(c, p, look, locks):
+    """The way the hair falls, drawn over the clay in thin lines."""
+    style = look.get("hairstyle", "short")
+    if style == "bald" or locks not in c.ramps:
+        return
+    on = c.mat == c.ramps.index(locks)
+    flow = []
+    if style == "bun":
+        flow += [[(20, 7), (20 + d * 0.62, 10), (20 + d, 15.6)] for d in (-9.6, -7.4, -5.2, -3, -1, 1.2, 3.2, 5.4, 7.6, 9.6)]
+        flow += [[(16.4, 5.2), (19, 3.4), (23, 4)], [(17, 7), (20, 5.6), (23.6, 6)]]
+    elif style == "short":
+        flow += [[(19 + d * 0.4, 6), (19.4 + d * 0.86, 9.6), (18.6 + d * 1.1, 15.4)] for d in (-9, -7, -5, -3, -1, 1.4, 3.4, 5.4, 7.4, 9)]
+    elif style == "spiky":
+        flow += [[(x1, y1), ((x0 + x1) / 2.0, 7), (x0, 13)] for (x0, x1, y1) in ((12, 9, 4), (15, 14, 2), (17.6, 17, 6), (20, 20, 1), (22.6, 23, 6), (25, 26.5, 2), (28.4, 31.2, 4.4))]
+    elif style == "long":
+        flow += [[(20, 6), (20 + d * 0.7, 9.4), (20 + d, 15.4)] for d in (-9, -6.6, -4.4, -2.2, 2.2, 4.4, 6.6, 9)]
+        flow += [[(20 + s * (9.4 + i * 1.3), 12 + i), (20 + s * (10 + i * 1.3), 21), (20 + s * (9.6 + i * 1.1), 32)] for s in (-1, 1) for i in range(3)]
+    if "beard_long" in look.get("extra", []) or "beard" in look.get("extra", []):
+        low = 39 if "beard_long" in look["extra"] else 32
+        flow += [[(20 + d, 25.6), (20 + d * 0.8, (25 + low) / 2.0), (20 + d * 0.3, low)] for d in (-7, -5, -3, -1, 1, 3, 5, 7)]
+    attire.lines(p, on, flow, locks[0], locks[4], len(flow))
+
+
 def hairline(low=13.6, dip=0.16, wave=0.9, seed=0.0):
     return lambda x, y: y < low + np.abs(x - 20) * dip + np.sin(x * 1.25 + seed) * wave
 
@@ -107,10 +142,14 @@ def hairline(low=13.6, dip=0.16, wave=0.9, seed=0.0):
 def hair(c, look, colours):
     style = look.get("hairstyle", "short")
     ex = look.get("extra", [])
-    if style in ("bald", "hood"):
+    if style == "bald":
+        return
+    if style == "hood":
+        # a fringe is all that looks out
+        cap(c, 20, 14.4, 9.9, 8.6, colours, 11.2, hairline(12.8, 0.24, 1.1, look["hair"][0] * 0.1), rz=6, mid=2.3, gain=1.7, look=lock(1.2, 0.8, 4))
         return
     if style == "long":
-        c.cloth([(8, 11, 29), (15, 7.4, 32.6), (28, 7, 33), (33, 9, 31)], colours, z=0.5, folds=6, deep=0.9, mid=2.0, look=lock())
+        c.cloth([(8, 11, 29), (15, 7.4, 32.6), (28, 7, 33), (33, 9, 31)], colours, z=-13, folds=6, deep=0.9, mid=2.0, look=lock())
     else:
         c.ball(20, 17, 10.6, 10.6, colours, z=1, rz=5, mid=1.6)
     cap(c, 20, 14.2, 10.9, 9.0, colours, 11.5, hairline(), rz=6.5, mid=2.5, gain=1.9, look=lock(1.2, 0.7, 4), shine=0.5)
@@ -147,7 +186,7 @@ def beard(c, look, colours):
 
 
 def hood(c, colours):
-    c.ball(20, 18.5, 13.4, 14.4, colours, z=0.5, rz=6, mid=1.5)
+    c.ball(20, 18.5, 13.4, 14.4, colours, z=-11, rz=6, mid=1.5)
     rim = [(10.2, 30, 2.6), (8.6, 24, 3.2), (8.4, 17, 3.4), (10.6, 10.8, 3.4), (15, 7.0, 3.4), (20, 5.8, 3.4), (25, 7.0, 3.4), (29.4, 10.8, 3.4), (31.6, 17, 3.4),
            (31.4, 24, 3.2), (29.8, 30, 2.6)]
     c.limb(rim, colours, z=12, mid=2.7, look=rough(0.35, 3, 4))
@@ -156,15 +195,22 @@ def hood(c, colours):
 # --- what they wear: sculpted -----------------------------------------------------------------------------
 
 def _apron(c, look, col):
-    r = WOOD if "apron_leather" in look["extra"] else LINEN
-    c.cloth([(32.5, 13.5, 26.5), (40, 11.5, 28.5)], r, z=8, folds=3, deep=0.6, mid=2.8)
-    both_sides(c, [(14.4, 33.4, 1.3), (12.4, 29.6, 1.2)], r, z=8.4)
+    leather = "apron_leather" in look["extra"]
+    r = WOOD if leather else LINEN
+    c.cloth([(33.6, 14.6, 25.4), (40, 13, 27)], r, z=11, folds=4, deep=0.9, mid=2.3 if not leather else 2.6)
+    if leather:
+        c.limb([(14.6, 34.2, 1.0), (20, 34.8, 1.0), (25.4, 34.2, 1.0)], r, z=15, mid=3.3)
+    else:
+        # a frill along the top, one little gather next to the other
+        for i in range(6):
+            c.ball(14.9 + i * 2.04, 34.0 + (0.3 if i in (0, 5) else 0), 1.3, 1.2, r, z=15 - abs(i - 2.5) * 0.6, mid=3.3 - i * 0.1)
+    both_sides(c, [(14.8, 34.4, 1.2), (12.6, 30.4, 1.1)], r, z=13, mid=2.6)
 
 
 def _scarf(c, look, col):
     r = RED if look["clothes"][:3] != (209, 74, 70) else NAVY
-    c.limb([(11.4, 29.6, 2.0), (15.6, 31.8, 2.5), (20, 32.6, 2.7), (24.4, 31.8, 2.5), (28.6, 29.6, 2.0)], r, z=9, look=lock(0.2, 0.6, 2))
-    c.limb([(24.6, 32.4, 2.0), (26.6, 36, 2.3), (27.2, 40, 2.4)], r, z=9.4, look=lock(1.4, 0.7, 2))
+    c.limb([(11.4, 29.6, 2.0), (15.6, 31.8, 2.5), (20, 32.6, 2.7), (24.4, 31.8, 2.5), (28.6, 29.6, 2.0)], r, z=12.4, look=lock(0.2, 0.6, 2))
+    c.limb([(24.6, 32.4, 2.0), (26.6, 36, 2.3), (27.2, 40, 2.4)], r, z=12.8, look=lock(1.4, 0.7, 2))
 
 
 def _satchel(c, look, col):
@@ -657,10 +703,14 @@ def bust(key, look):
     ex = look.get("extra", [])
     c = Clay(PW, PW, steps=3)
     skin = SKINS[look["skin"]]
-    locks = hues(look["hair"])
+    locks = locks_of(look["hair"])
     clothes = hues(look["clothes"])
+    wear = attire.gather(key)
     shoulders(c, clothes)
-    if "scarf" not in ex and "fur" not in ex:
+    if wear is not None:
+        second = hues(wear["second"])
+        attire.put_on(c, wear["wear"], clothes, second, ex)
+    elif "scarf" not in ex and "fur" not in ex:
         c.limb([(13.6, 29.4, 1.5), (17, 32.0, 1.7), (20, 33.0, 1.8), (23, 32.0, 1.7), (26.4, 29.4, 1.5)], clothes, z=8, mid=3.1)
     neck(c, skin)
     if "clockface" in ex:
@@ -676,6 +726,9 @@ def bust(key, look):
         if name in SCULPTED:
             SCULPTED[name](c, look, clothes)
     p = c.done(line=0.5)
+    strands(c, p, look, locks)
+    if wear is not None:
+        attire.stitches(p, wear["wear"], clothes, second, ex)
     _BUSTS[key] = p
     return p.copy()
 
@@ -804,6 +857,11 @@ def beast_bust(key, look):
             for i in range(4):
                 c.limb([(20 + s * 8, 30 + i * 2.6, 1.3), (20 + s * 15, 22 + i * 4.4, 1.1), (20 + s * 20.4, 27 + i * 4.6, 0.7)], coat, z=-3, mid=2.6)
     shoulders(c, clothes, folds=5 if cl is not None else 0, deep=0.5)
+    wear = attire.gather(key)
+    dressed = wear is not None and cl is not None and not {"tailcoat", "gown", "shawl"} & set(ex)
+    if dressed:
+        second = hues(wear["second"])
+        attire.put_on(c, wear["wear"], clothes, second, ex)
     if cl is None:
         c.ball(20, 39, 8.6, 8, pale, z=9, mid=3.0, look=hide)
     c.limb([(20, 26, 6.4), (20, 32, 7.6)], coat, z=2.5, mid=2.2, look=hide)
@@ -902,11 +960,8 @@ def beast_bust(key, look):
         c.limb([(11, 29.6, 2.0), (20, 32.2, 2.6), (29, 29.6, 2.0)], RED, z=10)
         c.slab([(14, 32), (26, 32), (20, 39)], RED, z=10.5, mid=2.4, across=0.8, down=0.6)
     if "bowtie" in ex:
-        both_sides(c, [(18.8, 32.2, 1.0), (15.4, 32.2, 2.5)], RED, z=10)
-        c.ball(20, 32.2, 1.5, 1.6, RED, z=13, mid=2.0)
-    if "waistcoat" in ex:
-        c.slab([(15.4, 30.6), (24.6, 30.6), (20, 40)], WHITE, z=7, mid=2.8)
-        both_sides(c, [(13.4, 30.4, 1.8), (16.6, 35, 2.0), (18.6, 41, 1.6)], clothes, z=9, mid=2.8)
+        both_sides(c, [(18.8, 33.4, 1.0), (15.4, 33.4, 2.4)], RED, z=17)
+        c.ball(20, 33.4, 1.5, 1.6, RED, z=20, mid=2.0)
     if "gown" in ex:
         c.limb([(8, 31.4, 1.4), (15, 34, 1.5), (20, 40, 1.4)], [mix(q, P.WHITE, 0.4) for q in clothes], z=9)
         c.limb([(32, 31.4, 1.4), (25, 34, 1.5), (20, 40, 1.4)], [mix(q, P.WHITE, 0.4) for q in clothes], z=9)
@@ -945,6 +1000,8 @@ def beast_bust(key, look):
         c.ball(28, 36.4, 3.6, 3.6, BRASS, z=11)
         c.ball(28, 36.4, 2.5, 2.5, LINEN, z=15, mid=3.4)
     p = c.done(line=0.5)
+    if dressed:
+        attire.stitches(p, wear["wear"], clothes, second, ex)
     _BUSTS[key] = p
     return p.copy()
 
@@ -1418,14 +1475,18 @@ def nix(mood):
         for s in (-1, 1):
             for i in range(2):
                 c.limb([(20 + s * 12, 34 + i * 3, 1.3), (20 + s * 17.4, 22 + i * 7, 1.1), (20 + s * 20.6, 30 + i * 6, 0.7)], BLACK, z=-1, mid=2.6)
-        shoulders(c, hues(look["clothes"]))
-        c.limb([(13.6, 29.4, 1.5), (20, 33.0, 1.8), (26.4, 29.4, 1.5)], WHITE, z=8, mid=2.9)
+        cloth, locks = hues(look["clothes"]), hues(look["hair"])
+        shoulders(c, cloth)
+        attire.put_on(c, "dress", cloth, WHITE)
         neck(c, SKINS["pale"])
         head(c, SKINS["pale"])
-        hair(c, look, hues(look["hair"]))
+        hair(c, look, locks)
         for (x, y, r) in ((13, 11, RED), (17, 9, BRASS), (23, 9, hues(P.TEAL[3])), (27, 11, RED)):
             c.ball(x, y, 1.7, 1.7, r, z=20, mid=3)
-        _BUSTS[key] = c.done(line=0.5)
+        p = c.done(line=0.5)
+        strands(c, p, look, locks)
+        attire.stitches(p, "dress", cloth, WHITE)
+        _BUSTS[key] = p
     p = _BUSTS[key].copy()
     features(p, mood, SKINS["pale"], rgba(IRIS["nix"]), mix(look["hair"], SKINS["pale"][1], 0.2), lash=True)
     mouth(p, mood, SKINS["pale"])
@@ -1480,23 +1541,27 @@ def _grey(shift):
 def hero_layers():
     """The hero's own face, one grey layer for every part that has a colour of its own, and one for the lines."""
     locks, cloak, wrap, chin = (_grey(i) for i in range(4))
+    # the same cloth where less light gets to it
+    inner = [mix(q, rgba("6a5a86"), 0.42) for q in cloak]
     skin = [(128, 80, 80, 255), (194, 152, 140, 255), (236, 220, 212, 255), (252, 248, 244, 255), (255, 255, 255, 255)]
     look = dict(hairstyle="short", extra=[])
 
     def sculpt(scarf=False, bearded=False):
         c = Clay(PW, PW, steps=3)
         shoulders(c, cloak)
-        c.limb([(13.6, 29.4, 1.5), (17, 32.0, 1.7), (20, 33.0, 1.8), (23, 32.0, 1.7), (26.4, 29.4, 1.5)], cloak, z=8, mid=3.1)
+        attire.travelling(c, cloak, inner)
         neck(c, skin)
         head(c, skin)
         hair(c, look, locks)
         if scarf:
-            c.limb([(11.4, 29.6, 2.0), (15.6, 31.8, 2.5), (20, 32.6, 2.7), (24.4, 31.8, 2.5), (28.6, 29.6, 2.0)], wrap, z=9, look=lock(0.2, 0.6, 2))
-            c.limb([(24.6, 32.4, 2.0), (26.6, 36, 2.3), (27.2, 40, 2.4)], wrap, z=9.4, look=lock(1.4, 0.7, 2))
+            c.limb([(11.4, 29.6, 2.0), (15.6, 31.8, 2.5), (20, 32.6, 2.7), (24.4, 31.8, 2.5), (28.6, 29.6, 2.0)], wrap, z=16, look=lock(0.2, 0.6, 2))
+            c.limb([(24.6, 32.4, 2.0), (26.6, 36, 2.3), (27.2, 40, 2.4)], wrap, z=16.4, look=lock(1.4, 0.7, 2))
         if bearded:
             cap(c, 20, 23, 8.8, 7.8, chin, 11.4, lambda x, y: y > 24.2 - np.abs(x - 20) * 0.36, rz=6.4, mid=2.3, look=rough(0.9, 1.4, 6))
             both_sides(c, [(19.6, 24.0, 1.3), (16.6, 24.6, 1.5), (13.4, 26.4, 0.7)], chin, z=14.5, mid=2.9)
-        return c, c.done(line=0.5)
+        p = c.done(line=0.5)
+        strands(c, p, look, locks)
+        return c, p
 
     out = {n: Pix(PW, PW) for n in ("skin", "hair", "cloak", "line", "scarf", "eyes", "beard")}
 
@@ -1511,8 +1576,11 @@ def hero_layers():
                     out["line"].set(x, y, p.p[x, y])
 
     c, p = sculpt()
-    split(c, p, {id(skin): "skin", id(locks): "hair", id(cloak): "cloak", 0: "line"})
+    split(c, p, {id(skin): "skin", id(locks): "hair", id(cloak): "cloak", id(inner): "cloak", 0: "line"})
     bare = c.mat >= 0
+    # what is made of brass keeps its colour whatever the cloth is dyed
+    for (x, y, k) in attire.BUCKLE:
+        out["line"].set(x, y, P.GOLD[k])
     c, p = sculpt(scarf=True)
     c.mat[~bare] = -1
     split(c, p, {id(wrap): "scarf"})

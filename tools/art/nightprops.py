@@ -6,10 +6,12 @@ feet. Things down here are darker and lit from inside: a lot of them glow.
 import math
 
 from clay import Clay, both, plates, rough
-from px import Pix, rgba, mix, darker, hash2
+from px import Pix, rgba, mix, hash2
 import palette as P
 from houses import tone
-from props import finish, shaded_blob, sprinkle, foliage, bole, shade_under
+from props import finish, shaded_blob
+import gates
+import trees
 
 INK = P.INK
 
@@ -86,69 +88,6 @@ def _inside(pts, x, y):
     return hit
 
 
-def stone_block(p, x0, y0, x1, y1, st, seed=0):
-    """Rough cut stone, lit from the left."""
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            k = 2
-            if x == x0:
-                k = 3
-            elif x == x1:
-                k = 1
-            if (y - y0) % 6 == 5 or ((x - x0) + (y - y0) // 6 * 3) % 8 == 7:
-                k = max(0, k - 1)
-            if hash2(x, y, seed) > 0.92:
-                k = min(4, k + 1)
-            p.set(x, y, st[k])
-
-
-# --- the hour gates -------------------------------------------------------------------
-
-def hour_gate(hour, opened):
-    st = HOUR_STONE[hour]
-    p = Pix(56, 66)
-    base = 63
-    # pillars
-    for x0 in (2, 45):
-        stone_block(p, x0, 16, x0 + 8, base, st, seed=hour + x0)
-        p.rect(x0 - 1, 11, 11, 5, st[3])
-        p.hline(x0 - 1, x0 + 9, 11, st[4])
-        p.hline(x0 - 1, x0 + 9, 15, st[1])
-    # lamps on the pillar caps: cold while shut, burning once the gate is open
-    for cx in (6, 49):
-        glow = STAR[3] if opened else st[2]
-        p.rect(cx - 1, 7, 3, 4, P.STONE[1])
-        p.set(cx, 8, glow)
-        p.set(cx, 9, STAR[4] if opened else st[3])
-    # lintel and the plaque with the hour's number
-    p.rect(9, 12, 38, 5, st[1])
-    p.hline(9, 46, 12, st[3])
-    p.ellipse(28, 9, 9, 7, st[2])
-    p.ellipse(28, 9, 7, 5, STAR[1] if opened else darker(st[1], 0.3))
-    numeral(p, ROMAN[hour], 28, 7, STAR[4] if opened else st[4])
-    if not opened:
-        # iron bars, banded, with spikes along the top
-        for x in range(13, 44, 4):
-            p.vline(x, 18, base - 1, P.STONE[1])
-            p.vline(x + 1, 18, base - 1, P.STONE[0])
-            p.set(x, 17, P.STONE[3])
-        for y in (26, 46):
-            p.hline(11, 45, y, P.STONE[2])
-            p.hline(11, 45, y + 1, P.STONE[0])
-        p.rect(25, 34, 7, 8, st[2])
-        p.rect(27, 36, 3, 4, INK)
-    else:
-        # the two halves swung back against the pillars, and light through the middle
-        for x0 in (11, 41):
-            for x in range(x0, x0 + 4):
-                p.vline(x, 18, base - 1, P.STONE[1] if (x - x0) % 2 else P.STONE[0])
-        for y in range(18, base):
-            t = (y - 18) / (base - 18)
-            c = mix(rgba("ffe07a", 70), rgba("fff6d2", 140), t)
-            p.hline(16, 39, y, c)
-    return finish(p), 28, base
-
-
 # --- the Gloaming Stair -------------------------------------------------------------
 
 def star_post(lit, frame=0):
@@ -178,19 +117,6 @@ def star_post(lit, frame=0):
         star_shape(p, 9.5, 8.2, 5.2, stone[2], stone[3])
         p.set(8, 6, stone[4])
     return p, 9, 36
-
-
-def night_tree():
-    p = Pix(36, 50)
-    bole(p, 16, 28, 48, 4, ramp("1a1424", "2a2034", "3a2e46", "4c3c5a"))
-    shade_under(p, 28, 36)
-    foliage(p, [(18, 18, 13.5, 12), (11, 23, 7, 6), (25, 22, 7, 6), (16, 14, 9, 7.5), (19, 25, 6, 4.6)], NIGHT_LEAF + [rgba("7a92d8")], 31)
-    for (x, y, big) in ((10, 14, 1), (18, 8, 0), (25, 13, 1), (14, 22, 0), (22, 21, 1), (8, 23, 0), (28, 24, 0), (18, 28, 1), (13, 9, 0)):
-        p.set(x, y, STAR[5])
-        if big:
-            for (dx, dy) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                p.set(x + dx, y + dy, STAR[3])
-    return finish(p), 18, 49
 
 
 # --- the Long Table -------------------------------------------------------------------
@@ -238,26 +164,6 @@ def giant_book():
     p.hline(3, 43, 4, P.WHITE)
     p.rect(30, 9, 6, 5, rgba("d8c8a0"))
     return finish(p), 23, 26
-
-
-def ink_tree():
-    """Drawn once, in a hurry, and still wet."""
-    p = Pix(34, 50)
-    bole(p, 15, 28, 48, 4, ramp("0e0a14", "1a1420", "2a2032", "3a2e44"))
-    ink = ramp("0a0810", "141020", "201a32", "2e2646", "40365c", "5a4e7c")
-    foliage(p, [(17, 18, 12.5, 12), (10, 23, 6.6, 6), (24, 22, 6.6, 6), (15, 14, 8.6, 7.5)], ink, 41, rough=0.5)
-    for i in range(8):
-        x = 5 + i * 3 + int(hash2(i, 9, 2) * 2)
-        n = 3 + int(hash2(i, 8, 3) * 8)
-        for k in range(n):
-            if p.get(x, 24 + k - 3)[3] or k:
-                p.set(x, 26 + k, ink[2 if k < n - 1 else 4])
-        p.set(x, 26 + n, ink[3])
-    sprinkle(p, 17, 17, 11, 10, rgba("f2e8cc"), 9, 44)
-    # a splash where the drops land
-    for (x, y) in ((6, 47), (7, 47), (25, 48), (26, 48), (28, 46)):
-        p.set(x, y, ink[1])
-    return finish(p), 17, 49
 
 
 def lost_page():
@@ -388,51 +294,7 @@ def lull_whale(frame):
 
 # --- Owlwatch Wood --------------------------------------------------------------------
 
-def owl_tree(frame):
-    p = Pix(40, 54)
-    bole(p, 17, 30, 52, 6, ramp("1c1612", "2c2218", "3e3020", "52402a"))
-    shade_under(p, 30, 38)
-    leaf = ramp("0c1a14", "142a1e", "1e3a28", "2c4e34", "3e6444", "54805a")
-    foliage(p, [(20, 19, 16, 14), (11, 26, 8, 6.5), (29, 25, 8, 6.5), (18, 14, 11, 8.5), (21, 28, 7, 5)], leaf, 61)
-    # a hollow, and somebody in it, watching
-    p.ellipse(20.5, 19.5, 8, 5.6, ramp("060c0a")[0])
-    for ex in (16, 24):
-        if frame == 0:
-            p.ellipse(ex + 0.5, 19.5, 2.8, 2.8, STAR[3])
-            p.ellipse(ex + 0.3, 19.2, 1.8, 1.8, STAR[5])
-            p.set(ex, 19, INK)
-            p.set(ex, 20, INK)
-        else:
-            p.hline(ex - 2, ex + 2, 20, STAR[2])
-            p.set(ex - 2, 19, STAR[1])
-            p.set(ex + 2, 19, STAR[1])
-    p.set(20, 21, P.LANTERN[2])
-    p.set(20, 22, P.LANTERN[1])
-    return finish(p), 20, 53
-
-
 # --- the Midnight Market --------------------------------------------------------------
-
-def night_stall(frame):
-    p = Pix(32, 32)
-    st = HOUR_STONE[6]
-    p.rect(3, 16, 26, 12, P.WOOD[2])
-    p.hline(3, 28, 16, P.WOOD[3])
-    p.rect(4, 13, 24, 3, P.WOOD[1])
-    for x in range(2, 30):
-        stripe = (x // 4) % 2
-        for y in range(4, 12):
-            p.set(x, y, st[3] if stripe else STAR[3])
-        p.set(x, 12 + (x % 4 == 0), st[2] if stripe else STAR[2])
-    for x in (4, 27):
-        p.vline(x, 12, 30, P.WOOD[1])
-    for i, x in enumerate((8, 13, 19, 24)):
-        p.rect(x, 14 - (i % 2), 3, 2, [P.RED[3], STAR[3], P.TEAL[3], P.VIOLET[4]][i])
-    lx = 16
-    p.vline(lx, 12, 15, P.STONE[1])
-    p.rect(lx - 1, 15, 3, 3, STAR[5] if frame else STAR[4])
-    return finish(p), 16, 30
-
 
 def auction_stage():
     """Curtains, footlights and a hammer. Everything has a price, and it is always a strange one."""
@@ -611,24 +473,6 @@ def lantern_lost():
 
 # --- the Night Mill ---------------------------------------------------------------------
 
-def mill_wheel(frame):
-    p = Pix(42, 42)
-    cx, cy = 21, 20
-    for a in range(0, 360, 4):
-        r = math.radians(a)
-        for rr in (17, 18):
-            p.set(int(cx + math.cos(r) * rr), int(cy + math.sin(r) * rr), P.WOOD[2] if rr == 17 else P.WOOD[1])
-    for k in range(8):
-        a = math.radians(k * 45 + frame * 11.25)
-        p.line(cx, cy, int(cx + math.cos(a) * 16), int(cy + math.sin(a) * 16), P.WOOD[3])
-        px, py = int(cx + math.cos(a) * 18), int(cy + math.sin(a) * 18)
-        p.rect(px - 1, py - 1, 3, 3, P.WOOD[2])
-    p.ellipse(cx, cy, 3, 3, P.STONE[2])
-    p.rect(cx - 2, cy, 4, 21, P.STONE[1])
-    p.rect(6, 38, 30, 3, P.STONE[2])
-    return finish(p), 21, 40
-
-
 def dawn_oven(frame):
     p = Pix(34, 32)
     brick = ramp("4a1a14", "6e2a1e", "8e3c28", "b05436", "c87048")
@@ -744,28 +588,6 @@ def sack_pile():
 
 
 # --- the Fretting Fields -------------------------------------------------------------
-
-def worry_tree():
-    """All twigs and eyes. It bites its nails."""
-    p = Pix(38, 50)
-    grey = ramp("1c1c22", "2e2e36", "44444e", "5e5e68", "7a7a84")
-    bole(p, 17, 26, 48, 5, grey)
-    for i in range(9):
-        a = -math.pi / 2 + (i - 4) * 0.33
-        length = 13 + int(hash2(i, 2, 7) * 7)
-        x1, y1 = 19 + math.cos(a) * length, 26 + math.sin(a) * length
-        for w in range(2 if i % 2 == 0 else 1):
-            p.line(18 + w, 27, x1 + w, y1, grey[3 if w == 0 else 1])
-        for (f, turn) in ((0.55, -0.7), (0.75, 0.6), (1, -0.5), (1, 0.5)):
-            bx, by = 19 + math.cos(a) * length * f, 26 + math.sin(a) * length * f
-            p.line(bx, by, bx + math.cos(a + turn) * 4, by + math.sin(a + turn) * 4, grey[2 if turn > 0 else 3])
-    for (x, y, r) in ((19, 31, 2.4), (18, 38, 2), (21, 43, 1.6), (9, 17, 1.8), (28, 14, 1.8)):
-        p.ellipse(x + 0.5, y + 0.5, r + 0.9, r + 0.9, grey[0])
-        p.ellipse(x + 0.5, y + 0.5, r, r, P.WHITE)
-        p.set(x, y, INK)
-        p.set(x, y + (1 if r > 1.7 else 0), INK)
-    return finish(p), 19, 49
-
 
 def broken_clock():
     p = Pix(20, 28)
@@ -986,13 +808,12 @@ def spark_glint(frame):
 def made():
     out = {}
     for hour in range(1, 13):
-        out["hour_gate_%d" % hour] = hour_gate(hour, False)
-        out["hour_gate_%d_open" % hour] = hour_gate(hour, True)
+        for (name, opened) in (("hour_gate_%d", False), ("hour_gate_%d_open", True)):
+            out[name % hour] = gates.hour_gate(hour, opened, HOUR_STONE[hour], numeral, ROMAN[hour])
+    out.update(gates.shapes())
     out["star_post"] = star_post(False)
-    out["night_tree"] = night_tree()
     out["table_chair"] = table_chair()
     out["giant_book"] = giant_book()
-    out["ink_tree"] = ink_tree()
     out["lost_page"] = lost_page()
     out["dream_coral"] = dream_coral()
     out["auction_stage"] = auction_stage()
@@ -1008,7 +829,6 @@ def made():
     out["mill_lever"] = mill_lever(False)
     out["mill_lever_on"] = mill_lever(True)
     out["sack_pile"] = sack_pile()
-    out["worry_tree"] = worry_tree()
     out["broken_clock"] = broken_clock()
     out["ice_window"] = ice_window()
     out["brazier_cold"] = brazier_cold()
@@ -1027,9 +847,10 @@ def animated():
         "soup_pot": soup_pot,
         "lighthouse_small": lighthouse_small,
         "dream_bubble": dream_bubble,
-        "owl_tree": owl_tree,
-        "night_stall": night_stall,
-        "mill_wheel": mill_wheel,
+        "owl_tree": trees.owl,
+        "night_stall": gates.night_stall,
+        "night_stall~1": lambda f: gates.night_stall(f, 1),
+        "mill_wheel": gates.great_cog,
         "dawn_oven": dawn_oven,
         "note_stone_lit": lambda f: note_stone(True, f),
         "sun_obelisk": sun_obelisk,

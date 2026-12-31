@@ -62,7 +62,6 @@ prop mushroom_glow 37 11
 prop tree_willow 26 25
 prop tree_willow 2 7
 prop mushroom_glow 35 6
-prop tree_willow 34 16
 prop tree_willow 8 13
 prop mushroom_glow 5 15
 prop tree_mossy 25 29
@@ -83,8 +82,7 @@ prop tree_willow 15 11
 prop tree_willow 40 28
 prop mushroom_glow 15 14
 prop tree_mossy 33 6
-prop lily 30 15
-prop fern 28 3
+prop tree_mossy 28 3
 prop cattail 16 22
 prop lily 26 29
 prop cattail 3 22
@@ -109,3 +107,5 @@ prop fern 16 27
 prop mushroom_s 36 28
 prop mushroom_s 39 2
 prop fern 3 12
+prop mushroom_s 41 19
+prop cattail 41 13

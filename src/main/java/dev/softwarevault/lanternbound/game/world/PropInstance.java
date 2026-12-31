@@ -31,7 +31,8 @@ public final class PropInstance {
 	/** Not here right now, because whatever it is a picture of has just got up. */
 	boolean away;
 
-	PropInstance(PropDef def, Atlas atlas, float x, float y, float phase) {
+	/** on is what it stands on: ".snow", ".bare" for stone and the like, or nothing where grass grows. Some things look different there. */
+	PropInstance(PropDef def, Atlas atlas, float x, float y, float phase, String on) {
 		this.def = def;
 		this.x = x;
 		this.y = y;
@@ -52,8 +53,12 @@ public final class PropInstance {
 		};
 		puffs = chimneys == null ? null
 				: new Sprite[] {atlas.get("fx.puff.0"), atlas.get("fx.puff.1"), atlas.get("fx.puff.2"), atlas.get("fx.puff.3")};
-		drained = atlas.find("p." + def.name() + ".grey");
 		String shape = shape(def.name(), atlas, x, y);
+		if (!on.isEmpty() && atlas.find("p." + shape + on) != null) {
+			shape += on;
+		}
+		Sprite pale = atlas.find("p." + shape + ".grey");
+		drained = pale != null ? pale : atlas.find("p." + def.name() + ".grey");
 		sways = def.sway() && def.frames() <= 1 && atlas.find("p." + shape + ".1") != null;
 		int n = sways ? 3 : Math.max(1, def.frames());
 		frames = new Sprite[n];

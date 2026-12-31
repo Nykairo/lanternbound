@@ -537,10 +537,47 @@ def layers(kind, pose):
     return coat, fixed
 
 
+# what the outline is multiplied with, now that it takes the colour of the coat
+LINE = rgba("4e3e64")
+
+
+def lined_in_colour(coat, fixed):
+    """The outer line goes over to the coat, dark, so that a red pet has a deep red line; and the coat gets a rim of
+    light on top and a cooler one below."""
+    from finish import COOL
+    w, h = coat.w, coat.h
+
+    def there(x, y):
+        return 0 <= x < w and 0 <= y < h and (coat.p[x, y][3] or fixed.p[x, y][3])
+    a, b = Pix(w, h), Pix(w, h)
+    a.img.paste(coat.img)
+    b.img.paste(fixed.img)
+    a.p, b.p = a.img.load(), b.img.load()
+    for y in range(h):
+        for x in range(w):
+            c, f = coat.p[x, y], fixed.p[x, y]
+            if f[3] and f[:3] == INK[:3]:
+                outer = not (there(x + 1, y) and there(x - 1, y) and there(x, y + 1) and there(x, y - 1))
+                near = any(0 <= x + dx < w and 0 <= y + dy < h and coat.p[x + dx, y + dy][3] and not fixed.p[x + dx, y + dy][3]
+                           for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+                if outer and near:
+                    a.p[x, y], b.p[x, y] = LINE, (0, 0, 0, 0)
+            elif c[3] and not f[3]:
+                def line(xx, yy):
+                    return not there(xx, yy) or fixed.p[xx, yy][3] and fixed.p[xx, yy][:3] == INK[:3]
+                up, down, left, right = line(x, y - 1), line(x, y + 1), line(x - 1, y), line(x + 1, y)
+                k = (0.3 if up and not down else 0) + (0.12 if left and not right else 0) - (0.2 if down and not up else 0) - (0.12 if right and not left else 0)
+                if k > 0:
+                    a.p[x, y] = tuple(int(c[i] + (255 - c[i]) * k) for i in range(3)) + (c[3],)
+                elif k < 0:
+                    a.p[x, y] = tuple(int(c[i] * (1 + k) + COOL[i] * -k * 0.6) for i in range(3)) + (c[3],)
+    return a, b
+
+
 def build(sprites):
     for kind in KINDS:
         for pose in POSES + ("rest",):
-            coat, fixed = layers(kind, pose)
+            coat, fixed = lined_in_colour(*layers(kind, pose))
             for d, a, b in (("r", coat, fixed), ("l", coat.flipped(), fixed.flipped())):
                 sprites["pet.%s.%s.%s" % (kind, d, pose)] = trim(a.img, ANCHOR[0], ANCHOR[1])
                 sprites["pet.%s.%s.%s.o" % (kind, d, pose)] = trim(b.img, ANCHOR[0], ANCHOR[1])

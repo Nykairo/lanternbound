@@ -82,17 +82,20 @@ def main():
 
 
 # where lines take the colour of what they run round: everything that stands in the world or lies in a bag
-OUTDOORS = ("npc.", "e.", "boss.", "p.", "crit.", "i.", "trophy.")
+OUTDOORS = ("npc.", "e.", "boss.", "p.", "crit.", "i.", "trophy.", "portrait.")
 
 
 def finished(sprites):
     done = {}
     for name, entry in sprites.items():
-        if name.startswith(OUTDOORS) and not name.endswith(".flash"):
+        # the hero's own face is dyed while the game runs, so nobody knows yet what colour its lines would have
+        if name.startswith(OUTDOORS) and not name.endswith(".flash") and not name.startswith("portrait.hero."):
             img = entry[0]
             if id(img) not in done:
-                done[id(img)] = finish.soften(img)
-            sprites[name] = (done[id(img)],) + tuple(entry[1:])
+                # small animals are drawn flat and get some light and shade as well; the original is kept with it,
+                # or its number could go to somebody else
+                done[id(img)] = (img, finish.soften(finish.model(img) if name.startswith("crit.") else img))
+            sprites[name] = (done[id(img)][1],) + tuple(entry[1:])
 
 
 def check(sprites):

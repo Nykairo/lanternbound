@@ -65,7 +65,6 @@ prop crystal_l 33 16
 prop crystal_violet 13 19
 prop tree_crystal 22 26
 prop crystal_s 6 16
-prop tree_crystal 31 5
 prop crystal_l 6 8
 prop crystal_l 26 26
 prop crystal_l 9 25
@@ -83,11 +82,7 @@ prop crystal_violet 6 20
 prop tree_crystal 26 23
 prop crystal_l 33 14
 prop crystal_s 14 10
-prop pebbles 29 3
-prop pebbles 17 25
-prop pebbles 34 19
-prop pebbles 15 23
-prop pebbles 30 25
+prop crystal_violet 30 25
 prop pebbles 11 25
 prop pebbles 35 21
 prop pebbles 26 22
@@ -100,6 +95,11 @@ prop pebbles 9 16
 prop pebbles 18 16
 prop pebbles 34 20
 prop pebbles 30 10
-prop pebbles 11 10
-prop pebbles 13 14
+prop pebbles 34 19
+prop pebbles 27 3
 prop pebbles 16 15
+prop pebbles 32 16
+prop pebbles 13 25
+prop pebbles 21 21
+prop pebbles 28 10
+prop pebbles 13 13

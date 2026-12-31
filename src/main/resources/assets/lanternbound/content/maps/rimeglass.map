@@ -112,11 +112,9 @@ prop ice_spike 32 7
 prop rock_s 10 25
 prop tree_snow 38 28
 prop frost_fern 45 22
-prop frost_fern 23 28
 prop rock_s 29 9
 prop rock_s 29 30
 prop tree_snow 16 25
-prop tree_snow 44 5
 prop ice_spike 44 20
 prop tree_snow 39 14
 prop ice_spike 13 24
@@ -127,11 +125,12 @@ prop tree_snow 21 8
 prop ice_spike 7 20
 prop rock_s 2 11
 prop ice_spike 2 14
+prop ice_spike 22 28
 prop frost_fern 40 3
 prop ice_spike 11 20
-prop frost_fern 6 27
+prop rock_s 20 31
+prop frost_fern 43 3
 prop frost_fern 6 31
-prop frost_fern 25 28
 prop frost_fern 2 31
 prop frost_fern 19 31
 prop frost_fern 30 7
@@ -139,3 +138,4 @@ prop frost_fern 26 3
 prop frost_fern 23 8
 prop frost_fern 8 30
 prop frost_fern 35 27
+prop frost_fern 39 15

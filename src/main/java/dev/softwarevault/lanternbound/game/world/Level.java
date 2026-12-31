@@ -137,15 +137,16 @@ public final class Level {
 
 	public PropInstance addProp(Atlas atlas, PropDef def, float ax, float ay) {
 		float phase = rng.nextFloat() * 10f;
+		String on = footing(ax, ay);
 		PropInstance inst;
 		if (look == null) {
-			inst = new PropInstance(def, atlas, ax, ay, phase);
+			inst = new PropInstance(def, atlas, ax, ay, phase, on);
 		} else {
 			String before = look.before().get(def.name());
 			String after = look.after().get(def.name());
-			inst = new PropInstance(after == null ? def : Props.get(after), atlas, ax, ay, phase);
+			inst = new PropInstance(after == null ? def : Props.get(after), atlas, ax, ay, phase, on);
 			if (before != null) {
-				inst.before = new PropInstance(Props.get(before), atlas, ax, ay, phase);
+				inst.before = new PropInstance(Props.get(before), atlas, ax, ay, phase, on);
 			}
 			hush(inst);
 		}
@@ -171,6 +172,15 @@ public final class Level {
 			}
 		}
 		return inst;
+	}
+
+	/** What there is about the feet of a thing: grass grows up round it, snow lies on it, and on stone it stands bare. */
+	private String footing(float x, float y) {
+		return switch (terrainAt(x, y - 2)) {
+			case SNOW, ICE -> ".snow";
+			case GRASS, FLOWERS, TALLGRASS, MOSS, MUD, DIRT, PATH, SAND, FARMLAND -> "";
+			default -> ".bare";
+		};
 	}
 
 	// --- the hush ---------------------------------------------------------------------

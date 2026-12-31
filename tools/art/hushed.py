@@ -5,13 +5,13 @@ asleep in the shallows. Hush.java says which of these stands in for what, and un
 """
 import math
 
-from px import Pix, rgba, mix, darker, hash2, smooth_noise
+from px import Pix, rgba, mix, hash2, smooth_noise
 import palette as P
 import houses as H
 from houses import tone, GLOW
 import things as T
-from things import IRON, BRASS, cylinder, flame, lantern_box
-from props import finish, foliage
+from things import IRON, BRASS, flame, lantern_box
+from props import finish
 
 INK = P.INK
 COLD = H.ramp("0f1426", "18203a", "26324f", "3a4a6c", "56698c")
@@ -412,40 +412,6 @@ def silk_veil():
     return p, 23, 50
 
 
-# --- Mirefen: not to drown, to sleep ----------------------------------------------------------------------------
-
-def sleeper(kind):
-    """Somebody lying in the shallows with the water up to their ears, as comfortable as anything."""
-    p = Pix(30, 15)
-    skin = (rgba("e8b896"), rgba("b87c5c"), rgba("f2ccae"))[kind]
-    hair = (rgba("6a3a24"), rgba("2a2028"), rgba("d8d4dc"))[kind]
-    coat = ((rgba("3c5c7c"), rgba("54789c")), (rgba("7c3440"), rgba("a04c50")), (rgba("4a6a44"), rgba("668a58")))[kind]
-    water, light = rgba("2e6472"), rgba("8cc8c8")
-    for y in range(3, 14):
-        for x in range(0, 30):
-            d = math.hypot((x - 15) / 15.0, (y - 9) / 5.0)
-            if d < 1 and (d < 0.75 or (x + y) % 2 == 0):
-                p.set(x, y, (light if abs(d - 0.86) < 0.1 else water)[:3] + (150,))
-    # head on the left, a tummy, and two toes
-    p.ellipse(6.5, 7.5, 3.4, 3.2, hair)
-    p.ellipse(7.4, 7.8, 2.6, 2.6, skin)
-    p.hline(6, 7, 8, darker(skin, 0.5))
-    p.hline(9, 9, 8, darker(skin, 0.5))
-    p.set(8, 10, darker(skin, 0.3))
-    for x in range(11, 22):
-        h = int(round(2.6 * math.sin((x - 10) / 12.0 * math.pi)))
-        for q in range(-1, h + 1):
-            p.set(x, 9 - q, coat[1 if q >= h - 1 else 0])
-    p.rect(24, 7, 2, 3, coat[0])
-    p.set(24, 6, coat[1])
-    p.set(25, 6, coat[1])
-    p.outline(INK)
-    for x in range(3, 28):
-        if (x * 7) % 5 < 3:
-            p.set(x, 11, light[:3] + (200,))
-    return p, 15, 13
-
-
 # --- Frostbell: it only wakes up in winter ------------------------------------------------------------------------
 
 def snow_house_dark(house):
@@ -459,9 +425,9 @@ def snow_house_dark(house):
 
 
 def made():
-    import props
-    return {"great_forge_cold": great_forge_cold(), "rift_stitched": rift_stitched(), "tree_grandmother_lit": tree_grandmother_lit(props.tree_grandmother()),
-            "silk_lantern_cold": silk_lantern_cold(), "silk_veil": silk_veil(), "sleeper_a": sleeper(0), "sleeper_b": sleeper(1), "sleeper_c": sleeper(2),
+    import trees
+    return {"great_forge_cold": great_forge_cold(), "rift_stitched": rift_stitched(), "tree_grandmother_lit": tree_grandmother_lit(trees.grandmother()),
+            "silk_lantern_cold": silk_lantern_cold(), "silk_veil": silk_veil(),
             "snow_house_dark": snow_house_dark(H.snow_house())}
 
 

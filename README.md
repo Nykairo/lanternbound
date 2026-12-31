@@ -340,9 +340,12 @@ and ffmpeg). `tools/package/package.sh` makes the setup and the ZIP (needs maken
   every boss, walks the whole Night Road to the morning, retires the hero and checks the
   memorial. It also notes anyone who moves the story along without a '!' over their
   head. Another bot talks to every person and walks into every door, one plays each of the
-  three ways the morning can come, one plays the five long stories from their first word to
-  their last, and one keeps closing the game in the middle of everything. A co-op run swaps
-  partner cards between two accounts.
+  three ways the morning can come, and one plays the five long stories from their first word
+  to their last. A co-op run swaps partner cards between two accounts.
+- **And by people who don't play along.** One bot keeps closing the game in the middle of
+  talks, chases and fights, with a save that knows where it was and with one that doesn't. One
+  runs from every great fight the first time. One answers whatever comes to mind. All of them
+  have to see the morning.
 - **And by somebody who has no idea.** `RandomPlayTest` leans on the keyboard and the mouse
   for hours, in every place, menu and fight, and fails if the game ever falls over or loses
   a story.

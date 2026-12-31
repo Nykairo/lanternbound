@@ -384,6 +384,9 @@ public final class Game {
 
 	public void continueGame(SaveGame s) {
 		int away = WelcomeBack.days(s, now());
+		if (!script().has(s.world.telling.split(" ")[0])) {
+			s.world.telling = ""; // an update has taken those words out of the story
+		}
 		String telling = s.world.telling;
 		if (telling.isEmpty()) {
 			LooseEnds.takeBack(s, script(), core.quests);
@@ -422,6 +425,9 @@ public final class Game {
 			world.load(region, null, s.world.x, s.world.y, s.world.facing);
 		} else {
 			world.load(region, "start", -1, -1, 0);
+		}
+		if (s.pending.isEmpty()) {
+			world.fadeIn(); // not when there are echoes: they fall over the isle, and that wants to be seen
 		}
 	}
 

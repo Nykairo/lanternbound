@@ -237,6 +237,23 @@ class PlaythroughTest {
 		assertEquals(Set.of(), dev.softwarevault.lanternbound.game.content.LooseEnds.takeBack(s, script, quests));
 	}
 
+	/** In the middle of a talk that an update has taken out of the story: what it began goes back to its beginning. */
+	@Test
+	void aTalkThatIsGoneBeginsAgainSomewhereElse() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(Files.createTempDirectory("lb-gone"), ME, "Skyfolk"));
+		bot.newStory(0, "Wren", false, null);
+		bot.settle();
+		SaveGame s = bot.save();
+		s.world.flags.add("tale.tock");
+		s.world.telling = "a_label_nobody_wrote 3 12345";
+		bot.core.store().saveNow(s);
+		bot.boot();
+		bot.game.continueGame(bot.core.store().load(0).save());
+		bot.settle();
+		assertEquals("", bot.save().world.telling);
+		assertTrue(!bot.flag("tale.tock"), "the talk can be had again");
+	}
+
 	/** The long side stories for somebody who closes the game in the middle of talks, chases, races and last rounds. */
 	@Test
 	void theLongStoriesForSomebodyWhoKeepsLeaving() throws Exception {

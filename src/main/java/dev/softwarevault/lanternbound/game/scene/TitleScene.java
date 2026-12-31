@@ -279,7 +279,13 @@ public final class TitleScene extends Scene {
 		}
 		String version = "v" + VERSION;
 		f.outline(g, version, g.width() - 6 - f.width(version), g.height() - 12, Colors.TEXT_FAINT, 0xB0120D1C);
+		if (age < OPENS) {
+			ui.fade(g, 1 - age / OPENS);
+		}
 	}
+
+	/** It comes up out of the dark, whether from Minecraft or from a story. */
+	private static final float OPENS = 0.45f;
 
 	private void drawSlot(Canvas g, int i, int[] r, boolean sel) {
 		Font f = game.font();

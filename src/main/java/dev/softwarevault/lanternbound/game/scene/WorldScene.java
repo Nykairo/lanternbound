@@ -179,6 +179,11 @@ public final class WorldScene extends Scene {
 		return region;
 	}
 
+	/** Everything comes up out of the dark, for a moment that isn't a way from one place to the next. */
+	public void fadeIn() {
+		veil = 1;
+	}
+
 	public static MapData map(String id) {
 		return MAPS.computeIfAbsent(id, MapData::load);
 	}
@@ -814,8 +819,12 @@ public final class WorldScene extends Scene {
 			level.hero.healFull();
 		}
 		if (level != null) {
+			if (level.hero != null) {
+				level.lookAt(level.hero.x, level.hero.y, 0); // whatever it looked at before the fight is over
+			}
 			level.snapCamera();
 			startMusic();
+			fadeIn(); // the isle comes back out of the dark, the way the fight went into it
 		}
 		for (MapData.Thing t : reopen()) {
 			stepBack(t);

@@ -59,6 +59,8 @@ Your saves carry on where they are.
   Night Road without trying again at once, or closing the game at the wrong moment of a talk
   could close the way on for good. All of it can be done again now, and a save in which that
   has happened already is put right when you open it.
+- The picture doesn't jump any more when an isle or a fight has faded in, the camera starts and
+  stops gently, and a fight ends with a fade instead of a cut.
 - The sun walks beside you instead of in front of you.
 - Large letters no longer run out of room, and long story names fit their page.
 - The lanterns on the title page keep out of the title.

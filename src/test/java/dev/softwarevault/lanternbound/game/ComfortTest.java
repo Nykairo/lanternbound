@@ -196,4 +196,50 @@ class ComfortTest {
 			assertTrue(item.face().isEmpty() || bot.game.atlas().find("portrait." + item.face() + ".happy") != null, "no face called " + item.face());
 		}
 	}
+
+	/** Coming to an isle or into a fight: what fades in is what one sees when it is over, not a spot beside it. */
+	@Test
+	void theCameraIsRightFromTheFirstMoment() throws Exception {
+		GameBot bot = new GameBot(new TestPlatform(java.nio.file.Files.createTempDirectory("lb-camera"), java.util.UUID.randomUUID(), "Skyfolk"), 480, 270);
+		bot.newStory(0, "Wren", false, null);
+		bot.settle();
+		PlaythroughTest.afterTheMorning(bot);
+		for (var r : dev.softwarevault.lanternbound.game.data.Regions.all()) {
+			bot.world().travel(r.id(), "start");
+			steady(bot, "arriving in " + r.id());
+			bot.settle();
+			if (!r.foes().isEmpty()) {
+				bot.world().startArena(new dev.softwarevault.lanternbound.game.arena.PatrolArena(r.id(), 0));
+				steady(bot, "a patrol in " + r.id());
+				bot.world().leaveArena();
+				bot.settle();
+			}
+		}
+		for (var boss : dev.softwarevault.lanternbound.game.data.Bosses.all()) {
+			bot.world().startArena(dev.softwarevault.lanternbound.game.arena.BossArena.rematch(boss.id()));
+			steady(bot, "the fight with " + boss.name());
+			bot.world().leaveArena();
+			bot.settle();
+		}
+	}
+
+	private static void steady(GameBot bot, String what) {
+		var before = bot.level();
+		for (int i = 0; i < 120 && bot.level() == before; i++) {
+			bot.tick();
+		}
+		assertTrue(bot.level() != before, "nothing happens: " + what);
+		float x = bot.level().camera.x;
+		float y = bot.level().camera.y;
+		for (int i = 0; i < 120 && bot.top() instanceof dev.softwarevault.lanternbound.game.scene.FadeScene; i++) {
+			bot.tick();
+		}
+		for (int i = 0; i < 3; i++) {
+			bot.tick();
+			double jump = Math.hypot(bot.level().camera.x - x, bot.level().camera.y - y);
+			assertTrue(jump < 5, "the picture jumps by " + Math.round(jump) + " when the fade is over: " + what);
+			x = bot.level().camera.x;
+			y = bot.level().camera.y;
+		}
+	}
 }

@@ -211,6 +211,9 @@ final class GameBot {
 
 	// --- the clock and the keyboard ------------------------------------------------------
 
+	/** Somebody who watches over the bot's shoulder, once a tick. */
+	Runnable watcher;
+
 	void tick() {
 		if (ticks % renderEvery == 0) {
 			game.frame(Game.TICK, canvas);
@@ -218,6 +221,9 @@ final class GameBot {
 			game.tick();
 		}
 		ticks++;
+		if (watcher != null) {
+			watcher.run();
+		}
 		platform.advance(17);
 		if (ticks % 3 == 0) {
 			core.clientTick();

@@ -46,8 +46,9 @@ public final class Level {
 	public int hitstop;
 	/** Seconds of everything going slowly, for a moment that deserves it. */
 	public float slow;
-	public int viewW = 320;
-	public int viewH = 180;
+	/** How much of it fits in the window. Known from the start, or the first moments would look at the wrong spot. */
+	public int viewW;
+	public int viewH;
 
 	private final Terrain[] ground;
 	private final boolean[] wallTile;
@@ -96,6 +97,11 @@ public final class Level {
 	private float lookY;
 	private float lookWant;
 	private float lookShown;
+	/** On the way from one place to look at to the next one: where it has got to, and how fast it is going. */
+	private float lookNowX;
+	private float lookNowY;
+	private float lookGoX;
+	private float lookGoY;
 	private final List<Entity> pending = new ArrayList<>();
 	private final List<Object> drawList = new ArrayList<>();
 	private boolean firstTick = true;
@@ -103,6 +109,8 @@ public final class Level {
 	@SuppressWarnings("unchecked")
 	public Level(Game game, MapData map, RegionDef region, long seed) {
 		this.game = game;
+		this.viewW = game.viewWidth();
+		this.viewH = game.viewHeight();
 		this.map = map;
 		this.region = region;
 		this.tw = map.width;
@@ -852,9 +860,10 @@ public final class Level {
 			if (firstTick) {
 				lookShown = lookWant;
 			}
+			pan(firstTick || lookShown < 0.02f, dt);
 			lookShown += (lookWant - lookShown) * Math.min(1, dt * 2.6f);
-			float toX = hero.x + (lookX - hero.x) * lookShown;
-			float toY = hero.y - 8 + (lookY - hero.y + 8) * lookShown;
+			float toX = hero.x + (lookNowX - hero.x) * lookShown;
+			float toY = hero.y - 8 + (lookNowY - hero.y + 8) * lookShown;
 			if (firstTick) {
 				camera.snap(toX, toY, viewW, viewH, pw, ph);
 				firstTick = false;
@@ -862,6 +871,30 @@ public final class Level {
 				camera.follow(toX, toY, viewW, viewH, pw, ph, dt);
 			}
 		}
+	}
+
+	/** How long a look takes to get to the next place, more or less, however far away that is. */
+	private static final float PAN = 0.25f;
+
+	/** Moves the look on to where it ought to be: off slowly, then quickly, and slowly again at the end. */
+	private void pan(boolean atOnce, float dt) {
+		if (atOnce) {
+			lookNowX = lookX;
+			lookNowY = lookY;
+			lookGoX = lookGoY = 0;
+			return;
+		}
+		float w = 2 / PAN;
+		float k = w * dt;
+		float ease = 1 / (1 + k + 0.48f * k * k + 0.235f * k * k * k);
+		float dx = lookNowX - lookX;
+		float dy = lookNowY - lookY;
+		float gx = (lookGoX + w * dx) * dt;
+		float gy = (lookGoY + w * dy) * dt;
+		lookGoX = (lookGoX - w * gx) * ease;
+		lookGoY = (lookGoY - w * gy) * ease;
+		lookNowX = lookX + (dx + gx) * ease;
+		lookNowY = lookY + (dy + gy) * ease;
 	}
 
 	private void tickWash(float dt) {
@@ -928,10 +961,11 @@ public final class Level {
 
 	private static final int WORDS = 64;
 
+	/** Puts the camera right where it wants to be, without a way there. */
 	public void snapCamera() {
 		firstTick = true;
 		if (hero != null) {
-			camera.snap(hero.x, hero.y - 8, viewW, viewH, pw, ph);
+			camera.snap(hero.x + (lookX - hero.x) * lookWant, hero.y - 8 + (lookY - hero.y + 8) * lookWant, viewW, viewH, pw, ph);
 		}
 	}
 
